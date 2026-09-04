@@ -1,0 +1,29 @@
+# Dépendances
+node_modules/
+
+# Builds
+dist/
+dist-ssr/
+
+# Tests / artefacts locaux
+scripts/artifacts/
+dev.log
+
+# Fichiers locaux de travail (run doc, logs de preview, jobs audio temporaires)
+.freebuff/
+
+# Environnement
+.env
+.env.local
+.env.*.local
+
+# Éditeurs / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*

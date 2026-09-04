@@ -1,0 +1,22 @@
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import App from './App';
+import './index.css';
+import { store } from './lib/store';
+import { registerSW } from 'virtual:pwa-register';
+
+// Chargement de la progression locale (IndexedDB) avant le rendu.
+store.init().finally(() => {
+  ReactDOM.createRoot(document.getElementById('root')!).render(
+    <React.StrictMode>
+      <App />
+    </React.StrictMode>,
+  );
+});
+
+// Service worker généré par vite-plugin-pwa : hors-ligne en production uniquement
+// (pas en dev, pour éviter le cache périmé). autoUpdate recharge l'app quand une
+// nouvelle version est prête.
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+  registerSW({ immediate: true });
+}

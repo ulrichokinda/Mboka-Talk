@@ -1,0 +1,32 @@
+{
+  "name": "Mboka Talk — Apprends l'anglais",
+  "short_name": "Mboka Talk",
+  "description": "Apprends l'anglais, même avec peu de connexion. Leçons courtes, 100% hors-ligne, pensée pour l'Afrique francophone.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fcf8f0",
+  "theme_color": "#9d4526",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

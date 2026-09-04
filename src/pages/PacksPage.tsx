@@ -1,0 +1,363 @@
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  Check,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+  Crown,
+  Ear,
+  LifeBuoy,
+  Lock,
+  LockOpen,
+  X,
+} from 'lucide-react';
+import { PACKS, getPackLessons } from '../data/lessons';
+import { SOUNDS } from '../data/sounds';
+import { store, useMboka } from '../lib/store';
+import AudioButton from '../components/AudioButton';
+import type { Pack } from '../types';
+
+export default function PacksPage() {
+  useMboka();
+  const [checkout, setCheckout] = useState<Pack | null>(null);
+
+  return (
+    <div className="space-y-5 p-4 pt-6">
+      <div>
+        <h1 className="text-2xl font-extrabold text-stone-900">Packs de leçons</h1>
+        <p className="text-sm text-stone-500">
+          Le premier pack est gratuit, les modules métiers se débloquent un par un (pay-as-you-go,
+          sans abonnement).
+        </p>
+      </div>
+
+      {PACKS.map((pack, i) => {
+        // Séparateur entre le contenu général et les modules métiers.
+        const showSection = pack.profession && (i === 0 || !PACKS[i - 1].profession);
+        const section = showSection ? (
+          <div key="section-jobs" className="pt-2">
+            <h2 className="text-sm font-extrabold uppercase tracking-wide text-stone-400">
+              Modules métiers — Afrique francophone
+            </h2>
+            <p className="text-xs text-stone-400">
+              L’anglais de ton travail : 7 métiers, chaque module = 5-6 leçons de 6-8 minutes.
+            </p>
+          </div>
+        ) : null;
+        return (
+          <div key={pack.id} className="space-y-5">
+            {section}
+            <PackCard pack={pack} onBuy={() => setCheckout(pack)} />
+          </div>
+        );
+      })}
+
+      {/* Module « Sons difficiles » : gratuit, zéro IA vocale */}
+      <SoundSection />
+
+      <div className="card bg-brand-50/60 !ring-brand-200">
+        <p className="text-sm text-brand-900">
+          <Crown size={16} className="mr-1 inline text-brand-700" />
+          <span className="font-semibold">Pay-as-you-go :</span> chaque module métier est offert en
+          leçon d’essai, puis se débloque pour toujours. Bientôt : Orange Money, MTN MoMo, Wave et
+          Airtel Money.
+        </p>
+      </div>
+
+      {checkout && <CheckoutModal pack={checkout} onClose={() => setCheckout(null)} />}
+    </div>
+  );
+}
+
+function PackCard({ pack, onBuy }: { pack: Pack; onBuy: () => void }) {
+  const lessons = getPackLessons(pack.id);
+  const doneCount = lessons.filter((l) => store.isLessonDone(l.id)).length;
+  const unlocked = store.isPackUnlocked(pack.id);
+  const allDone = doneCount === lessons.length;
+  const hasEmergency = Boolean(pack.emergency?.length);
+
+  return (
+    <div className="card overflow-hidden !p-0">
+      {/* Bandeau */}
+      <div
+        className="p-5"
+        style={{ background: `linear-gradient(135deg, ${pack.color}, ${pack.color}cc)` }}
+      >
+        <div className="flex items-start justify-between">
+          <div className="text-white">
+            <h2 className="text-xl font-extrabold">{pack.title}</h2>
+            <p className="mt-0.5 text-sm text-white/85">{pack.subtitle}</p>
+          </div>
+          <span
+            className={`flex h-10 w-10 items-center justify-center rounded-full ${
+              allDone ? 'bg-white text-success-700' : 'bg-white/20 text-white'
+            }`}
+          >
+            {allDone ? <Check size={22} /> : unlocked ? <LockOpen size={20} /> : <Lock size={20} />}
+          </span>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-semibold text-white">
+          <span className="rounded-full bg-white/20 px-2.5 py-1">
+            {doneCount}/{lessons.length} leçons
+          </span>
+          {pack.priceFcfa ? (
+            <span className="rounded-full bg-white/20 px-2.5 py-1">{pack.priceFcfa} FCFA</span>
+          ) : (
+            <span className="rounded-full bg-white/25 px-2.5 py-1">Gratuit</span>
+          )}
+          {pack.profession && (
+            <span className="rounded-full bg-white/25 px-2.5 py-1">🧰 Module métier</span>
+          )}
+          {pack.priceFcfa && (
+            <span className="rounded-full bg-white/25 px-2.5 py-1">1re leçon gratuite</span>
+          )}
+        </div>
+      </div>
+
+      {/* Liste des leçons */}
+      <div className="divide-y divide-stone-100">
+        {lessons.map((lesson) => {
+          const done = store.isLessonDone(lesson.id);
+          // Pack gratuit/débloqué → toutes les leçons ; sinon uniquement la 1re (essai gratuit).
+          const canOpen = unlocked || lesson.order === 1;
+          if (canOpen) {
+            return (
+              <Link
+                key={lesson.id}
+                to={`/lesson/${lesson.id}`}
+                className="flex items-center gap-3 px-5 py-3.5 transition hover:bg-sand-100"
+              >
+                <span
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                    done ? 'bg-success-600 text-white' : 'bg-brand-50 text-brand-700'
+                  }`}
+                >
+                  {done ? <Check size={16} /> : lesson.order}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-stone-900">{lesson.title}</p>
+                  <p className="text-xs text-stone-400">{lesson.durationMin} min</p>
+                </div>
+                {!unlocked && lesson.order === 1 && (
+                  <span className="rounded-full bg-brand-100 px-2 py-0.5 text-[10px] font-bold text-brand-700">
+                    Essai gratuit
+                  </span>
+                )}
+                <ChevronRight size={18} className="shrink-0 text-stone-300" />
+              </Link>
+            );
+          }
+          return (
+            <button
+              key={lesson.id}
+              type="button"
+              onClick={onBuy}
+              className="flex w-full items-center gap-3 px-5 py-3.5 text-left transition hover:bg-sand-100"
+            >
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-stone-100 text-xs font-bold text-stone-400">
+                {lesson.order}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold text-stone-400">{lesson.title}</p>
+                <p className="text-xs text-stone-400">{lesson.durationMin} min</p>
+              </div>
+              <span className="flex shrink-0 items-center gap-1 text-xs font-bold text-brand-700">
+                <Lock size={13} /> Débloquer
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Fiche d'urgence (module métier débloqué) */}
+      {unlocked && hasEmergency && (
+        <details className="border-t border-stone-100 bg-orange-50/40 px-5 py-3">
+          <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-bold text-stone-700">
+            <LifeBuoy size={16} className="text-orange-600" />
+            Fiche d’urgence du métier
+            <span className="ml-auto text-xs font-medium text-stone-400">
+              {pack.emergency!.length} phrases à connaître
+            </span>
+          </summary>
+          <ul className="mt-2 space-y-2">
+            {pack.emergency!.map((e, i) => (
+              <li
+                key={i}
+                className="flex items-start gap-2 rounded-lg bg-sand-50 px-3 py-2 ring-1 ring-orange-100"
+              >
+                <span className="mt-1 text-[10px] font-bold text-orange-400">{i + 1}</span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-stone-900">{e.en}</p>
+                  <p className="text-xs text-stone-500">{e.fr}</p>
+                </div>
+                <AudioButton text={e.en} size={30} />
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+
+      {/* Pied de carte */}
+      <div className="border-t border-sand-200 bg-sand-100/60 px-5 py-3">
+        {unlocked ? (
+          <p className="flex items-center gap-1.5 text-xs text-stone-500">
+            <ChevronLeft size={14} className="text-stone-400" />
+            {allDone ? 'Pack terminé — bravo !' : 'Touche une leçon pour commencer.'}
+          </p>
+        ) : (
+          <div className="space-y-1.5">
+            <p className="text-[11px] text-stone-400">
+              Commence par la 1re leçon gratuite, puis débloque le pack.
+            </p>
+            <button type="button" onClick={onBuy} className="btn-primary w-full">
+              <LockOpen size={16} /> Débloquer pour {pack.priceFcfa} FCFA
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** Module « Sons difficiles » : gratuit, accessibles dès le début. */
+function SoundSection() {
+  const doneCount = SOUNDS.filter((s) => store.isSoundDone(s.id)).length;
+
+  return (
+    <section className="space-y-2">
+      <div className="pt-2">
+        <h2 className="flex items-center gap-1.5 text-sm font-extrabold uppercase tracking-wide text-stone-400">
+          <Ear size={15} className="text-brand-600" /> Sons difficiles — prononciation
+        </h2>
+        <p className="text-xs text-stone-400">
+          Les sons qui trahissent le francophone, travaillés à l’oreille : paires à écouter, quiz de
+          discrimination, shadowing. Sans micro ni IA — 100 % hors-ligne.
+        </p>
+      </div>
+
+      <div className="card overflow-hidden !p-0">
+        <div className="bg-gradient-to-r from-brand-700 to-brand-500 p-4 text-white">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-lg font-extrabold">🎧 9 sons à entraîner</h3>
+              <p className="mt-0.5 text-sm text-white/85">Gratuit · 5 min par son · sans IA</p>
+            </div>
+            <span className="rounded-full bg-white/20 px-2.5 py-1 text-xs font-semibold">
+              {doneCount}/{SOUNDS.length} faits
+            </span>
+          </div>
+        </div>
+        <div className="divide-y divide-stone-100">
+          {SOUNDS.map((sound) => {
+            const done = store.isSoundDone(sound.id);
+            return (
+              <Link
+                key={sound.id}
+                to={`/sound/${sound.id}`}
+                className="flex items-center gap-3 px-4 py-3 transition hover:bg-sand-100"
+              >
+                <span
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                    done ? 'bg-success-600 text-white' : 'bg-stone-100 text-stone-500'
+                  }`}
+                >
+                  {done ? <Check size={16} /> : <Ear size={15} />}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-semibold text-stone-900">{sound.title}</p>
+                  <p className="text-xs text-stone-400">{sound.ipa}</p>
+                </div>
+                <ChevronRight size={18} className="shrink-0 text-stone-300" />
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Modale d'achat simulé (V1) : confirmation → succès. Aucun débit réel. */
+function CheckoutModal({ pack, onClose }: { pack: Pack; onClose: () => void }) {
+  const [stage, setStage] = useState<'confirm' | 'paid'>('confirm');
+  const firstLesson = getPackLessons(pack.id)[0];
+
+  return (
+    <div
+      className="fixed inset-0 z-30 flex items-end justify-center bg-stone-900/50 p-4 sm:items-center"
+      role="dialog"
+      aria-modal="true"
+      aria-label={stage === 'confirm' ? 'Confirmer le déblocage du pack' : 'Pack débloqué'}
+    >
+      <div className="card w-full max-w-sm">
+        {stage === 'confirm' ? (
+          <>
+            <div className="flex items-start justify-between gap-2">
+              <h2 className="text-lg font-extrabold text-stone-900">Débloquer « {pack.title} »</h2>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Fermer"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-stone-400 hover:bg-stone-100"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <div className="mt-3 rounded-xl bg-brand-50 p-4 ring-1 ring-brand-200">
+              <p className="text-sm text-brand-900">
+                <span className="text-2xl font-bold">{pack.priceFcfa} FCFA</span>
+                <span className="ml-1 text-xs">· paiement unique, pack à toi pour toujours</span>
+              </p>
+              <p className="mt-1 text-xs text-brand-700/80">
+                {getPackLessons(pack.id).length} leçons : {pack.subtitle}
+              </p>
+            </div>
+            <p className="mt-3 text-xs text-stone-400">
+              💳 Démo V1 — aucun débit réel. Le paiement Orange Money / MTN MoMo / Wave / Airtel
+              Money arrivera bientôt.
+            </p>
+            <div className="mt-4 flex gap-2">
+              <button type="button" onClick={onClose} className="btn-outline flex-1">
+                Annuler
+              </button>
+              <button
+                type="button"
+                className="btn-primary flex-1"
+                onClick={() => {
+                  void store.unlockPack(pack.id);
+                  setStage('paid');
+                }}
+              >
+                <LockOpen size={16} /> Payer (simulation)
+              </button>
+            </div>
+          </>
+        ) : (
+          <div className="flex flex-col items-center gap-3 py-2 text-center">
+            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-100 text-brand-700">
+              <CheckCircle2 size={34} />
+            </span>
+            <h2 className="text-xl font-extrabold text-stone-900">Pack débloqué !</h2>
+            <p className="text-sm text-stone-500">
+              « {pack.title} » est à toi. Les {getPackLessons(pack.id).length} leçons sont
+              maintenant accessibles, même hors-ligne.
+            </p>
+            {firstLesson && (
+              <Link
+                to={`/lesson/${firstLesson.id}`}
+                onClick={onClose}
+                className="btn-primary w-full"
+              >
+                Commencer la 1re leçon
+              </Link>
+            )}
+            <button type="button" onClick={onClose} className="btn-ghost w-full">
+              Plus tard
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

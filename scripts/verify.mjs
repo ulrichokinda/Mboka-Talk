@@ -1,0 +1,329 @@
+// Vérification fonctionnelle Mboka Talk (V1) — à lancer après `npm run dev`.
+// Parcourt : accueil -> leçon 1 complète -> persistance -> page révision -> packs.
+import { chromium } from 'playwright-chromium';
+
+const BASE = process.env.BASE_URL ?? 'http://localhost:5173/';
+const OUT = 'scripts/artifacts';
+
+const errors = [];
+const logs = [];
+
+const browser = await chromium.launch({
+  channel: process.env.PW_CHANNEL ?? 'msedge',
+});
+const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+
+page.on('console', (msg) => {
+  if (msg.type() === 'error') errors.push(`console.error: ${msg.text()}`);
+  else logs.push(`${msg.type()}: ${msg.text()}`);
+});
+page.on('pageerror', (err) => errors.push(`pageerror: ${err.message}`));
+
+function ok(label) {
+  console.log(`  ✓ ${label}`);
+}
+function fail(label, extra = '') {
+  console.log(`  ✗ ${label} ${extra}`);
+  errors.push(label + ' ' + extra);
+}
+async function clickButton(text, { exact = false } = {}) {
+  const btn = page.getByRole('button', { name: text, exact });
+  await btn.first().waitFor({ state: 'visible', timeout: 8000 });
+  await btn.first().click();
+}
+async function readProgress() {
+  return page.evaluate(
+    () =>
+      new Promise((resolve) => {
+        const req = indexedDB.open('mboka-talk');
+        req.onsuccess = () => {
+          try {
+            const tx = req.result.transaction('kv', 'readonly');
+            const get = tx.objectStore('kv').get('progress');
+            get.onsuccess = () => resolve(get.result);
+            get.onerror = () => resolve(null);
+          } catch {
+            resolve(null);
+          }
+        };
+        req.onerror = () => resolve(null);
+      }),
+  );
+}
+
+await page.goto(BASE);
+await page.waitForSelector('text=Mboka', { timeout: 15000 });
+console.log('\n1. Accueil');
+ok('accueil affiché');
+await page.screenshot({ path: `${OUT}/01-accueil.png` });
+
+// --- Leçon 1 complète ---
+console.log('\n2. Leçon 1 « Se présenter »');
+await clickButton('Se présenter');
+await page.waitForSelector('text=Objectif de la leçon');
+ok('écran intro affiché');
+await clickButton('Commencer');
+
+// vocab -> phrases -> dialogue : boutons « Continuer »
+for (const step of ['Vocabulaire', 'Phrases clés', 'Mise en situation']) {
+  await page.waitForSelector(`text=${step}`);
+  ok(`étape « ${step} »`);
+  await clickButton('Continuer');
+}
+
+// exercices : répondre jusqu'à la fin
+await page.waitForSelector('text=Petit test');
+ok('étape « Petit test »');
+for (let q = 1; q <= 6; q++) {
+  const option = page.locator('button.btn-outline').first();
+  await option.waitFor({ state: 'visible', timeout: 8000 });
+  await option.click();
+  // la réponse déclenche un retour (bien joué / pas tout à fait)
+  const nxt = page.getByRole('button', { name: /Question suivante|Voir mon bilan/ });
+  await nxt.first().waitFor({ state: 'visible', timeout: 8000 });
+  await nxt.first().click();
+}
+
+await page.waitForSelector('text=Leçon terminée');
+ok('écran « Leçon terminée » affiché');
+await page.screenshot({ path: `${OUT}/02-lecon-finie.png` });
+
+// persistance
+const prog = await readProgress();
+if (prog && Object.keys(prog.completedLessons ?? {}).length >= 1)
+  ok('progression persistée (IndexedDB)');
+else fail('progression non persistée', JSON.stringify(prog));
+
+const fin = page.getByRole('link', { name: /Terminer/ });
+await fin.first().waitFor({ state: 'visible', timeout: 8000 });
+await fin.first().click();
+await page.waitForSelector('text=Continuer');
+await page.waitForTimeout(400);
+const homeHasStreak = await page.getByText(/1 jour/).count();
+if (homeHasStreak > 0) ok('streak visible sur l’accueil');
+else fail('streak non visible');
+await page.screenshot({ path: `${OUT}/03-accueil-apres-lecon.png` });
+
+// --- Révision ---
+console.log('\n3. Révision');
+await page.goto(BASE + '#/review');
+await page.waitForTimeout(600);
+const due = await page.getByText(/carte/).count();
+const emptyState = await page.getByText('Rien à réviser').count();
+if (due > 0 || emptyState > 0) ok('page révision accessible');
+else fail('page révision inattendue');
+if (emptyState === 0) {
+  // nouvelle carte due seulement demain -> état vide attendu ; vérifier la carte sinon
+  const flip = page.getByText('Voir la réponse');
+  if ((await flip.count()) > 0) {
+    await clickButton('Voir la réponse');
+    await page.waitForSelector('text=Bien', { timeout: 5000 });
+    ok('carte retournée (traduction affichée)');
+    await clickButton('Bien');
+    await page.waitForTimeout(300);
+  }
+}
+await page.screenshot({ path: `${OUT}/04-revision.png` });
+
+// --- Progression ---
+console.log('\n4. Progression');
+await page.goto(BASE + '#/progress');
+await page.waitForSelector('text=Ma progression');
+ok('page progression affichée');
+const xpShown = await page.getByText(/XP/).count();
+if (xpShown > 0) ok('XP affichée');
+await page.screenshot({ path: `${OUT}/05-progression.png` });
+
+// --- Packs & modules métiers ---
+console.log('\n5. Packs & modules métiers');
+await page.goto(BASE + '#/packs');
+await page.waitForSelector('text=Packs de leçons');
+ok('page packs affichée');
+const moduleHeading = await page.getByText(/Modules métiers/).count();
+if (moduleHeading > 0) ok('section « Modules métiers » visible');
+else fail('modules métiers absents de la page packs');
+for (const t of [
+  'Chauffeur',
+  'Sécurité',
+  'Hôtellerie',
+  'Aéroport',
+  'Vente & Commerce',
+  'Guides touristiques',
+  'Centres d’appels',
+]) {
+  const n = await page.getByText(t).count();
+  if (n > 0) ok(`module « ${t} » visible`);
+  else fail(`module « ${t} » introuvable`);
+}
+const locked = await page.getByText(/Débloquer pour/).count();
+if (locked >= 3) ok(`${locked} packs payants (paywall simulé visible)`);
+else fail('packs payants attendus manquants');
+await page.screenshot({ path: `${OUT}/06-packs.png` });
+
+// --- 6. Essai gratuit puis déblocage du pack « Voyage & Entretien » ---
+console.log('\n6. Essai gratuit + déblocage payant (simulation FCFA)');
+// 1re leçon d'un pack payant : accessible sans déblocage
+await page.goto(BASE + '#/lesson/l-ville');
+await page.waitForSelector('text=Objectif de la leçon', { timeout: 8000 });
+const freeBanner = await page.getByText(/essai gratuite du pack/i).count();
+if (freeBanner > 0) ok('1re leçon gratuite : bannière d’essai affichée');
+else fail('bannière d’essai gratuite absente');
+// les leçons suivantes restent verrouillées
+await page.goto(BASE + '#/lesson/l-aeroport');
+await page.waitForSelector('text=Leçon verrouillée', { timeout: 8000 });
+ok('leçon non-essai verrouillée avant déblocage');
+// idem sur un module métier : leçon 1 accessible, leçon 2 verrouillée
+await page.goto(BASE + '#/lesson/ch-1-accueil');
+await page.waitForSelector('text=Objectif de la leçon', { timeout: 8000 });
+ok('leçon d’essai du module Chauffeur accessible');
+await page.goto(BASE + '#/lesson/ch-2-prix');
+await page.waitForSelector('text=Leçon verrouillée', { timeout: 8000 });
+ok('leçon 2 du module Chauffeur verrouillée');
+
+// Déblocage réel du pack « Voyage & Entretien » (bouton au prix unique 1 500 FCFA)
+await page.goto(BASE + '#/packs');
+await page.waitForSelector('text=Packs de leçons');
+const unlockBtn = page.getByRole('button', { name: /Débloquer pour 1500 FCFA/ });
+await unlockBtn.first().click();
+await page.waitForSelector('text=Débloquer « Voyage & Entretien »', { timeout: 5000 });
+ok('modale de confirmation affichée');
+const payBtn = page.getByRole('button', { name: /Payer \(simulation\)/ });
+await payBtn.first().click();
+await page.waitForSelector('text=Pack débloqué', { timeout: 5000 });
+ok('modale de succès affichée (déblocage simulé)');
+const laterBtn = page.getByRole('button', { name: 'Plus tard' });
+await laterBtn.first().click();
+await page.waitForTimeout(300);
+const stillLocked1500 = await page
+  .getByRole('button', { name: /Débloquer pour 1500 FCFA/ })
+  .count();
+if (stillLocked1500 === 0) ok('pack « Voyage & Entretien » débloqué');
+else fail('pack « Voyage & Entretien » toujours verrouillé');
+// les autres packs payants restent verrouillés (pas de déblocage global)
+const stillLockedOthers = await page
+  .getByRole('button', { name: /Débloquer pour 2000 FCFA/ })
+  .count();
+if (stillLockedOthers >= 6) ok(`${stillLockedOthers} modules métiers toujours verrouillés`);
+else fail('les modules métiers ne sont pas tous verrouillés');
+// ouvrir une leçon profonde du pack 2 (débloqué)
+await page.goto(BASE + '#/lesson/l-entretien');
+await page.waitForSelector('text=Objectif de la leçon', { timeout: 8000 });
+ok('leçon profonde accessible après déblocage');
+await page.goto(BASE + '#/packs');
+await page.waitForTimeout(300);
+
+// --- 7. Révision SRS avec carte échue ---
+console.log('\n7. Révision SRS (carte échue injectée)');
+await page.evaluate(
+  () =>
+    new Promise((resolve) => {
+      const d = new Date();
+      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const req = indexedDB.open('mboka-talk');
+      req.onsuccess = () => {
+        const tx = req.result.transaction('kv', 'readwrite');
+        tx.objectStore('kv').put(
+          [
+            {
+              id: 'vocab:test:0',
+              kind: 'vocab',
+              lessonId: 'l-se-presenter',
+              en: 'hello',
+              fr: 'bonjour',
+              box: 0,
+              dueAt: key,
+              reviews: 0,
+              lapses: 0,
+            },
+          ],
+          'srs',
+        );
+        tx.oncomplete = () => resolve();
+      };
+    }),
+);
+await page.goto(BASE + '#/review');
+await page.reload();
+await page.waitForSelector('text=hello', { timeout: 8000 });
+ok('carte due affichée');
+await clickButton('Voir la réponse');
+await page.waitForSelector('text=bonjour', { timeout: 5000 });
+ok('traduction révélée');
+await clickButton('Bien');
+await page.waitForSelector('text=Séance terminée', { timeout: 8000 });
+ok('séance de révision terminée');
+await page.screenshot({ path: `${OUT}/07-revision-srs.png` });
+
+// --- 8. Module « Sons difficiles » (gratuit, zéro IA vocale) ---
+console.log('\n8. Sons difficiles (préenregistré, offline)');
+await page.goto(BASE + '#/packs');
+await page.waitForSelector('text=Sons difficiles', { timeout: 8000 });
+ok('section « Sons difficiles » visible sur la page packs');
+const soundRows = await page
+  .locator('section')
+  .filter({ hasText: 'Sons difficiles' })
+  .locator('a')
+  .count();
+if (soundRows >= 9) ok('les 9 sons sont listés');
+else fail('les 9 sons ne sont pas tous listés', `${soundRows} lignes`);
+// audio préenregistré accessible (hors-ligne après 1re ouverture)
+const audioRes = await page.request.get(BASE + 'audio/sounds/th/think.mp3');
+if (audioRes.status() === 200) ok('fichier audio préenregistré accessible (th/think.mp3)');
+else fail('fichier audio préenregistré introuvable', `HTTP ${audioRes.status()}`);
+const manifestRes = await page.request.get(BASE + 'audio/sounds/manifest.json');
+if (manifestRes.status() === 200) ok('manifest audio accessible');
+else fail('manifest audio introuvable', `HTTP ${manifestRes.status()}`);
+
+await page.goto(BASE + '#/sound/th');
+await page.waitForSelector('text=Le « th » : think / this', { timeout: 8000 });
+ok('page son « th » ouverte');
+await clickButton('Commencer');
+await page.waitForSelector('text=Écoute la paire', { timeout: 8000 });
+ok('étape « Écoute la paire » (paires A/B)');
+await clickButton('Continuer');
+
+// quiz de discrimination : 5 questions à 2 options
+await page.waitForSelector('text=Discrimination', { timeout: 8000 });
+ok('étape « Discrimination »');
+for (let q = 1; q <= 5; q++) {
+  const opt = page.locator('button.btn-outline').first();
+  await opt.waitFor({ state: 'visible', timeout: 8000 });
+  await opt.click();
+  const nxt = page.getByRole('button', { name: /Question suivante|Voir mon bilan/ });
+  await nxt.first().waitFor({ state: 'visible', timeout: 8000 });
+  await nxt.first().click();
+}
+
+await page.waitForSelector('text=Mots d’exemple', { timeout: 8000 });
+ok('étape « Mots d’exemple »');
+await clickButton('Continuer');
+
+// shadowing : auto-évaluation, cocher toutes les phrases
+await page.waitForSelector('text=Shadowing', { timeout: 8000 });
+ok('étape « Shadowing »');
+const shadowBtns = page.getByRole('button', { name: /J’ai répété/ });
+const nShadow = await shadowBtns.count();
+if (nShadow >= 3) ok(`${nShadow} phrases de shadowing listées`);
+else fail('phrases de shadowing insuffisantes', `${nShadow}`);
+for (let i = 0; i < nShadow; i++) await shadowBtns.nth(i).click();
+await clickButton('Continuer');
+await page.waitForSelector('text=Son travaillé', { timeout: 8000 });
+ok('écran « Son travaillé » affiché');
+const prog2 = await readProgress();
+if (prog2 && prog2.soundsCompleted && prog2.soundsCompleted.th)
+  ok('son « th » enregistré dans la progression (+15 XP)');
+else fail('son « th » non enregistré', JSON.stringify(prog2?.soundsCompleted));
+await page.screenshot({ path: `${OUT}/08-sons-difficiles.png` });
+
+console.log('\n=== Résumé ===');
+if (errors.length === 0) {
+  console.log('AUCUNE ERREUR — parcours V1 validé ✓');
+} else {
+  console.log(`${errors.length} problème(s) :`);
+  for (const e of errors) console.log(' - ' + e);
+}
+console.log('\nLogs navigateur (extraits) :');
+for (const l of logs.slice(0, 15)) console.log(' ' + l);
+
+await browser.close();
+process.exit(errors.length > 0 ? 1 : 0);
