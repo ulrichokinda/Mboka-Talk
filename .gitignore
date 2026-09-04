@@ -12,6 +12,9 @@ dev.log
 # Fichiers locaux de travail (run doc, logs de preview, jobs audio temporaires)
 .freebuff/
 
+# Cache Vite
+.vite/
+
 # Environnement
 .env
 .env.local
