@@ -315,6 +315,61 @@ if (prog2 && prog2.soundsCompleted && prog2.soundsCompleted.th)
 else fail('son « th » non enregistré', JSON.stringify(prog2?.soundsCompleted));
 await page.screenshot({ path: `${OUT}/08-sons-difficiles.png` });
 
+// --- 9. Tronc commun (fiche §3) : pack gratuit étendu + leçon quotidienne ---
+console.log('\n9. Tronc commun (fiche projet §3)');
+await page.goto(BASE + '#/packs');
+await page.waitForSelector('text=Packs de leçons', { timeout: 8000 });
+// fiche d'urgence « quotidien » visible sur le pack gratuit
+const dailySheet = await page
+  .locator('section, div')
+  .filter({ hasText: 'Fiche d’urgence du quotidien' })
+  .count();
+if (dailySheet > 0) ok('fiche d’urgence « quotidien » présente sur le pack gratuit');
+else fail('fiche d’urgence « quotidien » absente');
+const summary = await page.getByText('10 phrases à connaître').count();
+if (summary >= 1) ok('fiche d’urgence : 10 phrases listées');
+else fail('fiche d’urgence : phrases manquantes');
+// les 6 nouvelles leçons du tronc sont jouables (liens présents)
+for (const t of [
+  'Urgences : demander de l’aide',
+  'Chez le médecin et à la pharmacie',
+  'Téléphone, WhatsApp et mobile money',
+  'Heures, jours et rendez-vous',
+  'Commander à manger',
+  'Comprendre et se faire comprendre',
+]) {
+  const n = await page.getByRole('link', { name: new RegExp(t) }).count();
+  if (n > 0) ok(`leçon tronc « ${t} » listée`);
+  else fail(`leçon tronc « ${t} » absente`);
+}
+
+// leçon « Urgences » menée au bout (pipeline complet)
+await page.goto(BASE + '#/lesson/t-urgence');
+await page.waitForSelector('text=Objectif de la leçon', { timeout: 8000 });
+ok('leçon « Urgences : demander de l’aide » ouverte');
+await clickButton('Commencer');
+for (const step of ['Vocabulaire', 'Phrases clés', 'Mise en situation']) {
+  await page.waitForSelector(`text=${step}`, { timeout: 8000 });
+  await clickButton('Continuer');
+}
+await page.waitForSelector('text=Petit test', { timeout: 8000 });
+ok('exercices auto-générés de la leçon tronc');
+for (let q = 1; q <= 6; q++) {
+  const opt = page.locator('button.btn-outline').first();
+  await opt.waitFor({ state: 'visible', timeout: 8000 });
+  await opt.click();
+  const nxt = page.getByRole('button', { name: /Question suivante|Voir mon bilan/ });
+  await nxt.first().waitFor({ state: 'visible', timeout: 8000 });
+  await nxt.first().click();
+}
+await page.waitForSelector('text=Leçon terminée', { timeout: 8000 });
+ok('leçon « Urgences » terminée (bilan affiché)');
+const prog3 = await readProgress();
+if (prog3 && prog3.completedLessons && prog3.completedLessons['t-urgence'])
+  ok('leçon tronc enregistrée dans la progression');
+else fail('leçon tronc non enregistrée', JSON.stringify(prog3?.completedLessons));
+await page.screenshot({ path: `${OUT}/09-tronc-commun.png` });
+
 console.log('\n=== Résumé ===');
 if (errors.length === 0) {
   console.log('AUCUNE ERREUR — parcours V1 validé ✓');

@@ -1,5 +1,6 @@
 import type { Lesson, Pack } from '../types';
 import { LESSON_PACK_OF } from '../lib/store';
+import { TRONC_LESSONS } from './tronc';
 import { PACK as CHAUFFEUR_PACK, LESSONS as CHAUFFEUR_LESSONS } from './professions/chauffeur';
 import { PACK as SECURITE_PACK, LESSONS as SECURITE_LESSONS } from './professions/securite';
 import { PACK as HOTEL_PACK, LESSONS as HOTEL_LESSONS } from './professions/hotellerie';
@@ -10,8 +11,9 @@ import { PACK as CALLCENTER_PACK, LESSONS as CALLCENTER_LESSONS } from './profes
 
 // ---------------------------------------------------------------------------
 // Mboka Talk — Contenu V1
-// Pack 1 « Premiers pas » : gratuit, 6 leçons (thèmes pratiques du quotidien)
-// Pack 2 « Voyage & Entretien » : payant (simulation FCFA en V1)
+// Pack 1 « Premiers pas » = TRONC COMMUN (fiche projet — Priorité 3) : gratuit,
+// 12 leçons (quotidien + santé + numérique + vie courante + méta-communication).
+// Pack 2 « Voyage & Entretien » : payant (simulation FCFA en V1).
 // Les 7 modules métiers (fiche projet — Priorité 1) sont ajoutés en fin de fichier.
 // ---------------------------------------------------------------------------
 
@@ -19,8 +21,9 @@ export const PACKS: Pack[] = [
   {
     id: 'pack-debut',
     title: 'Premiers pas',
-    subtitle: 'Gratuit — pour commencer sans risque',
+    subtitle: 'Gratuit — l’essentiel du quotidien, pour commencer sans risque',
     color: '#6b8f4e',
+    // Le tronc commun (fiche §3) : 6 leçons de base + 6 nouvelles (src/data/tronc.ts)
     lessonIds: [
       'l-se-presenter',
       'l-bonjour',
@@ -28,6 +31,31 @@ export const PACKS: Pack[] = [
       'l-marche',
       'l-telephone',
       'l-commerce',
+      't-urgence',
+      't-medecin',
+      't-numerique',
+      't-heures',
+      't-resto',
+      't-comprendre',
+    ],
+    // Fiche d'urgence « quotidien » (fiche §3.2) : 10 phrases transverses
+    emergency: [
+      { en: 'Help! Please call the police.', fr: 'Au secours ! Appelez la police.' },
+      { en: 'I need a doctor.', fr: 'J’ai besoin d’un médecin.' },
+      { en: 'Where is the hospital?', fr: 'Où est l’hôpital ?' },
+      { en: 'Call an ambulance, please.', fr: 'Appelez une ambulance, s’il vous plaît.' },
+      { en: 'I’m lost. Can you help me?', fr: 'Je suis perdu(e). Pouvez-vous m’aider ?' },
+      { en: 'My phone is out of credit.', fr: 'Je n’ai plus de crédit téléphonique.' },
+      {
+        en: 'I’ll send the money by mobile money.',
+        fr: 'Je vais envoyer l’argent par mobile money.',
+      },
+      {
+        en: 'Sorry, I don’t understand. Speak slowly, please.',
+        fr: 'Désolé, je ne comprends pas. Parlez lentement, s’il vous plaît.',
+      },
+      { en: 'How much is it?', fr: 'C’est combien ?' },
+      { en: 'Thank you very much.', fr: 'Merci beaucoup.' },
     ],
   },
   {
@@ -537,6 +565,7 @@ PACKS.push(
   GUIDE_PACK,
   CALLCENTER_PACK,
 );
+LESSONS.push(...TRONC_LESSONS);
 LESSONS.push(
   ...CHAUFFEUR_LESSONS,
   ...SECURITE_LESSONS,

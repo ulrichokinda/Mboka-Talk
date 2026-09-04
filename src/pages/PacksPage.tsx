@@ -175,7 +175,7 @@ function PackCard({ pack, onBuy }: { pack: Pack; onBuy: () => void }) {
         <details className="border-t border-stone-100 bg-orange-50/40 px-5 py-3">
           <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-bold text-stone-700">
             <LifeBuoy size={16} className="text-orange-600" />
-            Fiche d’urgence du métier
+            {pack.profession ? 'Fiche d’urgence du métier' : 'Fiche d’urgence du quotidien'}
             <span className="ml-auto text-xs font-medium text-stone-400">
               {pack.emergency!.length} phrases à connaître
             </span>

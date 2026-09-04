@@ -1,10 +1,11 @@
 # Fiche projet — Mboka Talk 🇨🇬🗣️→🌍
 
-**Version 1.2 · septembre 2026 · document maître** (la V1 livrée du code reste décrite dans `README.md` ; cette fiche fixe le cap produit et s'enrichit à chaque priorité validée).
+**Version 1.4 · septembre 2026 · document maître** (la V1 livrée du code reste décrite dans `README.md` ; cette fiche fixe le cap produit et s'enrichit à chaque priorité validée).
 
 > **Comment lire cette fiche :** chaque décision priorisée s'ajoute comme section numérotée.
 > La **Priorité 1** (contenu par métier, panafricain) est documentée en section 1, la
-> **Priorité 2** (module « Sons difficiles », discrimination phonétique sans IA) en section 2.
+> **Priorité 2** (module « Sons difficiles », discrimination phonétique sans IA) en section 2,
+> la **Priorité 3** (cadrage du contenu MVP, « tronc commun ») en section 3.
 
 ---
 
@@ -598,12 +599,155 @@ en mise en situation réelle et comparer avant/après le module (sans IA, évalu
 
 ---
 
+## 3. PRIORITÉ 3 — Cadrage du contenu MVP (« tronc commun »)
+
+### 3.1 Objectif et logique (80/20 localisé)
+
+> ✅ **État d'avancement (septembre 2026) :** le tronc commun est **implémenté dans l'app** — le
+> pack gratuit « Premiers pas » compte désormais **12 leçons** (6 existantes + 6 nouvelles :
+> urgence/santé, médecin, numérique & mobile money, heures/rendez-vous, commander à manger,
+> méta-communication) + **fiche d'urgence « quotidien »** (10 phrases). Restent en V2 : logement
+> & courses simples (cat. 7), transport quotidien étendu (cat. 3), audio préenregistré des
+> phrases clés.
+
+MosaLingua limite son contenu aux 3 000 mots les plus fréquents (≈ 80 % de l'usage général).
+Mboka Talk applique la même logique **en plus resserré** : pas 3 000 mots, mais un **noyau
+d'essentiel du quotidien** de l'utilisateur africain francophone type — la vie réelle (argent,
+déplacements, urgence, téléphone), pas l'anglais scolaire. Le vocabulaire de niche, lui, vit dans
+les modules métiers (§1) : l'app n'est pas un dictionnaire, elle est une **boîte à phrases qui
+servent cette semaine**.
+
+Trois principes :
+
+1. **La fréquence d'abord** — chaque mot/phrase doit servir dans une conversation réelle (client,
+   voisin, démarche) au moins une fois par semaine pour le profil cible.
+2. **L'économie d'effort** — un mot qui débloque plusieurs situations (ex. « please », « how
+   much », « where is… ? ») vaut mieux que trois mots de niche.
+3. **Zéro doublon** — un mot existe à un seul endroit du parcours ; les modules métiers et le
+   tronc se renvoient l'un l'autre plutôt que de se recopier.
+
+### 3.2 Périmètre : 8 catégories « vie réelle »
+
+| #   | Catégorie                          | Contenu visé                                                                                                          | État actuel dans l'app                                                                  |
+| --- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| 1   | **Se présenter & vie sociale**     | Se présenter, saluer (matin/soir), politesse (please, thank you, sorry, excuse me), prendre congé                     | ✅ Couvert (« Se présenter », « Bonjour et au revoir »)                                 |
+| 2   | **Nombres, argent & prix**         | Compter, montants FCFA, prix, négociation, paiement cash / mobile money                                               | ✅ Couvert (« Nombres et prix », « Négocier »)                                          |
+| 3   | **Se déplacer & directions**       | Demander/donner une direction, taxi, lieux (marché, gare, banque, hôtel), transports                                  | 🟡 Partiel (« Se déplacer en ville ») — à compléter (gare routière, moto-taxi, bus)     |
+| 4   | **Santé, urgence & aide**          | « I need help », malade, pharmacie, hôpital, police, objet perdu, accident                                            | ✅ Créé (leçons 7-8 : « Urgences », « Chez le médecin et à la pharmacie »)              |
+| 5   | **Communication pro de base**      | Téléphone (décrocher, message, rappel), rendez-vous, confirmation — transversal, sans entrer dans les modules métiers | ✅ Complété (téléphone + rendez-vous dans « Heures, jours et rendez-vous », leçon 10)   |
+| 6   | **Téléphone, réseaux & numérique** | Mobile money en anglais, recharge, SMS/code, WhatsApp, wifi, applis                                                   | ✅ Créé (leçon 9 : « Téléphone, WhatsApp et mobile money »)                             |
+| 7   | **Vie quotidienne**                | Heure, date, jours, commander à manger, courses simples, logement (électricité, eau, plombier)                        | 🟡 Partiel — heures & commander créés (leçons 10-11) ; courses simples et logement → V2 |
+| 8   | **Méta-communication**             | « Sorry, I don't understand », « Can you speak slowly? », « What does… mean? », vérifier qu'on a compris              | ✅ Créé (leçon 12 : « Comprendre et se faire comprendre », le filet de sécurité)        |
+
+> **Fiche d'urgence « quotidien » :** comme pour chaque métier (§1.4), le tronc commun reçoit sa
+> propre fiche de 10 phrases transverses (« Help! », « I need a doctor », « Where is the
+> hospital? », « Call the police »…) — le même format, adapté à la vie courante.
+
+### 3.3 Critères de sélection du contenu (méthode de décision)
+
+Un mot ou une phrase **entre** dans le tronc commun s'il passe les 4 questions — sinon il va en
+module métier, ou en V2+ :
+
+1. **Fréquence réelle (profil cible).** Servira-t-il au moins 1×/semaine dans une conversation de
+   la vie courante ou d'un travail générique (accueil, client, collègue anglophone) ? On juge sur
+   l'usage réel africain francophone, pas sur un corpus académique général (qui privilégie des
+   thèmes scolaires : école, animaux, météo britannique…).
+2. **Échec sans lui.** La situation se débloque-t-elle sans ce mot ? Hiérarchie : survie/santé >>
+   argent > déplacement > travail générique > social. Un mot de la catégorie du dessus bat un mot
+   de la catégorie du dessous.
+3. **Rentabilité offline.** Combien de situations couvre-t-il ? « How much is it? » couvre le
+   marché, le taxi, l'hôtel, la boutique : il entre. « Pomegranate » (grenade) ne couvre rien de
+   quotidien : il sort.
+4. **Recoupement métier.** Déjà couvert (ou mieux couvert) par un module métier ? → on ne le met
+   pas dans le tronc ; on crée un **renvoi** (« ce mot se travaille dans le module Chauffeur »).
+   Le tronc fournit les briques générales (nombres, prix, formules, directions) ; les modules
+   fournissent le lexique du poste.
+
+**Garde-fous :** pas de grammaire isolée (temps, prépositions) sans situation — on apprend par
+phrases ; pas de vocabulaire de niche sans phrase d'exemple réelle ; chaque mot entre avec son
+contexte (où et quand on le dit) ; contenu relu avec la même méthode de validation terrain que
+les modules métiers (§1.2) pour les phrases ancrées localement.
+
+### 3.4 Volume cible
+
+| Élément             | Cible MVP                                                                                                                      | Pourquoi                                                                                         |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| Mots-clés du tronc  | **≈ 450-550** (vs 3 000 chez MosaLingua)                                                                                       | Le périmètre est ciblé quotidien + travail générique ; le reste vit dans les modules métiers     |
+| Phrases clés        | **≈ 250-300** (dont ~60 % avec audio prioritaire)                                                                              | Les phrases font la conversation ; les mots seuls ne suffisent pas                               |
+| Leçons du tronc     | **12 leçons de 6-8 min** (~1 h 30 de contenu)                                                                                  | ✅ Livré : 6 leçons de base + 6 nouvelles (catégories 4-8) dans le pack gratuit « Premiers pas » |
+| Poids contenu texte | ≈ 200-300 Ko                                                                                                                   | Négligeable — le facteur de poids, c'est l'audio                                                 |
+| Audio               | V1 : TTS appareil (comme aujourd'hui) + sons difficiles préenregistrés (1,9 Mo) ; V2 : phrases clés du tronc en Opus (~2-3 Mo) | Tient sous la contrainte 30-50 Mo installés                                                      |
+| Temps de parcours   | **2-3 semaines à 5-10 min/jour**                                                                                               | Montre la valeur avant de pousser un module payant                                               |
+
+> Le **pack « Voyage & Entretien »** (payant) reste une extension du tronc (aéroport passager,
+> entretien d'embauche) : le tronc gratuit s'arrête au quotidien ; tout ce qui prépare une
+> démarche payante spécifique (voyage, emploi) reste monétisé comme aujourd'hui (Annexe A).
+
+### 3.5 Volontairement exclu du MVP (anti-scope-creep)
+
+- **Grammaire explicite** : conjugaisons, temps, articles, syntaxe — on apprend par imitation de
+  phrases, jamais par règle isolée (le « pourquoi » grammatical viendra en V3+).
+- **Anglais scolaire / académique** : rédaction, dissertation, vocabulaire littéraire, examens
+  (TOEIC, IELTS…).
+- **Anglais des affaires avancé** : réunions complexes, contrats, négociation internationale — au-delà du socle
+  téléphone/rendez-vous et des modules vente & centres d'appels.
+- **Vocabulaire de niche** : sports spécifiques, hobbies, cuisine fine, politique, actualité,
+  religion (hors formules de politesse), culture anglo-saxonne (fêtes, histoire).
+- **Variantes régionales approfondies** : on retient l'usage commun ; « comprendre les accents »
+  est un module séparé (V2, §2.6) et pas un doublon de vocabulaire.
+- **Lecture/écriture longues** : textes, e-mails rédigés — hors du besoin immédiat (le téléphone
+  et les messages courts d'abord).
+- **Le lexique des modules métiers** : jamais dupliqué dans le tronc — renvois croisés (§3.6).
+
+> **Heuristique de coupure :** « Si ce mot ne sert pas dans une conversation réelle de 3 minutes
+> cette semaine, c'est V2+. » Toute demande de contenu qui ne passe pas ce test est notée et
+> repoussée, pas ajoutée.
+
+### 3.6 Articulation avec les modules métiers et les sons difficiles
+
+**Ordre conseillé du parcours :**
+
+1. **Tronc commun d'abord** (gratuit) : l'utilisateur apprend à survivre et communiquer en
+   anglais général — 8 catégories séquencées (social → argent → déplacement → urgence →
+   numérique → vie quotidienne → méta-communication en fil rouge).
+2. **Module métier au moment du besoin** : dès qu'un contexte professionnel apparaît (nouveau
+   client anglophone, embauche, changement de poste), le tronc a posé les briques (prix,
+   formules, directions) et le module les spécialise. L'app suggère le module après ~5-8 leçons
+   du tronc.
+3. **Sons difficiles en parallèle, dès le début** : 5 min/jour sans bloquer la progression —
+   c'est un entraînement, pas une étape. Les focus puisent dans les mots du tronc et des métiers
+   (le « th » de _thank you_, le « i » de _cheap_…) : écouter un son rappelle le mot déjà vu.
+
+**Règles anti-redondance :**
+
+- Un mot/phrase n'existe qu'à **un seul endroit** (tronc, module métier, ou module sons).
+- Le tronc **tagge** chaque mot par catégorie ; un module métier qui a besoin d'un mot du tronc le
+  **réutilise** (import) au lieu de le recréer — c'est déjà le cas en code (leçons = données
+  partagées).
+- Les **liens croisés** (pastilles « ce son se travaille ici », « ce mot est dans le module
+  X ») guident l'utilisateur sans dupliquer le contenu (mécanisme prévu §2.5 pour les sons, à
+  généraliser au tronc).
+- Les cartes de révision SRS restent **une seule file** : un mot du tronc revu après un module
+  métier ne crée pas de doublon (clé = leçon d'origine).
+
+### 3.7 Indicateurs du tronc commun
+
+- % d'utilisateurs qui terminent le tronc en 3 semaines (cible > 40 %) ;
+- % qui passent ensuite à un module métier payant (cible > 25 % — le tronc est le moteur de
+  conversion) ;
+- score moyen au test par catégorie (cible > 80 %) ;
+- taille installée stable (contenu + audio < 10 Mo hors app) ;
+- test de terrain : l'utilisateur tient une conversation réelle de 3 minutes sur une catégorie
+  vue (évaluation humaine, sans IA).
+
+---
+
 ## Annexe A — Modèle économique proposé (simulation)
 
 | Offre                                                                | Prix FCFA (simulation) | Notes                                                           |
 | -------------------------------------------------------------------- | ---------------------- | --------------------------------------------------------------- |
 | Leçon isolée / 1re leçon d'un module                                 | Gratuit                | Vitrine et test                                                 |
-| Pack « Premiers pas » (existant, 6 leçons générales)                 | Gratuit                | Acquisition                                                     |
+| Pack « Premiers pas » (12 leçons — tronc commun, fiche §3)           | Gratuit                | Acquisition                                                     |
 | Pack « Voyage & Entretien » (existant)                               | 1 500                  | Payant                                                          |
 | Pack module métier (4-6 leçons)                                      | 2 000 à 2 500          | Pilier de la V2                                                 |
 | Lot « Tous les modules métiers »                                     | ~10 000                | Offre spéciale                                                  |

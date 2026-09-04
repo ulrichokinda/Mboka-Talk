@@ -50,20 +50,22 @@ npm run audio      # génère l'audio du module « Sons difficiles » (edge-tts,
 | 6. Interface en français, simple                 | Tout le parcours en français, grandes zones tactiles, peu d'icônes                                                                                                                                           |
 | 7. Contenu par métier (panafricain)              | 7 modules métiers (38 leçons) : chaque pack payant offre une **1re leçon gratuite** + une **fiche d'urgence**                                                                                                |
 | 8. Sons difficiles sans IA (Priorité 2)          | 9 sons prioritaires pour francophones : 165 fichiers audio **préenregistrés** (1,9 Mo, précachés hors-ligne), paires à écouter, quiz de discrimination, shadowing auto-évalué — **zéro micro, zéro serveur** |
+| 9. Tronc commun (Priorité 3)                     | Pack gratuit « Premiers pas » étendu à **12 leçons** (urgence/santé, mobile money, rendez-vous, méta-communication…) + **fiche d'urgence « quotidien »** (10 phrases)                                        |
 
-**Modèle économique simulé :** pack 1 « Premiers pas » (6 leçons) **gratuit**, pack 2
+**Modèle économique simulé :** pack 1 « Premiers pas » (12 leçons — tronc commun) **gratuit**, pack 2
 « Voyage & Entretien » (3 leçons) débloquable pour **1 500 FCFA**, et **7 modules métiers** à
 **2 000 FCFA** chacun (leçon d'essai gratuite par pack) — pay-as-you-go, sans abonnement. Le
 paiement réel (Orange Money / MTN MoMo / Wave / Airtel Money) est prévu en Phase 3.
 
-**Contenu actuel :** 9 leçons générales (6 gratuites + 3 payantes) + **38 leçons métiers** en
-7 modules pour toute l'Afrique francophone (Chauffeur, Sécurité / Vigile, Hôtellerie &
-Restauration, Aéroport & Agents de bord, Vente & Commerce, Guides touristiques, Centres
-d'appels) + **9 sons prioritaires** (module « Sons difficiles », gratuit) avec audio
-préenregistré. Les exemples sont ancrés dans plusieurs pays (Abidjan, Dakar…). L'audio des
-leçons métiers reste de la synthèse vocale en attendant de vrais enregistrements ; le module
+**Contenu actuel : 53 leçons + 9 sons** — 15 leçons générales (12 gratuites en tronc commun :
+quotidien, santé/urgence, mobile money, rendez-vous, méta-communication… + 3 payantes) +
+**38 leçons métiers** en 7 modules pour toute l'Afrique francophone (Chauffeur, Sécurité /
+Vigile, Hôtellerie & Restauration, Aéroport & Agents de bord, Vente & Commerce, Guides
+touristiques, Centres d'appels) + **9 sons prioritaires** (module « Sons difficiles », gratuit)
+avec audio préenregistré. Les exemples sont ancrés dans plusieurs pays (Abidjan, Dakar…).
+L'audio des leçons reste de la synthèse vocale en attendant de vrais enregistrements ; le module
 sons, lui, embarque de vrais fichiers MP3. Ajouter du contenu = éditer `src/data/lessons.ts`,
-`src/data/professions/` et `src/data/sounds.ts`.
+`src/data/tronc.ts`, `src/data/professions/` et `src/data/sounds.ts`.
 
 ---
 
@@ -72,6 +74,7 @@ sons, lui, embarque de vrais fichiers MP3. Ajouter du contenu = éditer `src/dat
 ```
 src/
 ├── data/lessons.ts        # contenu de base (packs + leçons) + assemblage des modules
+├── data/tronc.ts          # tronc commun : 6 leçons quotidiennes (santé, numérique, rdv…)
 ├── data/professions/      # les 7 modules métiers (un fichier par métier)
 ├── data/sounds.ts         # module « Sons difficiles » : 9 sons (paires, mots, shadowing)
 ├── lib/
