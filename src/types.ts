@@ -99,6 +99,8 @@ export interface ProgressState {
   listensCompleted: Record<string, string>;
   /** Missions d'écrit complétées : id -> date ISO (fiche §6.2) */
   writingCompleted: Record<string, string>;
+  /** Histoires lues : id -> date ISO (fiche §10) */
+  storiesCompleted?: Record<string, string>;
 }
 
 export type SrsBox = 0 | 1 | 2 | 3 | 4 | 5;
@@ -342,6 +344,44 @@ export interface ConjugTransform {
   /** Alternative acceptée (insensible casse/ponctuation, §6.2) — variantes séparées par | */
   alt?: string;
   explain: string;
+}
+
+// ---- Histoires courtes (fiche §10) : immersion narrative ancrée en Afrique ----
+
+/** Un paragraphe d'histoire : EN (jouable) + FR (masqué par défaut, §10.2). */
+export interface StoryParagraph {
+  en: string;
+  fr: string;
+}
+
+/** Mot du glossaire : surligné dans le texte, traduction au clic (§10.2). */
+export interface StoryWord {
+  en: string;
+  fr: string;
+}
+
+/** Question de compréhension (QCM ou vrai/faux, §10.2). */
+export interface StoryQuestion {
+  q: string;
+  options: string[];
+  answer: string;
+  explain: string;
+}
+
+/** Une histoire courte originale ou adaptation libre de conte (§10.1). */
+export interface Story {
+  id: string;
+  title: { en: string; fr: string };
+  /** 'original' ou 'conte traditionnel, adaptation libre' + pays d'origine (§10.1) */
+  origin: { kind: 'original' | 'folktale'; note: string };
+  level: 'a1' | 'a2' | 'b1';
+  /** Situation (une phrase FR) */
+  intro: string;
+  paragraphs: StoryParagraph[];
+  glossary: StoryWord[];
+  questions: StoryQuestion[];
+  /** Leçons/packs qui préparent le vocabulaire (renvoi croisé §10.5) */
+  relatedLessons?: string[];
 }
 
 // ---- Test de niveau initial (fiche §6.3) ----

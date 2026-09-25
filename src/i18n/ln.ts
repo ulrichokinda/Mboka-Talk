@@ -7,6 +7,7 @@ export const ln: Record<string, string> = {
   'nav.home': 'Ekati',
   'nav.review': 'Kosolola lisusu',
   'nav.grammar': 'Mokoli',
+  'nav.stories': 'Bamayemi',
   'nav.packs': 'Bipacki',
   'nav.settings': 'Bobongisi',
 

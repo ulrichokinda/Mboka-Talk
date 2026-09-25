@@ -1,6 +1,6 @@
 # Fiche projet — Mboka Talk 🇨🇬🗣️→🌍
 
-**Version 2.2 · septembre 2026 · document maître** (la V1 livrée du code reste décrite dans `README.md` ; cette fiche fixe le cap produit et s'enrichit à chaque priorité validée).
+**Version 2.3 · septembre 2026 · document maître** (la V1 livrée du code reste décrite dans `README.md` ; cette fiche fixe le cap produit et s'enrichit à chaque priorité validée).
 
 > **Comment lire cette fiche :** chaque décision priorisée s'ajoute comme section numérotée.
 > La **Priorité 1** (contenu par métier, panafricain) est documentée en section 1, la
@@ -1764,6 +1764,142 @@ Aucun exemple inventé hors-sol, aucune illustration à produire.
   le QCM + transformation couvrent le même besoin (même exclusion que §6.6).
 - **Flashcards de conjugaison séparées du SRS** : les cartes `conj:` vivent dans la file
   existante, pas dans un système parallèle.
+
+---
+
+## 10. PRIORITÉ 10 — Histoires courtes : l'immersion narrative ancrée dans l'Afrique réelle
+
+**Positionnement.** Les apps occidentales enseignent avec des textes sur « la famille Johnson de
+Seattle » ou des fables gréco-latines. Mboka Talk raconte **des histoires qui se passent là où
+vit l'utilisateur** : le marché d'Adjamé, la station de transport de Bamako, la boutique de
+quartier de Kinshasa. La narration est le plus ancien vecteur pédagogique d'Afrique — le conte
+sert depuis toujours à transmettre — et elle devient ici le lieu où le vocabulaire appris
+rencontre le plaisir de lire. C'est aussi le format qui fait **travailler la compréhension
+longue** (un paragraphe, pas une réplique), absente du reste de l'app (dialogues = échanges
+courts).
+
+### 10.1 Nature du contenu (original, culturellement ancré, calibré par niveau)
+
+> ✅ **État d'avancement (septembre 2026) : implémenté dans l'app.** 6 histoires au lancement
+> (2 par niveau, `src/data/stories.ts`, ~20 Ko) : 4 originales (marché d'Adjamé, orage à
+> Bamako, gérante de nuit, etc.) et 2 adaptations libres de contes traditionnels (le lièvre
+> du Sahel, Anansi) — mention d'origine sur chaque fiche. Vocabulaire du corpus, structures
+> alignées §5.2 (vérifié par test : pas de present perfect en A1, présent en B1), ancrage
+> culturel (prénoms, FCFA, mobile money) verrouillé par test.
+
+
+
+1. **Trois familles d'histoires :**
+   - **Contes traditionnels adaptés** (domaine public, orature ouest-africaine : Anansi,
+     l'hyène, le lièvre malin, la tortue) — réécrits en anglais simple, avec mention de
+     l'origine (« Conte du Mali, adapté ») ;
+   - **Scènes de vie quotidienne** : le premier jour d'apprentissage du métier, la commande
+     qui arrive enfin, le coup de fil qui change une journée — miroirs des situations §1/§3 ;
+   - **Anecdotes de métiers** : suites des leçons (le chauffeur et le client pressé, un an
+     plus tard) — prolongent les personnages déjà connus de l'app.
+2. **Écrites directement en anglais simple** (pas de traduction d'un texte français) : phrases
+   courtes, vocabulaire du corpus, structures grammaticales **alignées sur la grammaire
+   progressive §5.2** (A1 : présent simple + BE ; A2 : passé simple + futur ; B1 : present
+   perfect + conditionnels). Un mot hors corpus par phrase au maximum, toujours dans le
+   glossaire.
+3. **Ancrage culturel fort :** prénoms réels (Aïcha, Kofi, Moussa, Chantal, Thierry, Ngozi),
+   devises et prix cohérents (FCFA), mobile money, la traite du matin, la famille élargie,
+   les expressions du coin en italique avec traduction. Aucune illustration occidentale
+   déguisée.
+4. **Originalité et droits (non négociable) :** toutes les histoires sont des **créations
+   originales Mboka Talk** ou des **adaptations libres de contes traditionnels du domaine
+   public** (orature, pas de version littéraire protégée — on ne reprend ni Birago Diop ni
+   Amadou Hampâté Bâ tels quels, dont les recueils sont sous droit ; on adapte la trame
+   orale traditionnelle). Chaque fiche porte la mention « original » ou « conte traditionnel,
+   adaptation libre » — traçabilité totale, zéro risque juridique.
+
+### 10.2 Format pédagogique (lecture → écoute → compréhension → révision)
+
+1. **Texte segmenté en paragraphes** (4-6), chaque phrase jouable individuellement (bouton
+   audio par paragraphe, voix africaine du pipeline §8.2 — même alternance A/B que les
+   dialogues quand il y a du dialogue rapporté) ;
+2. **Mots difficiles surlignés** (pointillé sous le mot) : un appui affiche la traduction FR
+   en surcouche (tooltip/popup, zéro navigation) et propose « ajouter à ma révision » → carte
+   SRS `story:<id>:kw:` (§5.5) ;
+3. **Traduction complète FR** masquée par défaut (même philosophie que la transcription §6.1 :
+   l'anglais d'abord), révélable paragraphe par paragraphe ;
+4. **Questions de compréhension** : 3-4 QCM (conformément au format existant) + 1-2
+   vrai/faux ; feedback avec explication après chaque réponse ;
+5. **Bilan :** +12 XP (une seule fois par histoire), carte SRS « story: » d'ancrage, et le
+   vocabulaire glossaire ajoutable mot à mot.
+
+**Fiche d'histoire (l'unité de contenu) :** id, titre EN/FR, origine (original / conte
+adapté + pays), niveau (a1/a2/b1), 4-6 paragraphes EN (+ FR), glossaire (5-8 mots), 4-5
+questions, keywords révisables. ~2,5 Ko par histoire en texte.
+
+### 10.3 Volume et rythme (le MVP n'écrit pas une bibliothèque)
+
+> ✅ **État d'avancement (septembre 2026) : implémenté.** 6 histoires de 4-6 paragraphes
+> (63-250 mots selon le niveau — les tests imposent ≥ 60 mots en A1, ≥ 120 en A2/B1), 2-5 min
+> de lecture. Rythme de production maintenu à 2 histoires/mois.
+
+
+
+- **Lancement : 6 histoires (2 par niveau a1/a2/b1)** — une par quinzaine dans chaque niveau,
+  de quoi tenir 3 mois sans produire un mot de plus ;
+- **Rythme de production : 2 histoires/mois** (une traditionnelle, une de vie quotidienne) —
+  compatible avec la production communautaire, ~5 Ko de texte/mois, zéro contrainte ;
+- **Format court : 2-5 min de lecture** (120-300 mots selon le niveau), consommable en une
+  session, hors-ligne après la première ouverture ;
+- **Refusé :** un bibliothèque de 50 histoires d'un coup (inutile avant les données d'usage),
+  des romans feuilleton, des histoires longues qui découragent.
+
+### 10.4 Stockage et audio (chiffrage)
+
+> ✅ **État d'avancement (septembre 2026) : implémenté.** 34 MP3 (2,13 Mo, voix africaine
+> en-NG-EzinneNeural, un par paragraphe) générés par la 3e sortie du pipeline `npm run audio`
+> (`root: 'stories'`, manifest `audio/stories/manifest.json`), précachés dans le build
+> complet (globPatterns étendus), exclus du build lite (TTS). Total audio app : 5,9 Mo.
+
+
+
+| Poste | V1 (6 histoires) | Par histoire ajoutée |
+| ----- | ---------------- | -------------------- |
+| Texte (EN+FR+questions+glossaire) | ~15 Ko | ~2,5 Ko |
+| Audio (MP3 24 kHz voix africaines, ~180 mots/histoire à -10 %) | ~1,1 Mo (6 × ~185 Ko) | ~185 Ko |
+| Code (pages + lecteur + générateur) | ~15 Ko | 0 |
+
+**Impact installation :** +0,6 % sur l'enveloppe actuelle (4,6 Mo complet), l'audio des
+histoires entre dans le précache PWA (3e sortie du pipeline `npm run audio`, globPatterns
+étendus) et dans le build lite (exclu, lecture TTS — §8.3). Aucun nouveau coût serveur.
+
+### 10.5 Articulation avec la progression générale
+
+> ✅ **État d'avancement (septembre 2026) : implémenté dans l'app.** Onglet « Histoires »
+> (6e onglet, i18n fr/ln), déblocage doux 5/10/20 leçons (1re histoire A1 ouverte d'emblée,
+> placement §6.3 équivalent), lecteur paragraphe par paragraphe avec audio, mots du
+> glossaire surlignés cliquables (popup FR + ajout à la révision), traduction révélable,
+> QCM de compréhension, +12 XP et carte SRS `story:` (préfixe ajouté, type expression).
+> Tests : `src/lib/stories.test.ts` (12 tests).
+
+
+
+- **Onglet dédié « Histoires »** (6e onglet de la navigation basse, entre Grammaire et Packs) :
+  un contenu différent par nature (lire, pas répéter) justifie un accès direct permanent ;
+- **Déblocage progressif et doux :** la 1re histoire A1 est ouverte **dès le départ**
+  (l'immersion narrative n'attend pas) ; la 2e A1 s'ouvre après 5 leçons terminées, les A2
+  après 10 leçons ou le placement A2/B1 (§6.3), les B1 après 20 leçons ou le placement B1 —
+  orienter sans verrouiller (même philosophie que §6.3 : un lien « ouvrir quand même » reste
+  visible pour les curieux) ;
+- **Liaisons croisées :** chaque histoire cite les leçons qui préparent son vocabulaire
+  (renvoi vers les packs), les histoires « métiers » prolongent les modules §1 ;
+- **SRS :** carte d'ancrage `story:<id>` + mots-clés `story:<id>:kw:` dans la file unique
+  existante — le vocabulaire des histoires suit la même répétition espacée que tout le reste.
+
+### 10.6 Volontairement exclu de cette priorité
+
+- **Histoires audio longues (podcasts, 10 min+)** : hors format et hors poids (précache) ;
+- **Questions ouvertes à rédaction libre** : correction offline impossible, le QCM + V/F
+  couvre le besoin (même logique que §6.6) ;
+- **Illustrations par histoire** : le poids et la production ne le justifient pas en V1 —
+  l'audio et la typographie portent l'immersion ;
+- **Bibliothèque tierce ou contenu sous droit** (recueils publiés, manuels scolaires) :
+  exclus par principe (§10.1 point 4).
 
 ---
 

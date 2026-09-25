@@ -7,6 +7,7 @@ export const fr: Record<string, string> = {
   'nav.home': 'Accueil',
   'nav.review': 'Réviser',
   'nav.grammar': 'Grammaire',
+  'nav.stories': 'Histoires',
   'nav.packs': 'Packs',
   'nav.settings': 'Réglages',
 

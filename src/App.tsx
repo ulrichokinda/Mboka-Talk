@@ -17,6 +17,7 @@ import WritingMissionPage from './pages/WritingMissionPage';
 import PlacementPage from './pages/PlacementPage';
 import ReferralPage from './pages/ReferralPage';
 import ConjugationPage from './pages/ConjugationPage';
+import StoriesPage from './pages/StoriesPage';
 import BottomNav from './components/BottomNav';
 
 export default function App() {
@@ -29,6 +30,8 @@ export default function App() {
           <Route path="/referral" element={<ReferralPage />} />
           <Route path="/conjugaison" element={<ConjugationPage />} />
           <Route path="/conjugaison/:id" element={<ConjugationPage />} />
+          <Route path="/stories" element={<StoriesPage />} />
+          <Route path="/stories/:id" element={<StoriesPage />} />
           <Route path="/lesson/:id" element={<LessonPage />} />
           <Route path="/sound/:id" element={<SoundLessonPage />} />
           <Route path="/listening" element={<ListeningPage />} />

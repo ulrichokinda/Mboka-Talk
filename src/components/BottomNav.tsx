@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { BookOpen, Home, Layers, Repeat, Settings } from 'lucide-react';
+import { BookOpen, BookOpenText, Home, Layers, Repeat, Settings } from 'lucide-react';
 import { store, useMboka } from '../lib/store';
 import { t } from '../lib/i18n';
 
@@ -8,6 +8,7 @@ const items: { to: string; labelKey: string; icon: typeof Home; badge?: boolean 
   { to: '/', labelKey: 'nav.home', icon: Home },
   { to: '/review', labelKey: 'nav.review', icon: Repeat, badge: true },
   { to: '/grammar', labelKey: 'nav.grammar', icon: BookOpen },
+  { to: '/stories', labelKey: 'nav.stories', icon: BookOpenText },
   { to: '/packs', labelKey: 'nav.packs', icon: Layers },
   { to: '/settings', labelKey: 'nav.settings', icon: Settings },
 ];
@@ -18,7 +19,7 @@ export default function BottomNav() {
 
   return (
     <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-sand-200 bg-sand-50/95 backdrop-blur">
-      <div className="mx-auto grid max-w-md grid-cols-5">
+      <div className="mx-auto grid max-w-md grid-cols-6">
         {items.map(({ to, labelKey, icon: Icon, badge }) => {
           const showBadge = badge && due > 0;
           return (

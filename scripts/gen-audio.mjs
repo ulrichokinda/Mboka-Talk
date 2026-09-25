@@ -26,6 +26,7 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
 const SOUNDS_DIR = join(ROOT, 'public', 'audio', 'sounds');
 const LISTENING_DIR = join(ROOT, 'public', 'audio', 'listening');
+const STORIES_DIR = join(ROOT, 'public', 'audio', 'stories');
 
 const VOICE = process.env.MBOKA_AUDIO_VOICE ?? 'en-US-AriaNeural';
 
@@ -39,6 +40,7 @@ const LISTEN_VOICE_B = process.env.MBOKA_LISTEN_VOICE_B ?? 'en-NG-AbeoNeural';
 
 const { SOUNDS } = await import(pathToFileURL(join(ROOT, 'src', 'data', 'sounds.ts')).href);
 const { LISTENING } = await import(pathToFileURL(join(ROOT, 'src', 'data', 'listening.ts')).href);
+const { STORIES } = await import(pathToFileURL(join(ROOT, 'src', 'data', 'stories.ts')).href);
 const { tokenSlug } = await import(pathToFileURL(join(ROOT, 'src', 'lib', 'audioTokens.ts')).href);
 
 // ---- collecte des tokens ------------------------------------------------
@@ -100,24 +102,52 @@ for (const ex of LISTENING) {
   listenFiles[ex.id] = perDialogue;
 }
 
+// ---- tokens du module « Histoires courtes » (fiche §10) -------------------
+// Un fichier par paragraphe (lecture continue), voix africaine (§8.2), débit
+// normal (-5 %) : on lit une histoire, on ne répète pas une réplique.
+
+const storyFiles = {}; // storyId -> index de paragraphe -> fichier
+
+for (const story of STORIES) {
+  const perStory = {};
+  for (let i = 0; i < story.paragraphs.length; i++) {
+    const text = story.paragraphs[i].en.trim();
+    const slug = `p${String(i + 1).padStart(2, '0')}-${tokenSlug(text).slice(0, 40)}.mp3`;
+    perStory[String(i)] = slug;
+    jobs.push({
+      text,
+      voice: LISTEN_VOICE_A,
+      rate: '-5%',
+      rel: `${story.id}/${slug}`,
+      root: 'stories',
+    });
+  }
+  storyFiles[story.id] = perStory;
+}
+
 const total = jobs.length;
 console.log(
-  `Tokens audio : ${total} — ${SOUNDS.length} sons + ${LISTENING.length} dialogues d'écoute.`,
+  `Tokens audio : ${total} — ${SOUNDS.length} sons + ${LISTENING.length} dialogues + ${STORIES.length} histoires.`,
 );
 
 // ---- synthèse ------------------------------------------------------------
 
 mkdirSync(SOUNDS_DIR, { recursive: true });
 mkdirSync(LISTENING_DIR, { recursive: true });
+mkdirSync(STORIES_DIR, { recursive: true });
 const jobsFile = join(ROOT, '.freebuff', 'audio-jobs.json');
 mkdirSync(dirname(jobsFile), { recursive: true });
 writeFileSync(jobsFile, JSON.stringify(jobs, null, 2), 'utf8');
 
-const py = spawnSync('python', ['scripts/gen-audio-edge.py', jobsFile, SOUNDS_DIR, LISTENING_DIR], {
-  cwd: ROOT,
-  encoding: 'utf8',
-  timeout: 600_000,
-});
+const py = spawnSync(
+  'python',
+  ['scripts/gen-audio-edge.py', jobsFile, SOUNDS_DIR, LISTENING_DIR, STORIES_DIR],
+  {
+    cwd: ROOT,
+    encoding: 'utf8',
+    timeout: 600_000,
+  },
+);
 process.stdout.write(py.stdout ?? '');
 process.stderr.write(py.stderr ?? '');
 if (py.status !== 0) {
@@ -190,6 +220,36 @@ if (listenMissing.length > 0) {
   process.exit(1);
 }
 
+// Manifest des histoires : un fichier par paragraphe (index → fichier).
+const storyMissing = [];
+for (const [storyId, perStory] of Object.entries(storyFiles)) {
+  for (const [idx, file] of Object.entries(perStory)) {
+    if (!existsSync(join(STORIES_DIR, storyId, file))) {
+      storyMissing.push(`stories/${storyId}/${file}`);
+      delete storyFiles[storyId][idx];
+    }
+  }
+}
+writeFileSync(
+  join(STORIES_DIR, 'manifest.json'),
+  JSON.stringify(
+    {
+      version: 1,
+      generatedAt: new Date().toISOString(),
+      voice: LISTEN_VOICE_A,
+      files: storyFiles,
+    },
+    null,
+    2,
+  ),
+  'utf8',
+);
+if (storyMissing.length > 0) {
+  console.error(`\n${storyMissing.length} paragraphe(s) d'histoire sans fichier (repli TTS) :`);
+  for (const m of storyMissing.slice(0, 20)) console.error(`  - ${m}`);
+  process.exit(1);
+}
+
 // ---- bilan poids ----------------------------------------------------------
 
 let totalBytes = 0;
@@ -217,9 +277,22 @@ for (const [dialogueId, perDialogue] of Object.entries(listenFiles)) {
     `  écoute ${dialogueId.padEnd(14)} ${String(Object.keys(perDialogue).length).padStart(3)} fichiers  ${(bytes / 1024).toFixed(0)} Ko`,
   );
 }
+let storyBytes = 0;
+let storyCount = 0;
+for (const [storyId, perStory] of Object.entries(storyFiles)) {
+  let bytes = 0;
+  for (const file of Object.values(perStory)) {
+    bytes += statSync(join(STORIES_DIR, storyId, file)).size;
+  }
+  storyBytes += bytes;
+  storyCount += Object.keys(perStory).length;
+  console.log(
+    `  histoire ${storyId.padEnd(22)} ${String(Object.keys(perStory).length).padStart(3)} fichiers  ${(bytes / 1024).toFixed(0)} Ko`,
+  );
+}
 console.log(
-  `Total audio : ${((totalBytes + listenBytes) / 1024 / 1024).toFixed(2)} Mo (sons + écoutes) — précaché hors-ligne par le service worker.`,
+  `Total audio : ${((totalBytes + listenBytes + storyBytes) / 1024 / 1024).toFixed(2)} Mo (sons + écoutes + histoires) — précaché hors-ligne par le service worker.`,
 );
-console.log(`Répliques d'écoute : ${listenCount} fichiers.`);
+console.log(`Répliques d'écoute : ${listenCount} fichiers. Paragraphes d'histoires : ${storyCount} fichiers.`);
 console.log(`Voix : ${VOICE} (definir MBOKA_AUDIO_VOICE pour changer).`);
 console.log('Manifests : public/audio/sounds/manifest.json + public/audio/listening/manifest.json');

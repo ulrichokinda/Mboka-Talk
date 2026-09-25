@@ -22,6 +22,7 @@ export const CARD_KIND_BY_PREFIX = {
   'listen:': 'listen',
   'write:': 'write',
   'conj:': 'rule',
+  'story:': 'expression',
 } as const;
 
 export type CardKind = (typeof CARD_KIND_BY_PREFIX)[keyof typeof CARD_KIND_BY_PREFIX];

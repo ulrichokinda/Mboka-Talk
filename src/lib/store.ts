@@ -25,12 +25,14 @@ import {
   sponsorRewardDue,
   REFERRAL_PACK_ID,
 } from './referrals';
+import type { Story } from '../types';
 
 export const XP_LESSON = 15;
 export const XP_SOUND = 15;
 export const XP_LISTEN = 10;
 export const XP_WRITE = 10;
 export const XP_PLACEMENT = 15;
+export const XP_STORY = 12;
 export const XP_OK = 5;
 export const XP_AGAIN = 2;
 export const XP_FAIL = 1;
@@ -43,6 +45,7 @@ const DEFAULT_PROGRESS: ProgressState = {
   soundsCompleted: {},
   listensCompleted: {},
   writingCompleted: {},
+  storiesCompleted: {},
   activity: {},
 };
 
@@ -345,6 +348,49 @@ class MbokaStore {
     } else {
       this.cards = [...this.cards, newCard(card.id, { ...card, lessonId: card.id })];
     }
+    await this.persist();
+    this.emit();
+  }
+
+  // ---- histoires courtes (fiche §10) ----
+
+  isStoryDone(storyId: string): boolean {
+    return Boolean(this.progress.storiesCompleted?.[storyId]);
+  }
+
+  /** Marque une histoire comme lue : XP +12 (une fois) + carte SRS d'ancrage. */
+  async completeStory(story: Story, goodRatio = true): Promise<void> {
+    void goodRatio;
+    if (!this.progress.storiesCompleted?.[story.id]) {
+      this.touchActivity();
+      this.progress = {
+        ...this.progress,
+        xp: this.progress.xp + XP_STORY,
+        storiesCompleted: {
+          ...(this.progress.storiesCompleted ?? {}),
+          [story.id]: new Date().toISOString(),
+        },
+      };
+    }
+    if (!this.cards.some((c) => c.id === `story:${story.id}`)) {
+      this.cards = [
+        ...this.cards,
+        newCard(`story:${story.id}`, {
+          en: story.title.en,
+          fr: `Relis cette histoire (${story.paragraphs.length} paragraphes)`,
+          lessonId: story.id,
+        }),
+      ];
+    }
+    await this.persist();
+    this.emit();
+  }
+
+  /** Ajoute un mot du glossaire d'une histoire à la révision. */
+  async addStoryKeyword(storyId: string, en: string, fr: string): Promise<void> {
+    const id = `story:${storyId}:kw:${en}`;
+    if (this.cards.some((c) => c.id === id)) return;
+    this.cards = [...this.cards, newCard(id, { en, fr, lessonId: storyId })];
     await this.persist();
     this.emit();
   }

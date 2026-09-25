@@ -38,6 +38,8 @@ export default defineConfig(({ mode }) => {
                   'audio/sounds/manifest.json',
                   'audio/listening/**/*.mp3',
                   'audio/listening/manifest.json',
+                  'audio/stories/**/*.mp3',
+                  'audio/stories/manifest.json',
                 ]),
           ],
           cleanupOutdatedCaches: true,

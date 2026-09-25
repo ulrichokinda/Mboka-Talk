@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "generatedAt": "2026-09-25T20:34:44.452Z",
+  "voice": "en-NG-EzinneNeural",
+  "files": {
+    "st-a1-marche-matin": {
+      "0": "p01-chantal-is-seventeen-she-sells-fabric-wi.mp3",
+      "1": "p02-at-six-the-market-is-noisy-women-carry-b.mp3",
+      "2": "p03-a-client-comes-he-is-mr-kofi-he-wants-ye.mp3",
+      "3": "p04-how-much-is-it-he-asks-five-thousand-fra.mp3",
+      "4": "p05-he-pays-with-mobile-money-thank-you-come.mp3"
+    },
+    "st-a1-lelievre-faim": {
+      "0": "p01-in-the-dry-season-food-is-rare-the-hare-.mp3",
+      "1": "p02-he-sees-a-big-mango-tree-the-mangoes-are.mp3",
+      "2": "p03-the-tortoise-passes-help-me-says-the-har.mp3",
+      "3": "p04-the-hare-jumps-one-two-three-times-he-fa.mp3",
+      "4": "p05-wait-for-the-wind-she-says-at-night-the-.mp3"
+    },
+    "st-a2-chauffeur-pluie": {
+      "0": "p01-moussa-drove-taxis-for-three-years-he-kn.mp3",
+      "1": "p02-at-seven-the-rain-arrived-the-roads-beca.mp3",
+      "2": "p03-a-woman-knocked-on-the-window-my-daughte.mp3",
+      "3": "p04-the-usual-fare-was-2-000-francs-he-didn-.mp3",
+      "4": "p05-at-the-hospital-the-woman-gave-him-5-000.mp3",
+      "5": "p06-he-drove-home-slowly-the-rain-had-stoppe.mp3"
+    },
+    "st-a2-anansi-riviere": {
+      "0": "p01-long-ago-all-the-wisdom-of-the-world-was.mp3",
+      "1": "p02-she-decided-to-hide-the-pot-at-the-top-o.mp3",
+      "2": "p03-she-tied-the-pot-with-a-rope-in-front-of.mp3",
+      "3": "p04-her-small-son-passed-below-mother-he-sai.mp3",
+      "4": "p05-anansi-climbed-climbed-and-reached-the-t.mp3",
+      "5": "p06-she-dropped-the-pot-it-broke-on-a-rock-t.mp3"
+    },
+    "st-b1-reception-nuit": {
+      "0": "p01-aminata-has-worked-at-the-hotel-du-fleuv.mp3",
+      "1": "p02-that-night-an-old-man-arrived-at-two-in-.mp3",
+      "2": "p03-she-looked-at-his-hands-they-were-the-ha.mp3",
+      "3": "p04-aminata-made-a-decision-she-gave-him-the.mp3",
+      "4": "p05-he-stayed-four-nights-every-evening-he-t.mp3",
+      "5": "p06-on-the-last-morning-he-left-a-letter-ins.mp3"
+    },
+    "st-b1-tortue-tambour": {
+      "0": "p01-the-animals-of-the-river-had-never-heard.mp3",
+      "1": "p02-the-elephant-hit-the-drum-with-all-his-s.mp3",
+      "2": "p03-the-animals-laughed-at-the-tortoise-when.mp3",
+      "3": "p04-the-tortoise-listened-before-she-played-.mp3",
+      "4": "p05-nobody-laughed-the-sound-was-not-fast-an.mp3",
+      "5": "p06-the-hunter-came-back-for-his-drum-he-too.mp3"
+    }
+  }
+}
