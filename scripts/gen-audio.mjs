@@ -29,6 +29,14 @@ const LISTENING_DIR = join(ROOT, 'public', 'audio', 'listening');
 
 const VOICE = process.env.MBOKA_AUDIO_VOICE ?? 'en-US-AriaNeural';
 
+// Voix africaines pour les dialogues d'écoute (fiche §8.2) : les scènes réelles
+// (aéroport, réclamation, centre d'appels) sont jouées par des voix du continent
+// — l'accent que l'utilisateur entendra vraiment. Alternance A/B entre deux voix
+// nigérianes ; l'anglais à répéter (leçons, sons) garde la voix neutre US.
+// Autres accents dispo : en-KE-AsiliaNeural, en-ZA-LeahNeural, en-TZ-ImaniNeural.
+const LISTEN_VOICE_A = process.env.MBOKA_LISTEN_VOICE_A ?? 'en-NG-EzinneNeural';
+const LISTEN_VOICE_B = process.env.MBOKA_LISTEN_VOICE_B ?? 'en-NG-AbeoNeural';
+
 const { SOUNDS } = await import(pathToFileURL(join(ROOT, 'src', 'data', 'sounds.ts')).href);
 const { LISTENING } = await import(pathToFileURL(join(ROOT, 'src', 'data', 'listening.ts')).href);
 const { tokenSlug } = await import(pathToFileURL(join(ROOT, 'src', 'lib', 'audioTokens.ts')).href);
@@ -85,7 +93,9 @@ for (const ex of LISTENING) {
     }
     usedSlugs.add(slug);
     perDialogue[t] = `${slug}.mp3`;
-    jobs.push({ text: t, voice: VOICE, rate: '-10%', rel: `${ex.id}/${slug}.mp3`, root: 'listening' });
+    // Alternance des voix : A parle en premier (qui = A dans le dialogue).
+    const voice = (line.who === 'A' ? LISTEN_VOICE_A : LISTEN_VOICE_B);
+    jobs.push({ text: t, voice, rate: '-10%', rel: `${ex.id}/${slug}.mp3`, root: 'listening' });
   }
   listenFiles[ex.id] = perDialogue;
 }
@@ -159,7 +169,7 @@ writeFileSync(
     {
       version: 1,
       generatedAt: new Date().toISOString(),
-      voice: VOICE,
+      voice: `${LISTEN_VOICE_A} / ${LISTEN_VOICE_B} (alternance A/B, fiche §8.2)`,
       files: listenFiles,
     },
     null,

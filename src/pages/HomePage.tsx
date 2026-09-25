@@ -33,6 +33,17 @@ export default function HomePage() {
   const completedCount = Object.keys(store.progress.completedLessons).length;
   const level = levelFromXp(store.progress.xp);
 
+  // Détection connexion faible (fiche §8.3) : proposition du mode lite une
+  // seule fois, jamais re-demandée — l'utilisateur décide, l'app ne force pas.
+  const conn =
+    typeof navigator !== 'undefined'
+      ? (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } })
+          .connection
+      : undefined;
+  const weakConnection =
+    (conn?.saveData ?? false) || ['slow-2g', '2g'].includes(conn?.effectiveType ?? '');
+  const proposeLite = weakConnection && !store.progress.dataSaverProposed && !store.settings.dataSaver;
+
   return (
     <div className="space-y-5 p-4 pt-6">
       {/* En-tête */}
@@ -131,6 +142,55 @@ export default function HomePage() {
           </Link>
         );
       })()}
+
+      {/* Proposition mode lite — connexion faible détectée (fiche §8.3) */}
+      {proposeLite && (
+        <div className="card !border-amber-300 !bg-amber-50">
+          <p className="text-sm font-semibold text-stone-900">📶 Connexion lente détectée</p>
+          <p className="mt-1 text-xs text-stone-500">
+            Active le mode économie de données : l'app utilise la voix de ton téléphone au lieu des
+            fichiers audio — ton forfait n'est pas consommé. Tu pourras changer d'avis dans
+            Réglages.
+          </p>
+          <div className="mt-3 flex gap-2">
+            <button
+              type="button"
+              className="btn-primary flex-1 !py-2 text-xs"
+              onClick={() => void store.answerDataSaverProposal(true)}
+            >
+              Activer le mode lite
+            </button>
+            <button
+              type="button"
+              className="btn-outline flex-1 !py-2 text-xs"
+              onClick={() => void store.answerDataSaverProposal(false)}
+            >
+              Non merci
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Parrainage WhatsApp (fiche §7.3) — tant que pas utilisé */}
+      {!store.progress.referralUsed && (
+        <Link
+          to="/referral"
+          className="card flex items-center gap-3 !border-green-200 !bg-green-50/60 transition hover:shadow-md"
+        >
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-green-600 text-white">
+            <MessageSquare size={22} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold text-stone-900">👥 Invite un ami, débloque le pack Voyage</p>
+            <p className="text-sm text-stone-500">
+              Un code à partager sur WhatsApp — le pack « Voyage &amp; Entretien » offert pour vous
+              deux (1 500 FCFA).
+            </p>
+            <p className="text-[11px] font-semibold text-green-700">via WhatsApp · sans internet après</p>
+          </div>
+          <ArrowRight size={18} className="shrink-0 text-green-400" />
+        </Link>
+      )}
 
       {/* Test de niveau (fiche §6.3) — au premier lancement */}
       {!store.progress.placement && !store.progress.placementSkipped && (

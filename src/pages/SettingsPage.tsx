@@ -1,5 +1,8 @@
-import { Eye, Info, Volume2, PlayCircle, RotateCcw } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { Bell, Eye, Info, Volume2, PlayCircle, RotateCcw, Wifi } from 'lucide-react';
 import { store, useMboka } from '../lib/store';
+import { planReminder, usualHourLabel } from '../lib/reminders';
+import { LANGUAGES } from '../lib/i18n';
 
 /** Ligne réglage : libellé + description + interrupteur accessible. */
 function ToggleRow({
@@ -49,10 +52,55 @@ function ToggleRow({
 export default function SettingsPage() {
   useMboka();
   const s = store.settings;
+  // État de permission lu au montage (et re-rendu via useMboka après accord).
+  const [permission, setPermission] = useState<'granted' | 'denied' | 'default' | 'unsupported'>('default');
+  useEffect(() => {
+    if (typeof Notification === 'undefined') {
+      setPermission('unsupported');
+    } else {
+      setPermission(Notification.permission);
+    }
+  }, []);
+  const plan = planReminder(store.progress, permission);
 
   return (
     <div className="space-y-4 p-4 pt-6">
       <h1 className="text-2xl font-extrabold text-stone-900">Réglages</h1>
+
+      {/* Langue de l'interface (fiche §8.1) */}
+      <div className="card">
+        <p className="text-sm font-bold text-stone-900">Langue de l'application</p>
+        <p className="mt-0.5 text-xs text-stone-500">
+          L'interface s'affiche dans ta langue. Le contenu anglais reste le même.
+        </p>
+        <div className="mt-3 grid gap-2">
+          {LANGUAGES.map((lang) => {
+            const active = (store.settings.uiLang ?? 'fr') === lang.code;
+            return (
+              <button
+                key={lang.code}
+                type="button"
+                onClick={() => void store.setSettings({ uiLang: lang.code })}
+                className={`flex items-center justify-between rounded-xl border-2 px-3 py-2.5 text-left transition ${
+                  active
+                    ? 'border-brand-600 bg-brand-50'
+                    : 'border-sand-200 bg-white hover:border-brand-300'
+                }`}
+              >
+                <span>
+                  <span className="block text-sm font-semibold text-stone-900">{lang.name}</span>
+                  <span className="block text-[11px] text-stone-400">{lang.countries}</span>
+                </span>
+                {active && (
+                  <span className="rounded-full bg-brand-600 px-2 py-0.5 text-[10px] font-bold text-white">
+                    actif
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </div>
 
       {/* Son & audio */}
       <div className="card divide-y divide-sand-200">
@@ -76,6 +124,30 @@ export default function SettingsPage() {
           value={s.showTranscripts}
           onChange={(v) => void store.setSettings({ showTranscripts: v })}
           desc="Affiche le texte EN/FR des dialogues d'écoute. Caché par défaut : ton oreille d'abord."
+        />
+        {permission !== 'unsupported' && (
+          <ToggleRow
+            icon={Bell}
+            label="Rappel quotidien intelligent"
+            value={Boolean(s.remindersEnabled) && permission === 'granted'}
+            onChange={(v) => (v ? void store.enableReminders() : void store.disableReminders())}
+            desc={
+              plan.reliable && plan.hour !== null
+                ? `Une notification à ton heure habituelle (${usualHourLabel(plan.hour)}) — jamais si tu as déjà révisé.`
+                : 'Une notification à ton heure habituelle, apprise tout seul. Reviens quelques jours et on la calera.'
+            }
+          />
+        )}
+      </div>
+
+      {/* Mode économie de données (fiche §8.3) */}
+      <div className="card divide-y divide-sand-200">
+        <ToggleRow
+          icon={Wifi}
+          label="Mode économie de données"
+          value={Boolean(s.dataSaver)}
+          onChange={(v) => void store.setSettings({ dataSaver: v })}
+          desc="Utilise la voix du téléphone au lieu des fichiers audio — ton forfait data n'est pas consommé."
         />
       </div>
       <p className="px-1 text-xs text-stone-400">

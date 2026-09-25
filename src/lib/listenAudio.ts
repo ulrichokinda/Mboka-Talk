@@ -5,6 +5,7 @@
 
 import { tokenSlug } from './audioTokens';
 import { speak, stopSpeaking } from './tts';
+import { store } from './store';
 
 interface ListenManifest {
   version: number;
@@ -73,6 +74,10 @@ export function playListenLine(
   { rate = 0.85, onEnd }: { rate?: number; onEnd?: () => void } = {},
 ): boolean {
   stopListenAudio();
+  // Mode économie de données (fiche §8.3) : on saute le MP3, TTS direct.
+  if (store.settings.dataSaver) {
+    return speak(text, { rate, onEnd });
+  }
   const url = listenAudioUrl(dialogueId, text);
   if (url) {
     // Garde-fou : onEnd ne part qu'une seule fois (fin, erreur ou repli TTS).

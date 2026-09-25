@@ -8,6 +8,7 @@
 
 import { soundAudioPath } from './audioTokens';
 import { speak, stopSpeaking } from './tts';
+import { store } from './store';
 
 interface SoundManifest {
   version: number;
@@ -65,6 +66,10 @@ export function playSoundToken(
   { onEnd }: { onEnd?: () => void } = {},
 ): boolean {
   stopSpeaking();
+  // Mode économie de données (fiche §8.3) : on saute le MP3, TTS direct.
+  if (!import.meta.env.SSR && store.settings.dataSaver) {
+    return speak(token, { onEnd });
+  }
   const url = soundAudioUrl(focusId, token);
   if (url) {
     if (currentAudio) {

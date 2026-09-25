@@ -4,6 +4,7 @@ import { LESSONS } from '../data/lessons';
 import { SOUNDS } from '../data/sounds';
 import { levelFromXp, store, useMboka } from '../lib/store';
 import { todayKey, formatShortDate } from '../lib/dates';
+import { buildDashboard, dashboardLevelLabel } from '../lib/dashboard';
 
 export default function ProgressPage() {
   useMboka();
@@ -28,6 +29,9 @@ export default function ProgressPage() {
   return (
     <div className="space-y-4 p-4 pt-6">
       <h1 className="text-2xl font-extrabold text-stone-900">Ma progression</h1>
+
+      {/* Tableau de bord (fiche §7.2) : 4 chiffres + courbe 14 j + phrase de contexte */}
+      <DashboardBlock />
 
       {/* Carte niveau */}
       <div className="card">
@@ -154,6 +158,63 @@ export default function ProgressPage() {
       >
         <RefreshCw size={16} /> Réinitialiser ma progression
       </button>
+    </div>
+  );
+}
+
+/**
+ * Tableau de bord de progression (fiche §7.2) : 4 indicateurs grands, une
+ * mini-courbe d'activité 14 jours en barres CSS, une phrase de contexte.
+ * Clarté, pas de gamification : pas de badge, pas de classement.
+ */
+function DashboardBlock() {
+  const stats = buildDashboard(store.progress, store.cards, LESSONS);
+  const maxActivity = Math.max(1, ...stats.activity14.map((d) => d.count));
+  return (
+    <div className="card bg-gradient-to-br from-brand-50 to-sand-50">
+      <p className="text-xs font-bold uppercase tracking-wide text-stone-400">Ta progression</p>
+      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <Stat value={stats.words} label="mots appris" />
+        <Stat value={stats.lessons} label={`leçons finies / ${stats.lessonsTotal}`} />
+        <Stat value={stats.streak} label={stats.streakBest > stats.streak ? `jours de suite (record ${stats.streakBest})` : 'jours de suite'} />
+        <div>
+          <p className="text-xl font-extrabold leading-tight text-stone-900">
+            {stats.level.toUpperCase()}
+          </p>
+          <p className="text-[11px] leading-tight text-stone-500">{dashboardLevelLabel(stats.level)}</p>
+        </div>
+      </div>
+      {/* Activité 14 jours : 14 barres CSS, zéro librairie */}
+      <div className="mt-4 flex h-10 items-end gap-1">
+        {stats.activity14.map(({ day, count }) => {
+          const isToday = day === todayKey();
+          return (
+            <div
+              key={day}
+              title={`${formatShortDate(day)} — ${count} action${count > 1 ? 's' : ''}`}
+              className={`flex-1 rounded-t ${
+                count === 0 ? 'bg-stone-200/60' : 'bg-brand-500'
+              } ${isToday ? 'ring-2 ring-brand-700' : ''}`}
+              style={{ height: `${Math.max(8, Math.round((count / maxActivity) * 100))}%` }}
+            />
+          );
+        })}
+      </div>
+      <p className="mt-1 text-[10px] text-stone-400">14 derniers jours</p>
+      {stats.contextSentence && (
+        <p className="mt-3 rounded-xl bg-white/70 p-3 text-sm text-stone-600">
+          {stats.contextSentence}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function Stat({ value, label }: { value: number; label: string }) {
+  return (
+    <div>
+      <p className="text-xl font-extrabold leading-tight text-stone-900">{value}</p>
+      <p className="text-[11px] leading-tight text-stone-500">{label}</p>
     </div>
   );
 }

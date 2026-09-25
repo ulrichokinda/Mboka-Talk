@@ -7,7 +7,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:lite": "tsc --noEmit && vite build --mode lite",
     "preview": "vite preview",
+    "preview:lite": "vite preview --outDir dist-lite",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",

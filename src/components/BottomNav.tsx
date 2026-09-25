@@ -1,13 +1,15 @@
 import { NavLink } from 'react-router-dom';
 import { BookOpen, Home, Layers, Repeat, Settings } from 'lucide-react';
 import { store, useMboka } from '../lib/store';
+import { t } from '../lib/i18n';
 
-const items = [
-  { to: '/', label: 'Accueil', icon: Home },
-  { to: '/review', label: 'Réviser', icon: Repeat, badge: true },
-  { to: '/grammar', label: 'Grammaire', icon: BookOpen },
-  { to: '/packs', label: 'Packs', icon: Layers },
-  { to: '/settings', label: 'Réglages', icon: Settings },
+// Libellés traduits à l'appel (fiche §8.1) — la langue peut changer en Réglages.
+const items: { to: string; labelKey: string; icon: typeof Home; badge?: boolean }[] = [
+  { to: '/', labelKey: 'nav.home', icon: Home },
+  { to: '/review', labelKey: 'nav.review', icon: Repeat, badge: true },
+  { to: '/grammar', labelKey: 'nav.grammar', icon: BookOpen },
+  { to: '/packs', labelKey: 'nav.packs', icon: Layers },
+  { to: '/settings', labelKey: 'nav.settings', icon: Settings },
 ];
 
 export default function BottomNav() {
@@ -17,7 +19,7 @@ export default function BottomNav() {
   return (
     <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-sand-200 bg-sand-50/95 backdrop-blur">
       <div className="mx-auto grid max-w-md grid-cols-5">
-        {items.map(({ to, label, icon: Icon, badge }) => {
+        {items.map(({ to, labelKey, icon: Icon, badge }) => {
           const showBadge = badge && due > 0;
           return (
             <NavLink
@@ -38,7 +40,7 @@ export default function BottomNav() {
                   </span>
                 )}
               </span>
-              {label}
+              {t(labelKey)}
             </NavLink>
           );
         })}

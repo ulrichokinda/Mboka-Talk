@@ -1,6 +1,6 @@
 # Fiche projet — Mboka Talk 🇨🇬🗣️→🌍
 
-**Version 1.9 · septembre 2026 · document maître** (la V1 livrée du code reste décrite dans `README.md` ; cette fiche fixe le cap produit et s'enrichit à chaque priorité validée).
+**Version 2.1 · septembre 2026 · document maître** (la V1 livrée du code reste décrite dans `README.md` ; cette fiche fixe le cap produit et s'enrichit à chaque priorité validée).
 
 > **Comment lire cette fiche :** chaque décision priorisée s'ajoute comme section numérotée.
 > La **Priorité 1** (contenu par métier, panafricain) est documentée en section 1, la
@@ -1241,6 +1241,392 @@ un test à 15 jours (cible > 30 %) ; pente de la courbe de scores par utilisateu
 - **Certification officielle / préparation d'examen** : exclus depuis §3.5, non rouverts.
 - **Longs formats d'écrit** (lettres complètes, CV, dissertation) : le message court utile
   seulement (≤ 60 mots) ; le critère de fréquence hebdomadaire (§3.3) s'applique sans exception.
+
+---
+
+## 7. PRIORITÉ 7 — Engagement léger : rappel intelligent, tableau de bord, parrainage WhatsApp
+
+**Fil conducteur (hérité du streak §4) :** renforcer l'engagement et la rétention **sans
+alourdir l'app** — pas de serveur temps réel, pas de gamification lourde (ligues, badges,
+monnaies), pas de contenu nouveau à produire. Les trois chantiers ci-dessous réutilisent la
+progression déjà stockée localement (§4.2), tournent 100 % hors-ligne sur entrée de gamme
+Android, et ajoutent au total moins de 10 Ko de logique. Le parrainage est le seul point de
+contact avec l'extérieur — et il passe par un lien, pas par une API.
+
+### 7.1 Notification de rappel intelligente (heure habituelle, locale)
+
+> ✅ **État d'avancement (septembre 2026) : implémenté dans l'app.** Capture de l'heure dans
+> `progress.activityHour` via `touchActivity()`, heure habituelle = mode des actions
+> (`usualHour`, fiable après 5 jours actifs), planification `TimestampTrigger` replanifiée à
+> chaque ouverture (`store.scheduleReminder()`), annulation via `getNotifications({ tag })` si
+> l'app a déjà été ouverte, réglage + demande de permission dans Réglages. Sans support
+> navigateur (iOS PWA…) : dégradation silencieuse, pas de timer. Tests :
+> `src/lib/reminders.test.ts`.
+
+**Problème :** une notification générique à heure fixe (ex. 19 h pour tout le monde) arrive au
+mauvais moment pour la plupart des utilisateurs (travail, coupure, réseau). Or l'app sait déjà,
+localement, quand chaque utilisateur aime réviser : son historique d'activité est dans
+`progress.activity` (jour → nombre d'actions, §4.2).
+
+**Implémentation minimale (locale, ~60 lignes + 1 tableau) :**
+
+1. **Capture de l'heure habituelle** — étendre le compteur d'activité : `progress.activityHour`
+   = objet `{ "0-23": compteur }` (24 compteurs, ~100 octets) alimenté à chaque
+   `touchActivity()` (l'heure locale du téléphone au moment de l'action). Après ~5 jours
+   actifs, l'heure médiane (ou mode) devient fiable ; avant ce seuil, pas de notification du
+   tout (pas de supposition hasardeuse).
+2. **Planification** — **NotificationTrigger de la Badging/Notifications API (PWA)** :
+   `navigator.serviceWorker.ready` puis `registration.showNotification()` programmée via
+   `showTrigger: new TimestampTrigger(h)` — déclenchement **par le système, même app fermée**,
+   zéro JavaScript persistant (compatible Android Chrome/Edge ; hors Android, on se replie sur
+   « pas de notification », jamais sur un timer qui draine la batterie).
+   Programmation glissante : on (re)planifie **à chaque ouverture d'app** la prochaine
+   notification à « demain à l'heure habituelle » (si l'heure est déjà passée : après-demain).
+   Replanification quotidienne = pas besoin de serveur, la notification embarque le texte
+   défini à la planification.
+3. **Permission digne de ce nom** — jamais de popup au 1er lancement. La demande est déclenchée
+   après un **moment de valeur** (fin de la 3e leçon ou streak ≥ 3 jours), avec un écran
+   d'explication (« On te rappellera vers 19 h, ton heure habituelle — tu peux désactiver dans
+   Réglages ») et un bouton unique. Refusée = on ne redemande jamais.
+4. **Réglages** — un interrupteur « Rappel quotidien intelligent » (défaut : activé une fois la
+   permission accordée) + un mini-aperçu « Vers 19 h » recalculé. Refus/OS limité → l'entrée
+   disparaît, pas de bloc grisé frustrant.
+5. **Anti-spam intégré** — pas de notification si l'app a déjà été ouverte aujourd'hui (le
+   trigger planifié pour demain est annulé au `init()` de l'app via
+   `getNotifications({ tag })` + cancel). Un rappel jamais vu vaut mieux qu'un rappel de trop.
+
+**Texte du rappel (français, court, orienté bénéfice) :** « 🇨🇬 C'est l'heure Mboka — 5 min
+d'anglais avant ce soir ? Ton streak t'attend. » (le streak est le seul chiffre cité : c'est
+notre levier déjà validé, §4).
+
+**Contraintes tenues :** zéro serveur (TimestampTrigger est un standard du device), pas de
+Firebase Cloud Messaging, pas de SDK — le coût d'installation est nul, la batterie est gérée par
+l'OS. Sur iOS/PWA non installée (pas de support du trigger), le rappel se dégrade en « rien » :
+l'app reste 100 % utile sans notification.
+
+### 7.2 Tableau de bord de progression (clarté, pas de gamification)
+
+> ✅ **État d'avancement (septembre 2026) : implémenté dans l'app.** Bloc « Ta progression » en
+> tête de l'onglet Progrès (`buildDashboard`, `src/lib/dashboard.ts`) : mots SRS boîte ≥ 1,
+> leçons finies / total, streak + record (`progress.streakBest`), niveau du placement, courbe
+> 14 jours en barres CSS, phrase de contexte arithmétique. Zéro donnée nouvelle persistée
+> (record de streak calculé au fil de l'eau). Tests : `src/lib/dashboard.test.ts`.
+
+**Problème :** la progression existe partout dans l'app (XP, streak, SRS) mais n'est jamais
+résumée en un seul endroit lisible : l'utilisateur ne « voit » pas ce qu'il a accompli.
+
+**Implémentation minimale (une section de la page Progrès existante, ~80 lignes) :**
+
+1. **Bloc « Ta progression » en tête de l'onglet Progrès** — 4 chiffres seulement, grands,
+   calculés depuis l'état existant (aucune nouvelle donnée à stocker) :
+
+   | Indicateur        | Source (déjà persistée)                                        | Note affichée                                          |
+   | ----------------- | -------------------------------------------------------------- | ------------------------------------------------------ |
+   | Mots appris       | `cards` : cartes SRS uniques en boîte ≥ 1                      | « ≈ N mots rencontrés »                                 |
+   | Leçons terminées  | `progress.completedLessons` (count)                            | « sur 71 leçons »                                       |
+   | Niveau estimé     | `progress.placement.level` (§6.3) sinon A1                     | même libellé que le placement (`placementLevelLabel`)   |
+   | Streak actuel     | `progress.streak`                                              | avec le 🔥 et le record (`progress.streakBest` si ajoute) |
+
+2. **Une mini-courbe d'activité sur 14 jours** — réutilise `progress.activity` (déjà stocké) :
+   simple barres verticales CSS (pas de librairie de charts, pas de SVG lourd), 14 divs de
+   hauteur proportionnelle. On « voit » la régularité, c'est tout.
+3. **Une phrase de contexte, jamais de jugement** — générée localement par règle :
+   « Tu as appris 84 mots en 3 semaines — au rythme de 5 min/jour, tu finis le tronc commun dans
+   ~6 semaines. » (les estimations sont arithmétiques : mots restants du pack courant ÷ mots/jour
+   moyens sur 14 jours). Pas de classement, pas de percentile, pas de comparaison sociale.
+4. **Ce que ce tableau n'est PAS** : pas de badges, pas de trophées, pas d'étoiles, pas de
+   « niveau X débloqué » animé — la clarté est le objectif ; le streak (§4) reste l'unique
+   mécanique de motivation.
+
+**Contraintes tenues :** ~2 Ko de code, zéro nouvelle donnée persistée, calculs à la volée au
+rendu (rien dans le main thread : 4 `Object.keys().length`), affichage identique hors-ligne.
+
+### 7.3 Parrainage WhatsApp (croissance virale à coût nul)
+
+> ✅ **État d'avancement (septembre 2026) : implémenté dans l'app.** Code base36 sans caractères
+> ambigus (`src/lib/referrals.ts`, généré au 1er lancement), page `/referral` (copie, partage
+> `wa.me` qui marque `referralSharedAt`, saisie du code ami après la 1re leçon), déblocage
+> immédiat du pack Voyage pour le filleul, récompense parrain à la 1re ouverture après 48 h
+> (`sponsorRewardDue` → `grantSponsorReward`). Carte « Invite un ami » sur l'accueil tant que
+> `referralUsed` est vide. Tests : `src/lib/referrals.test.ts`.
+
+**Problème :** le canal d'acquisition principal du public cible est le bouche-à-oreille ;
+WhatsApp est l'app la plus utilisée d'Afrique francophone. Un lien de partage natif convertit
+cette réalité en croissance, sans serveur d'attribution complexe.
+
+**Implémentation minimale (locale + 1 page, ~120 lignes) :**
+
+1. **Génération du lien** — l'app construit l'URL de partage `https://wa.me/?text=<encoded>`
+   avec un message prérempli en français : « Je progresse en anglais sur Mboka Talk 🇨🇬 —
+   5 min par jour, même sans internet. Télécharge-la ici : <lien> » (le ton reste celui de
+   l'app : amical, pas publicitaire). Le lien pointe vers la page de téléchargement (Play
+   Store à terme ; en attendant l'URL PWA de la V1).
+2. **Code de parrain **local** — chaque installation génère un code court lisible et dictable à
+   l'oral (canaux réels : appel vocal, SMS) : `progress.referralCode = base36(6 chars)` (ex.
+   « K7M2XA »), dérivé d'un `crypto.getRandomValues` local. Il est stocké une fois, n'expire
+   jamais.
+3. **Saisie du code de l'ami** — écran « Un ami t'a invité ? » accessible depuis Réglages et
+   depuis l'écran de fin de la 1re leçon. L'utilisateur saisit le code de son parrain (champ
+   simple, validation regex `^[A-Z0-9]{6}$`, insensible à la casse).
+4. **Récompense (le « contenu bonus ») — débloqué à la saisie valide, dans le sens
+   **parrain ET filleul** : le pack « Voyage & Entretien » (1 500 FCFA, Annexe A) offert aux
+   deux. Raisons : c'est un pack existant (zéro contenu nouveau à produire), c'est le 2e palier
+   naturel après le tronc gratuit, et la valeur est assez forte pour motiver le partage sans
+   dévaloriser le catalogue métier (2 000-2 500 FCFA) qui reste payant.
+5. **Anti-abus léger (suffisant pour une V1 sans backend) :** un seul code saisissable par
+   installation (marqueur `progress.referralUsed`), jamais modifiable ; le code n'est accepté
+   qu'après la fin de la 1re leçon (évite les fermes de comptes « j'installe-saisis-supprime ») ;
+   pas de cumul avec une autre promotion. La fraude résiduelle (deux téléphones d'une même
+   personne) est acceptable : le coût marginal est nul (contenu déjà produit) et le gain viral
+   domine largement.
+6. **Vérification côté parrain — assumée simplifiée :** en V1 offline, le parrain reçoit sa
+   récompense **à la première ouverture suivante** après un délai de grâce de 48 h
+   (heuristique : le filleul a saisi le code, le parrain ne peut pas le savoir sans serveur).
+   En Phase 3 (Firebase déjà préparé, §cloud), la table `referrals {code, sponsorId, date}`
+   rendra la vérification exacte — la structure locale ne change pas.
+
+**Entrée UI :** une carte « Invite un ami, débloque le pack Voyage » sur l'accueil (visible quand
+`!referralUsed`), la page Parrainage (code perso à copier, bouton WhatsApp, champ de saisie,
+règles expliquées en 3 puces). Partage également possible via l'API `navigator.share` quand
+elle existe (fallback wa.me).
+
+**Contraintes tenues :** zéro serveur en V1, zéro SDK WhatsApp (un simple lien `wa.me`), ~3 Ko
+de logique ; le code à 6 chars tient dans un SMS ou se dicte au téléphone ; la récompense est du
+contenu déjà embarqué (pas de téléchargement supplémentaire, pas de coût).
+
+### 7.4 Impact consolidé
+
+| Chantier                   | Code nouveau | Données nouvelles (stockage)         | Serveur |
+| -------------------------- | ------------ | ------------------------------------ | ------- |
+| Rappel intelligent (7.1)   | ~60 lignes   | `activityHour` (24 compteurs, ~100 o)| Aucun   |
+| Tableau de bord (7.2)      | ~80 lignes   | 0 (lit l'existant)                   | Aucun   |
+| Parrainage WhatsApp (7.3)  | ~120 lignes  | `referralCode`, `referralUsed` (~30 o)| Aucun  |
+
+**Total : ~260 lignes + ~10 Ko** — aucun impact sur le poids d'installation, aucun coût
+récurrent. **Ordre conseillé : 7.2 → 7.3 → 7.1** (le tableau de bord est livrable immédiatement
+et nourrit la capture d'écran du partage ; le parrainage n'a pas de dépendance technique ; le
+rappel intelligent se branchera sur la mécanique de streak en place une fois la permission
+notification bien reçue).
+
+**Indicateurs :** taux d'acceptation de la permission notification (cible > 40 %) ; taux
+d'ouverture suite au rappel (cible > 15 %) ; % d'utilisateurs actifs qui visitent le tableau de
+bord (cible > 30 %) ; taux de partage du lien (cible > 5 % des actifs) ; taux de conversion
+des codes saisis (cible > 20 % des partages).
+
+### 7.5 Volontairement exclu de cette priorité (et des différenciateurs à venir)
+
+- **Notifications riches (image, boutons d'action, deep-link vers la leçon du jour)** : le
+  rappel texte simple suffit ; les actions enrichies ajouteront complexe sans preuve de gain.
+- **Statistiques avancées (courbes de maîtrise par mot, heatmap horaire)** : au-delà de la
+  clarté — c'est du analytics d'usage, pas de la motivation.
+- **Parrainage multi-niveaux / récompenses escaladantes / codes promo limités** : c'est de la
+  gamification commerciale qui dévaloriserait le catalogue et compliquerait l'anti-abus.
+- **Attribution serveur des installs (Adjust, AppsFlyer, deep-links signés)** : Phase 3 avec
+  Firebase ; la structure locale ne changera pas.
+- **Les différenciateurs marché et la confiance long terme** (certification reconnue,
+  partenariats entreprises, marque employeur, avis stores…) : traités dans une priorité
+  ultérieure, hors périmètre de ce document.
+
+---
+
+## 8. PRIORITÉ 8 — Ancrage local radical : interface multilingue, voix africaines, mode ultra-léger, mobile money réel
+
+**Positionnement.** Duolingo, Babbel et Elsa Speak sont des apps occidentales **localisées pour**
+l'Afrique au mieux, ignorantes de l'Afrique au pire : interface anglais/espagnol, voix
+américaines, paiement carte bancaire, forfaits data ignorés. Mboka Talk retourne chacune de ces
+faiblesses en différenciateur : une interface **dans la langue du quotidien**, des **consignes
+dans un accent que l'utilisateur reconnaît**, une consommation data **maîtrisée par l'utilisateur
+lui-même**, et un paiement **par mobile money, pas par carte**. Chaque chantier ci-dessous est
+calibré « faisable, léger, hors-ligne » — et les éléments réalisables en V1 sont implémentés
+(marqueurs ✅).
+
+### 8.1 Interface multilingue (français + langues locales ciblées)
+
+> ✅ **État d'avancement (septembre 2026) : implémenté en V1.** Squelette i18n
+> (`src/lib/i18n.ts`, ~30 lignes, repli français systématique) + lingala pilote
+> (`src/i18n/ln.ts`, navigation et cartes principales traduites), sélecteur de langue dans
+> Réglages, navigation basse traduite à chaud. Tests : `src/lib/i18n.test.ts` (repli,
+> complétude, pas de clé brute). Wolof et dioula : V2.
+
+**Objectif :** le français reste la langue par défaut (lingua franca du public cible), mais
+l'interface peut passer en **lingala, wolof, dioula**… selon le pays — un « chez toi, dans ta
+langue » qu'aucune app occidentale n'offre pour ces langues.
+
+**Faisabilité et méthode :**
+
+1. **Architecture i18n minimale (~150 lignes, pas de librairie) :** dictionnaire plat par clé
+   (`t('nav.home')`) avec repli français systématique — une clé manquante n'affiche jamais du
+   brut « nav.home ». Le contenu pédagogique (leçons, dialogues) reste EN/FR : on traduit
+   l'**interface** (navigation, boutons, encarts, réglages), pas le contenu d'apprentissage —
+   une traduction de contenu serait des mois de travail pour un gain pédagogique nul (le but
+   est d'apprendre l'anglais).
+2. **Méthode de priorisation des langues (données publiques, zéro étude payante) — score =
+   `locuteurs × % urbanglish × puissance mobile × absence de concurrence` :**
+   - **Locuteurs L1+L2** (Ethnologue / Wikipedia) : dioula-bambara ~14 M, wolof ~12 M,
+     lingala ~20 M (L1+L2) ;
+   - **Ancrage pays prioritaire** (la langue urbaine du marché visé en tête, cf. Annexe B :
+     Côte d'Ivoire → dioula/bambara et baoulé ; Sénégal → wolof ; RDC/Congo-Brazzaville →
+     lingala) ;
+   - **Taux de smartphone + mobile money actifs** (GSMA Mobile Economy Africa) ;
+   - **Concurrence zéro** : aucune app d'apprentissage n'a d'interface en lingala/wolof/dioula
+     (vérifié : Duolingo couvre swahili et zoulou uniquement — on ne se bat pas sur leur
+     terrain).
+   **Ordre retenu : 1) lingala (Kinshasa+Brazzaville, ~20 M, zéro concurrence), 2) wolof
+   (Dakar, capitale la plus « anglophone-curious » par la diaspora), 3) dioula (Abidjan-Bamako,
+   le plus grand bloc mais lexique commercial déjà translittéré).** Le swahili est
+   volontairement laissé à Duolingo pour l'instant.
+3. **Qualité communautaire assumée :** les traductions sont validées par 2-3 locuteurs natifs
+   (réseau proche, pas d'agence), stockées dans `src/i18n/<lang>.ts` (~4 Ko par langue), et un
+   mécanisme de correction communautaire (bouton « signale une faute ») arrive en V2.
+
+**Réalisme :** V1 = squelette i18n + lingala pilote (interface traduite). V2 = wolof, dioula,
+choix de la langue à l'écran d'accueil selon le pays détecté (locale du device).
+
+### 8.2 Voix africaines pour les consignes et explications (PAS pour l'anglais appris)
+
+> ✅ **État d'avancement (septembre 2026) : implémenté en V1.** Les 71 répliques des dialogues
+> d'écoute sont générées en alternance `en-NG-EzinneNeural` (rôle A) / `en-NG-AbeoNeural`
+> (rôle B) via le pipeline `npm run audio` (2 variables d'env pour changer d'accent).
+> L'anglais à répéter reste `en-US-AriaNeural`. Réglage « accent des dialogues » : V2.
+
+**Objectif :** distinguer deux audios : l'**anglais à apprendre** (répliques à imiter — la voix
+de référence reste neutre/américaine pour l'entraînement à l'écoute des clients) et les
+**consignes de l'app** (dialogues d'écoute joués comme « scènes réelles », mini-lectures du
+placement) où un **accent africain familier** ancre l'app dans le local. Elsa Speak n'a AUCUNE
+voix africaine ; Duolingo non plus — c'est le différenciateur émotionnel le plus fort, et il
+est gratuit.
+
+**Faisabilité (vérifiée en pratique) :** Microsoft Azure/edge-tts fournit des voix africaines
+neurales **gratuites et hors-ligne à la génération** : `en-NG-EzinneNeural` (Nigéria, femme),
+`en-NG-AbeoNeural` (homme), `en-KE-AsiliaNeural` (Kenya), `en-ZA-LeahNeural` (Afrique du Sud),
+`en-TZ-ImaniNeural` (Tanzanie)… 16 voix couvrent l'essentiel des accents anglais du continent.
+Le pipeline `npm run audio` accepte déjà une voix par job — l'implémentation est un simple
+changement de configuration, pas un nouveau chantier.
+
+**Décision produit (assumée) :** les **dialogues d'écoute (§6.1) sont générés avec
+`en-NG-EzinneNeural` et `en-NG-AbeoNeural` (alternance A/B)** : ce sont des scènes réelles
+(aéroport, réclamation, centre d'appels) où le client est africain anglophone — c'est exactement
+l'accent que l'utilisateur entendra dans sa vie. L'anglais à répéter (leçons, sons) reste
+`en-US-AriaNeural` (référence neutre). V2 : un réglage « accent des dialogues »
+(Nigéria/Kenya/Ghana) selon le pays, et des voix locales pour les consignes FR de l'app
+(éventuellement enregistrées par des voix humaines — non réaliste en TTS gratuit).
+
+### 8.3 Mode « données ultra-légères » (data saver)
+
+> ✅ **État d'avancement (septembre 2026) : implémenté en V1.** Deux builds :
+> `npm run build` (246 fichiers précachés, 4,5 Mo) et `npm run build:lite`
+> (`--mode lite`, 7 fichiers, 0,6 Mo — audio exclu du précache, lecture TTS).
+> Réglage « Mode économie de données » (Réglages) qui court-circuite les MP3 dans
+> `soundAudio.ts`/`listenAudio.ts`, détection `saveData`/2G sur l'accueil avec bandeau
+> de proposition (une seule fois, `progress.dataSaverProposed`). Asset packs Android : V2.
+
+**Objectif :** un forfait data 1 Go coûte 3-7 % d'un salaire mensuel dans la zone — l'app doit
+laisser l'utilisateur **choisir** son poids, pas le subir.
+
+**Faisabilité — le problème n'est pas le streaming (tout est préenregistré), c'est le
+**téléchargement initial** (~4,6 Mo avec l'audio sons+écoutes, précaché par le service worker).
+**Implémentation :**
+
+1. **Build « lite » séparé** (`npm run build:lite`) : le même code, mais le précache PWA
+   exclut `audio/**` (globPatterns réduits). L'app lit alors tout en synthèse vocale TTS —
+   aucune perte de fonctionnalité, un léger recul d'expérience d'écoute (voix système vs
+   neurale). ~2,2 Mo au lieu de ~4,6 Mo installé, le reste étant le code app.
+2. **Réglage explicite dans l'app** (« Mode économie de données ») : quand activé, l'app
+   affiche systématiquement le bouton TTS comme source d'audio et n'indique plus les MP3
+   préenregistrés comme « hors-ligne » — l'utilisateur comprend que son forfait n'est pas
+   utilisé. Le réglage est persisté (`settings.dataSaver`).
+3. **Détection automatique :** à l'installation, si `navigator.connection.saveData === true`
+   (le système Android « Économiseur de données » est actif) ou connexion 2G détectée
+   (`effectiveType`), l'app propose le mode lite à l'écran d'accueil (une fois, jamais
+   re-demandé).
+4. **Futur Android App Bundle (V2) :** asset packs Play Store « on-demand » pour l'audio —
+   l'utilisateur installe l'app à 2,5 Mo et télécharge l'audio séparément, en Wi-Fi. Hors
+   périmètre PWA, mais même logique produit.
+
+**Impact concurrence :** Duolingo consomme ~40 Mo à l'installation et raffraîchit à chaque
+session ; Babbel exige un abonnement data-tué ; Elsa pareil. Mboka Talk lite = 2,2 Mo,
+100 % hors-ligne après ouverture initiale — un argument commercial vérifiable par l'utilisateur
+lui-même.
+
+### 8.4 Paiement mobile money réel (Orange Money, MTN MoMo, Wave, Moov, Airtel)
+
+> ✅ **État d'avancement (septembre 2026) : flux UI réel implémenté en V1** (débit simulé).
+> Parcours complet dans PacksPage : choix de l'opérateur (Orange, MTN, Wave, Moov, Airtel —
+> les opérateurs réellement actifs, fiche §8.4) → numéro mobile money → écran « Regarde ton
+> téléphone » (push USSD) → déblocage du pack. Aucun numéro de carte demandé. V2 : branchement
+> CinetPay réel (webhook + token signé, ~150 lignes de serveur).
+
+**Objectif :** sans vrai paiement, l'app reste un produit « gratuite avec simulation » et le
+modèle économique (Annexe A) une fiction. La crédibilité exige de fonctionner **dès le
+lancement** dans au moins un pays.
+
+**Contraintes techniques et partenariats (ce qui est réaliste) :**
+
+1. **Deux voies d'intégration, un seul choix V1 :**
+   - **Passerelles d'agrégation** (recommandé) : CinetPay (Côte d'Ivoire, Sénégal, Cameroun,
+     Bénin, Togo… — Orange, MTN, Moov, Wave, Airtel en une intégration, frais ~3,5 %),
+     FedaPay (Bénin, Togo, Côte d'Ivoire), PawaPay, Flutterwave. Une seule API REST, webhook
+     de confirmation, pas de négociation opérateur par opérateur. KYC : registre de commerce +
+     pièce d'identité, 1-2 semaines.
+   - **Direct opérateur** (Orange Money API, MTN MoMo API) : frais moindres (~1,5-2 %) mais
+     un contrat par pays par opérateur, des plafonds différents, une doc différente —
+     cumulable plus tard, pas dès le lancement.
+2. **Le flux d'achat (deep-link USSD-push) :** l'app ouvre un lien de paiement hébergé
+   (`https://pay.cinetpay.com/…`) → l'utilisateur entre son numéro → il reçoit une **pop-up de
+   confirmation sur son téléphone** (USSD push de l'opérateur) → il valide avec son code → le
+   webhook confirme au serveur → l'app reçoit le « pack débloqué ». L'app elle-même n'adresse
+   JAMAIS le mobile money : c'est le serveur de la passerelle, avec la sécurité de l'opérateur.
+3. **Architecture minimale :** un micro-service (~150 lignes Node, hébergé sur Fly.io/Railway,
+   ~0 €/mois au volume initial) qui (a) crée un lien de paiement, (b) reçoit le webhook et
+   signe un **token de déblocage hors-ligne** (JWT contenant packId + deviceId, stocké dans
+   `settings.unlockedPacks` avec vérification à l'achat — l'app reste utilisable hors-ligne
+   après l'achat, le webhook ayant déjà eu lieu). Pas de base de données obligatoire (le JWT
+   suffit), pas de comptes utilisateurs.
+4. **Ce qui reste hors-ligne :** après paiement, tout fonctionne sans réseau — l'achat est le
+   seul moment connecté. Le code de parrainage (§7.3) et les packs débloqués survivent aux
+   réinstallations via le token signé révocable côté serveur (V2).
+
+**Réalisme :** V1 = simulation comme aujourd'hui + **flux réel complet en mode « démonstration
+»** (écran de paiement réel avec opérateurs réels affichés, mais la confirmation serveur est
+stubbée — le parcours UI/UX est le vrai, le débit ne l'est pas). V2 = intégration CinetPay
+réelle (~1 semaine de travail + KYC + 50 000-200 000 FCFA de frais d'entrée selon la
+passerelle).
+
+**Impact concurrence :** aucune app concurrente ne paie en mobile money — Babbel/Duolingo
+exigent carte Visa ou Google Play Billing (inaccessible pour la majorité du public cible sans
+carte). Le paiement mobile money natif est LE verrou d'entrée du marché : celui qui l'a première
+et proprement fait a l'avantage.
+
+### 8.5 Impact consolidé et plan
+
+| Chantier                  | Faisabilité V1                   | V2                              | Effort V1 implémenté |
+| ------------------------- | -------------------------------- | ------------------------------- | -------------------- |
+| Interface multilingue     | Squelette + lingala              | Wolof, dioula, auto-détection   | ~150 lignes + 4 Ko   |
+| Voix africaines (consignes) | Dialogues §6.1 en en-NG (fait) | Réglage accent, voix FR locales | Config pipeline (0 ligne app) |
+| Mode data saver           | Build lite + réglage + détection | Asset packs Android on-demand   | ~40 lignes + 1 build |
+| Mobile money réel         | Flux UI réel, débit simulé       | CinetPay + micro-service        | ~120 lignes          |
+
+**Positionnement résumé :** interface dans ta langue · consignes dans ton accent · forfait data
+respecté · paiement par ton opérateur. Aucune de ces quatre promesses n'est tenue aujourd'hui
+par un concurrent occidental sur ce marché.
+
+**Indicateurs :** % d'utilisateurs passant l'interface en langue locale (cible > 25 % dans les
+pays concernés) ; % d'utilisateurs en mode data saver (cible > 30 %) ; taux de complétion du
+parcours de paiement (cible > 60 % quand réel) ; coût d'acquisition par utilisateur payant via
+mobile money (cible < 500 FCFA).
+
+### 8.6 Volontairement exclu de cette priorité
+
+- **Traduction du contenu pédagogique** (leçons, dialogues) en langues locales : le contenu
+  reste EN/FR — traduire l'anglais à apprendre n'a pas de sens pédagogique.
+- **Swahili, haoussa, amharique** (langues à gros effectifs mais couvertes ou hors zone
+  économique immédiate) : réévaluées avec les données de lancement.
+- **Enregistrements humains des consignes** (studios locaux) : coût et logistique hors V1 ; le
+  TTS africain gratuit est déjà différenciant.
+- **Google Play Billing** : carte bancaire requise côté utilisateur dans la plupart des cas —
+  contre-productif pour le public cible.
+- **Confiance & rétention long terme** (certification, preuve sociale, partenariats
+  entreprises) : priorité suivante, hors périmètre.
 
 ---
 

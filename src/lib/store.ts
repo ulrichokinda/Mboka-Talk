@@ -18,6 +18,13 @@ import { applyGrace, DAILY_BONUS_XP } from './daily';
 import { applyReview, newCard, isDue } from './srs';
 import { GRAMMAR_LEVELS } from '../data/grammar';
 import { SOUNDS } from '../data/sounds';
+import { recordActivityHour, planReminder, REMINDER_TEXT } from './reminders';
+import {
+  generateReferralCode,
+  canEnterReferralCode,
+  sponsorRewardDue,
+  REFERRAL_PACK_ID,
+} from './referrals';
 
 export const XP_LESSON = 15;
 export const XP_SOUND = 15;
@@ -82,15 +89,29 @@ class MbokaStore {
     // Jour de grâce (fiche §4.2) : au démarrage, si hier est manquant et que la
     // grâce hebdomadaire est disponible, le streak est conservé (jamais vindicatif).
     const grace = applyGrace(this.progress);
+    // Record de streak (fiche §7.2) : mis à jour à chaque démarrage.
+    const streakBest = Math.max(this.progress.streakBest ?? 0, grace.streak);
     if (
       grace.streak !== this.progress.streak ||
-      grace.graceWeek !== this.progress.graceWeek
+      grace.graceWeek !== this.progress.graceWeek ||
+      streakBest !== this.progress.streakBest
     ) {
       this.progress = {
         ...this.progress,
         streak: grace.streak,
         graceWeek: grace.graceWeek,
+        streakBest,
       };
+    }
+    // Code de parrain (fiche §7.3) : généré une fois, n'expire jamais.
+    if (!this.progress.referralCode) {
+      this.progress = { ...this.progress, referralCode: generateReferralCode() };
+    }
+    // Rappel intelligent (fiche §7.1) : reprogrammation glissante à chaque ouverture.
+    void this.scheduleReminder();
+    // Récompense parrain (fiche §7.3) : heuristique locale à 48 h.
+    if (sponsorRewardDue(this.progress)) {
+      await this.grantSponsorReward();
     }
     this.ready = true;
     this.emit();
@@ -117,8 +138,11 @@ class MbokaStore {
     this.progress = {
       ...p,
       streak,
+      streakBest: Math.max(p.streakBest ?? 0, streak),
       lastActiveDay: day,
       activity: { ...p.activity, [day]: (p.activity[day] ?? 0) + 1 },
+      // Rappel intelligent (§7.1) : on apprend l'heure habituelle de révision.
+      activityHour: recordActivityHour(p.activityHour),
     };
   }
 
@@ -433,6 +457,137 @@ class MbokaStore {
     this.emit();
   }
 
+  // ---- parrainage WhatsApp (fiche §7.3) ----
+
+  /** Le filleul peut-il saisir un code ? (1re leçon faite, jamais utilisé) */
+  canEnterReferralCode(): boolean {
+    return canEnterReferralCode(this.progress);
+  }
+
+  /**
+   * Saisie du code d'un parrain par le filleul : déblocage immédiat du pack
+   * Voyage & Entretien pour le filleul (le parrain, lui, est récompensé à
+   * J+2 via l'heuristique locale — voir grantSponsorReward).
+   */
+  async applyReferralCode(input: string): Promise<'ok' | 'invalid' | 'already' | 'locked'> {
+    if (this.progress.referralUsed) return 'already';
+    if (!this.canEnterReferralCode()) return 'locked';
+    const code = input.trim().toUpperCase().replace(/\s/g, '');
+    if (!/^[2-9A-HJKMNP-Z]{6}$/.test(code)) return 'invalid';
+    if (code === this.progress.referralCode) return 'invalid'; // son propre code
+    this.progress = { ...this.progress, referralUsed: code };
+    this.settings = {
+      ...this.settings,
+      unlockedPacks: [...this.settings.unlockedPacks, REFERRAL_PACK_ID],
+    };
+    this.touchActivity();
+    await this.persist();
+    this.emit();
+    return 'ok';
+  }
+
+  /** Enregistre le 1er partage du code (déclenche la récompense parrain à J+2). */
+  async markReferralShared(): Promise<void> {
+    if (this.progress.referralSharedAt) return;
+    this.progress = { ...this.progress, referralSharedAt: new Date().toISOString() };
+    await this.persist();
+    this.emit();
+  }
+
+  /** Récompense parrain : débloque le pack Voyage (appelé par init après 48 h). */
+  private async grantSponsorReward(): Promise<void> {
+    if (this.progress.referralRewarded) return;
+    this.progress = { ...this.progress, referralRewarded: new Date().toISOString() };
+    this.settings = {
+      ...this.settings,
+      unlockedPacks: [...this.settings.unlockedPacks, REFERRAL_PACK_ID],
+    };
+    await this.persist();
+  }
+
+  /** Le partage a-t-il été fait (pour l'UI) ? */
+  hasSharedReferral(): boolean {
+    return Boolean(this.progress.referralSharedAt);
+  }
+
+  /** La récompense parrain a-t-elle été reçue (pour l'UI) ? */
+  hasSponsorReward(): boolean {
+    return Boolean(this.progress.referralRewarded);
+  }
+
+  // ---- mode économie de données (fiche §8.3) ----
+
+  /**
+   * Réponse à la proposition du mode lite (détection 2G / saveData) : activé
+   * ou refusé, la proposition n'est jamais refaite (fiche §8.3 point 3).
+   */
+  async answerDataSaverProposal(accept: boolean): Promise<void> {
+    this.progress = { ...this.progress, dataSaverProposed: true };
+    if (accept) {
+      this.settings = { ...this.settings, dataSaver: true };
+    }
+    await this.persist();
+    this.emit();
+  }
+
+  // ---- rappel intelligent (fiche §7.1) ----
+
+  /**
+   * (Re)planifie la notification locale « demain à l'heure habituelle ».
+   * Silencieux si : pas de permission, données insuffisantes, ou API absente.
+   * Appelé à chaque ouverture d'app (init) et après accord de permission.
+   */
+  async scheduleReminder(): Promise<void> {
+    if (!this.settings.remindersEnabled) return;
+    const permission = await notificationPermission();
+    const plan = planReminder(this.progress, permission);
+    if (!plan.nextAt) return;
+    try {
+      const reg = await navigator.serviceWorker?.ready;
+      if (!reg) return;
+      // Annule les triggers précédents (anti-spam : un seul rappel planifié).
+      const existing = await reg.getNotifications({ tag: 'mboka-reminder' });
+      existing.forEach((n) => n.close());
+      // TimestampTrigger : type non encore présent dans lib.dom — déclaration
+      // minimale locale (voir bas de fichier).
+      const options: Record<string, unknown> = {
+        body: REMINDER_TEXT,
+        tag: 'mboka-reminder',
+        icon: '/icons/icon-192.png',
+        badge: '/icons/icon-192.png',
+        showTrigger: new TimestampTrigger(plan.nextAt),
+      };
+      await reg.showNotification('Mboka Talk', options as NotificationOptions);
+    } catch {
+      // Trigger non supporté (iOS PWA, vieux navigateurs) : on ignore —
+      // l'app reste 100 % utile sans notification (fiche §7.1).
+    }
+  }
+
+  /** Après accord de permission (écran d'incitation ou Réglages). */
+  async enableReminders(): Promise<void> {
+    let permission: 'granted' | 'denied' | 'default' = 'default';
+    try {
+      permission = await Notification.requestPermission();
+    } catch {
+      /* pas d'API notifications */
+    }
+    await this.setSettings({ remindersEnabled: permission === 'granted', reminderPrompted: true });
+    if (permission === 'granted') await this.scheduleReminder();
+  }
+
+  /** Désactive le rappel (Réglages) et annule la notification planifiée. */
+  async disableReminders(): Promise<void> {
+    await this.setSettings({ remindersEnabled: false, reminderPrompted: true });
+    try {
+      const reg = await navigator.serviceWorker?.ready;
+      const existing = await reg?.getNotifications({ tag: 'mboka-reminder' });
+      existing?.forEach((n) => n.close());
+    } catch {
+      /* ignore */
+    }
+  }
+
   /** Remet tout à zéro (utilisé dans Progression > Réinitialiser). */
   async resetAll(): Promise<void> {
     this.progress = DEFAULT_PROGRESS;
@@ -484,6 +639,30 @@ class MbokaStore {
 
 // index des packs (évite l'import circulaire avec data/lessons)
 export const LESSON_PACK_OF: Record<string, { priceFcfa?: number; index: number }> = {};
+
+/** État de la permission notifications, 'unsupported' si l'API est absente. */
+async function notificationPermission(): Promise<
+  'granted' | 'denied' | 'default' | 'unsupported'
+> {
+  try {
+    if (typeof Notification === 'undefined') return 'unsupported';
+    if (Notification.permission !== 'default') return Notification.permission;
+    // Le service worker doit exister pour délivrer un trigger (prod uniquement).
+    if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return 'unsupported';
+    return Notification.permission;
+  } catch {
+    return 'unsupported';
+  }
+}
+
+/**
+ * TimestampTrigger (Notifications API, déclenchement par l'OS) — pas encore
+ * dans lib.dom ; déclaration minimale. L'absence de constructeur déclenche le
+ * catch de scheduleReminder : dégradation propre, sans notification.
+ */
+declare class TimestampTrigger {
+  constructor(timestamp: number);
+}
 
 export const store = new MbokaStore();
 

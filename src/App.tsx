@@ -15,6 +15,7 @@ import ListenLessonPage from './pages/ListenLessonPage';
 import WritingPage from './pages/WritingPage';
 import WritingMissionPage from './pages/WritingMissionPage';
 import PlacementPage from './pages/PlacementPage';
+import ReferralPage from './pages/ReferralPage';
 import BottomNav from './components/BottomNav';
 
 export default function App() {
@@ -24,6 +25,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/placement" element={<PlacementPage />} />
+          <Route path="/referral" element={<ReferralPage />} />
           <Route path="/lesson/:id" element={<LessonPage />} />
           <Route path="/sound/:id" element={<SoundLessonPage />} />
           <Route path="/listening" element={<ListeningPage />} />

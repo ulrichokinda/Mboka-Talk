@@ -65,6 +65,8 @@ export interface Pack {
 export interface ProgressState {
   xp: number;
   streak: number;
+  /** Record de streak (fiche §7.2, tableau de bord) */
+  streakBest?: number;
   lastActiveDay: string; // YYYY-MM-DD
   completedLessons: Record<string, string>; // lessonId -> date ISO
   /** sons difficiles travaillés : focusId -> date ISO */
@@ -77,6 +79,18 @@ export interface ProgressState {
   graceWeek?: string;
   /** Défi quotidien du jour déjà réussi : YYYY-MM-DD (fiche §4.3) */
   dailyDone?: string;
+  /** Heures d'activité : '0'..'23' -> nombre d'actions (fiche §7.1, rappel intelligent) */
+  activityHour?: Record<string, number>;
+  /** La proposition du mode lite a déjà été faite (détection 2G/saveData, fiche §8.3) */
+  dataSaverProposed?: boolean;
+  /** Mon code de parrain (fiche §7.3), 6 chars base36 */
+  referralCode?: string;
+  /** Code d'un parrain saisi (filleul) — marque le code comme consommé */
+  referralUsed?: string;
+  /** Date ISO du 1er partage de mon code (déclenche la récompense parrain à J+2) */
+  referralSharedAt?: string;
+  /** Date ISO de réception de la récompense parrain */
+  referralRewarded?: string;
   /** Résultat du test de niveau initial (fiche §6.3) */
   placement?: PlacementResult;
   /** L'utilisateur a passé le test de niveau (« Passer » au 1er lancement) */
@@ -126,6 +140,14 @@ export interface Settings {
   unlockedPacks: string[];
   /** Transcriptions des écoutes visibles (fiche §6.1 — défaut : cachées) */
   showTranscripts: boolean;
+  /** Rappel quotidien intelligent (fiche §7.1 — effectif seulement si permission accordée) */
+  remindersEnabled?: boolean;
+  /** L'incitation à activer le rappel a déjà été montrée/gérée */
+  reminderPrompted?: boolean;
+  /** Langue de l'interface (fiche §8.1 — 'fr' par défaut) */
+  uiLang?: string;
+  /** Mode économie de données (fiche §8.3 — audio TTS, MP3 non annoncés hors-ligne) */
+  dataSaver?: boolean;
 }
 
 // ---- Module « Sons difficiles » (discrimination phonétique sans IA) ----
