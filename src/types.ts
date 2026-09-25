@@ -272,6 +272,78 @@ export interface WritingTask {
   lessonIds?: string[];
 }
 
+// ---- Conjugaison anglaise (fiche §9) : fiches de temps + exercices ----
+
+/** Une forme conjuguée affichée dans le tableau (contractions incluses d'emblée, §9.1). */
+export interface ConjugForm {
+  en: string;
+  /** Contraction usuelle si elle existe (I am → I'm) */
+  short?: string;
+  fr: string;
+}
+
+/** Tableau de conjugaison : les 6 personnes (affirmatif) + négatif/question. */
+export interface ConjugTable {
+  forms: ConjugForm[];
+  negative: { rule: string; examples: string[] };
+  question: { rule: string; examples: string[] };
+}
+
+/** Un temps de conjugaison = une fiche (§9.1). */
+export interface ConjugTense {
+  id: string;
+  title: string;
+  /** Priorité pédagogique (étoiles affichées) */
+  priority: 1 | 2 | 3;
+  /** Niveau de la leçon-mère (repère, oriente sans verrouiller) */
+  level: 'a1' | 'a2' | 'b1' | 'b2';
+  /** Leçon de grammaire qui approfondit le temps (renvoi croisé §9.4) */
+  lessonId?: string;
+  /** Règle en français : une phrase + une exception (format « La règle » §5.2) */
+  rule: string;
+  exception: string;
+  /** Emploi principal (une ligne, orienté situations pro) */
+  usage: string;
+  table: ConjugTable;
+  /** Exemples contextualisés (§9.2) — source citée si reprise de l'app */
+  examples: { en: string; fr: string; source?: string }[];
+  /** Contenu de la carte SRS conj:<time> (§9.3) */
+  srsFront: string;
+  srsBack: string;
+}
+
+/** Verbe irrégulier du corpus (les 20 plus fréquents du vocabulaire existant, §9.1). */
+export interface IrregularVerb {
+  base: string;
+  past: string;
+  participle: string;
+  fr: string;
+  /** Où le verbe apparaît dans l'app (leçon ou module) */
+  source: string;
+}
+
+/** Question de quiz conjugaison — format quiz modaux (§9.3). */
+export interface ConjugQuizItem {
+  /** Temps concerné (lien fiche) */
+  tenseId: string;
+  prompt: string;
+  options: string[];
+  answer: string;
+  explain: string;
+}
+
+/** Exercice de transformation (§9.3) : mettre au temps/forme demandée. */
+export interface ConjugTransform {
+  tenseId: string;
+  /** Consigne affichée (« Mets à la forme question ») */
+  task: string;
+  prompt: string;
+  answer: string;
+  /** Alternative acceptée (insensible casse/ponctuation, §6.2) — variantes séparées par | */
+  alt?: string;
+  explain: string;
+}
+
 // ---- Test de niveau initial (fiche §6.3) ----
 
 export interface PlacementQuestion {

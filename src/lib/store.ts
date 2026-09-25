@@ -331,6 +331,24 @@ class MbokaStore {
     this.emit();
   }
 
+  // ---- conjugaison (fiche §9) ----
+
+  /** Ajoute (ou met à jour) la carte SRS « conj:<time> » d'une fiche de temps. */
+  async addConjugCard(card: { id: string; en: string; fr: string }): Promise<void> {
+    const existing = this.cards.find((c) => c.id === card.id);
+    if (existing) {
+      // Contenu actualisé (règle enrichie) sans toucher à la boîte Leitner.
+      if (existing.en === card.en && existing.fr === card.fr) return;
+      this.cards = this.cards.map((c) =>
+        c.id === card.id ? { ...c, en: card.en, fr: card.fr } : c,
+      );
+    } else {
+      this.cards = [...this.cards, newCard(card.id, { ...card, lessonId: card.id })];
+    }
+    await this.persist();
+    this.emit();
+  }
+
   // ---- test de niveau initial (fiche §6.3) ----
 
   /** Enregistre le résultat du placement (une fois) + XP de bienvenue. */

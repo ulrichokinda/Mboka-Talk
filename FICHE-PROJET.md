@@ -1,6 +1,6 @@
 # Fiche projet — Mboka Talk 🇨🇬🗣️→🌍
 
-**Version 2.1 · septembre 2026 · document maître** (la V1 livrée du code reste décrite dans `README.md` ; cette fiche fixe le cap produit et s'enrichit à chaque priorité validée).
+**Version 2.2 · septembre 2026 · document maître** (la V1 livrée du code reste décrite dans `README.md` ; cette fiche fixe le cap produit et s'enrichit à chaque priorité validée).
 
 > **Comment lire cette fiche :** chaque décision priorisée s'ajoute comme section numérotée.
 > La **Priorité 1** (contenu par métier, panafricain) est documentée en section 1, la
@@ -1627,6 +1627,143 @@ mobile money (cible < 500 FCFA).
   contre-productif pour le public cible.
 - **Confiance & rétention long terme** (certification, preuve sociale, partenariats
   entreprises) : priorité suivante, hors périmètre.
+
+---
+
+## 9. PRIORITÉ 9 — Module conjugaison anglaise ( greffe sur la grammaire progressive )
+
+**Positionnement.** La grammaire progressive (§5.2) enseigne les temps **dans la masse** (une
+leçon = une règle + du contexte). Il manque une **table de passage** : « je veux conjuger tel
+verbe à tel temps, maintenant » — l'outil de référence que l'ouvreur du secteur a toujours sous
+la main, ici offline et contextualisé métier. Ce module n'est **pas une leçon de plus** : c'est
+une couche de consultation + entraînement greffée sur la grammaire existante, sans redondance
+(chaque temps pointe vers sa leçon-mère, chaque leçon pointe vers ses fiches de conjugaison).
+
+### 9.1 Structure du module (les temps utiles, pas la liste scolaire)
+
+> ✅ **État d'avancement (septembre 2026) : implémenté dans l'app.** 8 fiches
+> (`src/data/conjugaison.ts`, ~25 Ko) avec règle + exception + tableau 6 personnes (contractions
+> en pastille) + formes négative/question + exemples sourcés, et 20 verbes irréguliers du
+> corpus. Page `/conjugaison` (liste + fiche + entraînement), rubrique « Conjugueur » de
+> l'onglet Grammaire (§9.4), renvoi croisé leçon ↔ fiche (`conjugationOfLesson`).
+
+
+
+**Couverture A1 → B2, priorisée à l'oral et aux situations pro déjà couvertes :**
+
+| Groupe | Temps | Priorité | Leçon-mère (§5.2) | Situations métier couvertes |
+| ------ | ----- | -------- | ----------------- | --------------------------- |
+| 1 | Présent simple | ⭐⭐⭐ (le plus parlé) | g-a1-be / tronc | routines, prix, disponibilité |
+| 1 | Présent continu | ⭐⭐⭐ | (nouveau, greffé) | « I am coming », action en cours |
+| 1 | Passé simple | ⭐⭐⭐ | g-a2-past-simple | récits client, incidents (§sc-4) |
+| 1 | Passé continu | ⭐⭐ (greffé) | (nouveau, greffé) | « I was waiting » — contexte d'un incident |
+| 1 | Present perfect | ⭐⭐⭐ | g-b1-present-perfect | expérience, résultat actuel (« Have you received…? ») |
+| 1 | Futur (will / going to) | ⭐⭐⭐ | g-a2-future | promesses, délais, livraison |
+| 2 | Conditionnels 0-1 | ⭐⭐⭐ | g-b1-conditionals | négociation (« If you take two… ») |
+| 2 | Conditionnel 2 | ⭐⭐ | g-b2-cond-2 | hypothèse polie (« I would take… ») |
+
+**Exclus en V1 (rares à l'oral pro, zéro utilité immédiate) :** past perfect, present perfect
+continu, futur continu, futur perfect, passif, subjonctif — la liste scolaire complète est le
+meilleur moyen de décourager (anti-scope-creep, même logique que §3.5).
+
+**Fiche de temps (l'unité de contenu) :**
+
+1. **Règle en français, une phrase + une exception** (même format que l'encart « La règle » des
+   leçons §5.2, réutilisable tel quel) ;
+2. **Tableau de conjugaison compact** : 6 personnes × le temps demandé, avec **contractions
+   affichées d'emblée** (I am → I'm, I will → I'll — cohérent avec la politique §5.3.2) ;
+3. **Formes négative et question** sur la même fiche (l'erreur n°1 du francophone étant
+   « he don't / does he… ») ;
+4. **Verbes réguliers (3 modèles : work, play, watch) + les 20 irréguliers les plus fréquents**
+   du corpus déjà présent (go/went, have/had, come/came, get/got, make/made, take/took… —
+   extraits du vocabulaire des leçons existantes, pas d'une liste abstraite) ;
+5. **3-5 exemples contextualisés** (voir §9.2) + renvoi vers la leçon-mère.
+
+### 9.2 Exemples contextualisés (réutilisation, pas de phrases hors-sol)
+
+Chaque exemple réutilise **le lexique et les situations déjà validés** dans l'app (anti-doublon
+§3.6) : le chauffeur négocie, la réceptionniste confirme, le vendeur livre. Exemples :
+
+- **Présent simple :** « The shop opens at eight. » (quotidien §3) · « She takes mobile money. »
+  (vente) — habitudes et faits stables.
+- **Présent continu :** « I'm coming in ten minutes. » (chauffeur, dialogue §6.1 existant) —
+  action en cours.
+- **Passé simple :** « The client paid by mobile money yesterday. » (vente) — « I received the
+  payment » (dialogue chauffeur existant).
+- **Present perfect :** « Have you received my payment? » (centre d'appels, réplique existante) —
+  résultat actuel.
+- **Futur :** « I'll send you the price list by WhatsApp. » (vente, réplique §6.1 déjà
+  générée en audio) · « The taxi will be at the entrance at 8:15. » (hôtellerie).
+- **Conditionnel 1 :** « If you take two, I give you a discount. » (règle §5.2 déjà rédigée).
+
+**Règle de fabrication :** une phrase qui existe déjà dans l'app est reprise **telle quelle**
+(avec sa source citée) ; sinon elle est écrite avec le vocabulaire des leçons du pack concerné.
+Aucun exemple inventé hors-sol, aucune illustration à produire.
+
+### 9.3 Exercices liés (formats existants, pas de nouveau moteur)
+
+> ✅ **État d'avancement (septembre 2026) : implémenté dans l'app.** ~40 QCM (distracteurs =
+> erreurs classiques du francophone) + ~25 transformations corrigées localement par
+> normalisation (`checkTransform`, alternatives acceptées), session entrelacée
+> (`buildConjugSession`, filtrable par temps). Échec → carte SRS `conj:<time>` (type `rule`,
+> préfixe ajouté au SRS §5.5) qui revient dans la file existante. Onglet « S'entraîner » de
+> chaque fiche. Tests : `src/lib/conjugQuiz.test.ts` (11 tests).
+
+
+
+1. **QCM « complète la phrase »** — même format que le quiz modaux (§5.2) : 4 options dont les
+   distracteurs sont les **erreurs classiques du francophone** (« He don't work », « I am agree »,
+   « If I will… », « I did saw »). Pool de ~60 questions, 10 tirées par session, explication
+   après chaque réponse.
+2. **Transformation** — « mets au bon temps » : phrase à l'affirmative → question ou négative
+   (« She works here. » → « Does she work here? »), ou changement de temps signalé (« yesterday »
+   → passé). Correction locale exacte par normalisation (comme le correcteur d'écrit §6.2,
+   insensible à la casse/ponctuation). ~30 transformations.
+3. **SRS (Groupe 1, §5.5)** — chaque échec à un temps crée/renforce une carte `rule:`
+   existante, et chaque fiche de temps génère une carte `conj:<time>` révisable ; les temps mal
+   maîtrisés reviennent donc naturellement dans la file de révision, sans mécanique nouvelle.
+4. **Écoute** — les exemples des fiches sont jouables (TTS/MP3 existant quand la phrase provient
+   d'un dialogue déjà audio) : l'oreille vérifie ce que l'œil apprend.
+
+### 9.4 Intégration au parcours (greffe, pas module parallèle)
+
+> ✅ **État d'avancement (septembre 2026) : implémenté dans l'app.** Rubrique « Conjugueur »
+> dans l'onglet Grammaire (entre le parcours A1→B2 et « Anglais réel »), disponible dès le
+> tronc commun sans déblocage ; niveaux affichés par pastille A1/A2/B1/B2. Liaison bidirectionnelle
+> : fiche → « À approfondir » vers la leçon-mère, leçon de temps → « Table de conjugaison » vers
+> la fiche. Volume réel : ~25 Ko de texte, zéro audio nouveau (exemples joués par le TTS ou les
+> répliques déjà générées §8.2).
+
+
+
+- **Emplacement UI :** onglet **Grammaire**, section « 📋 Conjugueur » entre le parcours par
+  niveaux et les rubriques « Anglais réel / Culture / Écrire en vrai ». Un seul point d'entrée,
+  aucune navigation nouvelle.
+- **Articulation avec §5.2 :** chaque fiche de temps affiche « À approfondir : leçon
+  [A2 · Past simple] » et chaque leçon de temps de la grammaire affiche un lien « Table de
+  conjugaison » vers sa fiche — les deux parcours se renvoient l'un à l'autre, le contenu
+  régulier (vocab/phrases/dialogue) reste dans les leçons, la mécanique reste dans le
+  conjugueur.
+- **Position dans la progression globale :** disponible **dès le début du tronc commun**
+  (outil de consultation, pas de déblocage) ; les fiches « difficiles » (present perfect,
+  conditionnel 2) sont marquées du niveau de leur leçon-mère (B1/B2) pour orienter sans
+  verrouiller (même philosophie que le placement §6.3).
+- **Volume et stockage :** 8 fiches × ~2,5 Ko + 20 verbes irréguliers (~1,5 Ko) + 90 questions
+  d'exercices (~18 Ko) ≈ **40 Ko de texte**, zéro audio nouveau (les exemples réutilisent les
+  répliques déjà générées §8.2 ou le TTS). Impact installation : négligable (< 1 % de
+  l'enveloppe actuelle). Code : page conjugueur ~200 lignes + générateur de quiz ~80 lignes,
+  formats existants partout.
+
+### 9.5 Volontairement exclu de cette priorité
+
+- **Conjugueur complet « tous les temps × tous les verbes »** (style Bescherelle) : l'usine à
+  gaz opposée au produit léger ; la V1 couvre 8 temps et 23 verbes modèles, point.
+- **Temps rares et voix passive** : repoussés jusqu'à demande réelle des utilisateurs (données
+  d'usage V2).
+- **Exercices de dictée de conjugaison** : correction trop tolérante à implémenter offline,
+  le QCM + transformation couvrent le même besoin (même exclusion que §6.6).
+- **Flashcards de conjugaison séparées du SRS** : les cartes `conj:` vivent dans la file
+  existante, pas dans un système parallèle.
 
 ---
 

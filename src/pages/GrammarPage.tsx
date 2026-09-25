@@ -12,6 +12,7 @@ import {
   Lock,
   MessageCircleQuestion,
   MessageSquare,
+  Table2,
   Trophy,
 } from 'lucide-react';
 import { GRAMMAR_LEVELS, levelColor } from '../data/grammar';
@@ -19,11 +20,13 @@ import { LESSONS_BY_ID } from '../data/lessons';
 import { ALL_EXPRESSIONS } from '../data/realEnglish';
 import { CULTURE_TIPS } from '../data/culture';
 import { WRITING_TASKS } from '../data/writing';
+import { CONJUGATION_TENSES } from '../data/conjugaison';
 import { store, useMboka } from '../lib/store';
 
 export default function GrammarPage() {
   useMboka();
   const best = store.progress.modalQuizBest ?? 0;
+  const IRREGULAR_COUNT = 20; // fiche §9.1 — affiché dans la carte Conjugueur
 
   return (
     <div className="space-y-6 p-4 pt-6">
@@ -127,6 +130,34 @@ export default function GrammarPage() {
           </section>
         );
       })}
+
+      {/* Conjugueur (fiche §9) — consultation + entraînement, disponible dès le début */}
+      <section className="space-y-2">
+        <h2 className="flex items-center gap-1.5 text-sm font-extrabold uppercase tracking-wide text-stone-400">
+          <Table2 size={15} className="text-brand-700" /> Conjugueur
+        </h2>
+        <Link
+          to="/conjugaison"
+          className="card flex items-center gap-3 !border-brand-200 !bg-brand-50/40 transition hover:shadow-md"
+        >
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-700 text-white">
+            <Table2 size={22} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold text-stone-900">
+              📋 Table de conjugaison{' '}
+              <span className="rounded-full bg-brand-100 px-1.5 py-0.5 text-[10px] font-bold text-brand-700">
+                GRATUIT
+              </span>
+            </p>
+            <p className="text-sm text-stone-500">
+              {CONJUGATION_TENSES.length} temps utiles, tableaux avec contractions, exemples des
+              situations de l'app, {IRREGULAR_COUNT} verbes irréguliers.
+            </p>
+          </div>
+          <ChevronRight size={18} className="shrink-0 text-brand-400" />
+        </Link>
+      </section>
 
       {/* Anglais réel */}
       <section className="space-y-2">

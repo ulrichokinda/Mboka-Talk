@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CheckCircle2, Lock, PartyPopper, Play, X } from 'lucide-react';
 import { LESSONS_BY_ID, PACKS_BY_ID } from '../data/lessons';
+import { conjugationOfLesson } from '../data/conjugaison';
 import { buildExercises, type Exercise } from '../lib/exercises';
 import { store, useMboka, XP_LESSON } from '../lib/store';
 import { speak } from '../lib/tts';
@@ -246,6 +247,15 @@ function IntroStep({ lesson }: { lesson: Lesson }) {
           <p className="mt-1 text-sm font-semibold leading-relaxed text-violet-900">
             {lesson.rule}
           </p>
+          {conjugationOfLesson(lesson.id) && (
+            <Link
+              to={`/conjugaison/${conjugationOfLesson(lesson.id)!.id}`}
+              className="mt-2 flex items-center justify-between rounded-xl bg-white/70 px-3 py-2 text-xs font-bold text-violet-700"
+            >
+              <span>📋 Table de conjugaison de ce temps</span>
+              <ArrowRight size={14} />
+            </Link>
+          )}
         </div>
       )}
       <div className="card bg-brand-50/70 !ring-brand-200">
