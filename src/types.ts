@@ -38,6 +38,10 @@ export interface Lesson {
   speakers: { a: string; b: string };
   /** Conseil pratique */
   tip?: string;
+  /** Règle en une phrase (leçons de grammaire) → carte SRS `rule:` (fiche §5.5) */
+  rule?: string;
+  /** Niveau du parcours de grammaire : 'a1' | 'a2' | 'b1' | 'b2' (fiche §5.2) */
+  grammarLevel?: 'a1' | 'a2' | 'b1' | 'b2';
 }
 
 export interface Pack {
@@ -50,6 +54,8 @@ export interface Pack {
   lessonIds: string[];
   /** Module métier (ex. « Chauffeur ») : regroupé sous les modules professionnels */
   profession?: string;
+  /** Emplacement : 'lessons' (page Packs, défaut) ou 'grammar' (page Grammaire) */
+  section?: 'lessons' | 'grammar';
   /** Fiche d'urgence du module métier : les phrases à connaître absolument */
   emergency?: { en: string; fr: string }[];
 }
@@ -65,14 +71,37 @@ export interface ProgressState {
   soundsCompleted: Record<string, string>;
   /** activité par jour : YYYY-MM-DD -> nombre d'actions */
   activity: Record<string, number>;
+  /** Jeu de quiz « verbes modaux » : meilleur score (bonnes réponses sur 10) */
+  modalQuizBest?: number;
+  /** Jour de grâce du streak consommé cette semaine (fiche §4.2), format YYYY-MM-DD de la semaine (lundi) */
+  graceWeek?: string;
+  /** Défi quotidien du jour déjà réussi : YYYY-MM-DD (fiche §4.3) */
+  dailyDone?: string;
+  /** Résultat du test de niveau initial (fiche §6.3) */
+  placement?: PlacementResult;
+  /** L'utilisateur a passé le test de niveau (« Passer » au 1er lancement) */
+  placementSkipped?: boolean;
+  /** Dialogues d'écoute travaillés : id -> date ISO (fiche §6.1) */
+  listensCompleted: Record<string, string>;
+  /** Missions d'écrit complétées : id -> date ISO (fiche §6.2) */
+  writingCompleted: Record<string, string>;
 }
 
 export type SrsBox = 0 | 1 | 2 | 3 | 4 | 5;
 
+export type SrsCardKind =
+  | 'vocab'
+  | 'phrase'
+  | 'rule'
+  | 'sound'
+  | 'expression'
+  | 'listen'
+  | 'write';
+
 export interface SrsCard {
-  /** clé stable : `vocab:<lessonId>:<index>` ou `phrase:<lessonId>:<index>` */
+  /** clé stable : `vocab/phrase:<lessonId>:<index>`, `rule:<lessonId>`, `sound:<focusId>`, `real:<id>` */
   id: string;
-  kind: 'vocab' | 'phrase';
+  kind: SrsCardKind;
   lessonId: string;
   en: string;
   fr: string;
@@ -95,6 +124,8 @@ export interface Settings {
   soundEnabled: boolean;
   autoPlay: boolean;
   unlockedPacks: string[];
+  /** Transcriptions des écoutes visibles (fiche §6.1 — défaut : cachées) */
+  showTranscripts: boolean;
 }
 
 // ---- Module « Sons difficiles » (discrimination phonétique sans IA) ----
@@ -145,4 +176,103 @@ export interface SoundFocus {
   shadowing: SoundShadowLine[];
   /** Ids des packs métiers où ce son compte le plus (liens croisés) */
   jobs: string[];
+}
+
+// ---- Écoute progressive (fiche §6.1) : dialogues réels à comprendre ----
+
+/** Ligne d'un dialogue d'écoute : même structure que DialogueLine + rôle nommé. */
+export interface ListenLine {
+  /** Optionnel : stable sinon par index */
+  id?: string;
+  who: 'A' | 'B';
+  /** Nom court du rôle (« Chauffeur », « Client ») */
+  name?: string;
+  en: string;
+  fr: string;
+}
+
+/** Question QCM d'écoute (globale ou ciblée sur une réplique). */
+export interface ListenQuestion {
+  q: string;
+ options: string[];
+  answer: string;
+  /** Explication affichée après réponse */
+  explain: string;
+  /** Index de la réplique concernée (question ciblée) — global si absent */
+  lineIndex?: number;
+}
+
+/** Un dialogue d'écoute = une situation réelle complète à comprendre. */
+export interface ListenExercise {
+  id: string;
+  title: string;
+  /** Pack métier ou tronc de rattachement (liens croisés) */
+  packId: string;
+  /** 'a1' | 'a2' | 'b1' — repère de niveau affiché */
+  level: 'a1' | 'a2' | 'b1';
+  /** Mise en situation (français, une phrase) */
+  scene: string;
+  lines: ListenLine[];
+  /** 2-3 questions de compréhension globale (1re écoute, sans texte) */
+  global: ListenQuestion[];
+  /** Questions ciblées par réplique (2e écoute segmentée) */
+  perLine?: ListenQuestion[];
+  /** Mots/expressions du dialogue ajoutables à la révision */
+  keywords?: { en: string; fr: string }[];
+}
+
+// ---- Écrit guidé (fiche §6.2) : SMS, WhatsApp, e-mail ----
+
+/** Mission d'écrit : un message réel à produire (≤ 60 mots), corrigé localement. */
+export interface WritingTask {
+  id: string;
+  /** Canal du message réel */
+  channel: 'sms' | 'whatsapp' | 'email';
+  /** 'a1' | 'a2' | 'b1' — repère de niveau affiché */
+  level: 'a1' | 'a2' | 'b1';
+  /** Pack de rattachement (liens croisés) */
+  packId: string;
+  /** Titre court */
+  title: string;
+  /** Consigne concrète en français */
+  brief: string;
+  /** Éléments obligatoires : vérifiés par expressions régulières */
+  required: { key: string; label: string; patterns: RegExp[] }[];
+  /** Pièges du francophone : détection → correction → explication */
+  traps: { pattern: RegExp; fix: string; note: string }[];
+  /** Fragments corrects + leurres (mission guidée, niveau 1) */
+  fragments: { text: string; ok: boolean }[];
+  /** Ordre correct des fragments ok */
+  correctOrder: string[];
+  /** Message modèle (la cible, EN/FR) */
+  model: { en: string; fr: string };
+  /** Leçons qui préparent la mission (renvoi croisé) */
+  lessonIds?: string[];
+}
+
+// ---- Test de niveau initial (fiche §6.3) ----
+
+export interface PlacementQuestion {
+  /** Type de question : écoute, vocabulaire utile, lecture rapide */
+  kind: 'listen' | 'vocab' | 'read';
+  q: string;
+  options: string[];
+  answer: string;
+  /** Texte à écouter (audio préenregistré ou TTS) */
+  audio?: string;
+  /** Focus « sons difficiles » si l'audio préenregistré existe */
+  audioFocus?: string;
+  /** Question plus difficile : posée seulement si le calibrage est bon */
+  hard?: boolean;
+  explain: string;
+}
+
+export interface PlacementResult {
+  /** Niveau suggéré */
+  level: 'a1' | 'a2' | 'b1';
+  /** Date ISO du passage */
+  date: string;
+  /** Score brut : bonnes réponses / questions posées */
+  score: number;
+  asked: number;
 }

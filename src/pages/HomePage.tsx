@@ -1,7 +1,21 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, CalendarCheck, Ear, Flame, Play, Repeat, Target, Zap } from 'lucide-react';
+import {
+  ArrowRight,
+  CalendarCheck,
+  Ear,
+  Flame,
+  Headphones,
+  MessageSquare,
+  Play,
+  Repeat,
+  Target,
+  Zap,
+} from 'lucide-react';
 import { LESSONS, PACKS } from '../data/lessons';
 import { SOUNDS } from '../data/sounds';
+import { LISTENING } from '../data/listening';
+import { WRITING_TASKS } from '../data/writing';
+import { dailyChallenge, isDailyDone } from '../lib/daily';
 import { levelFromXp, store, useMboka } from '../lib/store';
 
 function greeting(): string {
@@ -83,6 +97,112 @@ export default function HomePage() {
           </p>
         </div>
       )}
+
+      {/* Défi du jour (fiche §4.3) : une seule chose à faire */}
+      {(() => {
+        const challenge = dailyChallenge(LESSONS, store.progress);
+        if (!challenge) return null;
+        const doneToday = isDailyDone(store.progress);
+        const href =
+          challenge.kind === 'lesson' ? `/lesson/${challenge.lesson.id}` : `/sound/${challenge.focusId}`;
+        return (
+          <Link
+            to={href}
+            className={`card flex items-center gap-3 !border-orange-200 !bg-orange-50/50 transition hover:shadow-md ${
+              doneToday ? 'opacity-60' : ''
+            }`}
+          >
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-orange-500 text-white">
+              {doneToday ? <CalendarCheck size={20} /> : <Flame size={20} />}
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold text-stone-900">
+                🔥 Défi du jour {doneToday && <span className="text-sm font-normal text-success-600">— réussi !</span>}
+              </p>
+              <p className="truncate text-sm text-stone-500">
+                {challenge.kind === 'lesson' ? challenge.lesson.title : challenge.title}
+              </p>
+              <p className="text-[11px] font-semibold text-orange-600">
+                {challenge.label}
+                {!doneToday && ' · +5 XP'}
+              </p>
+            </div>
+            <ArrowRight size={18} className="shrink-0 text-orange-400" />
+          </Link>
+        );
+      })()}
+
+      {/* Test de niveau (fiche §6.3) — au premier lancement */}
+      {!store.progress.placement && !store.progress.placementSkipped && (
+        <Link
+          to="/placement"
+          className="card flex items-center gap-3 !border-brand-300 !bg-brand-50/60 transition hover:shadow-md"
+        >
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-700 text-white">
+            <Target size={22} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold text-stone-900">📍 Petit test de niveau (4 min)</p>
+            <p className="text-sm text-stone-500">
+              12 questions pour te proposer le bon point de départ. Optionnel, oriente sans bloquer.
+            </p>
+          </div>
+          <ArrowRight size={18} className="shrink-0 text-brand-400" />
+        </Link>
+      )}
+
+      {/* Écoute progressive (fiche §6.1) */}
+      <Link
+        to="/listening"
+        className="card flex items-center gap-3 !border-sky-200 !bg-sky-50/60 transition hover:shadow-md"
+      >
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sky-600 text-white">
+          <Headphones size={22} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="font-semibold text-stone-900">
+            🗣️ Écoute progressive —{' '}
+            <span className="rounded-full bg-sky-100 px-1.5 py-0.5 text-[10px] font-bold text-sky-700">
+              GRATUIT
+            </span>
+          </p>
+          <p className="text-sm text-stone-500">
+            Des dialogues réels à comprendre — ton oreille d'abord, la transcription si tu veux.
+          </p>
+          <p className="mt-0.5 text-[11px] font-semibold text-sky-700">
+            {LISTENING.filter((e) => store.isListenDone(e.id)).length}/{LISTENING.length} dialogues
+            travaillés
+          </p>
+        </div>
+        <ArrowRight size={18} className="shrink-0 text-sky-400" />
+      </Link>
+
+      {/* Écrit guidé (fiche §6.2) */}
+      <Link
+        to="/writing"
+        className="card flex items-center gap-3 !border-emerald-200 !bg-emerald-50/50 transition hover:shadow-md"
+      >
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white">
+          <MessageSquare size={22} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="font-semibold text-stone-900">
+            ✍️ Écrire en vrai —{' '}
+            <span className="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">
+              GRATUIT
+            </span>
+          </p>
+          <p className="text-sm text-stone-500">
+            SMS, WhatsApp, e-mail : des messages que tu enverras vraiment, corrigés sur ton
+            téléphone.
+          </p>
+          <p className="mt-0.5 text-[11px] font-semibold text-emerald-700">
+            {WRITING_TASKS.filter((t) => store.isWritingDone(t.id)).length}/{WRITING_TASKS.length}{' '}missions
+            complétées
+          </p>
+        </div>
+        <ArrowRight size={18} className="shrink-0 text-emerald-400" />
+      </Link>
 
       {/* Module Sons difficiles — gratuit */}
       <Link

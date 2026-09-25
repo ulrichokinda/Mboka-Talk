@@ -1,6 +1,7 @@
 import type { Lesson, Pack } from '../types';
 import { LESSON_PACK_OF } from '../lib/store';
 import { TRONC_LESSONS } from './tronc';
+import { GRAMMAR_PACK, GRAMMAR_LESSONS } from './grammar';
 import { PACK as CHAUFFEUR_PACK, LESSONS as CHAUFFEUR_LESSONS } from './professions/chauffeur';
 import { PACK as SECURITE_PACK, LESSONS as SECURITE_LESSONS } from './professions/securite';
 import { PACK as HOTEL_PACK, LESSONS as HOTEL_LESSONS } from './professions/hotellerie';
@@ -318,7 +319,7 @@ export const LESSONS: Lesson[] = [
         en: 'He is not here. Can I take a message?',
         fr: 'Il n’est pas là. Puis-je prendre un message ?',
       },
-      { en: 'I will call you back later.', fr: 'Je vous rappellerai plus tard.' },
+      { en: 'I’ll call you back later.', fr: 'Je vous rappellerai plus tard.' },
     ],
     dialogue: [
       { who: 'A', en: 'Hello? Who is speaking?', fr: 'Allô ? Qui est à l’appareil ?' },
@@ -557,6 +558,7 @@ export const LESSONS: Lesson[] = [
 // Modules métiers (fiche projet — Priorité 1) : ajoutés après le contenu de base.
 // ---------------------------------------------------------------------------
 PACKS.push(
+  GRAMMAR_PACK,
   CHAUFFEUR_PACK,
   SECURITE_PACK,
   HOTEL_PACK,
@@ -566,6 +568,7 @@ PACKS.push(
   CALLCENTER_PACK,
 );
 LESSONS.push(...TRONC_LESSONS);
+LESSONS.push(...GRAMMAR_LESSONS);
 LESSONS.push(
   ...CHAUFFEUR_LESSONS,
   ...SECURITE_LESSONS,

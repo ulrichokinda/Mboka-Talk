@@ -32,9 +32,9 @@ export default function PacksPage() {
         </p>
       </div>
 
-      {PACKS.map((pack, i) => {
+      {PACKS.filter((p) => p.section !== 'grammar').map((pack, i, visiblePacks) => {
         // Séparateur entre le contenu général et les modules métiers.
-        const showSection = pack.profession && (i === 0 || !PACKS[i - 1].profession);
+        const showSection = pack.profession && (i === 0 || !visiblePacks[i - 1]?.profession);
         const section = showSection ? (
           <div key="section-jobs" className="pt-2">
             <h2 className="text-sm font-extrabold uppercase tracking-wide text-stone-400">

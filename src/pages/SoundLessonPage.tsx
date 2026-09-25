@@ -83,8 +83,13 @@ function SoundContent({ focus }: { focus: SoundFocus }) {
       finalized.current = true;
       if (!store.isSoundDone(focus.id)) {
         setXpEarned(XP_SOUND);
-        void store.completeSound(focus.id);
       }
+      // Carte SRS « son » (fiche §5.5) : passe le focus en révision long terme
+      // (créée aussi si le focus était déjà fait, pour les anciens utilisateurs).
+      void store.completeSound(focus.id, {
+        en: focus.pairs.map((p) => `${p.a} / ${p.b}`).join(', '),
+        fr: `Sons difficiles — ${focus.title} : refais la discrimination à l'oreille.`,
+      });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kind]);

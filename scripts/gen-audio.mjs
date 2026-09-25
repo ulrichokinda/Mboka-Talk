@@ -1,17 +1,21 @@
-// Générateur audio du module « Sons difficiles ».
+// Générateur audio : module « Sons difficiles » + écoutes progressives (fiche §6.1).
 //
 // Usage : npm run audio
 //
-// 1. Importe SOUNDS depuis src/data/sounds.ts (Node >= 23 : type stripping natif).
-// 2. Construit la liste des tokens audio (paires, mots d'exemple, shadowing),
-//    un fichier par token dans public/audio/sounds/<focusId>/<slug>.mp3.
+// 1. Importe SOUNDS (src/data/sounds.ts) et LISTENING (src/data/listening.ts)
+//    (Node >= 23 : type stripping natif).
+// 2. Construit la liste des tokens audio (paires, mots, shadowing + répliques
+//    des dialogues), un fichier par token :
+//      - public/audio/sounds/<focusId>/<slug>.mp3
+//      - public/audio/listening/<dialogueId>/<slug>.mp3
 // 3. Délègue la synthèse à scripts/gen-audio-edge.py (edge-tts, voix anglaise
 //    neurale, MP3 24 kHz — zéro coût serveur, tout est local).
-// 4. Écrit public/audio/sounds/manifest.json : la table token -> fichier que
-//    l'app charge pour jouer l'audio (avec repli synthèse vocale si absent).
+// 4. Écrit les manifest.json (token -> fichier) que l'app charge pour jouer
+//    l'audio (avec repli synthèse vocale si absent).
 //
-// Ajouter un son = ajouter une entrée dans SOUNDS puis relancer `npm run audio`
-// (les fichiers existants ne sont pas regénérés) et `npm run build`.
+// Ajouter un son ou un dialogue = ajouter une entrée dans les données puis
+// relancer `npm run audio` (les fichiers existants ne sont pas regénérés)
+// et `npm run build` (précache PWA).
 
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
@@ -20,11 +24,13 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, '..');
-const OUT_DIR = join(ROOT, 'public', 'audio', 'sounds');
+const SOUNDS_DIR = join(ROOT, 'public', 'audio', 'sounds');
+const LISTENING_DIR = join(ROOT, 'public', 'audio', 'listening');
 
 const VOICE = process.env.MBOKA_AUDIO_VOICE ?? 'en-US-AriaNeural';
 
 const { SOUNDS } = await import(pathToFileURL(join(ROOT, 'src', 'data', 'sounds.ts')).href);
+const { LISTENING } = await import(pathToFileURL(join(ROOT, 'src', 'data', 'listening.ts')).href);
 const { tokenSlug } = await import(pathToFileURL(join(ROOT, 'src', 'lib', 'audioTokens.ts')).href);
 
 // ---- collecte des tokens ------------------------------------------------
@@ -48,7 +54,7 @@ for (const focus of SOUNDS) {
     }
     usedSlugs.add(slug);
     perFocus[t] = `${slug}.mp3`;
-    jobs.push({ text: t, voice: VOICE, rate, rel: `${focus.id}/${slug}.mp3` });
+    jobs.push({ text: t, voice: VOICE, rate, rel: `${focus.id}/${slug}.mp3`, root: 'sounds' });
   };
 
   for (const p of focus.pairs) {
@@ -61,17 +67,43 @@ for (const focus of SOUNDS) {
   files[focus.id] = perFocus;
 }
 
+// ---- tokens du module « Écoute progressive » (fiche §6.1) -----------------
+// Une réplique par fichier, légèrement ralentie (-10 %) pour la compréhension.
+
+const listenFiles = {}; // dialogueId -> texte -> fichier
+
+for (const ex of LISTENING) {
+  const perDialogue = {};
+  const usedSlugs = new Set();
+  for (const line of ex.lines) {
+    const t = line.en.trim();
+    if (perDialogue[t]) continue;
+    let slug = tokenSlug(t);
+    let n = 2;
+    while (usedSlugs.has(slug)) {
+      slug = `${tokenSlug(t)}-${n++}`;
+    }
+    usedSlugs.add(slug);
+    perDialogue[t] = `${slug}.mp3`;
+    jobs.push({ text: t, voice: VOICE, rate: '-10%', rel: `${ex.id}/${slug}.mp3`, root: 'listening' });
+  }
+  listenFiles[ex.id] = perDialogue;
+}
+
 const total = jobs.length;
-console.log(`Tokens audio : ${total} répartis sur ${SOUNDS.length} sons.`);
+console.log(
+  `Tokens audio : ${total} — ${SOUNDS.length} sons + ${LISTENING.length} dialogues d'écoute.`,
+);
 
 // ---- synthèse ------------------------------------------------------------
 
-mkdirSync(OUT_DIR, { recursive: true });
+mkdirSync(SOUNDS_DIR, { recursive: true });
+mkdirSync(LISTENING_DIR, { recursive: true });
 const jobsFile = join(ROOT, '.freebuff', 'audio-jobs.json');
 mkdirSync(dirname(jobsFile), { recursive: true });
 writeFileSync(jobsFile, JSON.stringify(jobs, null, 2), 'utf8');
 
-const py = spawnSync('python', ['scripts/gen-audio-edge.py', jobsFile, OUT_DIR], {
+const py = spawnSync('python', ['scripts/gen-audio-edge.py', jobsFile, SOUNDS_DIR, LISTENING_DIR], {
   cwd: ROOT,
   encoding: 'utf8',
   timeout: 600_000,
@@ -88,15 +120,15 @@ if (py.status !== 0) {
 const missing = [];
 for (const [focusId, perFocus] of Object.entries(files)) {
   for (const [token, file] of Object.entries(perFocus)) {
-    if (!existsSync(join(OUT_DIR, focusId, file))) {
-      missing.push(`${focusId}/${file} (${token})`);
+    if (!existsSync(join(SOUNDS_DIR, focusId, file))) {
+      missing.push(`sounds/${focusId}/${file} (${token})`);
       delete files[focusId][token];
     }
   }
 }
 
 writeFileSync(
-  join(OUT_DIR, 'manifest.json'),
+  join(SOUNDS_DIR, 'manifest.json'),
   JSON.stringify(
     {
       version: 1,
@@ -110,9 +142,41 @@ writeFileSync(
   'utf8',
 );
 
+// Manifest des écoutes : les répliques sont stockées à plat (rel = <id>/<slug>),
+// on ne garde que celles réellement présentes (repli TTS sinon).
+const listenMissing = [];
+for (const [dialogueId, perDialogue] of Object.entries(listenFiles)) {
+  for (const [text, file] of Object.entries(perDialogue)) {
+    if (!existsSync(join(LISTENING_DIR, dialogueId, file))) {
+      listenMissing.push(`listening/${dialogueId}/${file}`);
+      delete listenFiles[dialogueId][text];
+    }
+  }
+}
+writeFileSync(
+  join(LISTENING_DIR, 'manifest.json'),
+  JSON.stringify(
+    {
+      version: 1,
+      generatedAt: new Date().toISOString(),
+      voice: VOICE,
+      files: listenFiles,
+    },
+    null,
+    2,
+  ),
+  'utf8',
+);
+
 if (missing.length > 0) {
-  console.error(`\n${missing.length} token(s) sans fichier audio (repli TTS) :`);
+  console.error(`\n${missing.length} token(s) de sons sans fichier audio (repli TTS) :`);
   for (const m of missing) console.error(`  - ${m}`);
+  process.exit(1);
+}
+if (listenMissing.length > 0) {
+  console.error(`\n${listenMissing.length} réplique(s) d'écoute sans fichier (repli TTS) :`);
+  for (const m of listenMissing.slice(0, 20)) console.error(`  - ${m}`);
+  if (listenMissing.length > 20) console.error(`  … et ${listenMissing.length - 20} autres`);
   process.exit(1);
 }
 
@@ -122,16 +186,30 @@ let totalBytes = 0;
 for (const [focusId, perFocus] of Object.entries(files)) {
   let bytes = 0;
   for (const file of Object.values(perFocus)) {
-    bytes += statSync(join(OUT_DIR, focusId, file)).size;
+    bytes += statSync(join(SOUNDS_DIR, focusId, file)).size;
   }
   totalBytes += bytes;
   const n = Object.keys(perFocus).length;
   console.log(
-    `  ${focusId.padEnd(14)} ${String(n).padStart(3)} fichiers  ${(bytes / 1024).toFixed(0)} Ko`,
+    `  sons ${focusId.padEnd(14)} ${String(n).padStart(3)} fichiers  ${(bytes / 1024).toFixed(0)} Ko`,
+  );
+}
+let listenBytes = 0;
+let listenCount = 0;
+for (const [dialogueId, perDialogue] of Object.entries(listenFiles)) {
+  let bytes = 0;
+  for (const file of Object.values(perDialogue)) {
+    bytes += statSync(join(LISTENING_DIR, dialogueId, file)).size;
+  }
+  listenBytes += bytes;
+  listenCount += Object.keys(perDialogue).length;
+  console.log(
+    `  écoute ${dialogueId.padEnd(14)} ${String(Object.keys(perDialogue).length).padStart(3)} fichiers  ${(bytes / 1024).toFixed(0)} Ko`,
   );
 }
 console.log(
-  `Total audio : ${(totalBytes / 1024 / 1024).toFixed(2)} Mo — précaché hors-ligne par le service worker.`,
+  `Total audio : ${((totalBytes + listenBytes) / 1024 / 1024).toFixed(2)} Mo (sons + écoutes) — précaché hors-ligne par le service worker.`,
 );
+console.log(`Répliques d'écoute : ${listenCount} fichiers.`);
 console.log(`Voix : ${VOICE} (definir MBOKA_AUDIO_VOICE pour changer).`);
-console.log('Manifest : public/audio/sounds/manifest.json');
+console.log('Manifests : public/audio/sounds/manifest.json + public/audio/listening/manifest.json');

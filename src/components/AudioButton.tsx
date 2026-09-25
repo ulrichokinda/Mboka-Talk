@@ -52,7 +52,7 @@ export default function AudioButton({ text, size = 34, className = '' }: Props) 
             ? 'bg-stone-200 text-stone-400'
             : 'bg-brand-100 text-brand-800 hover:bg-brand-200'
       } ${className}`}
-      style={playing ? { width: size, height: size } : { width: size, height: size }}
+      style={{ width: size, height: size }}
     >
       {icon}
     </button>

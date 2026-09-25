@@ -370,6 +370,149 @@ if (prog3 && prog3.completedLessons && prog3.completedLessons['t-urgence'])
 else fail('leçon tronc non enregistrée', JSON.stringify(prog3?.completedLessons));
 await page.screenshot({ path: `${OUT}/09-tronc-commun.png` });
 
+// --- 10. Verbes modaux (onglet Grammaire : cours + jeu de quiz) ---
+console.log('\n10. Verbes modaux (grammaire + jeu de quiz)');
+await page.goto(BASE + '#/grammar');
+await page.waitForSelector('text=Grammaire', { timeout: 8000 });
+ok('onglet « Grammaire » affiché');
+const modauxPack = await page.getByText('Verbes modaux').count();
+if (modauxPack > 0) ok('cours « Verbes modaux » visible sur la page Grammaire');
+else fail('cours « Verbes modaux » introuvable sur Grammaire');
+// les modaux ne sont plus dans Packs (déplacés)
+await page.goto(BASE + '#/packs');
+await page.waitForSelector('text=Packs de leçons', { timeout: 8000 });
+const modauxInPacks = await page.getByText('Verbes modaux').count();
+if (modauxInPacks === 0) ok('les modaux ne sont plus dans Packs (déplacés)');
+else fail('les modaux apparaissent encore dans Packs');
+await page.goto(BASE + '#/grammar');
+await page.waitForSelector('text=Grammaire', { timeout: 8000 });
+const quizCard = await page.getByText(/Quiz Verbes modaux/).count();
+if (quizCard > 0) ok('carte du jeu de quiz visible');
+else fail('carte du jeu de quiz introuvable');
+
+// leçon « CAN » menée au bout (cours + exercices auto-générés)
+await page.goto(BASE + '#/lesson/m-can');
+await page.waitForSelector('text=Objectif de la leçon', { timeout: 8000 });
+ok('leçon « CAN » ouverte (cours + explications)');
+await clickButton('Commencer');
+for (const step of ['Vocabulaire', 'Phrases clés', 'Mise en situation']) {
+  await page.waitForSelector(`text=${step}`, { timeout: 8000 });
+  await clickButton('Continuer');
+}
+await page.waitForSelector('text=Petit test', { timeout: 8000 });
+ok('exercices auto-générés de la leçon modaux');
+for (let q = 1; q <= 6; q++) {
+  const opt = page.locator('button.btn-outline').first();
+  await opt.waitFor({ state: 'visible', timeout: 8000 });
+  await opt.click();
+  const nxt = page.getByRole('button', { name: /Question suivante|Voir mon bilan/ });
+  await nxt.first().waitFor({ state: 'visible', timeout: 8000 });
+  await nxt.first().click();
+}
+await page.waitForSelector('text=Leçon terminée', { timeout: 8000 });
+ok('leçon « CAN » terminée (bilan affiché)');
+const prog4 = await readProgress();
+if (prog4 && prog4.completedLessons && prog4.completedLessons['m-can'])
+  ok('leçon modaux enregistrée dans la progression');
+else fail('leçon modaux non enregistrée', JSON.stringify(prog4?.completedLessons));
+
+// jeu de quiz : 10 questions, réponses + explications, score final
+await page.goto(BASE + '#/quiz/modaux');
+await page.waitForSelector('text=Quiz — Verbes modaux', { timeout: 8000 });
+ok('page du jeu de quiz ouverte');
+for (let i = 0; i < 10; i++) {
+  const opt = page.locator('button.btn-outline').first();
+  await opt.waitFor({ state: 'visible', timeout: 8000 });
+  await opt.click();
+  // explication pédagogique affichée après chaque réponse
+  const expl = await page.getByText(/Bonne réponse|Bien joué|bonne réponse/i).count();
+  if (i === 0 && expl === 0) fail('explication pédagogique absente après la 1re réponse');
+  const nxt = page.getByRole('button', { name: /Question suivante|Voir mon score/ });
+  await nxt.first().waitFor({ state: 'visible', timeout: 8000 });
+  await nxt.first().click();
+}
+await page
+  .getByText(/bonnes réponses/)
+  .first()
+  .waitFor({ state: 'visible', timeout: 8000 });
+ok('écran de score affiché (10 questions jouées)');
+const prog5 = await readProgress();
+if (prog5 && typeof prog5.modalQuizBest === 'number')
+  ok(`record du quiz sauvegardé (${prog5.modalQuizBest}/10)`);
+else fail('record du quiz non sauvegardé', JSON.stringify(prog5?.modalQuizBest));
+await page.screenshot({ path: `${OUT}/10-quiz-modaux.png` });
+// rejouer une partie (nouveau tirage)
+await clickButton('Rejouer');
+await page.waitForSelector('text=Question 1 / 10', { timeout: 8000 });
+ok('partie relancée (nouveau tirage)');
+
+// --- 11. Grammaire progressive A1 → B2 (fiche §5.2) ---
+console.log('\n11. Grammaire progressive A1 → B2');
+await page.goto(BASE + '#/grammar');
+await page.waitForSelector('text=Grammaire', { timeout: 8000 });
+for (const h of [
+  'A1 · Fondations',
+  'A2 · Passé, futur et modaux',
+  'B1 · Travail et nuance',
+  'B2 · Précision',
+]) {
+  const n = await page.getByText(h).count();
+  if (n > 0) ok(`niveau « ${h} » affiché`);
+  else fail(`niveau « ${h} » introuvable`);
+}
+// la leçon A1 ouvre et affiche la règle grammaticale à l'écran
+await page.goto(BASE + '#/lesson/g-a1-be');
+await page.waitForSelector('text=Objectif de la leçon', { timeout: 8000 });
+const ruleBox = await page.getByText(/La règle/).count();
+if (ruleBox > 0) ok('la règle grammaticale est affichée dans l’intro');
+else fail('encart « La règle » absent de la leçon');
+await clickButton('Commencer');
+for (const step of ['Vocabulaire', 'Phrases clés', 'Mise en situation']) {
+  await page.waitForSelector(`text=${step}`, { timeout: 8000 });
+  await clickButton('Continuer');
+}
+await page.waitForSelector('text=Petit test', { timeout: 8000 });
+ok('exercices auto-générés de la leçon de grammaire');
+for (let q = 1; q <= 6; q++) {
+  const opt = page.locator('button.btn-outline').first();
+  await opt.waitFor({ state: 'visible', timeout: 8000 });
+  await opt.click();
+  const nxt = page.getByRole('button', { name: /Question suivante|Voir mon bilan/ });
+  await nxt.first().waitFor({ state: 'visible', timeout: 8000 });
+  await nxt.first().click();
+}
+await page.waitForSelector('text=Leçon terminée', { timeout: 8000 });
+ok('leçon de grammaire terminée (bilan affiché)');
+const prog6 = await readProgress();
+if (prog6 && prog6.completedLessons && prog6.completedLessons['g-a1-be'])
+  ok('leçon de grammaire enregistrée dans la progression');
+else fail('leçon de grammaire non enregistrée', JSON.stringify(prog6?.completedLessons));
+await page.screenshot({ path: `${OUT}/11-grammaire.png` });
+
+// --- 12. Anglais réel + réflexes culturels (fiche §5.3/§5.4) ---
+console.log('\n12. Anglais réel & réflexes culturels');
+await page.goto(BASE + '#/real-english');
+await page.waitForSelector('text=Anglais réel', { timeout: 8000 });
+ok('page « Anglais réel » ouverte');
+const whatsUp = await page.getByText(/what.?s up/i).count();
+if (whatsUp > 0) ok('expressions réelles affichées');
+else fail('dictionnaire d’expressions vide');
+const addBtn = page.getByRole('button', { name: /Réviser cette expression/ }).first();
+await addBtn.waitFor({ state: 'visible', timeout: 8000 });
+await addBtn.click();
+await page.waitForSelector('text=Dans ta révision', { timeout: 8000 });
+ok('expression ajoutée à la révision SRS (carte real:)');
+await page.screenshot({ path: `${OUT}/12-anglais-reel.png` });
+await page.goto(BASE + '#/culture');
+await page.waitForSelector('text=Réflexes culturels', { timeout: 8000 });
+ok('page « Réflexes culturels » ouverte');
+for (const t of ['Miles', 'Dollars', 'Formel']) {
+  const n = await page.getByText(new RegExp(t, 'i')).count();
+  if (n > 0) ok(`réflexe culturel « ${t} » présent`);
+  else fail(`réflexe culturel « ${t} » absent`);
+}
+await page.screenshot({ path: `${OUT}/12-culture.png` });
+
 console.log('\n=== Résumé ===');
 if (errors.length === 0) {
   console.log('AUCUNE ERREUR — parcours V1 validé ✓');

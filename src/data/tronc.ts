@@ -318,7 +318,7 @@ export const TRONC_LESSONS: Lesson[] = [
       },
       {
         who: 'B',
-        en: 'Yes, sit here. It will be ready in ten minutes.',
+        en: 'Yes, sit here. It’ll be ready in ten minutes.',
         fr: 'Oui, asseyez-vous ici. Ce sera prêt dans dix minutes.',
       },
       {

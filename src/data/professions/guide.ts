@@ -143,7 +143,7 @@ export const LESSONS: Lesson[] = [
       { who: 'B', en: 'How high is it?', fr: 'Quelle est sa hauteur ?' },
       {
         who: 'A',
-        en: 'It is 52 metres high. You can go to the top — the view is incredible.',
+        en: 'It’s 52 metres high. You can go to the top — the view is incredible.',
         fr: 'Il fait 52 mètres de haut. Vous pouvez monter au sommet — la vue est incroyable.',
       },
       { who: 'B', en: 'Let’s go!', fr: 'Allons-y !' },
@@ -176,7 +176,7 @@ export const LESSONS: Lesson[] = [
       { en: 'Please don’t be late.', fr: 'Ne soyez pas en retard.' },
       { en: 'Does anyone need a restroom break?', fr: 'Quelqu’un a-t-il besoin d’une pause ?' },
       {
-        en: 'We are missing two people. Let’s wait a few minutes.',
+        en: 'We’re missing two people. Let’s wait a few minutes.',
         fr: 'Il nous manque deux personnes. Attendons quelques minutes.',
       },
     ],
@@ -193,7 +193,7 @@ export const LESSONS: Lesson[] = [
       },
       {
         who: 'A',
-        en: 'We are missing two people. The couple taking photos near the fountain.',
+        en: 'We’re missing two people. The couple taking photos near the fountain.',
         fr: 'Il manque deux personnes. Le couple qui photographiait près de la fontaine.',
       },
       { who: 'B', en: 'There they are, coming back.', fr: 'Les voilà, ils reviennent.' },

@@ -139,12 +139,12 @@ export const LESSONS: Lesson[] = [
         fr: 'Veuillez remplir cette fiche d’arrivée.',
       },
       {
-        en: 'Your room is on the 5th floor. Here is your key card.',
+        en: 'Your room is on the 5th floor. Here’s your key card.',
         fr: 'Votre chambre est au 5e étage. Voici votre carte-clé.',
       },
       { en: 'What time is check-out?', fr: 'À quelle heure doit-on libérer la chambre ?' },
       {
-        en: 'Here is your bill. Did you use the minibar?',
+        en: 'Here’s your bill. Did you use the minibar?',
         fr: 'Voici votre facture. Avez-vous utilisé le minibar ?',
       },
     ],

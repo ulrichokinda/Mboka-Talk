@@ -1,0 +1,102 @@
+{
+  "version": 1,
+  "generatedAt": "2026-09-23T21:43:16.547Z",
+  "voice": "en-US-AriaNeural",
+  "files": {
+    "ec-debut-arrivee": {
+      "Good morning! Welcome. How can I help you?": "good-morning-welcome-how-can-i-help-you.mp3",
+      "Hello. I’m looking for a blue shirt.": "hello-i-m-looking-for-a-blue-shirt.mp3",
+      "What size do you need?": "what-size-do-you-need.mp3",
+      "Large, please. How much is it?": "large-please-how-much-is-it.mp3",
+      "Eight thousand francs. Cash or mobile money?": "eight-thousand-francs-cash-or-mobile-money.mp3",
+      "Mobile money. Here you go.": "mobile-money-here-you-go.mp3",
+      "Thank you! Come again!": "thank-you-come-again.mp3"
+    },
+    "ec-debut-telephone": {
+      "Hello? This is Mr Johnson from the office.": "hello-this-is-mr-johnson-from-the-office.mp3",
+      "Good morning, Mr Johnson. How can I help you?": "good-morning-mr-johnson-how-can-i-help-you.mp3",
+      "Is Paul there, please?": "is-paul-there-please.mp3",
+      "Sorry, he is not here. Can I take a message?": "sorry-he-is-not-here-can-i-take-a-message.mp3",
+      "Yes, please. Tell him to call me back before five.": "yes-please-tell-him-to-call-me-back-before-five.mp3",
+      "Okay, I’ll give him the message.": "okay-i-ll-give-him-the-message.mp3"
+    },
+    "ec-debut-rdv": {
+      "Hello, Bright Supplies, how can I help?": "hello-bright-supplies-how-can-i-help.mp3",
+      "Hello, I would like to make an appointment with Mr Bright.": "hello-i-would-like-to-make-an-appointment-with-mr-bright.mp3",
+      "Are you free on Tuesday morning?": "are-you-free-on-tuesday-morning.mp3",
+      "Tuesday is difficult. What about Wednesday at ten?": "tuesday-is-difficult-what-about-wednesday-at-ten.mp3",
+      "Wednesday at ten, perfect. Your name, please?": "wednesday-at-ten-perfect-your-name-please.mp3",
+      "Aminata Diallo. Thank you very much.": "aminata-diallo-thank-you-very-much.mp3"
+    },
+    "ec-debut-urgence": {
+      "Excuse me… can you help me, please?": "excuse-me-can-you-help-me-please.mp3",
+      "Of course. What’s the problem?": "of-course-what-s-the-problem.mp3",
+      "I need a doctor. I feel very bad.": "i-need-a-doctor-i-feel-very-bad.mp3",
+      "Stay here. The hospital is near, I’ll call an ambulance.": "stay-here-the-hospital-is-near-i-ll-call-an-ambulance.mp3",
+      "Thank you so much. You’re very kind.": "thank-you-so-much-you-re-very-kind.mp3"
+    },
+    "ec-chauffeur-aeroport": {
+      "Hello! Are you free? I need a taxi to the city.": "hello-are-you-free-i-need-a-taxi-to-the-city.mp3",
+      "Yes sir, no problem. Where are you going?": "yes-sir-no-problem-where-are-you-going.mp3",
+      "To the Hotel Ivoire, in Cocody. How much is it?": "to-the-hotel-ivoire-in-cocody-how-much-is-it.mp3",
+      "Ten thousand francs. I can’t go below eight.": "ten-thousand-francs-i-can-t-go-below-eight.mp3",
+      "Eight thousand? Okay, let’s go. Is that cash or mobile money?": "eight-thousand-okay-let-s-go-is-that-cash-or-mobile-money.mp3",
+      "Both are fine, sir. Please fasten your seatbelt.": "both-are-fine-sir-please-fasten-your-seatbelt.mp3"
+    },
+    "ec-chauffeur-telephone": {
+      "Hello, this is David. My meeting finished early.": "hello-this-is-david-my-meeting-finished-early.mp3",
+      "Good afternoon, David. Where are you now?": "good-afternoon-david-where-are-you-now.mp3",
+      "I’m at the exit B, near the bank.": "i-m-at-the-exit-b-near-the-bank.mp3",
+      "Okay, I’m coming. I’ll be there in ten minutes.": "okay-i-m-coming-i-ll-be-there-in-ten-minutes.mp3",
+      "Perfect, thank you. I’m in a hurry, my flight is at six.": "perfect-thank-you-i-m-in-a-hurry-my-flight-is-at-six.mp3"
+    },
+    "ec-vente-tissus": {
+      "Good morning! I like this fabric. Is it 100% cotton?": "good-morning-i-like-this-fabric-is-it-100-cotton.mp3",
+      "Yes madam, pure cotton. This one is twelve thousand.": "yes-madam-pure-cotton-this-one-is-twelve-thousand.mp3",
+      "Twelve? And the yellow one?": "twelve-and-the-yellow-one.mp3",
+      "The yellow one is ten thousand, but it’s half cotton.": "the-yellow-one-is-ten-thousand-but-it-s-half-cotton.mp3",
+      "If I take both, what is your best price?": "if-i-take-both-what-is-your-best-price.mp3",
+      "For you, twenty thousand for both. Final price.": "for-you-twenty-thousand-for-both-final-price.mp3"
+    },
+    "ec-vente-whatsapp": {
+      "Hello, I need two hundred pieces for my shop.": "hello-i-need-two-hundred-pieces-for-my-shop.mp3",
+      "Two hundred pieces, no problem. When do you need them?": "two-hundred-pieces-no-problem-when-do-you-need-them.mp3",
+      "Before the end of the month. What’s the unit price?": "before-the-end-of-the-month-what-s-the-unit-price.mp3",
+      "Three thousand per piece. I’ll send you the price list by WhatsApp.": "three-thousand-per-piece-i-ll-send-you-the-price-list-by-whatsapp.mp3",
+      "Good. Can you confirm the delivery date?": "good-can-you-confirm-the-delivery-date.mp3",
+      "The 28th. I’ll send everything by WhatsApp this evening.": "the-28th-i-ll-send-everything-by-whatsapp-this-evening.mp3"
+    },
+    "ec-hotel-reclamation": {
+      "Reception? The air conditioning in my room isn’t working.": "reception-the-air-conditioning-in-my-room-isn-t-working.mp3",
+      "I am very sorry, sir. Which is your room number?": "i-am-very-sorry-sir-which-is-your-room-number.mp3",
+      "Room 305. It’s very hot, I can’t sleep.": "room-305-it-s-very-hot-i-can-t-sleep.mp3",
+      "I understand. I’ll send the technician right away.": "i-understand-i-ll-send-the-technician-right-away.mp3",
+      "How long will it take? It’s already two in the morning.": "how-long-will-it-take-it-s-already-two-in-the-morning.mp3",
+      "Twenty minutes, sir. And your breakfast will be free tomorrow.": "twenty-minutes-sir-and-your-breakfast-will-be-free-tomorrow.mp3"
+    },
+    "ec-hotel-checkin": {
+      "Good evening. Do you have a room for tonight?": "good-evening-do-you-have-a-room-for-tonight.mp3",
+      "Good evening, sir. Do you have a reservation?": "good-evening-sir-do-you-have-a-reservation.mp3",
+      "No, I arrived late from Douala.": "no-i-arrived-late-from-douala.mp3",
+      "We’re fully booked, but we have one suite available.": "we-re-fully-booked-but-we-have-one-suite-available.mp3",
+      "How much is it per night?": "how-much-is-it-per-night.mp3",
+      "Seventy-five thousand, breakfast included.": "seventy-five-thousand-breakfast-included.mp3"
+    },
+    "ec-aeroport-correspondance": {
+      "Excuse me, my flight is delayed. I’ll miss my connection!": "excuse-me-my-flight-is-delayed-i-ll-miss-my-connection.mp3",
+      "Let me check your itinerary, sir. Where are you flying?": "let-me-check-your-itinerary-sir-where-are-you-flying.mp3",
+      "To Paris, then to London tonight.": "to-paris-then-to-london-tonight.mp3",
+      "Good news: your connection is protected. The same ticket stays valid.": "good-news-your-connection-is-protected-the-same-ticket-stays-valid.mp3",
+      "Oh, thank you! And what about my checked bag?": "oh-thank-you-and-what-about-my-checked-bag.mp3",
+      "It goes straight to London with you. Boarding is at gate 7.": "it-goes-straight-to-london-with-you-boarding-is-at-gate-7.mp3"
+    },
+    "ec-callcenter-ligne": {
+      "My line was cut this morning without any warning!": "my-line-was-cut-this-morning-without-any-warning.mp3",
+      "I understand, sir. I am very sorry about that. Your number, please?": "i-understand-sir-i-am-very-sorry-about-that-your-number-please.mp3",
+      "07 55 22 41 09. And I have an important call this afternoon!": "07-55-22-41-09-and-i-have-an-important-call-this-afternoon.mp3",
+      "Let me look into that for you… your last payment did not go through.": "let-me-look-into-that-for-you-your-last-payment-did-not-go-through.mp3",
+      "Really? I paid by mobile money yesterday.": "really-i-paid-by-mobile-money-yesterday.mp3",
+      "I see the payment now. Your line will be back within one hour.": "i-see-the-payment-now-your-line-will-be-back-within-one-hour.mp3"
+    }
+  }
+}

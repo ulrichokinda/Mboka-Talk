@@ -2,12 +2,34 @@
 // 6 boîtes (0..5) ; une carte passe à la boîte suivante si l'utilisateur
 // se souvient, et revient à la boîte 0 en cas d'échec.
 // Intervalle (en jours) avant le prochain passage : boîte -> délai.
+//
+// Généralisé (fiche §5.5) : le même algorithme sert les types vocab/phrase
+// (existant) et rule/sound/expression (grammaire, sons, anglais réel).
 
 import type { ReviewResult, SrsBox, SrsCard } from '../types';
 import { addDaysKey, todayKey } from './dates';
 
 export const BOX_INTERVALS: number[] = [1, 2, 4, 7, 15, 30];
 export const MAX_BOX: SrsBox = 5;
+
+/** Préfixes de clés des familles de cartes révisables (fiche §5.5 + §6). */
+export const CARD_KIND_BY_PREFIX = {
+  'vocab:': 'vocab',
+  'phrase:': 'phrase',
+  'rule:': 'rule',
+  'sound:': 'sound',
+  'real:': 'expression',
+  'listen:': 'listen',
+  'write:': 'write',
+} as const;
+
+export type CardKind = (typeof CARD_KIND_BY_PREFIX)[keyof typeof CARD_KIND_BY_PREFIX];
+
+/** Déduit le type de carte de sa clé (`rule:m-should`, `sound:th`…). */
+export function cardKindOf(id: string): CardKind {
+  const prefix = Object.keys(CARD_KIND_BY_PREFIX).find((p) => id.startsWith(p));
+  return prefix ? CARD_KIND_BY_PREFIX[prefix as keyof typeof CARD_KIND_BY_PREFIX] : 'vocab';
+}
 
 export function nextDueKey(box: SrsBox, from = new Date()): string {
   const days = BOX_INTERVALS[Math.min(box, MAX_BOX)];
@@ -21,7 +43,7 @@ export function newCard(
 ): SrsCard {
   return {
     id,
-    kind: id.startsWith('phrase:') ? 'phrase' : 'vocab',
+    kind: cardKindOf(id),
     lessonId: item.lessonId,
     en: item.en,
     fr: item.fr,

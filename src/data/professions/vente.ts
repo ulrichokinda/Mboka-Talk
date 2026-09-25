@@ -248,7 +248,7 @@ export const LESSONS: Lesson[] = [
       { en: 'the phone number', fr: 'le numéro de téléphone' },
     ],
     phrases: [
-      { en: 'That will be 18,000 francs in total.', fr: 'Ça fera 18 000 francs en tout.' },
+      { en: 'That’ll be 18,000 francs in total.', fr: 'Ça fera 18 000 francs en tout.' },
       { en: 'Cash or mobile money?', fr: 'Espèces ou mobile money ?' },
       {
         en: 'Can I have your phone number for the payment?',
@@ -263,13 +263,13 @@ export const LESSONS: Lesson[] = [
     dialogue: [
       {
         who: 'A',
-        en: 'That will be 18,000 francs in total.',
+        en: 'That’ll be 18,000 francs in total.',
         fr: 'Ça fera 18 000 francs en tout.',
       },
       { who: 'B', en: 'Can I pay by mobile money?', fr: 'Puis-je payer par mobile money ?' },
       {
         who: 'A',
-        en: 'Of course. What is your number? I’ll send you a request.',
+        en: 'Of course. What’s your number? I’ll send you a request.',
         fr: 'Bien sûr. Quel est votre numéro ? Je vous envoie une demande.',
       },
       { who: 'B', en: 'It’s 07 55 22 18 43.', fr: 'C’est le 07 55 22 18 43.' },
@@ -281,7 +281,7 @@ export const LESSONS: Lesson[] = [
       { who: 'B', en: 'Done! I confirmed it.', fr: 'C’est fait ! J’ai confirmé.' },
       {
         who: 'A',
-        en: 'I received it. Here is your receipt. Thank you!',
+        en: 'I received it. Here’s your receipt. Thank you!',
         fr: 'J’ai reçu. Voici votre reçu. Merci !',
       },
     ],

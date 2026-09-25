@@ -1,11 +1,15 @@
 # Fiche projet — Mboka Talk 🇨🇬🗣️→🌍
 
-**Version 1.4 · septembre 2026 · document maître** (la V1 livrée du code reste décrite dans `README.md` ; cette fiche fixe le cap produit et s'enrichit à chaque priorité validée).
+**Version 1.9 · septembre 2026 · document maître** (la V1 livrée du code reste décrite dans `README.md` ; cette fiche fixe le cap produit et s'enrichit à chaque priorité validée).
 
 > **Comment lire cette fiche :** chaque décision priorisée s'ajoute comme section numérotée.
 > La **Priorité 1** (contenu par métier, panafricain) est documentée en section 1, la
 > **Priorité 2** (module « Sons difficiles », discrimination phonétique sans IA) en section 2,
-> la **Priorité 3** (cadrage du contenu MVP, « tronc commun ») en section 3.
+> la **Priorité 3** (cadrage du contenu MVP, « tronc commun ») en section 3, la
+> **Priorité 4** (streak & défi quotidien léger) en section 4, la **Priorité 5** (profondeur
+> pédagogique : grammaire progressive, anglais réel, culture, SRS généralisé) en section 5, la
+> **Priorité 6** (compétences pratiques : écoute progressive, écrit guidé, tests de niveau et de
+> progression) en section 6.
 
 ---
 
@@ -696,7 +700,8 @@ les modules métiers (§1.2) pour les phrases ancrées localement.
 - **Variantes régionales approfondies** : on retient l'usage commun ; « comprendre les accents »
   est un module séparé (V2, §2.6) et pas un doublon de vocabulaire.
 - **Lecture/écriture longues** : textes, e-mails rédigés — hors du besoin immédiat (le téléphone
-  et les messages courts d'abord).
+  et les messages courts d'abord). **Assoupli en V1.8 (§6.2)** : les messages courts réels
+  (SMS, WhatsApp, e-mail simple ≤ 60 mots) entrent au catalogue — la rédaction longue reste exclue.
 - **Le lexique des modules métiers** : jamais dupliqué dans le tronc — renvois croisés (§3.6).
 
 > **Heuristique de coupure :** « Si ce mot ne sert pas dans une conversation réelle de 3 minutes
@@ -739,6 +744,503 @@ les modules métiers (§1.2) pour les phrases ancrées localement.
 - taille installée stable (contenu + audio < 10 Mo hors app) ;
 - test de terrain : l'utilisateur tient une conversation réelle de 3 minutes sur une catégorie
   vue (évaluation humaine, sans IA).
+
+---
+
+## 4. PRIORITÉ 4 — Streak & défi quotidien (léger)
+
+### 4.1 Objectif et philosophie
+
+Récupérer le bénéfice d'engagement de Duolingo (revenir chaque jour) **sans sa lourdeur** : pas
+de ligues, pas d'animations complexes, pas de monnaie parallèle. Le streak Mboka Talk est un
+**encouragement, pas une contrainte** — l'app s'adresse à des travailleurs dont la journée est
+imprévisible (courses, coupures, gardes) : la rupture de streak ne doit jamais donner le sentiment
+d'un échec. Contrainte de conception : **zéro serveur en temps réel, zéro contenu à créer en
+plus** — le système réutilise le contenu déjà en place (tronc commun, modules métiers, sons) et
+tourne 100 % hors-ligne sur entrée de gamme.
+
+### 4.2 Mécanisme du streak (déjà en base, à finaliser)
+
+> ✅ **État d'avancement (septembre 2026) : implémenté dans l'app.** Le « jour de grâce »
+> hebdomadaire vit dans `src/lib/daily.ts` (`applyGrace`, compteur `progress.graceWeek`, semaine
+> ancrée sur le lundi) et est appliqué au démarrage de l'app (`store.init()`). Après épuisement
+> de la grâce, le streak repart à 1 au prochain jour actif — jamais de remise à zéro vindicative.
+> Le mode strict « sans pardon » des réglages reste une option future (défaut = tolérant). Tests :
+> `src/lib/daily.test.ts`.
+
+| Règle                      | Décision                                                                                                                                                                                                                                                                                                          |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Jour actif**             | Au moins **une action d'apprentissage** validée dans la journée : fin de leçon (n'importe laquelle), fin d'un focus sons, ou une carte de révision notée — c'est déjà le comportement de `touchActivity()` (store)                                                                                                |
+| **Comptage du streak**     | +1 par jour consécutif actif ; 1er jour = 1. Calcul **local** (`lastActiveDay` + date du jour), aucune horloge serveur                                                                                                                                                                                            |
+| **Affichage**              | Compteur simple « 🔥 5 » sur l'accueil (mini-carte) + dans l'onglet Progrès. Pas de badge, pas d'animation : le chiffre parle                                                                                                                                                                                     |
+| **Rupture de streak**      | **Tolérance « jour de grâce »** : 1 jour manquant par semaine calendaire ne casse pas le streak (l'app propose aussi le mode strict « sans pardon » dans les réglages, défaut = tolérant). Après épuisement de la grâce, le streak repart à 1 dès le jour actif suivant — **jamais de remise à zéro vindicative** |
+| **Pourquoi ce choix**      | Le public cible a des journées imprévisibles (coupures de courant, gardes, transport) ; la rigueur Duolingo « tout ou rien » démotiverait plus qu'elle ne motive — le but est la régularité, pas la perfection                                                                                                    |
+| **Calcul de la tolérance** | 100 % local : au 1er lancement de chaque journée, si `hier` est manquant mais que la grâce hebdo est disponible, le streak est conservé (compteur de grâce stocké dans le même objet `progress`, ~10 octets)                                                                                                      |
+
+### 4.3 Défi quotidien léger (« La leçon du jour »)
+
+> ✅ **État d'avancement (septembre 2026) : implémenté dans l'app.** Carte « Défi du jour » sur
+> l'accueil, calculée par `dailyChallenge()` (`src/lib/daily.ts`) : leçon du jour lun-ven (tronc
+> d'abord), rejouer une leçon terminée le samedi, un focus sons le dimanche. Récompense **+5 XP**
+> une seule fois par jour (`claimDailyBonus`, marqueur `progress.dailyDone`). Tests :
+> `src/lib/daily.test.ts`.
+
+**Format unique : une carte « Défi du jour » sur l'accueil**, calculée localement, qui propose
+**une seule chose à faire** — piochée dans le contenu existant, sans rotation complexe :
+
+- **Lundi-vendredi :** la **prochaine leçon non terminée** du parcours conseillé (tronc commun,
+  puis module métier débloqué) — c'est l'ordre déjà calculé par `nextLesson()`.
+- **Samedi :** une **leçon déjà terminée, à rejouer** (consolidation, sans re-gain d'XP de leçon :
+  le bonus n'existe qu'à la 1re complétion, mécanique déjà en place contre le « farm »).
+- **Dimanche :** un **focus sons non travaillé** (ou déjà travaillé s'ils sont tous faits).
+
+**Complétion du défi = la fin de l'activité proposée** (leçon terminée / son terminé) : le même
+événement `touchActivity()` qui alimente le streak clôture le défi. **Récompense : +5 XP bonus**
+(une seule fois par jour, stockée dans `progress` — ~10 octets), affichée au bilan. Pas de
+pièces, pas de coffres, pas de double monnaie.
+
+**Ce que le défi n'est PAS :** pas un mini-quiz séparé à produire (aucun contenu nouveau à
+créer ni à maintenir), pas un minuteur (pas de pression), pas de « re-streak » à racheter.
+
+### 4.4 Volontairement exclu en V1 (anti-scope-creep)
+
+- **Ligues, classements, duel entre amis** : besoin d'un backend et d'une modération — hors
+  périmètre solo/offline (piste V3, uniquement si base d'utilisateurs suffisante).
+- **Vies/cœurs** : punitive, anti-pédagogique pour des adultes en formation professionnelle.
+- **Animations de célébration élaborées** (confettis, mascottes, sons de fanfare) : poids et
+  distraction ; le feedback reste un simple « ✅ Défi réussi · +5 XP ».
+- **Notifications agressives / répétées** : au plus un rappel local doux par jour (voir §4.6).
+- **Monnaie virtuelle, boutique, coffres à ouvrir** : la monnaie de l'app, c'est l'XP — un seul
+  compteur, déjà en place.
+- **Streak « payant »** (réparer son streak contre du mobile money) : contraire à la promesse
+  « encouragement, pas contrainte ».
+
+### 4.5 Contraintes techniques (tenues)
+
+- **100 % offline & local** : streak, grâce et défi dérivent de `lastActiveDay` + `activity`
+  (déjà persistés dans IndexedDB) ; aucune horloge serveur, aucune synchronisation requise —
+  la « synchronisation quand la connexion revient » n'est même pas nécessaire en V1, car il
+  n'y a rien à synchroniser (mono-appareil, pas de compte).
+- **Stockage : ~20 octets** de plus dans l'objet `progress` existant (jour de grâce, défi du
+  jour déjà réclamé) ; aucune nouvelle table, aucun fichier à télécharger.
+- **Logique : ~50 lignes** (calcul de grâce + sélection du défi), exécutées au démarrage —
+  négligeable pour un Android entrée de gamme.
+- **Pas de contenu nouveau** : le défi pioche dans les leçons/packs/sons existants ; les
+  prochaines sections de la fiche (voix IA, Tandem) ne changent rien à ce mécanisme.
+
+### 4.6 Motivation minimale (plus tard, si besoin)
+
+Deux éléments simples, **explicitement hors V1**, à n'activer que si les indicateurs montrent un
+décrochage : 1) un **message d'encouragement contextuel** au bilan (« 3 jours d'affilée — votre
+anglais avance ») — une phrase locale par palier (3, 7, 14, 30 jours), aucune mécanique nouvelle ; 2) un **rappel local doux et unique** par jour (notification planifiée par l'OS, texte calme : « 5
+minutes aujourd'hui ? »), désactivable dans Réglages, jamais relancé dans la même journée.
+
+### 4.7 Indicateurs du streak
+
+- % d'utilisateurs actifs 3 jours/semaine (cible > 45 %) ; 7 jours (cible > 20 %) ;
+- durée médiane d'une session (cible : 5-8 min — valider le format « une seule chose ») ;
+- % de défis quotidiens complétés (cible > 50 %) ; % de grace days utilisés (surveiller : > 80 %
+  signifierait une cadence trop dure pour le public) ;
+- corrélation streak ≥ 5 jours → achat d'un module métier (le streak doit servir la conversion,
+  pas seulement la rétention).
+
+---
+
+## 5. PRIORITÉ 5 — Profondeur pédagogique (grammaire progressive, anglais réel, culture, SRS généralisé)
+
+> ✅ **État d'avancement (septembre 2026) :** la Priorité 5 est **implémentée dans l'app** —
+> SRS généralisé à tout le contenu (cartes `rule:` grammaire, `sound:` sons, `real:` expressions,
+> file unique inchangée), **grammaire A1→B2** (parcours 4 niveaux, déblocage à 80 %, 12 leçons
+> nouvelles + les 6 leçons modaux reclassées A2/B1, encart « La règle » dès l'intro),
+> **35 expressions « anglais réel »** (registre + exemples, ajout à la révision en un tap) et
+> **10 réflexes culturels** US/UK. Tout est servi par l'onglet **Grammaire**, reste 100 % offline
+> et n'ajoute aucun coût serveur (texte seul, TTS de secours pour l'audio).
+
+### 5.1 Objectif et logique d'ensemble
+
+Passer d'une app « boîte à phrases » à une app où l'utilisateur **comprend ce qu'il dit et
+continue de progresser après le tronc commun** — sans jamais retomber dans l'anglais scolaire.
+Quatre chantiers, un principe commun : **tout ce qui s'ajoute réutilise le format leçon existant
+(objectif → vocabulaire → phrases → dialogue → test → SRS), le contenu déjà écrit et la
+contrainte offline**. Rien de ce qui suit ne crée un nouveau type d'écran : la page Grammaire
+(onglet dédié, déjà en place avec les modaux) devient la maison des cours progressifs ; les
+leçons restent servies par le pipeline standard ; la révision reste une file unique.
+
+### 5.2 Grammaire progressive structurée par niveau (A1 → B2)
+
+**Organisation façon Babbel : un parcours continu en 4 niveaux**, pas des rubriques en vrac.
+Chaque niveau = un **parcours de 6-10 leçons** affiché dans l'onglet Grammaire, débloqué
+séquentiellement (le niveau N+1 s'ouvre quand 80 % du niveau N est terminé — même mécanique de
+progression que les packs). Le niveau affiché s'étiquette A1/A2/B1/B2 pour donner un repère
+connu (et un objectif de parcours), sans prétendre à une certification CECRL.
+
+| Niveau                      | Contenu                                                                                                                                                        | Leçons | Articulation avec l'existant                                                                                                                                                                                                                          |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **A1 — Fondations**         | Present simple (be/have/travail), questions (What/Where/When), impératif, pluriels                                                                             | 8      | Les leçons « Se présenter », « Bonjour », « Nombres » du tronc servent d'introduction pratique : le cours A1 donne la **règle** derrière ce que l'utilisateur a déjà appris — jamais l'inverse                                                        |
+| **A2 — Passé et quotidien** | Past simple (réguliers/irréguliers fréquents), was/were, futur proche (going to, will), prpositions temps/lieu, comparatif de base                             | 10     | Le tronc (urgences, médecin, rendez-vous) a déjà utilisé ces structures en contexte ; le cours les rend transférables. Les phrasal verbs quotidiens (get up, go out, come back) entrent ici                                                           |
+| **B1 — Travail et nuance**  | Present perfect (expérience), conditionnels 0/1 (if + résultat), passif simple, phrasal verbs pro (fill in, call back, put off, hand in), connecteurs logiques | 10     | C'est le niveau qui sert les **modules métiers** : « call back » est déjà dans la leçon téléphone, « fill in » dans sécurité — le cours B1 systématise. Le conditionnel type « If you pay now, I give you a discount » (négociation) est enseigné ici |
+| **B2 — Précision**          | Conditionnel 2 (hypothèse), présent perfect vs past simple, phrasal verbs avancés (turn down, come across, bring up), registres (direct/neutre/formel)         | 8      | Cap vers l'autonomie : entretien d'embauche approfondi (pack payant existant), réclamations complexes (hôtellerie, centres d'appels)                                                                                                                  |
+
+**Anti-doublon (règle héritée du tronc §3.3) :** un point de grammaire vit dans **un seul**
+parcours de niveau. Si un module métier a besoin de la structure, il l'**importe** (la leçon
+métier pratique la structure, le cours de Grammaire l'explique — renvoi croisé pastille « ce
+point se travaille dans le module X », mécanisme déjà prévu §2.5). Les 6 leçons « Verbes
+modaux » actuelles sont **reclassées A2/B1** dans ce parcours (elles couvrent demande polie,
+obligation, probabilité — le cœur de B1) et gardent leur page, leurs exercices et leur quiz.
+
+**Format inchangé, pédagogie renforcée :** chaque leçon de grammaire suit le modèle standard,
+avec une innovation : le segment « objectif » affiche la **règle en une phrase** (comme pour
+les modaux : « Après un modal, jamais de to, jamais de -s ») et le dialogue illustre la règle
+en situation métier/quotidienne — la grammaire arrive toujours **après** l'usage, jamais avant.
+
+**Volume et poids :** 36 leçons × ~4 Ko de texte ≈ 150 Ko — négligeable. Audio : TTS appareil
+comme aujourd'hui (0 octet) ; priorisation des phrases clés pour le futur réencodage Opus.
+
+### 5.3 Expressions idiomatiques et anglais parlé réel
+
+**Problème visé :** les dialogues actuels sont corrects mais « neutres » ; un utilisateur
+téléphonant à un vrai anglophone entendra « What's up? », « No worries », « Got it » —
+aujourd'hui ils ne sont nulle part dans l'app.
+
+**Décisions :**
+
+1. **Dictionnaire « anglais réel » (V1.5 de la fiche, ~60 expressions)** dans l'onglet
+   Grammaire, format fiche : expression → sens littéral piège → sens réel → registre (informel /
+   courant / formel) → 2 exemples en contexte métier. Groupées par intention : saluer
+   (« What's up? », « How's it going? »), accepter/refuser (« Sure », « No worries »,
+   « I'm afraid not »), réagir (« Got it », « Really? »), remplir (« Hang on », « Let me see »).
+   Sélection criterion : ne rentrer que si l'expression est **entendue au moins 1×/semaine**
+   dans une conversation pro/quotidienne réelle (même méthode que §3.3) — exit l'argot
+   régional ou daté.
+2. **Contractions systématisées dans les dialogues existants** : passer en revue les 59 leçons
+   et corriger là où un anglophone contracterait naturellement (« I will call you back » →
+   « I'll call you back », « It is too expensive » → « It's too expensive »). La forme pleine
+   reste dans la traduction française et un champ « note » quand la contraction gêne la
+   compréhension (I'll vs I will). Impact contenu : 0 leçon nouvelle ; impact test : les
+   phrases SRS changent d'id ( clé = leçon+index ) → migration légère à prévoir côté données.
+3. **Une expression « vraie voix » par leçon** : dans chaque leçon nouvelle ou révisée, une
+   phrase du dialogue utilise une expression du dictionnaire, marquée d'une pastille
+   « 🗣️ anglais réel » qui ouvre la fiche de l'expression. Mécanique identique aux liens
+   croisés sons/métier (§2.5, §3.6).
+
+**Volume :** ~60 fiches × 500 octets ≈ 30 Ko ; aucune leçon nouvelle, uniquement l'enrichissement
+des dialogues existants.
+
+### 5.4 Culture et contexte anglophone pratique
+
+**Principe :** enseigner ce qui change **le comportement de l'utilisateur** (prix, distances,
+formules) — pas les fêtes ni l'histoire (déjà exclus §3.5). Format : fiches courtes intégrées à
+l'onglet Grammaire (« Réflexes culturels »), 1 fiche = 1 réflexe actionnable, avec l'exemple
+chiffré ou la formule à utiliser.
+
+| Fiche                      | Contenu actionnable                                                                                                                                               |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **US vs UK — unités**      | miles/kmh (1 mile ≈ 1,6 km), gallons/litres ; « How far? » → convertir de tête ; utile chauffeur/guide                                                            |
+| **US vs UK — monnaie**     | dollars, livres ; symboles ($10, £10) ; « How much is it in francs ? » ; budgets types (repas, taxi) à titre indicatif                                            |
+| **Formel vs informel**     | « Sir/Madam » vs « Hi/Hey » ; « Could you…? » vs « Can you…? » ; quand dire « Excuse me » ; le tutoiement n'existe pas — « you » partout, c'est le ton qui change |
+| **Téléphone et e-mail**    | commencer un appel pro (« Hello, this is X from… »), répondre à un mail court (« Best regards » vs « Cheers »)                                                    |
+| **Malentendus classiques** | « I'm full » ≠ « je suis plein » ; calendrier US (mm/jj) vs UK (jj/mm) sur une facture/rendez-vous                                                                |
+
+**Articulation :** les fiches sont **rattachées aux leçons** qui les mobilisent (unités →
+chauffeur/guide ; monnaie → vente ; formel/informel → hôtellerie/centres d'appels) par le même
+mécanisme de pastilles croisées. Volume : ~10 fiches × 400 octets ≈ 5 Ko.
+
+### 5.5 Révision espacée (SRS) généralisée à tout le contenu
+
+**État actuel :** boîtes de Leitner 6 niveaux (intervales 1/2/4/7/15/30 j) — `src/lib/srs.ts` —
+valide pour le vocabulaire et les phrases du tronc et des métiers ; les sons et la grammaire en
+sont exclus.
+
+**Décision V1 : généraliser par extension de types de cartes, sans changer d'algorithme.**
+L'algorithme Leitner simple est un choix assumé (léger, compréhensible, offline, ~60 lignes) :
+le « ce que l'utilisateur oublie remonte plus souvent » est déjà son comportement — un échec
+ramène la carte en boîte 0 (revue le jour même), une réussite l'éloigne. S'il fallait plus de
+précision plus tard (SM-2), ce serait V3 avec les données de terrain en main.
+
+| Type de carte                                                                       | Clé                           | Statut                                                                                                                                          |
+| ----------------------------------------------------------------------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| Vocabulaire + phrases (tronc, métier, grammaire)                                    | `vocab/phrase:{lessonId}:{i}` | ✅ Existant — s'étend automatiquement aux leçons de grammaire (5.2) car elles passent par le même pipeline                                      |
+| **Points de règle** (une carte par leçon de grammaire : « Après un modal : ___ ? ») | `rule:{lessonId}`             | À créer — la règle en une phrase devient une carte réversible (règle → exemple type)                                                            |
+| **Sons difficiles** (une carte par focus : joue la paire, l'utilisateur identifie)  | `sound:{focusId}`             | À créer — réutilise l'audio préenregistré existant (0 octet nouveau) ; c'est la rétention à long terme du module sons, aujourd'hui « one-shot » |
+| **Expressions « anglais réel »** (expression → sens réel)                           | `real:{expressionId}`         | À créer avec le dictionnaire 5.3                                                                                                                |
+
+**Règles de charge :** la file de révision reste **une seule file** (déjà le cas) — une session
+du jour cible ≤ 20 cartes (priorisation : cartes échues les plus anciennement dues d'abord,
+déjà implémenté). Le champ `kind` de `SrsCard` s'ouvre aux nouveaux types (valeur Free string
+de type union étendue) ; aucune migration des cartes existantes. Stockage : ~150 octets par
+carte supplémentaire — avec 36 leçons de grammaire + 9 sons + 60 expressions, la file cumulée
+au pire cas (~200 cartes) reste < 40 Ko en IndexedDB.
+
+**Garde-fou pédagogique :** les cartes « règle » et « son » sont **créées à la complétion** de
+la leçon/focus (comme le vocabulaire), jamais en avance — la révision réactive ce qui a été
+appris, elle ne devance pas le cours.
+
+### 5.6 Impact consolidé (volume, stockage, plan)
+
+| Chantier              | Leçons/fiches nouvelles                 | Poids texte | Audio nouveau | Effort                                             |
+| --------------------- | --------------------------------------- | ----------- | ------------- | -------------------------------------------------- |
+| Grammaire A1→B2 (5.2) | 36 leçons (+ reclassement des 6 modaux) | ~150 Ko     | 0 (TTS)       | Contenu écrit + flag de séquençage des niveaux     |
+| Anglais réel (5.3)    | ~60 fiches + enrichissement dialogues   | ~30 Ko      | 0 (TTS)       | Écriture + passe sur dialogues + migration ids SRS |
+| Culture (5.4)         | ~10 fiches                              | ~5 Ko       | 0             | Écriture seule                                     |
+| SRS généralisé (5.5)  | 0 (mécanique)                           | —           | 0             | ~80 lignes de code + tests                         |
+
+**Total nouveau contenu : ~190 Ko** — l'app reste très en dessous de la contrainte 30-50 Mo
+installés (l'audio préenregistré des sons, 1,9 Mo, reste le principal poids). Aucun écran
+nouveau : l'onglet Grammaire accueille parcours par niveau, dictionnaire « anglais réel » et
+fiches culture ; la révision reste l'écran existant.
+
+**Ordre d'implémentation conseillé :** 1) SRS généralisé (5.5 — mécanique, sert tout le reste)
+; 2) contractions + anglais réel (5.3 — enrichit l'existant sans leçon nouvelle) ; 3) parcours
+A1/A2 (5.2 — la moitié du contenu) ; 4) B1/B2 ; 5) culture (5.4). Les indicateurs de la §3.7
+s'étendent : % d'utilisateurs qui terminent A1, taux de retour au dictionnaire « anglais réel »,
+% de cartes règle/son en boîte ≥ 3 après 30 jours (la preuve que la généralisation SRS retient).
+
+### 5.7 Volontairement exclu de cette priorité
+
+- **Exercices de production écrite** (rédiger des phrases libres, correction) : hors V1 —
+  évaluation humaine seulement, comme la §2.6. **Assoupli en V1.8 (§6.2)** : l'écrit **guidé**
+  (fragments à assembler, message à trous, clavier libre avec correcteur à règles) entre au
+  catalogue — toujours sans IA ni serveur ; la correction humaine n'est pas rouverte.
+- **Certification/préparation TOEIC, IELTS** : exclus depuis §3.5, non rouverts.
+- **Algorithme SRS avancé (SM-2, machine learning d'oubli)** : Leitner suffit ; à réévaluer
+  avec les données de terrain en V3.
+- **Grammaire explicite au-delà de B2** (subjonctif, inversions littéraires) : la fiche ne vise
+  pas l'exhaustivité scolaire.
+- **Phrasal verbs « collection »** (listes de 200 verbes) : seuls les ~40 phrasal verbs réellement
+  utilisés dans les situations de l'app entrent — le critère de fréquence hebdomadaire du §3.3
+  s'applique sans exception.
+
+---
+
+---
+
+## 6. PRIORITÉ 6 — Compétences pratiques : écoute progressive, écrit guidé, tests de niveau et de progression
+
+> 🆕 **Ajouté en septembre 2026 :** trois chantiers qui prolongent la fiche au-delà du vocabulaire
+> et de la grammaire : 1) la **compréhension orale progressive** (audios de dialogues réels avec
+> transcription activable), 2) l'**expression écrite guidée** (SMS, WhatsApp, e-mail simple), 3) les **tests de niveau et de progression** (placement au premier lancement, mini-certification
+> interne répétable). Chacun réutilise les mécaniques déjà en place (leçons, TTS + audio
+> préenregistré, SRS, XP/streak, packs) — aucun serveur, aucune IA de correction.
+
+**Fil rouge commun aux trois chantiers :**
+
+- **Zéro serveur** : tout le contenu est embarqué dans le build ; la correction est locale
+  (règles déclaratives), l'évaluation orale reste une auto-évaluation assumée (§2.3), le scoring
+  des tests est du code. Rien à synchroniser, rien à payer en data.
+- **Zéro nouvel écran structurel** : l'écoute s'intègre au parcours existant, l'écrit s'ajoute
+  comme rubrique de la page Grammaire (§5.1 : « la maison des cours progressifs »), les tests
+  sont deux pages dédiées servies par le routeur existant.
+- **Format fixe, contenu incrémental** : ajouter un dialogue, une mission d'écrit ou des
+  questions de test = éditer un fichier de données ; aucun changement de code.
+
+### 6.1 Compréhension orale progressive (dialogues réels + transcription activable)
+
+> ✅ **État d'avancement (septembre 2026) : implémenté dans l'app** — 12 dialogues
+> (`src/data/listening.ts`), lecteur en 3 étapes (écoute libre → segmentée → aveugle) avec
+> questions QCM, transcription cachée par défaut (préférence Réglages `showTranscripts` + bouton
+> 👁️ par session), **71 répliques MP3 préenregistrées** (3,87 Mo avec les sons, précachées hors
+> ligne) via `npm run audio` + repli synthèse vocale (`src/lib/listenAudio.ts`). XP +10 à la
+> complétion, carte SRS « listen: », mots-clés ajoutables à la révision. Le 4e point du format
+> (« écoute à l'endroit puis à l'envers ») reste une évolution possible, non critique.
+
+**Objectif :** passer de « mots isolés » à « je comprends un échange réel » — la compétence la
+plus urgente en situation de travail (comprendre un client passe avant de lui répondre). C'est
+l'extension naturelle du module « Sons difficiles » (mot → phrase → dialogue complet) et le
+prolongement audio des situations déjà écrites dans les leçons métiers.
+
+**Format d'exercice (une « écoute » = 3-5 min, 4 étapes, repli TTS tant que l'audio studio
+manque) :**
+
+1. **Écoute libre** — le dialogue joue en entier. Premier passage **sans texte** : 2-3 questions
+   QCM globales (où se passe la scène ? que veut le client ? que décide-t-on ?). L'oreille
+   travaille le sens d'abord.
+2. **Écoute segmentée** — réplique par réplique avec bouton « 🔁 répète » ; après chaque réplique,
+   une question ciblée (prix, heure, lieu, nombre). On apprend à capter **l'information utile**,
+   pas à tout décoder.
+3. **Écoute aveugle** — le dialogue est rejoué ; l'utilisateur retrouve la réplique manquante ou
+   remet deux répliques dans l'ordre (QCM). Bilan : +10 XP si score ≥ 80 %, carte SRS créée.
+4. **Transcription activable/désactivable** — bouton 👁️ sur la page (par session) ET préférence
+   persistée `showTranscripts` dans les Réglages (défaut : **off** — chercher le sens avant de
+   lire est la pédagogie assumée). Quand elle est activée : EN + FR réplique par réplique, et les
+   mots nouveaux deviennent des boutons d'ajout à la révision (mécanique `addExpressionCard`
+   existante).
+
+**Données : type `ListenExercise`** dans `src/data/listening.ts` : `id`, `title`, `packId`
+(rattachement métier), `level` (a1-a2 / b1 / b2), `lines` (répliques EN/FR, rôles A/B — même
+structure que `DialogueLine`), `global` (questions de compréhension globale), `perLine`
+(question ciblée optionnelle par réplique), `keywords` (mots ajoutables au SRS). Volume V1 :
+**12 dialogues** (2 par module métier majeur + 2 tronc commun quotidien), ~1 Ko/dialogue.
+
+**Logique offline :** même pipeline que le module sons (§2.4) — `npm run audio` génère un MP3
+par réplique (`public/audio/listening/<dialogue>/<ligne>.mp3` + manifest), précaché par le
+service worker (pattern `audio/listening/**/*.mp3`) ; lecture via une généralisation de
+`playSoundToken` (fichier préenregistré → repli TTS silencieux). Budget audio : 12 dialogues ×
+~6 répliques × ~8 s ≈ **3-4 Mo MP3 24 kHz** (≈ 2 Mo en Opus) — priorisé sur les dialogues du
+tronc et des métiers de la phase 1, tient dans l'enveloppe 30-50 Mo installés.
+
+**Articulation avec l'existant :** anti-doublon §3.6 respecté — la leçon métier apprend à _dire_
+les répliques, l'écoute apprend à _entendre_ un échange complet ; les **questions** de
+compréhension sont du contenu nouveau, les répliques réutilisent le lexique déjà validé. Liens
+croisés : depuis une leçon, pastille « 🎧 écoute cette situation » ; depuis un dialogue, renvoi
+vers la leçon qui enseigne ces phrases. Carte SRS `listen:{dialogueId}` créée à la complétion
+(même mécanique que `sound:`). Le défi quotidien (§4.3) alterne sons et écoutes le dimanche.
+
+### 6.2 Expression écrite guidée (SMS, WhatsApp, e-mail simple)
+
+> ✅ **État d'avancement (septembre 2026) : implémenté dans l'app** — 18 missions, 6 par canal
+> (`src/data/writing.ts`), 3 modes d'autonomie (fragments → trous → clavier libre), correcteur
+> 100 % local à règles (`src/lib/writingCheck.ts`) : checklist regex par mission, détection des
+> pièges du francophone (agree, years, infos, « I will send to you »…), similarité avec le
+> message modèle EN/FR. XP +10, carte SRS « write: ». Tests : `src/lib/writingCheck.test.ts`
+> (invariants : modèles ≤ 60 mots, modèles sans piège détecté, leçons liées existantes).
+
+**Objectif :** écrire vite des messages réellement envoyés par le profil cible — confirmer une
+livraison par WhatsApp, prévenir d'un retard par SMS, répondre à un client par e-mail. Réponse
+assumée à l'exclusion « lecture/écriture longues » (§3.5) : on reste dans le **message court
+utile** (≤ 60 mots), jamais la rédaction scolaire.
+
+**Format d'exercice (une « mission d'écrit » = 3-5 min, 3 niveaux d'autonomie) :**
+
+1. **Mission guidée (fragments à assembler)** — consigne concrète en français (« Un client
+   attend sa commande. Écris-lui sur WhatsApp : dis que la livraison arrive demain matin et
+   excuse-toi ») + 6-8 fragments dont 3-5 corrects à sélectionner dans l'ordre. Correction locale
+   instantanée : le message composé est comparé au modèle, les leurres plausibles (« I send you »
+   au lieu de « I'm sending you », salutation inutile, registre trop familier) sont expliqués un
+   par un.
+2. **Message à trous** — le message modèle avec 2-4 trous (heure, prix, nom, formule de clôture) ;
+   complétion par liste ou saisie courte. Vérification exacte locale (insensible à la casse et
+   aux espaces).
+3. **Clavier libre encadré** — l'utilisateur écrit le message entier. Correction locale
+   **à règles déclaratives, sans IA** : la checklist de la mission (salue-t-il ? annonce-t-il
+   l'information ? se sépare-t-il poliment ?) est cochée automatiquement, et une liste finie de
+   pièges du francophone (« I am agree » → « I agree », « I'm 25 years » → « I'm 25 », espace
+   avant la ponctuation, « very good » comme clôture d'e-mail…) est détectée. Retour bienveillant
+   : checklist + message modèle comparé côte à côte ; jamais de note arbitraire — l'auto-évaluation
+   finale (« je garde / je réessaie ») clôt la mission.
+
+**Données : type `WritingTask`** dans `src/data/writing.ts` : `channel` ('sms' | 'whatsapp' |
+'email'), `level`, `packId` (rattachement métier), `brief` (FR), `required` (éléments
+obligatoires de la checklist), `traps` (erreur → correction → explication), `fragments` (corrects
+
+- leurres), `model` (message modèle EN/FR), `lessonIds` (leçons qui préparent la mission).
+  Volume V1 : **18 missions** — 6 SMS, 6 WhatsApp, 6 e-mail (confirmation, retard, excuse, prix,
+  livraison, rendez-vous, réclamation simple), réparties A1→B2. Texte seul ≈ 15 Ko.
+
+**Logique offline :** correcteur 100 % local (~120 lignes : comparateurs + règles déclaratives) —
+il **vérifie des conditions**, il ne « comprend » pas le texte : c'est assumé et suffisant, car
+la vraie correction pédagogique reste la comparaison avec le message modèle. Audio : lecture TTS
+du message modèle (0 octet de contenu). SRS : carte `write:{taskId}` (le message modèle devient
+une phrase de révision), créée à la complétion.
+
+**Articulation avec l'existant :** chaque mission déclare ses `lessonIds` et renvoie vers elles
+(« révise d'abord la leçon Négocier ») ; réciproquement, les bilans des leçons A2/B1 proposent la
+mission liée. Rubrique « ✍️ Écrire en vrai » ajoutée à la page **Grammaire** (§5.1). Missions
+complétées = XP, streak, Progrès, comme toute activité. Les canaux sont ceux du terrain (§1.4.5 :
+« I'll send you the price list by WhatsApp ») : la missions reprend ce vocabulaire sans le
+dupliquer.
+
+### 6.3 Test de niveau initial (placement au premier lancement)
+
+> ✅ **État d'avancement (septembre 2026) : implémenté dans l'app** — écran au 1er lancement
+> (`src/pages/PlacementPage.tsx`, carte sur l'accueil tant que `progress.placement` est vide,
+> bouton « Passer » → `progress.placementSkipped`), 6 questions de calibrage (2 écoute audio
+> préenregistrée + 2 vocabulaire + 2 lecture) puis 6 difficiles si ≥ 5/6, sinon stop → A1 assuré
+> (`src/lib/placement.ts` + pool `src/data/placement.ts` : audio des sons, phrases TTS,
+> mini-messages). Le niveau **suggère**, ne verrouille rien : plan de démarrage adapté (1/2/3
+> leçons du tronc + un son). Tests : `src/lib/placement.test.ts`.
+
+**Objectif :** placer l'utilisateur au bon niveau de départ et lui proposer le bon parcours
+(tronc A1, tronc A2, ou directement les modules métiers), sans questionnaire intimidant.
+
+**Format : placement adaptatif court — 12 questions max, ~4 min**, proposé **une fois** au
+premier lancement (écran optionnel, « passer » toujours visible : sans test, niveau A1 assumé).
+Trois blocs de 4 questions :
+
+1. **Écoute (4)** — mot puis phrase entendus (audio préenregistré du module sons + dialogues
+   §6.1, repli TTS) → choisir ce qui a été entendu/le sens. Le plus discriminant : un faux
+   débutant ne peut pas deviner à l'oreille.
+2. **Vocabulaire utile (4)** — « Comment dit-on… ? » sur le lexique du tronc (prix, direction,
+   urgence, téléphone), QCM 4 options.
+3. **Lecture rapide (4)** — un mini-message (SMS/e-mail, formats de §6.2) → une question de
+   compréhension. Teste « lire vite un message réel ».
+
+**Adaptatif :** les 6 premières questions calibrent (2 par bloc, faciles) ; si ≥ 5/6 correctes,
+les 6 suivantes montent d'un cran (phrases complètes, négations, B1) ; sinon le test s'arrête
+après 12 questions → A1 assuré. **Résultat :** niveau suggéré A1 / A2 / B1 + un **plan de
+démarrage concret** (3 leçons conseillées + 1 son + 1 écoute), stocké dans `progress.placement`
+(niveau, date, score — ~20 octets). Le placement **oriente, ne verrouille rien** : l'utilisateur
+peut toujours tout ouvrir (principe « encouragement, pas contrainte », §4.1).
+
+**Logique offline :** pool de ~40 questions embarquées (`src/data/placement.ts`), réutilisant
+les mots/phrases/dialogues déjà écrits — **aucun contenu nouveau à valider séparément** ;
+scoring local ~60 lignes.
+
+### 6.4 Test de progression (mini-certification interne)
+
+**Objectif :** rendre la progression **mesurable et visible** — la boucle de motivation qui
+manque à une app sans examens. Façon mini-certification **interne** : aucune valeur officielle,
+jamais de comparaison TOEIC/IELTS (exclus §5.7), mais un **certificat visuel partageable**
+(carte plein écran à capturer et envoyer par WhatsApp — usage très répandu).
+
+**Format : « Test de niveau » répétable — 20 questions, ~7 min**, débloqué après 8 leçons
+terminées puis disponible tous les 15 jours max (compteur dans `progress`, carte discrète sur
+l'accueil et en Progrès). Même mécanique que le placement, en plus long et mixé : 6 écoutes
+(sons + dialogues §6.1), 6 vocabulaire/grammaire (pools des **leçons terminées uniquement** — on
+ne teste jamais ce qui n'a pas été vu), 4 lectures rapides (messages §6.2), 4 mini-écrits
+(missions §6.2 en format « message à trous »). Score sur 100 : < 50 % = « niveau en cours,
+continue » (aucune sanction) ; ≥ 50 % = **certificat de palier** A1/A2/B1/B2 daté avec score ;
+≥ 80 % = mention ★★. Historique local (date, score, palier) dans `progress.tests` : la page
+Progrès affiche la courbe des scores — le sentiment de progression est mesuré, pas deviné.
+
+**Logique offline :** questions générées localement depuis les leçons terminées (réutilise
+`buildExercises` sur un échantillon de leçons + pools d'écoutes et de missions), paliers et
+historique ~100 lignes ; **aucun contenu nouveau** après le pool initial. Certificat = carte
+HTML plein écran (capture d'écran), zéro PDF, zéro serveur.
+
+**Articulation avec l'existant :** le résultat **recalibre le parcours conseillé** — le niveau
+suggéré met à jour l'ordre de `nextLesson()` (tronc A1/A2 → grammaire du niveau → module métier)
+; +20 XP au premier passage d'un palier (re-tester un palier déjà obtenu ne rapporte rien, pas de
+farm) ; le test compte comme jour actif (streak) ; les questions échouées créent des cartes SRS
+**si la leçon source est déjà terminée** (la révision réactive ce qui a été appris, elle ne
+devance jamais le cours — même garde-fou que §5.5).
+
+### 6.5 Impact consolidé et plan
+
+> ✅ **Bilan réel (septembre 2026) :** les trois premiers chantiers sont livrés — écoute (12
+> dialogues + 71 MP3, ~1,9 Mo), écrit (18 missions), placement (~24 questions réutilisant sons,
+> phrases et messages existants). Reste au catalogue : le test de progression (6.4), non
+> démarré, qui réutilisera le contenu terminé.
+
+| Chantier                  | Contenu nouveau                      | Poids        | Audio nouveau            | Code                                     |
+| ------------------------- | ------------------------------------ | ------------ | ------------------------ | ---------------------------------------- |
+| Écoute progressive (6.1)  | 12 dialogues + questions             | ~15 Ko texte | 3-4 Mo MP3 (≈ 2 Mo Opus) | Page + lecteur segmenté + pipeline audio |
+| Écrit guidé (6.2)         | 18 missions                          | ~15 Ko texte | 0 (TTS)                  | Page + correcteur à règles (~120 lignes) |
+| Placement (6.3)           | ~40 questions (réutilise l'existant) | ~10 Ko       | 0 (réutilise §6.1)       | Écran 1er lancement + scoring            |
+| Test de progression (6.4) | 0 (généré du contenu terminé)        | —            | 0                        | Écran test + certificat + historique     |
+
+**Total : ~40 Ko de texte + 2-4 Mo d'audio** — l'enveloppe installée reste sous les 30-50 Mo,
+l'audio préenregistré reste le principal poste (sons 1,9 Mo + écoutes). **Ordre conseillé :**
+
+1. écrit guidé (6.2 — tout texte, corrigeable sans audio, livrable immédiatement) ; 2) écoute
+   progressive (6.1 — dépend du pipeline audio, à caler sur le prochain lot d'enregistrements) ;
+2. placement (6.3 — réutilise 6.1 et 6.2) ; 4) test de progression (6.4 — réutilise tout).
+
+**Indicateurs :** % de nouveaux utilisateurs qui terminent le placement (cible > 60 %) ; % qui
+suivent le niveau suggéré (cible > 70 %) ; % de missions d'écrit complétées en clavier libre (vs
+fragments) ; taux de réussite ≥ 50 % au 1er test de progression ; % d'utilisateurs qui repassent
+un test à 15 jours (cible > 30 %) ; pente de la courbe de scores par utilisateur.
+
+### 6.6 Volontairement exclu de cette priorité
+
+- **Dictée libre / transcription écrite de l'audio** : exige une correction tolérante aux fautes
+  difficilement règle-based ; le QCM d'écoute (6.1) couvre le même bénéfice pédagogique.
+- **IA de correction d'écrit (LLM, API)** : contre la contrainte offline/coût ; le correcteur à
+  règles est assumé incomplet — sa mission est de déclencher la comparaison avec le message
+  modèle, pas de noter.
+- **Reconnaissance vocale d'évaluation orale** : reste en pistes V2 (README), inchangée.
+- **Certification officielle / préparation d'examen** : exclus depuis §3.5, non rouverts.
+- **Longs formats d'écrit** (lettres complètes, CV, dissertation) : le message court utile
+  seulement (≤ 60 mots) ; le critère de fréquence hebdomadaire (§3.3) s'applique sans exception.
 
 ---
 

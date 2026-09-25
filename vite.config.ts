@@ -15,12 +15,15 @@ export default defineConfig({
       manifest: false,
       workbox: {
         navigateFallback: '/index.html',
-        // L'audio du module « Sons difficiles » (généré par npm run audio) est
-        // précaché : le module fonctionne 100 % hors-ligne après 1re ouverture.
+        // L'audio des modules « Sons difficiles » et « Écoute progressive »
+        // (généré par npm run audio) est précaché : les deux fonctionnent
+        // 100 % hors-ligne après 1re ouverture.
         globPatterns: [
           '**/*.{js,css,html,png,svg,webmanifest}',
           'audio/sounds/**/*.mp3',
           'audio/sounds/manifest.json',
+          'audio/listening/**/*.mp3',
+          'audio/listening/manifest.json',
         ],
         cleanupOutdatedCaches: true,
         clientsClaim: true,

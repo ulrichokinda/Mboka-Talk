@@ -283,7 +283,7 @@ export const SOUNDS: SoundFocus[] = [
       },
       { en: 'Would you like some water?', fr: 'Voulez-vous de l’eau ?', job: 'Hôtellerie' },
       {
-        en: 'I will visit the market this afternoon.',
+        en: 'I’ll visit the market this afternoon.',
         fr: 'Je visiterai le marché cet après-midi.',
         job: 'Guide',
       },

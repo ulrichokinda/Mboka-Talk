@@ -238,6 +238,16 @@ function IntroStep({ lesson }: { lesson: Lesson }) {
         </p>
         <p className="mt-1 text-sm leading-relaxed text-stone-700">{lesson.intro}</p>
       </div>
+      {lesson.rule && (
+        <div className="card bg-violet-50/70 !ring-violet-200">
+          <p className="text-xs font-bold uppercase tracking-wide text-violet-700">
+            {lesson.grammarLevel ? `La règle · ${lesson.grammarLevel.toUpperCase()}` : 'La règle'}
+          </p>
+          <p className="mt-1 text-sm font-semibold leading-relaxed text-violet-900">
+            {lesson.rule}
+          </p>
+        </div>
+      )}
       <div className="card bg-brand-50/70 !ring-brand-200">
         <p className="text-sm">
           💪 À la fin : <span className="font-semibold">{lesson.vocab.length} mots</span> et{' '}

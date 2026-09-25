@@ -6,16 +6,34 @@ import ProgressPage from './pages/ProgressPage';
 import PacksPage from './pages/PacksPage';
 import SettingsPage from './pages/SettingsPage';
 import SoundLessonPage from './pages/SoundLessonPage';
+import ModalQuizPage from './pages/ModalQuizPage';
+import GrammarPage from './pages/GrammarPage';
+import RealEnglishPage from './pages/RealEnglishPage';
+import CulturePage from './pages/CulturePage';
+import ListeningPage from './pages/ListeningPage';
+import ListenLessonPage from './pages/ListenLessonPage';
+import WritingPage from './pages/WritingPage';
+import WritingMissionPage from './pages/WritingMissionPage';
+import PlacementPage from './pages/PlacementPage';
 import BottomNav from './components/BottomNav';
 
 export default function App() {
   return (
-    <HashRouter>
+    <HashRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <div className="mx-auto min-h-dvh max-w-md bg-sand pb-24">
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/placement" element={<PlacementPage />} />
           <Route path="/lesson/:id" element={<LessonPage />} />
           <Route path="/sound/:id" element={<SoundLessonPage />} />
+          <Route path="/listening" element={<ListeningPage />} />
+          <Route path="/listening/:id" element={<ListenLessonPage />} />
+          <Route path="/writing" element={<WritingPage />} />
+          <Route path="/writing/:id" element={<WritingMissionPage />} />
+          <Route path="/quiz/modaux" element={<ModalQuizPage />} />
+          <Route path="/grammar" element={<GrammarPage />} />
+          <Route path="/real-english" element={<RealEnglishPage />} />
+          <Route path="/culture" element={<CulturePage />} />
           <Route path="/review" element={<ReviewPage />} />
           <Route path="/progress" element={<ProgressPage />} />
           <Route path="/packs" element={<PacksPage />} />

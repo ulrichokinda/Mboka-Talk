@@ -26,10 +26,10 @@ npm run build      # typecheck + build de production (dossier dist/, service wor
 npm run preview    # sert le build de production (teste le mode hors-ligne)
 npm run typecheck  # vérification TypeScript seule
 npm run lint       # ESLint (TypeScript + React)
-npm run test       # tests unitaires Vitest (SRS, génération d'exercices, stockage)
+npm run test       # tests unitaires Vitest (SRS, exercices, correcteur d'écrit, placement, streak/grâce…)
 npm run format     # Prettier (sources)
 npm run icons      # régénère les icônes PNG (public/icons)
-npm run audio      # génère l'audio du module « Sons difficiles » (edge-tts, MP3 24 kHz)
+npm run audio      # génère l'audio des modules « Sons difficiles » et « Écoute progressive » (edge-tts, MP3 24 kHz)
 ```
 
 > **Astuce mobile :** dans Chrome/Edge Android, ouvre l'app puis _Menu → Ajouter à l'écran
@@ -40,32 +40,50 @@ npm run audio      # génère l'audio du module « Sons difficiles » (edge-tts,
 
 ## ✅ Fonctionnalités V1 (correspondance avec la fiche projet)
 
-| Fiche projet (MVP)                               | Implémentation                                                                                                                                                                                               |
-| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1. Leçons courtes et progressives, audio + texte | Lecteur de leçon en 6 étapes : objectif → vocabulaire → phrases clés → dialogue mis en situation → test → bilan                                                                                              |
-| 2. Mode 100 % hors-ligne                         | Contenu embarqué dans l'app + service worker (prod) + toute la progression en IndexedDB                                                                                                                      |
-| 3. Répétition espacée simple                     | Système de 6 boîtes (Leitner) : délais 1, 2, 4, 7, 15, 30 jours — onglet **Réviser**                                                                                                                         |
-| 4. Suivi de progression basique                  | Streak quotidien, XP, niveaux, leçons complétées, activité sur 7 jours (onglet **Progrès**)                                                                                                                  |
-| 5. Prononciation : audio natif à réécouter       | Boutons « écouter » partout via synthèse vocale anglaise (remplaçable par de vrais fichiers Opus/MP3)                                                                                                        |
-| 6. Interface en français, simple                 | Tout le parcours en français, grandes zones tactiles, peu d'icônes                                                                                                                                           |
-| 7. Contenu par métier (panafricain)              | 7 modules métiers (38 leçons) : chaque pack payant offre une **1re leçon gratuite** + une **fiche d'urgence**                                                                                                |
-| 8. Sons difficiles sans IA (Priorité 2)          | 9 sons prioritaires pour francophones : 165 fichiers audio **préenregistrés** (1,9 Mo, précachés hors-ligne), paires à écouter, quiz de discrimination, shadowing auto-évalué — **zéro micro, zéro serveur** |
-| 9. Tronc commun (Priorité 3)                     | Pack gratuit « Premiers pas » étendu à **12 leçons** (urgence/santé, mobile money, rendez-vous, méta-communication…) + **fiche d'urgence « quotidien »** (10 phrases)                                        |
+| Fiche projet (MVP)                               | Implémentation                                                                                                                                                                                                          |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Leçons courtes et progressives, audio + texte | Lecteur de leçon en 6 étapes : objectif → vocabulaire → phrases clés → dialogue mis en situation → test → bilan                                                                                                         |
+| 2. Mode 100 % hors-ligne                         | Contenu embarqué dans l'app + service worker (prod) + toute la progression en IndexedDB                                                                                                                                 |
+| 3. Répétition espacée simple                     | Système de 6 boîtes (Leitner) : délais 1, 2, 4, 7, 15, 30 jours — onglet **Réviser**. Généralisé à **tout le contenu** : vocabulaire, phrases, règles de grammaire, sons difficiles et expressions réelles (fiche §5.5) |
+| 4. Suivi de progression basique                  | Streak quotidien, XP, niveaux, leçons complétées, activité sur 7 jours (onglet **Progrès**)                                                                                                                             |
+| 5. Prononciation : audio natif à réécouter       | Boutons « écouter » partout via synthèse vocale anglaise (remplaçable par de vrais fichiers Opus/MP3)                                                                                                                   |
+| 6. Interface en français, simple                 | Tout le parcours en français, grandes zones tactiles, peu d'icônes                                                                                                                                                      |
+| 7. Contenu par métier (panafricain)              | 7 modules métiers (38 leçons) : chaque pack payant offre une **1re leçon gratuite** + une **fiche d'urgence**                                                                                                           |
+| 8. Sons difficiles sans IA (Priorité 2)          | 9 sons prioritaires pour francophones : 165 fichiers audio **préenregistrés** (1,9 Mo, précachés hors-ligne), paires à écouter, quiz de discrimination, shadowing auto-évalué — **zéro micro, zéro serveur**            |
+| 9. Tronc commun (Priorité 3)                     | Pack gratuit « Premiers pas » étendu à **12 leçons** (urgence/santé, mobile money, rendez-vous, méta-communication…) + **fiche d'urgence « quotidien »** (10 phrases)                                                   |
+| 10. Grammaire progressive A1→B2 (Priorité 5)     | Parcours continu **4 niveaux A1→B2** (12 leçons nouvelles + 6 leçons modaux reclassées), déblocage à **80 % du niveau précédent**, encart « La règle » dans chaque leçon — onglet **Grammaire**                         |
+| 11. Anglais parlé réel + culture (Priorité 5)    | Dictionnaire **35 expressions** (« What's up? », « No worries »…) avec registre + exemples, et **10 réflexes culturels** US/UK (miles/km, dollars/livres, formel/informel) — onglet **Grammaire**                       |
+| 12. Streak tolérant + défi quotidien (Priorité 4) | **1 jour de grâce par semaine** (le streak ne casse pas), **défi du jour** sur l'accueil (+5 XP, une seule récompense/jour) : leçon du jour lun-ven, rejouer le samedi, sons le dimanche                                             |
+| 13. Écoute progressive (Priorité 6, §6.1)        | **12 dialogues réels** (boutique, appel, réclamation, aéroport…), lecteur en 3 étapes (écoute libre → segmentée → aveugle), transcription cachée par défaut (préférence dans Réglages), **71 répliques MP3 préenregistrées** (+1,9 Mo, repli synthèse vocale) |
+| 14. Écrit guidé (Priorité 6, §6.2)               | **18 missions réelles** (SMS, WhatsApp, e-mail) en 3 modes (fragments → trous → clavier libre), **correcteur 100 % local à règles** : checklist, pièges du francophone (« I will send to you »…), message modèle EN/FR |
+| 15. Test de niveau initial (Priorité 6, §6.3)    | Au 1er lancement : **12 questions max, adaptatif** (écoute audio / vocabulaire / lecture), niveau **suggéré A1-A2-B1** qui oriente le plan de démarrage — sans jamais verrouiller                                        |
 
 **Modèle économique simulé :** pack 1 « Premiers pas » (12 leçons — tronc commun) **gratuit**, pack 2
 « Voyage & Entretien » (3 leçons) débloquable pour **1 500 FCFA**, et **7 modules métiers** à
 **2 000 FCFA** chacun (leçon d'essai gratuite par pack) — pay-as-you-go, sans abonnement. Le
 paiement réel (Orange Money / MTN MoMo / Wave / Airtel Money) est prévu en Phase 3.
 
-**Contenu actuel : 53 leçons + 9 sons** — 15 leçons générales (12 gratuites en tronc commun :
-quotidien, santé/urgence, mobile money, rendez-vous, méta-communication… + 3 payantes) +
-**38 leçons métiers** en 7 modules pour toute l'Afrique francophone (Chauffeur, Sécurité /
-Vigile, Hôtellerie & Restauration, Aéroport & Agents de bord, Vente & Commerce, Guides
-touristiques, Centres d'appels) + **9 sons prioritaires** (module « Sons difficiles », gratuit)
-avec audio préenregistré. Les exemples sont ancrés dans plusieurs pays (Abidjan, Dakar…).
-L'audio des leçons reste de la synthèse vocale en attendant de vrais enregistrements ; le module
-sons, lui, embarque de vrais fichiers MP3. Ajouter du contenu = éditer `src/data/lessons.ts`,
-`src/data/tronc.ts`, `src/data/professions/` et `src/data/sounds.ts`.
+**Contenu actuel : 71 leçons + 9 sons + 12 dialogues d'écoute + 18 missions d'écrit + 1 jeu de
+quiz** — 15 leçons générales (12 gratuites en tronc commun : quotidien, santé/urgence, mobile
+money, rendez-vous, méta-communication… + 3 payantes) + **6 leçons « Verbes modaux »** (can,
+could, must, have to, should, may/might : cours + explications, gratuits, dans l'onglet
+**Grammaire**) + **12 leçons de grammaire progressive** (A1 → B2 : BE, questions, temps,
+conditionnels, phrasal verbs, registres — onglet **Grammaire**) + **38 leçons métiers** en 7
+modules pour toute l'Afrique francophone (Chauffeur, Sécurité / Vigile, Hôtellerie &
+Restauration, Aéroport & Agents de bord, Vente & Commerce, Guides touristiques, Centres
+d'appels) + **9 sons prioritaires** (module « Sons difficiles », gratuit) avec audio
+préenregistré + **12 dialogues d'écoute progressive** avec répliques MP3 + **18 missions d'écrit
+guidé** (SMS / WhatsApp / e-mail, correcteur local) + le **jeu de quiz « Verbes modaux »**
+(10 questions tirées d'un pool de 72, explications après chaque réponse, record sauvegardé,
+gratuit, onglet Grammaire) + le **dictionnaire « anglais réel »** (35 expressions) + **10
+réflexes culturels** US/UK (onglet Grammaire). La préparation cloud (Phase 3) est prête :
+schéma Firestore, JSON d'import et fetch des exercices dans `firebase/`. Les exemples sont ancrés
+dans plusieurs pays (Abidjan, Dakar…). L'audio des leçons et des questions de placement reste de
+la synthèse vocale en attendant de vrais enregistrements ; les modules sons et écoute embarquent
+de vrais fichiers MP3. Ajouter du contenu = éditer `src/data/lessons.ts`, `src/data/tronc.ts`,
+`src/data/modaux.ts`, `src/data/grammar.ts`, `src/data/realEnglish.ts`, `src/data/culture.ts`,
+`src/data/professions/`, `src/data/sounds.ts`, `src/data/listening.ts`, `src/data/writing.ts`
+et `src/data/placement.ts`.
 
 ---
 
@@ -75,27 +93,41 @@ sons, lui, embarque de vrais fichiers MP3. Ajouter du contenu = éditer `src/dat
 src/
 ├── data/lessons.ts        # contenu de base (packs + leçons) + assemblage des modules
 ├── data/tronc.ts          # tronc commun : 6 leçons quotidiennes (santé, numérique, rdv…)
+├── data/modaux.ts         # pack « Verbes modaux » (6 leçons) + pool du jeu de quiz
+├── data/grammar.ts        # grammaire progressive A1→B2 (4 niveaux, 18 leçons avec les modaux)
+├── data/realEnglish.ts    # dictionnaire « anglais réel » (35 expressions, 3 registres)
+├── data/culture.ts        # 10 réflexes culturels US/UK (unités, monnaie, politesse)
 ├── data/professions/      # les 7 modules métiers (un fichier par métier)
 ├── data/sounds.ts         # module « Sons difficiles » : 9 sons (paires, mots, shadowing)
+├── data/listening.ts      # écoute progressive : 12 dialogues réels (fiche §6.1)
+├── data/writing.ts        # écrit guidé : 18 missions SMS/WhatsApp/e-mail (fiche §6.2)
+├── data/placement.ts      # pool du test de niveau initial (fiche §6.3)
 ├── lib/
 │   ├── storage.ts         # IndexedDB (avec repli localStorage) — offline-first
 │   ├── srs.ts             # algorithme de répétition espacée (boîtes)
 │   ├── exercises.ts       # génération auto des quiz / écoute / association
 │   ├── tts.ts             # synthèse vocale anglaise (boutons « écouter »)
 │   ├── soundAudio.ts      # lecture des fichiers audio du module sons (repli TTS)
+│   ├── listenAudio.ts     # lecture des répliques des dialogues d'écoute (repli TTS)
 │   ├── soundQuiz.ts       # quiz de discrimination auditive (sans IA)
+│   ├── writingCheck.ts    # correcteur d'écrit à règles : checklist + pièges (sans IA)
+│   ├── placement.ts       # test de niveau adaptatif (12 questions max)
+│   ├── daily.ts           # jour de grâce hebdo + défi du jour
 │   ├── store.ts           # état global (XP, streak, cartes, réglages)
 │   └── dates.ts           # helpers de dates
-├── pages/                 # Accueil, Leçon, Sons, Réviser, Progrès, Packs, Réglages
+├── pages/                 # Accueil, Leçon, Sons, Réviser, Progrès, Packs, Grammaire, Réglages
+│                          # + Anglais réel, Culture, Quiz modaux, Écoute (+ lecteur),
+│                          #   Écrit (+ mission), Placement
 ├── components/            # nav, boutons audio…
 └── types.ts
 public/
 ├── manifest.webmanifest   # manifest PWA + icônes
-└── audio/sounds/          # audio préenregistré du module sons (165 MP3 + manifest.json)
+├── audio/sounds/          # audio préenregistré du module sons (165 MP3 + manifest.json)
+└── audio/listening/       # répliques des dialogues d'écoute (71 MP3 + manifest.json)
 scripts/
 ├── gen-icons.mjs          # génère les icônes PNG (zéro dépendance)
-├── gen-audio.mjs          # orchestrateur audio du module sons (npm run audio)
-├── gen-audio-edge.py      # synthèse edge-tts des fichiers MP3
+├── gen-audio.mjs          # orchestrateur audio sons + écoutes (npm run audio)
+├── gen-audio-edge.py      # synthèse edge-tts des fichiers MP3 (sons + écoutes)
 └── verify.mjs             # test de parcours complet (Playwright, navigateur Edge/Chrome)
 ```
 
@@ -109,9 +141,10 @@ scripts/
 npm test
 ```
 
-**Parcours de bout en bout** : `scripts/verify.mjs` parcourt l'app (accueil → leçon complète →
-persistance → révision → progression → packs → déblocage payant → session SRS) et prend des
-captures dans `scripts/artifacts/`.
+**Parcours de bout en bout** : `scripts/verify.mjs` parcourt l'app en **12 sections** (accueil →
+leçon complète → persistance → révision → progression → packs → déblocage payant → session SRS →
+sons difficiles → tronc commun → verbes modaux & quiz → grammaire A1→B2 → anglais réel & culture)
+et prend des captures dans `scripts/artifacts/`.
 
 ```bash
 npm run dev        # dans un terminal
@@ -137,5 +170,6 @@ Le service worker et IndexedDB fonctionnent tels quels dans la WebView Android.
 - Reconnaissance vocale pour évaluer la prononciation (Web Speech API `SpeechRecognition`)
 - ~~Packs métiers génériques~~ → **priorité 1 actuelle** : modules par métier pour toute l'Afrique francophone (chauffeur, sécurité, hôtellerie-restauration, aéroport & agents de bord, vente & commerce, guides touristiques, centres d'appels) — situations, vocabulaire et formats détaillés dans [FICHE-PROJET.md](FICHE-PROJET.md)
 - Tuteur IA conversationnel, défis entre amis
-- ~~Vrais fichiers audio natifs~~ → **fait pour le module « Sons difficiles »** (165 MP3 précachés) ; reste à faire pour les leçons métiers (voix locales anglophones en studio, réencodage Opus)
+- ~~Vrais fichiers audio natifs~~ → **fait pour « Sons difficiles » (165 MP3) et les écoutes (71 répliques)** ; reste à faire pour les leçons métiers (voix locales anglophones en studio, réencodage Opus)
+- Correction d'écrit assistée par IA (le correcteur local à règles reste la base offline)
 - Paiement mobile money réel + synchronisation de progression multi-appareils (Firebase)

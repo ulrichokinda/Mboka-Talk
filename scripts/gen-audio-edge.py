@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Génère les fichiers MP3 du module « Sons difficiles » avec edge-tts.
+"""Génère les MP3 du module « Sons difficiles » et des écoutes progressives.
 
-Usage : python scripts/gen-audio-edge.py <jobs.json> <out_dir>
-jobs.json : [{"text": "...", "voice": "en-US-AriaNeural", "rate": "+0%", "rel": "th/think.mp3"}]
+Usage : python scripts/gen-audio-edge.py <jobs.json> <out_dir_sounds> <out_dir_listening>
+jobs.json : [{"text": "...", "voice": "en-US-AriaNeural", "rate": "+0%", "rel": "th/think.mp3", "root": "sounds"}]
+
+Le champ « root » (« sounds » ou « listening ») choisit le dossier de sortie ;
+« sounds » est le repli pour compatibilité avec les anciens jobs.json.
 
 Idempotent : les fichiers déjà générés (>= 1 Ko) sont sautés, ce qui permet de
 relancer sans regénérer tout l'audio. Sortie : MP3 24 kHz mono (léger, adapté
@@ -17,8 +20,13 @@ import sys
 MIN_SIZE = 1000
 
 
-async def generate(job: dict, out_dir: str) -> bool:
+async def generate(job: dict, out_dirs: dict) -> bool:
     rel = job["rel"]
+    root = job.get("root", "sounds")
+    out_dir = out_dirs.get(root)
+    if out_dir is None:
+        print(f"ERR {rel}: root inconnu « {root} »", file=sys.stderr)
+        return False
     out = os.path.join(out_dir, rel)
     if os.path.exists(out) and os.path.getsize(out) > MIN_SIZE:
         return True
@@ -41,15 +49,14 @@ async def generate(job: dict, out_dir: str) -> bool:
         print(f"ERR {rel}: {e}", file=sys.stderr)
         return False
 
-
 async def main() -> int:
-    if len(sys.argv) < 3:
-        print("usage: python gen-audio-edge.py <jobs.json> <out_dir>", file=sys.stderr)
+    if len(sys.argv) < 4:
+        print("usage: python gen-audio-edge.py <jobs.json> <out_dir_sounds> <out_dir_listening>", file=sys.stderr)
         return 2
     with open(sys.argv[1], encoding="utf-8") as f:
         jobs = json.load(f)
-    out_dir = sys.argv[2]
-    results = await asyncio.gather(*(generate(j, out_dir) for j in jobs))
+    out_dirs = {"sounds": sys.argv[2], "listening": sys.argv[3]}
+    results = await asyncio.gather(*(generate(j, out_dirs) for j in jobs))
     failed = [j["rel"] for j, ok in zip(jobs, results) if not ok]
     print(f"edge-tts : {sum(results)}/{len(jobs)} fichiers OK ({len(failed)} échecs)")
     for rel in failed:

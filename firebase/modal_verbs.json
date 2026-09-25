@@ -1,0 +1,217 @@
+[
+  {
+    "id": "can",
+    "title": "CAN — capacité et permission",
+    "ipa": "/kæn/",
+    "difficulty": "beginner",
+    "order": 1,
+    "lesson": {
+      "rule_en": "Use 'can' to talk about ability (I can swim) and to ask for or give permission (Can I come in?). 'Can' never changes: no -s in the third person, and the verb after it has no 'to'.",
+      "rule_fr": "« Can » exprime la capacité (savoir faire) et la permission. Il est invariable : jamais de -s (« she can », pas « she cans ») et jamais de « to » après (« I can swim », pas « I can to swim »).",
+      "cases": [
+        {
+          "fn": "Ability",
+          "label_fr": "Capacité",
+          "examples": [
+            { "en": "I can speak a little English.", "fr": "Je peux parler un peu anglais." },
+            { "en": "She can drive a bus.", "fr": "Elle sait conduire un bus." }
+          ]
+        },
+        {
+          "fn": "Permission",
+          "label_fr": "Permission",
+          "examples": [
+            { "en": "Can I come in?", "fr": "Puis-je entrer ?" },
+            { "en": "You can pay by mobile money.", "fr": "Vous pouvez payer par mobile money." }
+          ]
+        },
+        {
+          "fn": "PoliteRequest",
+          "label_fr": "Demande polie",
+          "examples": [
+            { "en": "Can you repeat, please?", "fr": "Peux-tu répéter, s'il vous plaît ?" }
+          ]
+        }
+      ],
+      "tip_fr": "Erreur classique du francophone : « I can to speak » ou « she cans ». Après « can », le verbe reste nu : « I can speak ». Et « can't » (la négation) se prononce « kane-t » ou « kan-t » selon le pays — les deux existent."
+    },
+    "exercises": [
+      {
+        "id": "can-qcm-01",
+        "type": "mcq",
+        "difficulty": "beginner",
+        "question": "Choose the correct sentence:",
+        "options": ["I can swim.", "I can to swim.", "I cans swim."],
+        "correct_answer": "I can swim.",
+        "hint": "Remember what never follows a modal verb: 'to' or '-s'.",
+        "explanation_fr": "Après un modal, le verbe est à l'infinitif SANS « to » et « can » ne prend jamais de -s : « I can swim » est la seule forme correcte."
+      },
+      {
+        "id": "can-fill-01",
+        "type": "fill",
+        "difficulty": "beginner",
+        "question": "She ___ speak three languages. (capacité — compléte avec le modal)",
+        "options": ["can", "cans", "is"],
+        "correct_answer": "can",
+        "hint": "The modal is the same for every person: I, you, she, they…",
+        "explanation_fr": "« Can » est invariable : « she can speak » ne prend jamais de -s, contrairement au présent simple (« she speaks »)."
+      },
+      {
+        "id": "can-match-01",
+        "type": "match",
+        "difficulty": "beginner",
+        "question": "Match each sentence to its function:",
+        "options": ["Ability", "Permission"],
+        "correct_answer": "Ability",
+        "hint": "« You can pay here » gives the customer a possibility — what function is that?",
+        "explanation_fr": "« You can pay by mobile money » = une possibilité offerte au client : c'est la fonction « Ability » au sens large (ce qu'on peut faire ici).",
+        "matches": [
+          { "left": "I can drive a taxi.", "left_fr": "Savoir faire", "right": "Ability", "right_fr": "Capacité" },
+          { "left": "Can I ask a question?", "left_fr": "Demander l'autorisation", "right": "Permission", "right_fr": "Permission" },
+          { "left": "You can pay by mobile money.", "left_fr": "Possibilité offerte", "right": "Ability", "right_fr": "Capacité" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "must",
+    "title": "MUST — obligation forte",
+    "ipa": "/mʌst/",
+    "difficulty": "intermediate",
+    "order": 2,
+    "lesson": {
+      "rule_en": "Use 'must' for strong obligations — rules, laws, safety — and 'mustn't' for prohibition. The obligation comes from the speaker or from a rule: 'I must go', 'You mustn't smoke here'.",
+      "rule_fr": "« Must » exprime une obligation forte que TU juges nécessaire — règle, loi, sécurité. Sa négation « mustn't » n'est PAS l'absence d'obligation : c'est l'interdiction absolue (« You mustn't smoke » = interdit de fumer).",
+      "cases": [
+        {
+          "fn": "Obligation",
+          "label_fr": "Obligation forte",
+          "examples": [
+            { "en": "You must stop at the red light.", "fr": "Vous devez vous arrêter au feu rouge." },
+            { "en": "Passengers must show their passport.", "fr": "Les passagers doivent montrer leur passeport." }
+          ]
+        },
+        {
+          "fn": "Prohibition",
+          "label_fr": "Interdiction",
+          "examples": [
+            { "en": "You mustn't smoke here.", "fr": "Il est interdit de fumer ici." },
+            { "en": "You mustn't drive too fast.", "fr": "Tu ne dois pas conduire trop vite." }
+          ]
+        }
+      ],
+      "tip_fr": "Ne confonds pas « mustn't » (interdiction) et « don't have to » (absence d'obligation : tu peux si tu veux). « You mustn't tell him » = c'est interdit. « You don't have to tell him » = ce n'est pas nécessaire. La différence peut coûter cher ! Et « must » n'a pas de passé : on dit « had to »."
+    },
+    "exercises": [
+      {
+        "id": "must-qcm-01",
+        "type": "mcq",
+        "difficulty": "intermediate",
+        "question": "\"You mustn't smoke here\" means:",
+        "options": ["It is forbidden", "It is not necessary", "You should avoid it"],
+        "correct_answer": "It is forbidden",
+        "hint": "'Mustn't' is much stronger than 'shouldn't'. Think: rule or law.",
+        "explanation_fr": "« Mustn't » = interdiction absolue (règle, loi). « You shouldn't smoke » serait un simple conseil ; « You don't have to smoke » signifierait que c'est libre."
+      },
+      {
+        "id": "must-fill-01",
+        "type": "fill",
+        "difficulty": "intermediate",
+        "question": "Yesterday, I ___ pay extra. (passé de must — obligation)",
+        "options": ["had to", "must", "have to"],
+        "correct_answer": "had to",
+        "hint": "'Must' has no past tense — another modal takes over.",
+        "explanation_fr": "« Must » n'a pas de passé : pour une obligation passée, on utilise « had to » (le passé de « have to »). « Yesterday, I had to pay extra. »"
+      },
+      {
+        "id": "must-match-01",
+        "type": "match",
+        "difficulty": "intermediate",
+        "question": "Match each sentence to its function:",
+        "options": ["Obligation", "Prohibition"],
+        "correct_answer": "Obligation",
+        "hint": "« You mustn't touch the paintings » — allowed or forbidden?",
+        "explanation_fr": "Les règles officielles (casque, ceinture) = « Obligation ». Ce qui est interdit (fumer, toucher) = « Prohibition » : c'est toujours « mustn't ».",
+        "matches": [
+          { "left": "You must wear a helmet.", "left_fr": "Règle de sécurité", "right": "Obligation", "right_fr": "Obligation forte" },
+          { "left": "You mustn't smoke here.", "left_fr": "C'est interdit", "right": "Prohibition", "right_fr": "Interdiction" },
+          { "left": "I must go now.", "left_fr": "Je dois y aller", "right": "Obligation", "right_fr": "Obligation forte" }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "should",
+    "title": "SHOULD — conseil",
+    "ipa": "/ʃʊd/",
+    "difficulty": "intermediate",
+    "order": 3,
+    "lesson": {
+      "rule_en": "Use 'should' to give advice or an opinion: 'You should rest', 'You shouldn't work too late'. It is softer than 'must' — there is no rule, only a recommendation. To ask for advice: 'What should I do?'",
+      "rule_fr": "« Should » exprime le conseil, la recommandation — ni obligation (must), ni capacité (can). Pour demander un conseil : « What should I do ? » ou « Do you think I should… ? ».",
+      "cases": [
+        {
+          "fn": "Advice",
+          "label_fr": "Conseil",
+          "examples": [
+            { "en": "You should see a doctor.", "fr": "Tu devrais consulter un médecin." },
+            { "en": "You should try the grilled fish.", "fr": "Tu devrais goûter le poisson grillé." }
+          ]
+        },
+        {
+          "fn": "NegativeAdvice",
+          "label_fr": "Conseil d'éviter",
+          "examples": [
+            { "en": "You shouldn't work too late.", "fr": "Tu ne devrais pas travailler trop tard." }
+          ]
+        },
+        {
+          "fn": "AskForAdvice",
+          "label_fr": "Demander un conseil",
+          "examples": [
+            { "en": "What should I do?", "fr": "Que devrais-je faire ?" },
+            { "en": "Should I call the manager?", "fr": "Devrais-je appeler le gérant ?" }
+          ]
+        }
+      ],
+      "tip_fr": "« Shouldn't » est un conseil, « mustn't » est une interdiction : « You shouldn't smoke » = c'est mieux d'éviter. « You mustn't smoke » = c'est interdit. Et à la question, on inverse : « Should I…? » (pas « Do I should…? »)."
+    },
+    "exercises": [
+      {
+        "id": "should-qcm-01",
+        "type": "mcq",
+        "difficulty": "intermediate",
+        "question": "Your friend is very tired. What do you say?",
+        "options": ["You should rest.", "You mustn't rest.", "You can rest?"],
+        "correct_answer": "You should rest.",
+        "hint": "No rule forces him — you are giving friendly advice.",
+        "explanation_fr": "Un conseil bienveillant = « should ». « Mustn't » serait une interdiction absurde ici ; « can » une simple possibilité, pas un conseil."
+      },
+      {
+        "id": "should-fill-01",
+        "type": "fill",
+        "difficulty": "beginner",
+        "question": "You have a fever. You ___ see a doctor.",
+        "options": ["should", "mustn't", "can"],
+        "correct_answer": "should",
+        "hint": "It is a recommendation, not a rule and not a permission.",
+        "explanation_fr": "Conseil santé = « should ». « Mustn't » interdirait de consulter (!) et « can » ne conseille rien, il autorise."
+      },
+      {
+        "id": "should-match-01",
+        "type": "match",
+        "difficulty": "advanced",
+        "question": "Match each sentence to its function:",
+        "options": ["Advice", "Prohibition", "Ability"],
+        "correct_answer": "Advice",
+        "hint": "Distinguish: recommendation (should), forbidden (mustn't), can do (can).",
+        "explanation_fr": "Le trio classique : « should » conseille, « mustn't » interdit, « can » autorise/rend possible. Reconnaître la fonction évite 80 % des erreurs de modal.",
+        "matches": [
+          { "left": "You should drink water.", "left_fr": "C'est mieux de…", "right": "Advice", "right_fr": "Conseil" },
+          { "left": "You mustn't park here.", "left_fr": "C'est interdit", "right": "Prohibition", "right_fr": "Interdiction" },
+          { "left": "I can drive you home.", "left_fr": "Je le peux", "right": "Ability", "right_fr": "Capacité" }
+        ]
+      }
+    ]
+  }
+]

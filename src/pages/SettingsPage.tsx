@@ -1,4 +1,4 @@
-import { Info, Volume2, PlayCircle, RotateCcw } from 'lucide-react';
+import { Eye, Info, Volume2, PlayCircle, RotateCcw } from 'lucide-react';
 import { store, useMboka } from '../lib/store';
 
 /** Ligne réglage : libellé + description + interrupteur accessible. */
@@ -69,6 +69,13 @@ export default function SettingsPage() {
           value={s.autoPlay}
           onChange={(v) => void store.setSettings({ autoPlay: v })}
           desc="Déclenche l'audio dès qu'une étape s'affiche, sans appuyer sur « écouter »."
+        />
+        <ToggleRow
+          icon={Eye}
+          label="Transcriptions des écoutes"
+          value={s.showTranscripts}
+          onChange={(v) => void store.setSettings({ showTranscripts: v })}
+          desc="Affiche le texte EN/FR des dialogues d'écoute. Caché par défaut : ton oreille d'abord."
         />
       </div>
       <p className="px-1 text-xs text-stone-400">

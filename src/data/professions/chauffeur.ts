@@ -263,7 +263,7 @@ export const LESSONS: Lesson[] = [
       { en: 'keep the change', fr: 'gardez la monnaie' },
     ],
     phrases: [
-      { en: 'That will be 4,500 francs.', fr: 'Ça fera 4 500 francs.' },
+      { en: 'That’ll be 4,500 francs.', fr: 'Ça fera 4 500 francs.' },
       { en: 'Cash or mobile money?', fr: 'Espèces ou mobile money ?' },
       { en: 'Do you have smaller bills?', fr: 'Avez-vous des billets plus petits ?' },
       { en: 'I received the payment. Thank you!', fr: 'J’ai reçu le paiement. Merci !' },
@@ -272,10 +272,10 @@ export const LESSONS: Lesson[] = [
     dialogue: [
       {
         who: 'A',
-        en: 'Here we are. That will be 4,500 francs.',
+        en: 'Here we are. That’ll be 4,500 francs.',
         fr: 'Nous y voilà. Ça fera 4 500 francs.',
       },
-      { who: 'B', en: 'Here is 5,000 francs.', fr: 'Voici 5 000 francs.' },
+      { who: 'B', en: 'Here’s 5,000 francs.', fr: 'Voici 5 000 francs.' },
       { who: 'A', en: 'Do you have smaller bills?', fr: 'Avez-vous des billets plus petits ?' },
       { who: 'B', en: 'Sorry, no. Keep the change.', fr: 'Désolé, non. Gardez la monnaie.' },
       {

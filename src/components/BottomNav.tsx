@@ -1,11 +1,11 @@
 import { NavLink } from 'react-router-dom';
-import { Home, Layers, LineChart, Repeat, Settings } from 'lucide-react';
+import { BookOpen, Home, Layers, Repeat, Settings } from 'lucide-react';
 import { store, useMboka } from '../lib/store';
 
 const items = [
   { to: '/', label: 'Accueil', icon: Home },
   { to: '/review', label: 'Réviser', icon: Repeat, badge: true },
-  { to: '/progress', label: 'Progrès', icon: LineChart },
+  { to: '/grammar', label: 'Grammaire', icon: BookOpen },
   { to: '/packs', label: 'Packs', icon: Layers },
   { to: '/settings', label: 'Réglages', icon: Settings },
 ];

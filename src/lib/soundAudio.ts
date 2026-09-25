@@ -71,14 +71,22 @@ export function playSoundToken(
       currentAudio.pause();
       currentAudio.onended = null;
     }
+    // Garde-fou : onEnd ne doit partir qu'une seule fois (fin naturelle, erreur
+    // de fichier ou repli TTS — jamais deux callbacks en cascade).
+    let ended = false;
+    const finish = () => {
+      if (ended) return;
+      ended = true;
+      onEnd?.();
+    };
     const a = new Audio(url);
     currentAudio = a;
-    a.onended = () => onEnd?.();
-    a.onerror = () => onEnd?.();
+    a.onended = finish;
+    a.onerror = finish;
     void a.play().catch(() => {
       // Fichier indisponible (404 / blocage) -> repli synthèse vocale
-      onEnd?.();
-      speak(token, { onEnd });
+      finish();
+      speak(token, { onEnd: finish });
     });
     return true;
   }

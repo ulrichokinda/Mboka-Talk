@@ -38,7 +38,7 @@ export const PACK: Pack = {
     },
     { en: 'Please proceed to gate 7.', fr: 'Rendez-vous à la porte 7, s’il vous plaît.' },
     { en: 'Please fasten your seatbelt.', fr: 'Attachez votre ceinture, s’il vous plaît.' },
-    { en: 'We will be landing in 20 minutes.', fr: 'Nous atterrissons dans 20 minutes.' },
+    { en: 'We’ll be landing in 20 minutes.', fr: 'Nous atterrissons dans 20 minutes.' },
     { en: 'Please keep your seatbelt fastened.', fr: 'Gardez votre ceinture attachée.' },
   ],
 };
@@ -214,7 +214,7 @@ export const LESSONS: Lesson[] = [
         fr: 'Le retard est dû à un problème technique.',
       },
       {
-        en: 'We will rebook you on the next flight.',
+        en: 'We’ll rebook you on the next flight.',
         fr: 'Nous vous réacheminons sur le prochain vol.',
       },
       {
@@ -338,7 +338,7 @@ export const LESSONS: Lesson[] = [
         fr: 'Nous avons de l’eau, du jus, du thé et du café.',
       },
       {
-        en: 'Don’t worry, turbulence is normal. It will pass soon.',
+        en: 'Don’t worry, turbulence is normal. It’ll pass soon.',
         fr: 'Ne vous inquiétez pas, les turbulences sont normales. Ça va passer.',
       },
       { en: 'The plane is very safe.', fr: 'L’avion est très sûr.' },
@@ -352,7 +352,7 @@ export const LESSONS: Lesson[] = [
       },
       {
         who: 'A',
-        en: 'Yes, completely normal. It will pass in a few minutes. Please keep your seatbelt fastened.',
+        en: 'Yes, completely normal. It’ll pass in a few minutes. Please keep your seatbelt fastened.',
         fr: 'Oui, tout à fait normal. Ça passera dans quelques minutes. Gardez votre ceinture attachée.',
       },
       { who: 'B', en: 'Okay… thank you.', fr: 'D’accord… merci.' },
