@@ -101,6 +101,10 @@ export interface ProgressState {
   writingCompleted: Record<string, string>;
   /** Histoires lues : id -> date ISO (fiche §10) */
   storiesCompleted?: Record<string, string>;
+  /** Chansons travaillées : id -> date ISO (fiche §11) */
+  songsCompleted?: Record<string, string>;
+  /** Vidéo associée à une chanson : songId -> id YouTube, mémorisé hors-ligne (fiche §11.1) */
+  songVideos?: Record<string, string>;
 }
 
 export type SrsBox = 0 | 1 | 2 | 3 | 4 | 5;
@@ -381,6 +385,48 @@ export interface Story {
   glossary: StoryWord[];
   questions: StoryQuestion[];
   /** Leçons/packs qui préparent le vocabulaire (renvoi croisé §10.5) */
+  relatedLessons?: string[];
+}
+
+// ---- Chansons (fiche §11) : apprendre l'anglais par la musique ----
+
+/** Genre musical (fiche §11) — regroupement de la liste et ambiance. */
+export type SongGenre = 'gospel' | 'rap' | 'rnb' | 'populaire';
+
+/** Ligne clé d'une chanson, horodatée pour le défilement synchronisé (§11.2). */
+export interface SongLine {
+  /** Instant de la vidéo, en secondes */
+  at: number;
+  en: string;
+  fr: string;
+}
+
+/**
+ * Une chanson enseignée : citation courte attribuée, jamais de paroles intégrales
+ * (§11.2 point 3 — aucune reproduction de texte protégé).
+ */
+export interface Song {
+  id: string;
+  title: string;
+  artist: string;
+  genre: SongGenre;
+  level: 'a1' | 'a2' | 'b1';
+  /** Pays / scène musicale : contexte culturel affiché sur la fiche */
+  scene: string;
+  /** Une phrase FR : ce qu'on apprend avec cette chanson */
+  intro: string;
+  /** Requête de recherche YouTube Data v3 (« titre artiste ») — §11.1 */
+  youtubeQuery: string;
+  /** id YouTube embarqué et vérifié, si on en fournit un (facultatif) */
+  videoId?: string;
+  /** Droits : citation courte attribuée en V1 (§11.2 point 3) */
+  rights: { kind: 'citation' | 'original'; note: string };
+  /** Lignes clés synchronisées (3-6) */
+  lines: SongLine[];
+  /** Expressions à retenir, ajoutables à la révision en un geste */
+  glossary: StoryWord[];
+  questions: StoryQuestion[];
+  /** Leçons qui préparent le vocabulaire (renvoi croisé §11.6) */
   relatedLessons?: string[];
 }
 

@@ -6,12 +6,15 @@ import {
   Flame,
   Headphones,
   MessageSquare,
+  Music,
   Play,
   Repeat,
   Target,
   Zap,
 } from 'lucide-react';
 import { LESSONS, PACKS } from '../data/lessons';
+import { SONGS } from '../data/songs';
+import { t } from '../lib/i18n';
 import { SOUNDS } from '../data/sounds';
 import { LISTENING } from '../data/listening';
 import { WRITING_TASKS } from '../data/writing';
@@ -262,6 +265,25 @@ export default function HomePage() {
           </p>
         </div>
         <ArrowRight size={18} className="shrink-0 text-emerald-400" />
+      </Link>
+
+      {/* Apprendre par les chansons (fiche §11) — seul module qui exige une connexion */}
+      <Link
+        to="/songs"
+        className="card flex items-center gap-3 !border-violet-200 !bg-violet-50/60 transition hover:shadow-md"
+      >
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-violet-600 text-white">
+          <Music size={22} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="font-semibold text-stone-900">🎵 {t('home.songs')}</p>
+          <p className="text-sm text-stone-500">{t('home.songs.desc')}</p>
+          <p className="mt-0.5 text-[11px] font-semibold text-amber-700">
+            ⚠️ {t('songs.online')} ·{' '}
+            {SONGS.filter((s) => store.isSongDone(s.id)).length}/{SONGS.length} travaillées
+          </p>
+        </div>
+        <ArrowRight size={18} className="shrink-0 text-violet-400" />
       </Link>
 
       {/* Module Sons difficiles — gratuit */}

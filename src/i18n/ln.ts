@@ -32,6 +32,10 @@ export const ln: Record<string, string> = {
   'home.sounds': 'Mayemi makasi',
   'home.sounds.desc':
     'ship/sheep, think/sink, « h »… yekola matoyi, sans micro ni IA.',
+  'home.songs': 'Koyekola na nzembo',
+  'home.songs.desc':
+    'Gospel, rap, RnB, nzembo ya bato : yoka, landa makomi ya nzembo, kitisa mbala, mpe botali maloba.',
+  'songs.online': 'Vidéo : internet esengeli',
   'home.review.today': 'Botali ya mokolo',
   'home.review.none': 'Ezali na eloko te — kitoko !',
   'home.referral': 'Benga ndeko na yo, zwa packi Voyage',

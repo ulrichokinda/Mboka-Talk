@@ -25,7 +25,8 @@ import {
   sponsorRewardDue,
   REFERRAL_PACK_ID,
 } from './referrals';
-import type { Story } from '../types';
+import type { Song, Story } from '../types';
+import { SONG_BY_ID } from '../data/songs';
 
 export const XP_LESSON = 15;
 export const XP_SOUND = 15;
@@ -33,6 +34,7 @@ export const XP_LISTEN = 10;
 export const XP_WRITE = 10;
 export const XP_PLACEMENT = 15;
 export const XP_STORY = 12;
+export const XP_SONG = 12;
 export const XP_OK = 5;
 export const XP_AGAIN = 2;
 export const XP_FAIL = 1;
@@ -46,6 +48,8 @@ const DEFAULT_PROGRESS: ProgressState = {
   listensCompleted: {},
   writingCompleted: {},
   storiesCompleted: {},
+  songsCompleted: {},
+  songVideos: {},
   activity: {},
 };
 
@@ -391,6 +395,63 @@ class MbokaStore {
     const id = `story:${storyId}:kw:${en}`;
     if (this.cards.some((c) => c.id === id)) return;
     this.cards = [...this.cards, newCard(id, { en, fr, lessonId: storyId })];
+    await this.persist();
+    this.emit();
+  }
+
+  // ---- chansons (fiche §11) ----
+
+  isSongDone(songId: string): boolean {
+    return Boolean(this.progress.songsCompleted?.[songId]);
+  }
+
+  /** Vidéo associée : association manuelle mémorisée, sinon id embarqué (§11.1). */
+  songVideoId(songId: string): string | null {
+    return this.progress.songVideos?.[songId] ?? SONG_BY_ID[songId]?.videoId ?? null;
+  }
+
+  /** Mémorise une association vidéo (id/url collée par l'utilisateur, §11.1). */
+  async linkSongVideo(songId: string, videoId: string): Promise<void> {
+    this.progress = {
+      ...this.progress,
+      songVideos: { ...(this.progress.songVideos ?? {}), [songId]: videoId },
+    };
+    await this.persist();
+    this.emit();
+  }
+
+  /** Marque une chanson comme travaillée : XP +12 (une fois) + carte d'ancrage. */
+  async completeSong(song: Song): Promise<void> {
+    if (!this.progress.songsCompleted?.[song.id]) {
+      this.touchActivity();
+      this.progress = {
+        ...this.progress,
+        xp: this.progress.xp + XP_SONG,
+        songsCompleted: {
+          ...(this.progress.songsCompleted ?? {}),
+          [song.id]: new Date().toISOString(),
+        },
+      };
+    }
+    if (!this.cards.some((c) => c.id === `song:${song.id}`)) {
+      this.cards = [
+        ...this.cards,
+        newCard(`song:${song.id}`, {
+          en: `${song.title} — ${song.artist}`,
+          fr: `Réécoute et chante « ${song.title} » (${song.lines.length} lignes clés)`,
+          lessonId: song.id,
+        }),
+      ];
+    }
+    await this.persist();
+    this.emit();
+  }
+
+  /** Ajoute une expression d'une chanson à la révision (`song:<id>:kw:`, §11.4). */
+  async addSongKeyword(songId: string, en: string, fr: string): Promise<void> {
+    const id = `song:${songId}:kw:${en}`;
+    if (this.cards.some((c) => c.id === id)) return;
+    this.cards = [...this.cards, newCard(id, { en, fr, lessonId: songId })];
     await this.persist();
     this.emit();
   }

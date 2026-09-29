@@ -18,6 +18,7 @@ import PlacementPage from './pages/PlacementPage';
 import ReferralPage from './pages/ReferralPage';
 import ConjugationPage from './pages/ConjugationPage';
 import StoriesPage from './pages/StoriesPage';
+import SongsPage from './pages/SongsPage';
 import BottomNav from './components/BottomNav';
 
 export default function App() {
@@ -32,6 +33,8 @@ export default function App() {
           <Route path="/conjugaison/:id" element={<ConjugationPage />} />
           <Route path="/stories" element={<StoriesPage />} />
           <Route path="/stories/:id" element={<StoriesPage />} />
+          <Route path="/songs" element={<SongsPage />} />
+          <Route path="/songs/:id" element={<SongsPage />} />
           <Route path="/lesson/:id" element={<LessonPage />} />
           <Route path="/sound/:id" element={<SoundLessonPage />} />
           <Route path="/listening" element={<ListeningPage />} />

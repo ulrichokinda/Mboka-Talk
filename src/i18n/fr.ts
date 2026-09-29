@@ -32,6 +32,10 @@ export const fr: Record<string, string> = {
   'home.sounds': 'Sons difficiles',
   'home.sounds.desc':
     'ship/sheep, think/sink, le « h »… entraîne ton oreille, sans micro ni IA.',
+  'home.songs': 'Apprendre par les chansons',
+  'home.songs.desc':
+    'Gospel, rap, RnB, chants populaires : écoute, suis les lignes clés, ralentis, puis révise le vocabulaire.',
+  'songs.online': 'Vidéo : connexion requise',
   'home.review.today': 'Révision du jour',
   'home.review.none': 'Rien de dû — parfait !',
   'home.referral': 'Invite un ami, débloque le pack Voyage',

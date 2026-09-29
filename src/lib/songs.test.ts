@@ -1,0 +1,141 @@
+import { describe, expect, it } from 'vitest';
+import { SONGS, SONG_BY_ID, SONG_GENRES, SONG_GENRE_LABEL } from '../data/songs';
+import {
+  activeLineIndex,
+  formatClock,
+  parseYouTubeId,
+  songCardId,
+  songKeywordCardId,
+  sortedLines,
+  youtubeSearchUrl,
+} from './songs';
+import { cardKindOf } from './srs';
+
+describe('chansons — contenu (fiche §11.1/§11.2)', () => {
+  it('6 chansons au lancement, 2 par niveau, ids uniques', () => {
+    expect(SONGS).toHaveLength(6);
+    const ids = SONGS.map((s) => s.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const level of ['a1', 'a2', 'b1'] as const) {
+      expect(SONGS.filter((s) => s.level === level)).toHaveLength(2);
+    }
+    for (const s of SONGS) expect(SONG_BY_ID[s.id]).toBe(s);
+  });
+
+  it('les 4 genres sont représentés et étiquetés', () => {
+    for (const genre of SONG_GENRES) {
+      expect(SONGS.some((s) => s.genre === genre), genre).toBe(true);
+      expect(SONG_GENRE_LABEL[genre].length, genre).toBeGreaterThan(2);
+    }
+    expect(new Set(SONGS.map((s) => s.genre)).size).toBe(SONG_GENRES.length);
+  });
+
+  it('chaque chanson est attribuée (titre + artiste) — jamais de paroles intégrales', () => {
+    for (const s of SONGS) {
+      expect(s.title.length, s.id).toBeGreaterThan(2);
+      expect(s.artist.length, s.id).toBeGreaterThan(1);
+      expect(s.scene.length, s.id).toBeGreaterThan(3);
+      // Citation courte attribuée, ou création originale (§11.2 point 3).
+      expect(['citation', 'original']).toContain(s.rights.kind);
+      expect(s.rights.note.length, s.id).toBeGreaterThan(5);
+      if (s.rights.kind === 'citation') {
+        expect(s.rights.note.toLowerCase(), s.id).toContain('citation');
+      }
+      // Aucune chanson ne doit embarquer une œuvre entière : plafond de lignes.
+      expect(s.lines.length, s.id).toBeLessThanOrEqual(6);
+    }
+  });
+
+  it('3-6 lignes clés horodatées, avec traduction FR', () => {
+    for (const s of SONGS) {
+      expect(s.lines.length, s.id).toBeGreaterThanOrEqual(3);
+      for (const line of s.lines) {
+        expect(line.at, s.id).toBeGreaterThanOrEqual(0);
+        expect(line.en.trim().length, s.id).toBeGreaterThan(2);
+        expect(line.fr.trim().length, s.id).toBeGreaterThan(2);
+      }
+      // sortedLines ne perd ni ne duplique aucune ligne.
+      expect(sortedLines(s)).toHaveLength(s.lines.length);
+    }
+  });
+
+  it('requête YouTube présente et explicite (titre + artiste, §11.1)', () => {
+    // Normalisation : on ignore parenthèses et ponctuation (ex. « Oceans
+    // (Where Feet May Fail) » se cherche comme « Oceans »).
+    const strip = (s: string) =>
+      s
+        .toLowerCase()
+        .replace(/\([^)]*\)/g, ' ')
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
+    for (const s of SONGS) {
+      const query = strip(s.youtubeQuery);
+      expect(query, s.id).toContain(strip(s.title));
+      expect(query, s.id).toContain(strip(s.artist));
+    }
+  });
+
+  it('glossaire (3-8) et questions (3+) cohérents', () => {
+    for (const s of SONGS) {
+      expect(s.glossary.length, s.id).toBeGreaterThanOrEqual(3);
+      expect(s.glossary.length, s.id).toBeLessThanOrEqual(8);
+      expect(s.questions.length, s.id).toBeGreaterThanOrEqual(3);
+      for (const q of s.questions) {
+        expect(q.options, s.id).toContain(q.answer);
+        expect(new Set(q.options).size, s.id).toBe(q.options.length);
+        expect(q.explain.length, s.id).toBeGreaterThan(5);
+      }
+    }
+  });
+
+  it('les renvois relatedLessons pointent vers des leçons existantes', () => {
+    for (const s of SONGS) {
+      for (const lessonId of s.relatedLessons ?? []) {
+        expect(LESSONS_LOOKUP[lessonId], `${s.id} → ${lessonId}`).toBeTruthy();
+      }
+    }
+  });
+});
+
+describe('chansons — helpers (fiche §11.1/§11.2)', () => {
+  it('parseYouTubeId extrait l’id d’une url ou d’une saisie brute', () => {
+    expect(parseYouTubeId('https://www.youtube.com/watch?v=dQw4w9WgXcQ')).toBe('dQw4w9WgXcQ');
+    expect(parseYouTubeId('https://youtu.be/dQw4w9WgXcQ?t=10')).toBe('dQw4w9WgXcQ');
+    expect(parseYouTubeId('https://www.youtube.com/embed/dQw4w9WgXcQ')).toBe('dQw4w9WgXcQ');
+    expect(parseYouTubeId('dQw4w9WgXcQ')).toBe('dQw4w9WgXcQ');
+    expect(parseYouTubeId('https://example.com/video')).toBeNull();
+    expect(parseYouTubeId('')).toBeNull();
+  });
+
+  it('youtubeSearchUrl encode la requête (repli sans clé API)', () => {
+    const url = youtubeSearchUrl('Sinach Way Maker');
+    expect(url.startsWith('https://www.youtube.com/results?search_query=')).toBe(true);
+    expect(decodeURIComponent(url.split('=')[1])).toBe('Sinach Way Maker');
+  });
+
+  it('activeLineIndex renvoie la dernière ligne déjà atteinte', () => {
+    const lines = [{ at: 10 }, { at: 20 }, { at: 30 }];
+    expect(activeLineIndex(lines, 0)).toBe(-1);
+    expect(activeLineIndex(lines, 10)).toBe(0);
+    expect(activeLineIndex(lines, 25)).toBe(1);
+    expect(activeLineIndex(lines, 999)).toBe(2);
+  });
+
+  it('formatClock rend mm:ss et borne les valeurs invalides', () => {
+    expect(formatClock(0)).toBe('0:00');
+    expect(formatClock(65)).toBe('1:05');
+    expect(formatClock(600)).toBe('10:00');
+    expect(formatClock(-3)).toBe('0:00');
+    expect(formatClock(Number.NaN)).toBe('0:00');
+  });
+
+  it('les cartes song: sont des cartes expression dans le SRS (§5.5, §11.4)', () => {
+    expect(songCardId('sg-way-maker')).toBe('song:sg-way-maker');
+    expect(songKeywordCardId('sg-way-maker', 'way maker')).toBe('song:sg-way-maker:kw:way maker');
+    expect(cardKindOf('song:sg-way-maker')).toBe('expression');
+    expect(cardKindOf('song:sg-way-maker:kw:way maker')).toBe('expression');
+  });
+});
+
+// Lookup tardif (évite un import circulaire dans les tests).
+import { LESSONS_BY_ID as LESSONS_LOOKUP } from '../data/lessons';

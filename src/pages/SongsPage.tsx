@@ -1,0 +1,581 @@
+// Module « Apprendre par les chansons » (fiche §11).
+//
+// ⚠️ SEUL module qui nécessite une connexion (la vidéo est un flux YouTube,
+// §11.1). Tout le reste — paroles clés, traduction, vocabulaire, QCM, SRS —
+// est local et fonctionne hors-ligne.
+
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import {
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  ExternalLink,
+  Eye,
+  EyeOff,
+  Link2,
+  Music,
+  Plus,
+  Search,
+  X,
+} from 'lucide-react';
+import { SONGS, SONG_BY_ID, SONG_GENRES, SONG_GENRE_LABEL } from '../data/songs';
+import { activeLineIndex, formatClock, parseYouTubeId, SONG_SPEEDS, sortedLines, youtubeSearchUrl } from '../lib/songs';
+import {
+  createYouTubePlayer,
+  loadYouTubeIframeApi,
+  searchYouTubeVideoId,
+  youtubeApiKey,
+  YT_STATE,
+  type YTPlayer,
+} from '../lib/youtube';
+import { store, useMboka } from '../lib/store';
+import type { Song, StoryQuestion } from '../types';
+
+const GENRE_BADGE: Record<Song['genre'], string> = {
+  gospel: 'bg-violet-100 text-violet-700',
+  rap: 'bg-stone-200 text-stone-700',
+  rnb: 'bg-rose-100 text-rose-700',
+  populaire: 'bg-amber-100 text-amber-700',
+};
+
+export default function SongsPage() {
+  useMboka();
+  const { id } = useParams();
+  const song = id ? SONG_BY_ID[id] : undefined;
+
+  if (!song) return <SongList />;
+  return <SongPlayer key={song.id} song={song} />;
+}
+
+/** Liste des chansons, groupées par genre (aucun verrou, §11.6). */
+function SongList() {
+  useMboka();
+  return (
+    <div className="space-y-4 p-4 pt-6">
+      <h1 className="flex items-center gap-2 text-2xl font-extrabold text-stone-900">
+        <Music size={24} className="text-brand-700" /> Apprendre par les chansons
+      </h1>
+      <p className="text-sm text-stone-500">
+        Gospel, rap, RnB et chants populaires : écoute la vidéo, suis les lignes clés, ralentis si
+        besoin, puis travaille le vocabulaire. Les paroles et les quiz restent disponibles
+        hors-ligne.
+      </p>
+
+      <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3">
+        <AlertTriangle size={16} className="mt-0.5 shrink-0 text-amber-600" />
+        <p className="text-xs text-amber-800">
+          <strong>Vidéo : connexion requise.</strong> C'est le seul module qui a besoin d'internet
+          dans l'app — tout le reste fonctionne hors-ligne.
+        </p>
+      </div>
+
+      {SONG_GENRES.map((genre) => {
+        const songs = SONGS.filter((s) => s.genre === genre);
+        if (songs.length === 0) return null;
+        return (
+          <div key={genre} className="space-y-2">
+            <p className="text-xs font-bold uppercase tracking-wide text-stone-400">
+              {SONG_GENRE_LABEL[genre]}
+            </p>
+            {songs.map((song) => {
+              const done = store.isSongDone(song.id);
+              return (
+                <Link
+                  key={song.id}
+                  to={`/songs/${song.id}`}
+                  className="card flex items-start gap-3 transition hover:shadow-md"
+                >
+                  <span
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
+                      done ? 'bg-success-600 text-white' : 'bg-brand-50 text-brand-700'
+                    }`}
+                  >
+                    <Music size={20} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="font-semibold text-stone-900">
+                      {song.title} <span className="font-normal text-stone-500">— {song.artist}</span>
+                      {done && <span className="text-xs font-bold text-success-600"> — travaillée ✓</span>}
+                    </p>
+                    <p className="text-sm text-stone-500">{song.intro}</p>
+                    <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] uppercase tracking-wide text-stone-300">
+                      <span className={`rounded-full px-1.5 py-0.5 font-bold ${GENRE_BADGE[song.genre]}`}>
+                        {song.level.toUpperCase()}
+                      </span>
+                      <span>{song.scene}</span>
+                    </p>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Lecteur : vidéo YouTube, paroles clés synchronisées, vitesse, vocabulaire, QCM. */
+function SongPlayer({ song }: { song: Song }) {
+  useMboka();
+  const [videoId, setVideoId] = useState<string | null>(() => store.songVideoId(song.id));
+  const [searchState, setSearchState] = useState<'idle' | 'searching' | 'none'>('idle');
+  const [linkValue, setLinkValue] = useState('');
+  const [linkInvalid, setLinkInvalid] = useState(false);
+  const [speed, setSpeed] = useState<number>(1);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [ready, setReady] = useState(false);
+  const [playerError, setPlayerError] = useState(false);
+  const [showFr, setShowFr] = useState(false);
+  const [phase, setPhase] = useState<'listen' | 'quiz' | 'done'>('listen');
+  const [wordPopup, setWordPopup] = useState<{ word: string; fr: string } | null>(null);
+
+  const playerRef = useRef<YTPlayer | null>(null);
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  const activeRef = useRef<HTMLButtonElement | null>(null);
+  const finalized = useRef(false);
+
+  const lines = useMemo(() => sortedLines(song), [song]);
+  const active = activeLineIndex(lines, currentTime);
+  const apiKey = youtubeApiKey();
+
+  // 1. Résolution automatique de la vidéo (Data API v3) si aucune association.
+  useEffect(() => {
+    if (videoId || !apiKey) return;
+    let cancelled = false;
+    setSearchState('searching');
+    void searchYouTubeVideoId(song.youtubeQuery, apiKey).then((found) => {
+      if (cancelled) return;
+      if (found) {
+        void store.linkSongVideo(song.id, found);
+        setVideoId(found);
+        setSearchState('idle');
+      } else {
+        setSearchState('none');
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [videoId, apiKey, song.id, song.youtubeQuery]);
+
+  // 2. Création du lecteur IFrame une fois la vidéo connue.
+  useEffect(() => {
+    if (!videoId) return;
+    const host = hostRef.current;
+    if (!host) return;
+    let destroyed = false;
+    loadYouTubeIframeApi()
+      .then(() => {
+        if (destroyed || !hostRef.current) return;
+        const mount = document.createElement('div');
+        hostRef.current.appendChild(mount);
+        try {
+          playerRef.current = createYouTubePlayer(mount, videoId, {
+            onReady: () => {
+              if (!destroyed) setReady(true);
+            },
+            onStateChange: (e) => {
+              if (e.data === YT_STATE.ended) setCurrentTime(playerRef.current?.getDuration() ?? 0);
+            },
+            onError: () => setPlayerError(true),
+          });
+        } catch {
+          setPlayerError(true);
+        }
+      })
+      .catch(() => setPlayerError(true));
+    return () => {
+      destroyed = true;
+      try {
+        playerRef.current?.destroy();
+      } catch {
+        /* déjà détruit */
+      }
+      playerRef.current = null;
+    };
+  }, [videoId]);
+
+  // 3. Vitesse de lecture (§11.3).
+  useEffect(() => {
+    if (ready) playerRef.current?.setPlaybackRate(speed);
+  }, [speed, ready]);
+
+  // 4. Défilement synchronisé : on interroge getCurrentTime régulièrement.
+  useEffect(() => {
+    if (!ready) return;
+    const timer = window.setInterval(() => {
+      const p = playerRef.current;
+      if (p) setCurrentTime(p.getCurrentTime());
+    }, 300);
+    return () => window.clearInterval(timer);
+  }, [ready]);
+
+  // 5. La ligne active reste visible.
+  useEffect(() => {
+    activeRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }, [active]);
+
+  const seekTo = (t: number) => {
+    const p = playerRef.current;
+    if (!p) return;
+    p.seekTo(t, true);
+    p.playVideo();
+    setCurrentTime(t);
+  };
+
+  const associate = (input: string) => {
+    const id = parseYouTubeId(input);
+    if (!id) {
+      setLinkInvalid(true);
+      return;
+    }
+    setLinkInvalid(false);
+    setLinkValue('');
+    setPlayerError(false);
+    setSearchState('idle');
+    void store.linkSongVideo(song.id, id);
+    setVideoId(id);
+  };
+
+  const finish = async () => {
+    if (finalized.current) return;
+    finalized.current = true;
+    await store.completeSong(song);
+  };
+
+  if (phase === 'done') {
+    return (
+      <div className="p-4 pt-6">
+        <div className="card flex flex-col items-center gap-3 py-6 text-center">
+          <span className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-100 text-brand-700">
+            <CheckCircle2 size={34} />
+          </span>
+          <h2 className="text-xl font-extrabold text-stone-900">Chanson travaillée !</h2>
+          <p className="text-sm text-stone-500">
+            « {song.title} » de {song.artist} entre dans ta mémoire : la carte d'ancrage est dans ta
+            révision, les expressions que tu as choisies aussi.
+          </p>
+          <Link to="/songs" className="btn-primary mt-2 w-full">
+            Autres chansons
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (phase === 'quiz') {
+    return (
+      <SongQuiz
+        song={song}
+        onDone={() => {
+          void finish();
+          setPhase('done');
+        }}
+      />
+    );
+  }
+
+  return (
+    <div className="space-y-4 p-4 pt-6">
+      <Link to="/songs" className="inline-flex items-center gap-1 text-sm font-semibold text-stone-500">
+        <ArrowLeft size={16} /> Chansons
+      </Link>
+
+      <div>
+        <h1 className="text-2xl font-extrabold text-stone-900">{song.title}</h1>
+        <p className="text-sm text-stone-500">
+          {song.artist} · <span className="text-stone-400">{song.scene}</span>
+        </p>
+        <p className="mt-1 text-[10px] uppercase tracking-wide text-stone-300">
+          {song.level.toUpperCase()} · {SONG_GENRE_LABEL[song.genre]} · {lines.length} lignes clés
+        </p>
+      </div>
+
+      <p className="text-sm text-stone-600">{song.intro}</p>
+
+      {/* Zone vidéo (connectée) */}
+      {videoId ? (
+        <div className="space-y-2">
+          <div className="overflow-hidden rounded-2xl bg-black shadow-sm">
+            <div ref={hostRef} className="aspect-video w-full [&_iframe]:h-full [&_iframe]:w-full" />
+          </div>
+          {playerError && (
+            <p className="rounded-xl bg-red-50 p-3 text-xs text-red-600">
+              Cette vidéo refuse la lecture intégrée. Associe une autre vidéo ci-dessous.
+            </p>
+          )}
+          <p className="flex items-center gap-1.5 text-[11px] text-amber-700">
+            <AlertTriangle size={13} /> Vidéo : connexion requise — le reste du module fonctionne
+            hors-ligne.
+          </p>
+
+          {/* Vitesse de lecture */}
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-bold uppercase tracking-wide text-stone-400">Vitesse</span>
+            {SONG_SPEEDS.map((s) => (
+              <button
+                key={s}
+                type="button"
+                onClick={() => setSpeed(s)}
+                className={`rounded-full px-3 py-1 text-xs font-bold transition ${
+                  speed === s ? 'bg-brand-700 text-white' : 'bg-sand-100 text-stone-600'
+                }`}
+              >
+                {s === 0.5 ? '0,5×' : s === 0.75 ? '0,75×' : '1×'}
+              </button>
+            ))}
+            <span className="ml-auto text-xs tabular-nums text-stone-400">{formatClock(currentTime)}</span>
+          </div>
+
+          {/* Secours : associer une autre vidéo */}
+          <VideoAssociate value={linkValue} invalid={linkInvalid} onChange={setLinkValue} onAssociate={associate} />
+        </div>
+      ) : (
+        <div className="card space-y-3">
+          {searchState === 'searching' ? (
+            <p className="flex items-center gap-2 text-sm text-stone-500">
+              <Search size={16} className="animate-pulse" /> Recherche de la vidéo…
+            </p>
+          ) : (
+            <>
+              <p className="text-sm text-stone-600">
+                {searchState === 'none'
+                  ? "Vidéo introuvable automatiquement. Colle son lien YouTube ci-dessous."
+                  : 'Aucune clé de recherche configurée. Cherche la vidéo sur YouTube puis colle son lien.'}
+              </p>
+              <a
+                href={youtubeSearchUrl(song.youtubeQuery)}
+                target="_blank"
+                rel="noreferrer"
+                className="btn-outline w-full !py-2 text-xs"
+              >
+                <ExternalLink size={14} /> Chercher « {song.title} {song.artist} » sur YouTube
+              </a>
+              <VideoAssociate value={linkValue} invalid={linkInvalid} onChange={setLinkValue} onAssociate={associate} />
+            </>
+          )}
+        </div>
+      )}
+
+      {/* Paroles clés synchronisées (§11.2) */}
+      <div className="card space-y-2">
+        <div className="flex items-center justify-between">
+          <p className="text-xs font-bold uppercase tracking-wide text-stone-400">Lignes clés</p>
+          <button
+            type="button"
+            onClick={() => setShowFr((v) => !v)}
+            className="btn-outline !p-2"
+            aria-label="Afficher ou cacher la traduction"
+          >
+            {showFr ? <EyeOff size={16} /> : <Eye size={16} />}
+          </button>
+        </div>
+        <div className="max-h-64 space-y-1 overflow-y-auto pr-1">
+          {lines.map((line, i) => {
+            const isActive = i === active;
+            return (
+              <button
+                key={`${line.at}-${i}`}
+                ref={isActive ? activeRef : undefined}
+                type="button"
+                onClick={() => seekTo(line.at)}
+                className={`block w-full rounded-xl p-2 text-left transition ${
+                  isActive ? 'bg-brand-50 ring-1 ring-brand-200' : 'hover:bg-sand-100'
+                }`}
+              >
+                <span className="flex items-baseline gap-2">
+                  <span className="text-[10px] tabular-nums text-stone-300">{formatClock(line.at)}</span>
+                  <span
+                    className={`text-sm leading-snug ${
+                      isActive ? 'font-bold text-brand-900' : 'font-medium text-stone-700'
+                    }`}
+                  >
+                    {line.en}
+                  </span>
+                </span>
+                {showFr && <span className="mt-0.5 block pl-8 text-xs text-stone-500">{line.fr}</span>}
+              </button>
+            );
+          })}
+        </div>
+        <p className="text-[10px] text-stone-300">{song.rights.note}</p>
+      </div>
+
+      {/* Expressions clés → révision */}
+      <div className="card">
+        <p className="text-xs font-bold uppercase tracking-wide text-stone-400">
+          Les expressions de cette chanson
+        </p>
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {song.glossary.map((g) => (
+            <button
+              key={g.en}
+              type="button"
+              onClick={() => setWordPopup({ word: g.en, fr: g.fr })}
+              className="rounded-full bg-sand-100 px-2.5 py-1 text-xs font-semibold text-stone-700"
+            >
+              {g.en}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <button type="button" className="btn-primary w-full" onClick={() => setPhase('quiz')}>
+        Travailler le vocabulaire <ArrowRight size={16} />
+      </button>
+
+      {wordPopup && (
+        <div
+          className="fixed inset-0 z-30 flex items-end justify-center bg-stone-900/40 p-4"
+          onClick={() => setWordPopup(null)}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="card w-full max-w-sm" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-start justify-between">
+              <p className="text-lg font-extrabold text-brand-800">{wordPopup.word}</p>
+              <button type="button" onClick={() => setWordPopup(null)} aria-label="Fermer">
+                <X size={18} className="text-stone-400" />
+              </button>
+            </div>
+            <p className="text-sm text-stone-700">{wordPopup.fr}</p>
+            <button
+              type="button"
+              className="btn-outline mt-3 w-full !py-2 text-xs"
+              onClick={() => {
+                void store.addSongKeyword(song.id, wordPopup.word, wordPopup.fr);
+                setWordPopup(null);
+              }}
+            >
+              <Plus size={14} /> Ajouter à ma révision
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Saisie de secours : coller une url/id YouTube pour associer la vidéo (§11.1). */
+function VideoAssociate({
+  value,
+  invalid,
+  onChange,
+  onAssociate,
+}: {
+  value: string;
+  invalid: boolean;
+  onChange: (v: string) => void;
+  onAssociate: (v: string) => void;
+}) {
+  return (
+    <div>
+      <div className="flex gap-2">
+        <input
+          type="text"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder="Coller un lien YouTube…"
+          className="min-w-0 flex-1 rounded-xl border border-sand-200 bg-sand-50 px-3 py-2 text-xs text-stone-700"
+        />
+        <button type="button" className="btn-outline !py-2 text-xs" onClick={() => onAssociate(value)}>
+          <Link2 size={14} /> Associer
+        </button>
+      </div>
+      {invalid && <p className="mt-1 text-[11px] text-red-500">Lien YouTube non reconnu.</p>}
+    </div>
+  );
+}
+
+/** QCM de compréhension et de vocabulaire issu des lignes de la chanson (§11.4). */
+function SongQuiz({ song, onDone }: { song: Song; onDone: () => void }) {
+  const [index, setIndex] = useState(0);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [okCount, setOkCount] = useState(0);
+  const q: StoryQuestion | undefined = song.questions[index];
+
+  if (index >= song.questions.length) {
+    const ratio = song.questions.length ? okCount / song.questions.length : 0;
+    return (
+      <div className="card flex flex-col items-center gap-3 py-6 text-center">
+        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-success-100 text-success-700">
+          <CheckCircle2 size={34} />
+        </span>
+        <h2 className="text-xl font-extrabold text-stone-900">
+          {okCount}/{song.questions.length}
+        </h2>
+        <p className="text-sm text-stone-500">
+          {ratio >= 0.8
+            ? 'Tu as tout suivi — la chanson est à toi.'
+            : 'Réécoute la chanson quand tu veux : elle reste dans Chansons.'}
+        </p>
+        <button type="button" onClick={onDone} className="btn-primary mt-2 w-full">
+          Terminer
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4 p-4 pt-6">
+      <p className="text-xs font-semibold uppercase tracking-wide text-stone-400">
+        Compréhension · {index + 1}/{song.questions.length}
+      </p>
+      <div className="card">
+        <p className="font-semibold text-stone-900">{q?.q}</p>
+        <div className="mt-3 grid gap-2">
+          {q?.options.map((opt) => {
+            const isAnswer = opt === q.answer;
+            const isPicked = opt === picked;
+            const show = picked !== null;
+            return (
+              <button
+                key={opt}
+                type="button"
+                disabled={show}
+                onClick={() => {
+                  setPicked(opt);
+                  if (isAnswer) setOkCount((c) => c + 1);
+                }}
+                className={`btn-outline !justify-start !py-3 text-left ${
+                  show && isAnswer
+                    ? '!border-success-500 !bg-success-50 !text-success-700'
+                    : show && isPicked
+                      ? '!border-red-400 !bg-red-50 !text-red-700'
+                      : ''
+                }`}
+              >
+                {show && isAnswer && <CheckCircle2 size={16} className="shrink-0" />}
+                {show && isPicked && !isAnswer && <X size={16} className="shrink-0" />}
+                {opt}
+              </button>
+            );
+          })}
+        </div>
+        {picked !== null && q && (
+          <div
+            className={`mt-3 rounded-xl p-3 text-sm ${
+              picked === q.answer ? 'bg-success-50 text-success-700' : 'bg-red-50 text-red-600'
+            }`}
+          >
+            {picked === q.answer ? '✅ ' : '❌ '}
+            {q.explain}
+            <button
+              type="button"
+              className="btn-primary mt-3 w-full"
+              onClick={() => {
+                setPicked(null);
+                setIndex((i) => i + 1);
+              }}
+            >
+              Suivant <ArrowRight size={16} />
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

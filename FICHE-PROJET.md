@@ -1,6 +1,6 @@
 # Fiche projet — Mboka Talk 🇨🇬🗣️→🌍
 
-**Version 2.3 · septembre 2026 · document maître** (la V1 livrée du code reste décrite dans `README.md` ; cette fiche fixe le cap produit et s'enrichit à chaque priorité validée).
+**Version 2.4 · septembre 2026 · document maître** (la V1 livrée du code reste décrite dans `README.md` ; cette fiche fixe le cap produit et s'enrichit à chaque priorité validée).
 
 > **Comment lire cette fiche :** chaque décision priorisée s'ajoute comme section numérotée.
 > La **Priorité 1** (contenu par métier, panafricain) est documentée en section 1, la
@@ -9,7 +9,10 @@
 > **Priorité 4** (streak & défi quotidien léger) en section 4, la **Priorité 5** (profondeur
 > pédagogique : grammaire progressive, anglais réel, culture, SRS généralisé) en section 5, la
 > **Priorité 6** (compétences pratiques : écoute progressive, écrit guidé, tests de niveau et de
-> progression) en section 6.
+> progression) en section 6, la **Priorité 7** (rappel intelligent, tableau de bord, parrainage) en
+> section 7, la **Priorité 8** (ancrage local : i18n, voix africaines, data saver, mobile money) en
+> section 8, la **Priorité 9** (module conjugaison anglaise) en section 9, la **Priorité 10**
+> (histoires courtes) en section 10, la **Priorité 11** (apprendre par les chansons) en section 11.
 
 ---
 
@@ -1900,6 +1903,144 @@ histoires entre dans le précache PWA (3e sortie du pipeline `npm run audio`, gl
   l'audio et la typographie portent l'immersion ;
 - **Bibliothèque tierce ou contenu sous droit** (recueils publiés, manuels scolaires) :
   exclus par principe (§10.1 point 4).
+
+---
+
+## 11. PRIORITÉ 11 — Apprendre par les chansons : la musique comme porte d'entrée
+
+**Positionnement.** La musique est le média le plus consommé d'Afrique francophone : gospel au
+culte, rap dans le taxi, RnB à la maison, chants populaires repris partout. C'est aussi le
+conteneur d'anglais le plus motivant qui existe — une chanson apprend des expressions entières,
+avec la prononciation, le rythme, et l'envie de réécouter. Le module **exploite la vidéo YouTube
+des artistes** (lecture légale via le lecteur officiel, aucun fichier téléchargé), affiche les
+**lignes clés synchronisées** sous la vidéo, permet de **ralentir** pour entendre, et transforme
+chaque chanson en **leçons, QCM et révisions** sur son vocabulaire réel.
+
+> ⚠️ **Exception assumée aux invariants produit.** Mboka Talk est 100 % hors-ligne (§0) ; **ce
+> module ne l'est pas.** La vidéo exige une connexion — c'est le seul endroit de l'app où c'est le
+> cas. Tout le reste du module (paroles, traduction, vocabulaire, QCM, cartes SRS) est embarqué et
+> fonctionne hors-ligne ; seule la lecture vidéo appelle le réseau. Ce compromis est affiché à
+> l'utilisateur, jamais caché, et le module est explicitement marqué « nécessite une connexion ».
+
+### 11.1 Intégration vidéo YouTube (IFrame Player API + Data API v3)
+
+> ✅ **État d'avancement (septembre 2026) : implémenté dans l'app.** Lecteur IFrame officiel
+> (`src/lib/youtube.ts`, chargement unique de `https://www.youtube.com/iframe_api`), 6 chansons
+> (`src/data/songs.ts`, 4 genres), paroles clés synchronisées, réglage de vitesse, QCM et cartes
+> SRS `song:`. Résolution de vidéo à 3 niveaux (id embarqué → recherche Data API v3 → association
+> manuelle) avec cache local. Test : `src/lib/songs.test.ts`.
+
+**1. Lecture — YouTube IFrame Player API (gratuite, officielle, légale).** Le lecteur est injecté
+par `https://www.youtube.com/iframe_api`, qui expose `window.YT.Player`. On crée une `<div>` hôte
+et un `new YT.Player(div, { videoId, playerVars, events })` ; l'API donne `playVideo()`,
+`pauseVideo()`, `seekTo(seconds)`, `setPlaybackRate(rate)` et `getCurrentTime()`. C'est le lecteur
+mis à disposition par YouTube pour l'intégration : aucun téléchargement, aucun contournement de
+publicité, **aucune paroles ni vidéo stockée dans l'app** (interdit par les conditions YouTube).
+Contraintes réelles du lecteur : certaines vidéos désactivent la lecture intégrée (droits du
+propriétaire) → état d'erreur géré et bascule vers l'association manuelle ; le ralenti se limite
+aux vitesses supportées (0,25/0,5/0,75/1/1,25/1,5/1,75/2) ; iOS/Android peuvent exiger un geste
+utilisateur pour démarrer la lecture — le bouton « Lire » de l'app fait ce geste.
+
+**2. Association automatique titre + artiste — YouTube Data API v3.** Chaque chanson porte une
+requête `youtubeQuery` (« titre artiste »). L'app appelle
+`GET https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=1&q=…` avec
+un **id de vidéo** en retour, mis en cache localement (IndexedDB) pour ne plus jamais remettre la
+requête. Données d'API : une clé restreinte à l'app (référent HTTP) via `VITE_YOUTUBE_API_KEY` ;
+la recherche coûte **100 unités de quota** sur les 10 000/jour gratuits (≈100 recherches/jour) —
+d'où le cache obligatoire : une association réussie est définitive côté appareil. La clé n'est
+exigée que pour **chercher** ; une vidéo déjà associée se lit sans clé.
+
+**3. Replier proprement quand rien n'est résolu (clé absente, quota, vidéo introuvable).**
+L'utilisateur peut **coller une URL YouTube ou un id** : l'app l'extrait (`?v=…`, `youtu.be/…`,
+id brut), le valide, le mémorise et l'utilise désormais hors-ligne (la vidéo reste, elle,
+connectée). Sinon, un bouton ouvre la recherche YouTube dans un onglet externe. Aucun écran ne
+reste bloqué : trois états clairs — « lecture », « chercher la vidéo », « vidéo indisponible ».
+
+### 11.2 Paroles synchronisées (contenu local, léger) et droits
+
+1. **Format : lignes horodatées.** Chaque chanson embarque des lignes `{ at: secondes, en, fr }`.
+   Un minuteur interroge `getCurrentTime()` (~4 fois/seconde) et met en surbrillance la ligne
+   active — défilement automatique comme un karaoké discret. **Un appui sur une ligne fait un
+   `seekTo`** : on peut revenir sur une phrase à volonté.
+2. **Traduction française ligne par ligne**, masquée par défaut (même philosophie que les
+   transcriptions §6.1 et les histoires §10.2 : l'anglais d'abord).
+3. **Droits — non négociable (cohérent §10.1 point 4).** L'app **ne distribue jamais de paroles
+   intégrales ni de vidéo** : elle embarque seulement des **citations courtes** (les lignes clés
+   pédagogiques), attribuées (titre + artiste + mention « extrait, usage pédagogique »), avec lien
+   vers la vidéo officielle. La V2 vise des **licences ou partenariats artistes** pour enrichir les
+   paroles ; en attendant, le contenu local reste de la citation, pas de la reproduction.
+4. **Poids :** ~1 Ko par chanson en texte — l'ajout au build est négligeable (aucun média extrait).
+
+### 11.3 Réglage de la vitesse de lecture (ralentir pour comprendre)
+
+Boutons **1× / 0,75× / 0,5×** à côté du lecteur, appliqués par `setPlaybackRate`. Ralentir est
+l'outil n°1 pour dissocier les mots dans un flux rapide (rap, afrobeats) : la vitesse choisie est
+mémorisée le temps de la session et rappelée d'une chanson à l'autre. Aucun nouveau moteur — c'est
+une commande du lecteur officiel.
+
+### 11.4 Leçons, QCM et quiz issus de la chanson
+
+Après l'écoute (ou à tout moment via « Continuer »), la chanson se **travaille** :
+
+1. **QCM de compréhension** (3-5 questions) sur ce qui est *dit* dans les lignes clés (sens,
+   situation, ton) — même rendu que le QCM d'écoute (§6.1) et d'histoire (§10.2) ;
+2. **Vocabulaire** : les expressions des lignes sont surlignées dans le texte, cliquables →
+   traduction FR + « ajouter à ma révision » → carte SRS `song:<id>:kw:` ;
+3. **Transformation / usage (V2)** : 2-3 questions réutilisant le corrigé local normalisé (§6.2,
+   `checkTransform`) pour remettre l'expression entendue en contexte utile (« You don't need no
+   other body » → forme correcte à l'écrit) — le V1 livre le QCM, le mécanisme existe déjà ;
+4. **Bilan** : +12 XP (une seule fois), carte d'ancrage SRS `song:<id>` (type `expression`) dans
+   la file unique — le vocabulaire chanté suit la même répétition espacée que tout le reste.
+
+### 11.5 Volume, stockage et chiffrage
+
+> ✅ **État d'avancement (septembre 2026) : implémenté.** 6 chansons de lancement (gospel ×2,
+> rap, RnB, chants populaires ×2), ~3 lignes clés horodatées + glossaire + 3-5 questions chacune.
+> Zéro média embarqué (vidéo = flux YouTube, jamais stockée) ; aucun impact sur le poids du build.
+
+| Poste | V1 (6 chansons) | Par chanson ajoutée |
+| ----- | --------------- | ------------------- |
+| Texte (lignes EN/FR + glossaire + questions) | ~10-15 Ko | ~1,5-2,5 Ko |
+| Vidéo / audio | 0 (flux YouTube) | 0 |
+| Code (page + lecteur + résolveur d'id) | ~13 Ko | 0 |
+
+**Impact installation :** ~0 % de média ; le texte entre dans le bundle JS existant. **Impact
+données mobiles :** c'est le seul module qui consomme du forfait (streaming) — il est donc
+officiellement « optionnel et connecté », proposé mais jamais imposé, et il n'est **jamais** dans le
+mode data saver (§8.3) par défaut.
+
+### 11.6 Articulation avec la progression
+
+> ✅ **État d'avancement (septembre 2026) : implémenté dans l'app.** Entrée depuis l'accueil
+> (« Apprendre par les chansons »), routes `/songs` et `/songs/:id`, aucun verrou (la musique est
+> un plaisir d'accès, pas une récompense), tri par genre et par niveau. i18n fr/ln, carte SRS
+> `song:` (préfixe ajouté à §5.5), test `src/lib/songs.test.ts`.
+
+- **Point d'entrée depuis l'accueil**, pas un 7e onglet : la barre basse saturera (6 onglets déjà),
+  et la musique se découvre, elle ne se parcourt pas chaque jour. Une carte dédiée sur l'accueil
+  mène à `/songs` (même logique que l'écoute §6, l'écrit §6, les sons §2) ;
+- **Pas de déblocage dur :** toutes les chansons sont accessibles dès le départ (la musique
+  motive plus qu'un verrou ne retient) ; les plus complexes (rap dense) sont seulement marquées de
+  leur niveau pour orienter ;
+- **Liaisons croisées :** chaque chanson cite les leçons qui préparent son vocabulaire
+  (`relatedLessons`), et les chansons par genre renvoient aux modules correspondants ;
+- **SRS :** carte `song:<id>` + mots `song:<id>:kw:` dans la file unique existante — aucune
+  mécanique nouvelle, le vocabulaire chanté entre dans la répétition espacée comme le reste ;
+- **Hors-ligne partiel affiché :** chaque fiche indique clairement « vidéo = connexion requise »,
+  et les parties texte/quiz/SRS restent consultables sans réseau.
+
+### 11.7 Volontairement exclu de cette priorité
+
+- **Téléchargement des vidéos ou des audios YouTube** : interdit par les conditions d'utilisation
+  et contraire au modèle légal du module ; la vidéo est toujours un flux ;
+- **Paroles intégrales sous droit** : seul le principe de **citation courte** est retenu en V1
+  (V2 : licences ou partenariats artistes) — on ne reproduit pas un texte protégé (§10.1 point 4) ;
+- **Identification automatique des paroles (ASR) ou synchronisation automatique** : coût, qualité
+  incertaine et enjeux de droits — les lignes clés sont rédigées à la main, courtes par principe ;
+- **Comptes YouTube / OAuth / playlist « à regarder plus tard »** : un utilisateur, un appareil,
+  aucune connexion de compte (cohérent §0 et §7) ; la clé Data API reste une clé de build, jamais un
+  identifiant utilisateur ;
+- **Mode karaoké chanté / micro** : hors périmètre, la correction par micro est déjà écartée (§2.6).
 
 ---
 
