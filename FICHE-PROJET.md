@@ -1926,9 +1926,11 @@ chaque chanson en **leçons, QCM et révisions** sur son vocabulaire réel.
 
 > ✅ **État d'avancement (septembre 2026) : implémenté dans l'app.** Lecteur IFrame officiel
 > (`src/lib/youtube.ts`, chargement unique de `https://www.youtube.com/iframe_api`), 6 chansons
-> (`src/data/songs.ts`, 4 genres), paroles clés synchronisées, réglage de vitesse, QCM et cartes
-> SRS `song:`. Résolution de vidéo à 3 niveaux (id embarqué → recherche Data API v3 → association
-> manuelle) avec cache local. Test : `src/lib/songs.test.ts`.
+> (`src/data/songs.ts`, 4 genres) dont les **ids YouTube officiels sont pré-remplis et vérifiés**
+> (oEmbed, chaînes VEVO/artistes) — **la vidéo se lance sans clé API ni association manuelle**.
+> La résolution à 3 niveaux reste disponible pour les chansons futures (recherche Data API v3 →
+> association manuelle), avec cache local. Paroles clés synchronisées, réglage de vitesse,
+> QCM et cartes SRS `song:`. Test : `src/lib/songs.test.ts`.
 
 **1. Lecture — YouTube IFrame Player API (gratuite, officielle, légale).** Le lecteur est injecté
 par `https://www.youtube.com/iframe_api`, qui expose `window.YT.Player`. On crée une `<div>` hôte
@@ -1974,11 +1976,18 @@ reste bloqué : trois états clairs — « lecture », « chercher la vidéo »,
 ### 11.3 Réglage de la vitesse de lecture (ralentir pour comprendre)
 
 Boutons **1× / 0,75× / 0,5×** à côté du lecteur, appliqués par `setPlaybackRate`. Ralentir est
-l'outil n°1 pour dissocier les mots dans un flux rapide (rap, afrobeats) : la vitesse choisie est
-mémorisée le temps de la session et rappelée d'une chanson à l'autre. Aucun nouveau moteur — c'est
-une commande du lecteur officiel.
+l'outil n°1 pour dissocier les mots dans un flux rapide (rap, afrobeats). La vitesse choisie est
+**mémorisée dans les réglages** (`settings.songSpeed`, IndexedDB) et rappelée d'une chanson à
+l'autre comme d'une session à l'autre — avec repli sûr sur 1× (`normalizeSongSpeed`) si la valeur
+stockée est invalide. Aucun nouveau moteur — c'est une commande du lecteur officiel.
 
 ### 11.4 Leçons, QCM et quiz issus de la chanson
+
+> ✅ **État d'avancement (septembre 2026) : implémenté dans l'app.** QCM de compréhension (3-5
+> questions) + **2 transformations par chanson** corrigées localement par la normalisation
+> `checkTransform` (§6.2, réutilisée telle quelle), entrelacées 2 QCM / 1 transformation ;
+> expressions surlignées → carte SRS `song:<id>:kw:` ; bilan +12 XP et carte d'ancrage
+> `song:<id>` (type `expression`). Tests : `src/lib/songs.test.ts` (dont transformations).
 
 Après l'écoute (ou à tout moment via « Continuer »), la chanson se **travaille** :
 
@@ -1986,9 +1995,9 @@ Après l'écoute (ou à tout moment via « Continuer »), la chanson se **travai
    situation, ton) — même rendu que le QCM d'écoute (§6.1) et d'histoire (§10.2) ;
 2. **Vocabulaire** : les expressions des lignes sont surlignées dans le texte, cliquables →
    traduction FR + « ajouter à ma révision » → carte SRS `song:<id>:kw:` ;
-3. **Transformation / usage (V2)** : 2-3 questions réutilisant le corrigé local normalisé (§6.2,
-   `checkTransform`) pour remettre l'expression entendue en contexte utile (« You don't need no
-   other body » → forme correcte à l'écrit) — le V1 livre le QCM, le mécanisme existe déjà ;
+3. **Transformation / usage** : 2 questions par chanson réutilisant le corrigé local normalisé
+   (§6.2, `checkTransform`) pour remettre l'expression entendue en contexte utile (« It means no
+   worries. » → « What does it mean? ») ;
 4. **Bilan** : +12 XP (une seule fois), carte d'ancrage SRS `song:<id>` (type `expression`) dans
    la file unique — le vocabulaire chanté suit la même répétition espacée que tout le reste.
 

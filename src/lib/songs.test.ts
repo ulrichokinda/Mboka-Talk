@@ -3,6 +3,7 @@ import { SONGS, SONG_BY_ID, SONG_GENRES, SONG_GENRE_LABEL } from '../data/songs'
 import {
   activeLineIndex,
   formatClock,
+  normalizeSongSpeed,
   parseYouTubeId,
   songCardId,
   songKeywordCardId,
@@ -59,6 +60,15 @@ describe('chansons — contenu (fiche §11.1/§11.2)', () => {
     }
   });
 
+  it('id YouTube pré-rempli et bien formé pour chaque chanson (lancement sans clé API, §11.1)', () => {
+    for (const s of SONGS) {
+      expect(s.videoId, s.id).toMatch(/^[A-Za-z0-9_-]{11}$/);
+    }
+    // Unicité : deux chansons ne peuvent pas pointer vers la même vidéo.
+    const ids = SONGS.map((s) => s.videoId);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
   it('requête YouTube présente et explicite (titre + artiste, §11.1)', () => {
     // Normalisation : on ignore parenthèses et ponctuation (ex. « Oceans
     // (Where Feet May Fail) » se cherche comme « Oceans »).
@@ -72,6 +82,18 @@ describe('chansons — contenu (fiche §11.1/§11.2)', () => {
       const query = strip(s.youtubeQuery);
       expect(query, s.id).toContain(strip(s.title));
       expect(query, s.id).toContain(strip(s.artist));
+    }
+  });
+
+  it('2 transformations corrigées localement par chanson (forme écrite, §11.4)', () => {
+    for (const s of SONGS) {
+      expect(s.transforms, s.id).toHaveLength(2);
+      for (const t of s.transforms ?? []) {
+        expect(t.task.length, s.id).toBeGreaterThan(3);
+        expect(t.prompt.length, s.id).toBeGreaterThan(3);
+        expect(t.answer.length, s.id).toBeGreaterThan(2);
+        expect(t.explain.length, s.id).toBeGreaterThan(5);
+      }
     }
   });
 
@@ -127,6 +149,16 @@ describe('chansons — helpers (fiche §11.1/§11.2)', () => {
     expect(formatClock(600)).toBe('10:00');
     expect(formatClock(-3)).toBe('0:00');
     expect(formatClock(Number.NaN)).toBe('0:00');
+  });
+
+  it('normalizeSongSpeed replie sur 1× pour toute valeur invalide (§11.3)', () => {
+    expect(normalizeSongSpeed(0.5)).toBe(0.5);
+    expect(normalizeSongSpeed(0.75)).toBe(0.75);
+    expect(normalizeSongSpeed(1)).toBe(1);
+    expect(normalizeSongSpeed(2)).toBe(1);
+    expect(normalizeSongSpeed(0)).toBe(1);
+    expect(normalizeSongSpeed(undefined)).toBe(1);
+    expect(normalizeSongSpeed('0.75')).toBe(0.75);
   });
 
   it('les cartes song: sont des cartes expression dans le SRS (§5.5, §11.4)', () => {

@@ -152,6 +152,8 @@ export interface Settings {
   reminderPrompted?: boolean;
   /** Langue de l'interface (fiche §8.1 — 'fr' par défaut) */
   uiLang?: string;
+  /** Vitesse de lecture des chansons, mémorisée d'une session à l'autre (fiche §11.3) */
+  songSpeed?: number;
   /** Mode économie de données (fiche §8.3 — audio TTS, MP3 non annoncés hors-ligne) */
   dataSaver?: boolean;
 }
@@ -426,8 +428,24 @@ export interface Song {
   /** Expressions à retenir, ajoutables à la révision en un geste */
   glossary: StoryWord[];
   questions: StoryQuestion[];
+  /** Transformations corrigées localement (forme écrite correcte, §11.4) */
+  transforms?: SongTransform[];
   /** Leçons qui préparent le vocabulaire (renvoi croisé §11.6) */
   relatedLessons?: string[];
+}
+
+/**
+ * Transformation (§11.4) : remettre une expression entendue en contexte utile,
+ * corrigée localement par normalisation (même mécanique que §6.2 / §9.3).
+ */
+export interface SongTransform {
+  /** Consigne affichée (« Mets à la forme négative ») */
+  task: string;
+  prompt: string;
+  answer: string;
+  /** Variantes acceptées (contractions…), séparées par | */
+  alt?: string;
+  explain: string;
 }
 
 // ---- Test de niveau initial (fiche §6.3) ----

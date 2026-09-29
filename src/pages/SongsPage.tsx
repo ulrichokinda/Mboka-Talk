@@ -21,7 +21,17 @@ import {
   X,
 } from 'lucide-react';
 import { SONGS, SONG_BY_ID, SONG_GENRES, SONG_GENRE_LABEL } from '../data/songs';
-import { activeLineIndex, formatClock, parseYouTubeId, SONG_SPEEDS, sortedLines, youtubeSearchUrl } from '../lib/songs';
+import {
+  activeLineIndex,
+  formatClock,
+  normalizeSongSpeed,
+  parseYouTubeId,
+  SONG_SPEEDS,
+  sortedLines,
+  youtubeSearchUrl,
+} from '../lib/songs';
+import { checkTransform } from '../lib/conjugQuiz';
+import type { SongTransform } from '../types';
 import {
   createYouTubePlayer,
   loadYouTubeIframeApi,
@@ -124,7 +134,10 @@ function SongPlayer({ song }: { song: Song }) {
   const [searchState, setSearchState] = useState<'idle' | 'searching' | 'none'>('idle');
   const [linkValue, setLinkValue] = useState('');
   const [linkInvalid, setLinkInvalid] = useState(false);
-  const [speed, setSpeed] = useState<number>(1);
+  // Vitesse mémorisée d'une chanson à l'autre (§11.3) : réglage persistant.
+  const [speed, setSpeed] = useState<number>(() =>
+    normalizeSongSpeed(store.settings.songSpeed),
+  );
   const [currentTime, setCurrentTime] = useState(0);
   const [ready, setReady] = useState(false);
   const [playerError, setPlayerError] = useState(false);
@@ -198,10 +211,15 @@ function SongPlayer({ song }: { song: Song }) {
     };
   }, [videoId]);
 
-  // 3. Vitesse de lecture (§11.3).
+  // 3. Vitesse de lecture (§11.3) : appliquée au lecteur et mémorisée.
   useEffect(() => {
     if (ready) playerRef.current?.setPlaybackRate(speed);
   }, [speed, ready]);
+
+  const changeSpeed = (s: number) => {
+    setSpeed(s);
+    void store.setSettings({ songSpeed: s });
+  };
 
   // 4. Défilement synchronisé : on interroge getCurrentTime régulièrement.
   useEffect(() => {
@@ -270,6 +288,7 @@ function SongPlayer({ song }: { song: Song }) {
     return (
       <SongQuiz
         song={song}
+        transforms={song.transforms}
         onDone={() => {
           void finish();
           setPhase('done');
@@ -319,7 +338,7 @@ function SongPlayer({ song }: { song: Song }) {
               <button
                 key={s}
                 type="button"
-                onClick={() => setSpeed(s)}
+                onClick={() => changeSpeed(s)}
                 className={`rounded-full px-3 py-1 text-xs font-bold transition ${
                   speed === s ? 'bg-brand-700 text-white' : 'bg-sand-100 text-stone-600'
                 }`}
@@ -490,22 +509,50 @@ function VideoAssociate({
   );
 }
 
-/** QCM de compréhension et de vocabulaire issu des lignes de la chanson (§11.4). */
-function SongQuiz({ song, onDone }: { song: Song; onDone: () => void }) {
+/**
+ * Entraînement complet (§11.4) : QCM de compréhension + transformations corrigées
+ * localement (`checkTransform`, normalisation §6.2) — entrelacées 2 QCM / 1 transformation.
+ */
+function SongQuiz({
+  song,
+  transforms,
+  onDone,
+}: {
+  song: Song;
+  transforms?: SongTransform[];
+  onDone: () => void;
+}) {
+  const queue = useMemo(() => {
+    type Item = { kind: 'quiz'; q: StoryQuestion } | { kind: 'transform'; q: SongTransform };
+    const quiz: Item[] = song.questions.map((q) => ({ kind: 'quiz' as const, q }));
+    const trans: Item[] = (transforms ?? []).map((q) => ({ kind: 'transform' as const, q }));
+    const mixed: Item[] = [];
+    let qi = 0;
+    let ti = 0;
+    while (qi < quiz.length || ti < trans.length) {
+      if (qi < quiz.length) mixed.push(quiz[qi++]);
+      if (qi < quiz.length) mixed.push(quiz[qi++]);
+      if (ti < trans.length) mixed.push(trans[ti++]);
+    }
+    return mixed;
+  }, [song, transforms]);
+
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
+  const [input, setInput] = useState('');
+  const [checked, setChecked] = useState(false);
   const [okCount, setOkCount] = useState(0);
-  const q: StoryQuestion | undefined = song.questions[index];
+  const item = queue[index];
 
-  if (index >= song.questions.length) {
-    const ratio = song.questions.length ? okCount / song.questions.length : 0;
+  if (index >= queue.length) {
+    const ratio = queue.length ? okCount / queue.length : 0;
     return (
       <div className="card flex flex-col items-center gap-3 py-6 text-center">
         <span className="flex h-16 w-16 items-center justify-center rounded-full bg-success-100 text-success-700">
           <CheckCircle2 size={34} />
         </span>
         <h2 className="text-xl font-extrabold text-stone-900">
-          {okCount}/{song.questions.length}
+          {okCount}/{queue.length}
         </h2>
         <p className="text-sm text-stone-500">
           {ratio >= 0.8
@@ -519,62 +566,109 @@ function SongQuiz({ song, onDone }: { song: Song; onDone: () => void }) {
     );
   }
 
+  const next = () => {
+    setPicked(null);
+    setInput('');
+    setChecked(false);
+    setIndex((i) => i + 1);
+  };
+
   return (
     <div className="space-y-4 p-4 pt-6">
       <p className="text-xs font-semibold uppercase tracking-wide text-stone-400">
-        Compréhension · {index + 1}/{song.questions.length}
+        Compréhension · {index + 1}/{queue.length}
       </p>
       <div className="card">
-        <p className="font-semibold text-stone-900">{q?.q}</p>
-        <div className="mt-3 grid gap-2">
-          {q?.options.map((opt) => {
-            const isAnswer = opt === q.answer;
-            const isPicked = opt === picked;
-            const show = picked !== null;
-            return (
-              <button
-                key={opt}
-                type="button"
-                disabled={show}
-                onClick={() => {
-                  setPicked(opt);
-                  if (isAnswer) setOkCount((c) => c + 1);
-                }}
-                className={`btn-outline !justify-start !py-3 text-left ${
-                  show && isAnswer
-                    ? '!border-success-500 !bg-success-50 !text-success-700'
-                    : show && isPicked
-                      ? '!border-red-400 !bg-red-50 !text-red-700'
-                      : ''
+        {item?.kind === 'quiz' ? (
+          <>
+            <p className="font-semibold text-stone-900">{item.q.q}</p>
+            <div className="mt-3 grid gap-2">
+              {item.q.options.map((opt) => {
+                const isAnswer = opt === item.q.answer;
+                const isPicked = opt === picked;
+                const show = picked !== null;
+                return (
+                  <button
+                    key={opt}
+                    type="button"
+                    disabled={show}
+                    onClick={() => {
+                      setPicked(opt);
+                      if (isAnswer) setOkCount((c) => c + 1);
+                    }}
+                    className={`btn-outline !justify-start !py-3 text-left ${
+                      show && isAnswer
+                        ? '!border-success-500 !bg-success-50 !text-success-700'
+                        : show && isPicked
+                          ? '!border-red-400 !bg-red-50 !text-red-700'
+                          : ''
+                    }`}
+                  >
+                    {show && isAnswer && <CheckCircle2 size={16} className="shrink-0" />}
+                    {show && isPicked && !isAnswer && <X size={16} className="shrink-0" />}
+                    {opt}
+                  </button>
+                );
+              })}
+            </div>
+            {picked !== null && (
+              <div
+                className={`mt-3 rounded-xl p-3 text-sm ${
+                  picked === item.q.answer ? 'bg-success-50 text-success-700' : 'bg-red-50 text-red-600'
                 }`}
               >
-                {show && isAnswer && <CheckCircle2 size={16} className="shrink-0" />}
-                {show && isPicked && !isAnswer && <X size={16} className="shrink-0" />}
-                {opt}
+                {picked === item.q.answer ? '✅ ' : '❌ '}
+                {item.q.explain}
+                <button type="button" className="btn-primary mt-3 w-full" onClick={next}>
+                  Suivant <ArrowRight size={16} />
+                </button>
+              </div>
+            )}
+          </>
+        ) : item ? (
+          <>
+            <p className="text-xs font-bold uppercase tracking-wide text-brand-700">{item.q.task}</p>
+            <p className="mt-1 font-semibold text-stone-900">{item.q.prompt}</p>
+            <div className="mt-3">
+              <input
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="Écris la phrase complète…"
+                className="w-full rounded-xl border-2 border-sand-200 bg-white px-4 py-3 text-sm font-medium text-stone-900 outline-none focus:border-brand-500"
+              />
+              <button
+                type="button"
+                disabled={checked || !input.trim()}
+                onClick={() => {
+                  setChecked(true);
+                  if (checkTransform(item.q, input)) setOkCount((c) => c + 1);
+                }}
+                className="btn-primary mt-2 w-full disabled:opacity-40"
+              >
+                Vérifier
               </button>
-            );
-          })}
-        </div>
-        {picked !== null && q && (
-          <div
-            className={`mt-3 rounded-xl p-3 text-sm ${
-              picked === q.answer ? 'bg-success-50 text-success-700' : 'bg-red-50 text-red-600'
-            }`}
-          >
-            {picked === q.answer ? '✅ ' : '❌ '}
-            {q.explain}
-            <button
-              type="button"
-              className="btn-primary mt-3 w-full"
-              onClick={() => {
-                setPicked(null);
-                setIndex((i) => i + 1);
-              }}
-            >
-              Suivant <ArrowRight size={16} />
-            </button>
-          </div>
-        )}
+              {checked && (
+                <>
+                  <div
+                    className={`mt-3 rounded-xl p-3 text-sm ${
+                      checkTransform(item.q, input)
+                        ? 'bg-success-50 text-success-700'
+                        : 'bg-red-50 text-red-600'
+                    }`}
+                  >
+                    {checkTransform(item.q, input) ? '✅ Exact ! ' : '❌ La réponse : '}
+                    {checkTransform(item.q, input) ? '' : `« ${item.q.answer} » — `}
+                    {item.q.explain}
+                  </div>
+                  <button type="button" className="btn-primary mt-3 w-full" onClick={next}>
+                    Suivant <ArrowRight size={16} />
+                  </button>
+                </>
+              )}
+            </div>
+          </>
+        ) : null}
       </div>
     </div>
   );

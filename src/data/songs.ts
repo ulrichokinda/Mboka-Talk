@@ -22,6 +22,7 @@ export const SONGS: Song[] = [
     scene: 'Nigeria · gospel mondial',
     intro: 'Le gospel nigérian chanté dans le monde entier. On y apprend l’adoration, la confiance et les grandes phrases de foi.',
     youtubeQuery: 'Sinach Way Maker official video',
+    videoId: 'QM8jQHE5AAk',
     rights: {
       kind: 'citation',
       note: 'Extrait court (citation), usage pédagogique · © Sinach / Integrity Music',
@@ -65,6 +66,22 @@ export const SONGS: Song[] = [
         explain: '« Working in this place » — travailler, agir dans ce lieu.',
       },
     ],
+    transforms: [
+      {
+        task: 'Mets à la forme négative',
+        prompt: 'You are here.',
+        answer: 'You are not here',
+        alt: "You're not here|You aren't here",
+        explain: 'Négation de « be » : You are not / You’re not / You aren’t.',
+      },
+      {
+        task: 'Mets au présent continu',
+        prompt: 'You work in this place.',
+        answer: 'You are working in this place',
+        alt: "You're working in this place",
+        explain: 'Action en cours : be + verbe en -ing — « You are working ». ',
+      },
+    ],
   },
   {
     id: 'sg-oceans',
@@ -75,6 +92,7 @@ export const SONGS: Song[] = [
     scene: 'Église universelle · gospel moderne',
     intro: 'Un classique de la louange, chanté dans les églises africaines. Vocabulaire de la mer, de la confiance et du courage.',
     youtubeQuery: 'Hillsong United Oceans Where Feet May Fail official',
+    videoId: 'eLqTZ07ja7g',
     rights: {
       kind: 'citation',
       note: 'Extrait court (citation), usage pédagogique · © Hillsong Music',
@@ -118,6 +136,20 @@ export const SONGS: Song[] = [
         explain: '« To fail » = faillir, manquer ; l’image du chemin incertain.',
       },
     ],
+    transforms: [
+      {
+        task: 'Mets à la forme question',
+        prompt: 'Your hand will be my guide.',
+        answer: 'Will your hand be my guide',
+        explain: 'Question au futur : inversion « Will your hand… » — will devant le sujet.',
+      },
+      {
+        task: 'Mets au pluriel',
+        prompt: 'The water is deep.',
+        answer: 'The waters are deep',
+        explain: 'Pluriel : « waters are » — le verbe « be » s’accorde (is → are).',
+      },
+    ],
   },
 
   // ==================== Rap ====================
@@ -130,6 +162,7 @@ export const SONGS: Song[] = [
     scene: 'USA · rap classique, diction nette',
     intro: 'Le rap le plus utilisé pour travailler la diction : chaque mot est net, mais le débit est rapide. Ralentis et attrape chaque son.',
     youtubeQuery: 'Eminem Lose Yourself official video',
+    videoId: 'xFYQQPAOz7Y',
     rights: {
       kind: 'citation',
       note: 'Extrait court (citation), usage pédagogique · © Eminem / Shady Records',
@@ -173,6 +206,21 @@ export const SONGS: Song[] = [
         explain: '« Weak » = faible (≠ « week » = semaine, même son !).',
       },
     ],
+    transforms: [
+      {
+        task: 'Mets à la forme négative',
+        prompt: 'His palms are sweaty and his knees are weak.',
+        answer: 'His palms are not sweaty and his knees are not weak',
+        alt: "His palms aren't sweaty and his knees aren't weak",
+        explain: 'Négation de « be » : are not / aren’t, sur chaque partie de la phrase.',
+      },
+      {
+        task: 'Pose la question',
+        prompt: 'He looks calm and ready.',
+        answer: 'Does he look calm and ready',
+        explain: 'Question au présent simple : « Does he look… » — la base verbale perd son -s.',
+      },
+    ],
   },
 
   // ==================== RnB ====================
@@ -185,6 +233,7 @@ export const SONGS: Song[] = [
     scene: 'Nigeria · afro-RnB',
     intro: 'Un afro-RnB simple et planant : phrases courtes, répétitions — parfait pour les débutants qui veulent chanter en anglais.',
     youtubeQuery: 'Fireboy DML Peru official video',
+    videoId: 'kj17SUdIkeo',
     rights: {
       kind: 'citation',
       note: 'Extrait court (citation), usage pédagogique · © Fireboy DML / YBNL',
@@ -219,6 +268,22 @@ export const SONGS: Song[] = [
         explain: '« Anywhere » = n’importe où, où que ce soit.',
       },
     ],
+    transforms: [
+      {
+        task: 'Mets à la forme négative',
+        prompt: "I'm in love with you.",
+        answer: 'I am not in love with you',
+        alt: "I'm not in love with you",
+        explain: 'Négation : « I am not / I’m not in love with you ».',
+      },
+      {
+        task: 'Mets au futur',
+        prompt: 'I follow you.',
+        answer: 'I will follow you',
+        alt: "I'll follow you",
+        explain: 'Promesse : will + base verbale — exactement la ligne de la chanson (I’ll follow you).',
+      },
+    ],
   },
 
   // ==================== Chants populaires ====================
@@ -231,6 +296,7 @@ export const SONGS: Song[] = [
     scene: 'Afrique du Sud · hymne de la Coupe du monde 2010',
     intro: 'L’hymne que tout le continent connaît. Des phrases motivantes, faciles à retenir et à réutiliser pour s’encourager au travail.',
     youtubeQuery: 'Shakira Waka Waka This Time for Africa official',
+    videoId: 'pRpeEdMmmQ0',
     rights: {
       kind: 'citation',
       note: 'Extrait court (citation), usage pédagogique · © Shakira / Sony Music',
@@ -274,6 +340,21 @@ export const SONGS: Song[] = [
         explain: '« The pressure is on » = le moment est décisif, la pression est là.',
       },
     ],
+    transforms: [
+      {
+        task: 'Mets au passé',
+        prompt: 'You pick yourself up.',
+        answer: 'You picked yourself up',
+        explain: 'Verbe régulier : pick → picked (avec « yesterday » ou un contexte passé).',
+      },
+      {
+        task: 'Mets à la forme négative',
+        prompt: 'The pressure is on.',
+        answer: 'The pressure is not on',
+        alt: "The pressure isn't on|The pressure's not on",
+        explain: 'Négation de « be » : is not / isn’t / ’s not.',
+      },
+    ],
   },
   {
     id: 'sg-hakuna-matata',
@@ -284,6 +365,7 @@ export const SONGS: Song[] = [
     scene: 'Afrique de l’Est · dessin animé culte',
     intro: 'Le mot swahili que le monde entier connaît. Anglais très simple, idéal pour une première chanson et pour rire de « pas de souci ».',
     youtubeQuery: 'Hakuna Matata The Lion King Elton John Tim Rice official',
+    videoId: '0MxulhivCvI',
     rights: {
       kind: 'citation',
       note: 'Extrait court (citation), usage pédagogique · © Disney / Elton John & Tim Rice',
@@ -317,6 +399,21 @@ export const SONGS: Song[] = [
         options: ['Une philosophie sans problèmes', 'Un problème de philosophie', 'Une philosophie gratuite'],
         answer: 'Une philosophie sans problèmes',
         explain: 'Le suffixe « -free » = sans : « problem-free » = sans problème.',
+      },
+    ],
+    transforms: [
+      {
+        task: 'Pose la question',
+        prompt: 'It means no worries.',
+        answer: 'What does it mean',
+        explain: 'Question avec « what » : What does it mean ? — does + base verbale (mean).',
+      },
+      {
+        task: 'Mets à la forme négative',
+        prompt: "It's a wonderful phrase.",
+        answer: 'It is not a wonderful phrase',
+        alt: "It isn't a wonderful phrase|It's not a wonderful phrase",
+        explain: 'Négation de « be » : is not / isn’t / ’s not.',
       },
     ],
   },

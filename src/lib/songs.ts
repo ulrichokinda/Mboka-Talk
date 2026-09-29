@@ -7,6 +7,15 @@ import type { Song, SongLine } from '../types';
 /** Vitesses de lecture proposées (ralentir pour comprendre, §11.3). */
 export const SONG_SPEEDS = [0.5, 0.75, 1] as const;
 
+/**
+ * Vitesse valide la plus proche (0,5/0,75/1) — robuste aux données stockées
+ * (réglage mémorisé d'une chanson à l'autre, §11.3).
+ */
+export function normalizeSongSpeed(value: unknown): number {
+  const v = typeof value === 'number' ? value : Number(value);
+  return (SONG_SPEEDS as readonly number[]).includes(v) ? v : 1;
+}
+
 /** Extrait un id YouTube (11 caractères) d'une url ou d'une saisie brute. */
 export function parseYouTubeId(input: string): string | null {
   const raw = input.trim();
