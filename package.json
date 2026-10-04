@@ -16,9 +16,17 @@
     "format": "prettier --write \"src/**/*.{ts,tsx,css}\" \"*.{ts,js,json}\" \"scripts/*.mjs\"",
     "test": "vitest run",
     "icons": "node scripts/gen-icons.mjs",
-    "audio": "node scripts/gen-audio.mjs"
+    "audio": "node scripts/gen-audio.mjs",
+    "android:sync": "npm run build && cap sync android",
+    "android:icons": "node scripts/gen-android-icons.mjs",
+    "android:apk": "cap sync android && cd android && gradlew.bat assembleRelease",
+    "android:apk:debug": "cap sync android && cd android && gradlew.bat assembleDebug",
+    "android:install": "cap sync android && cd android && gradlew.bat installRelease",
+    "android:run": "cap run android"
   },
   "dependencies": {
+    "@capacitor/android": "^8.5.2",
+    "@capacitor/core": "^8.5.2",
     "firebase": "^12.19.0",
     "lucide-react": "^0.378.0",
     "react": "^18.3.1",
@@ -26,6 +34,7 @@
     "react-router-dom": "^6.23.1"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.5.2",
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.4.1",
     "@types/react": "^18.3.2",

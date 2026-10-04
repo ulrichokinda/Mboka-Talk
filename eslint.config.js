@@ -4,7 +4,23 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 
 export default tseslint.config(
-  { ignores: ['dist/**', 'dist-lite/**', 'node_modules/**', 'public/**', 'scripts/artifacts/**', '.vite/**'] },
+  {
+    ignores: [
+      'dist/**',
+      'dist-lite/**',
+      'node_modules/**',
+      'public/**',
+      'scripts/artifacts/**',
+      '.vite/**',
+      // Wrapper Android (Capacitor) : ce sont des artefacts GÉNÉRÉS (bridge
+      // natif copié par Gradle, ressources, intermediates), pas du code que
+      // nous maintenons — les sources pilotées restent dans src/.
+      'android/app/build/**',
+      'android/build/**',
+      'android/app/src/main/assets/**',
+      'android/capacitor-cordova-android-plugins/**',
+    ],
+  },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {

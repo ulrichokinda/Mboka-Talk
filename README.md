@@ -179,12 +179,39 @@ Le script utilise Edge ou Chrome installé (`PW_CHANNEL=chrome` pour forcer Chro
 
 ---
 
-## 📱 Passer sur Android (prochaine étape)
+## 📱 Application Android (APK)
 
-Le brief cible Android 7+ sous 30-50 Mo. Le plus court chemin depuis cette PWA :
-[**Capacitor**](https://capacitorjs.com) — `npm i @capacitor/core @capacitor/cli @capacitor/android`,
-`npx cap init`, `npx cap add android`, puis `npm run build && npx cap sync`.
-Le service worker et IndexedDB fonctionnent tels quels dans la WebView Android.
+L'app est livrée en **APK Android via [Capacitor](https://capacitorjs.com)** : le build Vite est
+embarqué dans le paquet, donc **100 % hors-ligne dès l'installation**, sans serveur web à héberger.
+`minSdk 24` (Android 7.0), cible API 36.
+
+```bash
+npm run android:apk     # build web + sync + assembleRelease (APK signé)
+npm run android:apk:debug   # variante debug, pour itérer
+npm run android:install # installe directement sur l'appareil branché en USB
+npm run android:icons   # régénère mipmaps + écran de démarrage depuis le logo PWA
+npm run android:run     # build + install + lancement sur l'appareil
+```
+
+L'APK produit : `android/app/build/outputs/apk/release/app-release.apk` (~9 Mo, signé, vérifié
+avec `apksigner`).
+
+**Signature.** Les identifiants vivent dans `android/keystore.properties` (généré, **ignoré par
+git**). Sans ce fichier, `assembleRelease` produit un APK non signé — échec volontaire plutôt qu'un
+binaire que personne ne peut authentifier. Pour une publication Play Store, utiliser une clé gérée
+par Play App Signing et ne jamais versionner cette clé.
+
+**Différences avec la PWA web :**
+
+| | Web (PWA) | APK (Capacitor) |
+|---|---|---|
+| Service worker | Enregistré (`autoUpdate`) | **Désactivé** — les assets sont déjà dans l'APK, un second cache doublerait le stockage et pourrait resservir du périmé |
+| Hors-ligne | Cache du navigateur | **Natif**, dès le lancement |
+| Signature applicative | — | Vérifiée par Android à chaque installation (clé de release) |
+
+Le manifeste Android durcit le WebView : `allowBackup="false"` (la progression et les reçus ne
+sont pas extractibles via `adb backup`), `usesCleartextTraffic="false"` et pas de débogage WebView
+en release.
 
 ---
 

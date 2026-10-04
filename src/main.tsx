@@ -2,6 +2,7 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import './index.css';
+import { Capacitor } from '@capacitor/core';
 import { store } from './lib/store';
 import { auth } from './lib/auth';
 import { registerSW } from 'virtual:pwa-register';
@@ -27,6 +28,11 @@ store.init().finally(() => {
 // Service worker généré par vite-plugin-pwa : hors-ligne en production uniquement
 // (pas en dev, pour éviter le cache périmé). autoUpdate recharge l'app quand une
 // nouvelle version est prête.
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
+//
+// Dans l'APK Android (Capacitor), le service worker est DÉSACTIVÉ : les assets
+// sont déjà embarqués dans le paquet, le WebView les sert en local. Un second
+// cache ne ferait que dupliquer le stockage et pourrait resservir une version
+// périmée après une mise à jour de l'APK — l'APK lui-même est la version.
+if ('serviceWorker' in navigator && import.meta.env.PROD && !Capacitor.isNativePlatform()) {
   registerSW({ immediate: true });
 }

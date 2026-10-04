@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- #9d4526 : theme_color de public/manifest.webmanifest.
+         Généré par `npm run android:icons` — ne pas éditer à la main. -->
+    <color name="ic_launcher_background">#9d4526</color>
+</resources>

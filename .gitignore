@@ -31,3 +31,21 @@ Thumbs.db
 *.log
 npm-debug.log*
 dist-lite/
+
+# ---- Android (wrapper Capacitor) ----
+# La clé de signature de release et ses mots de passe ne doivent JAMAIS
+# être versionnés : `npm run android:keystore` les génère localement.
+android/keystore.properties
+android/*.jks
+android/*.keystore
+# Gradle / build natif
+android/.gradle/
+android/build/
+android/app/build/
+android/capacitor-cordova-android-plugins/
+android/local.properties
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+android/app/capacitor.build.gradle
+android/app/release/

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Mboka Talk</string>
+    <string name="title_activity_main">Mboka Talk</string>
+    <string name="package_name">app.mbokatalk</string>
+    <string name="custom_url_scheme">app.mbokatalk</string>
+</resources>

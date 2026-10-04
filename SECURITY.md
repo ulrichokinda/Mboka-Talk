@@ -115,6 +115,24 @@ Aucune des autres advisories ne concerne un code exécuté en production.
 | **Vol de compte** | Firebase | Ne relève pas de ce dépôt : règles Firebase + protection console à activer (§7). Le mode local n'a **aucun** parcours de réinitialisation par e-mail — c'est déclaré à l'écran. |
 | **Service worker/piège PWA** | `vite-plugin-pwa` | `autoUpdate`, `cleanupOutdatedCaches`, `skipWaiting` — le SW ne sert que des assets précachés du même origine ; pas d'écoute de message externe. |
 
+## 6.1 Surface attacks de l'APK Android (wrapper Capacitor)
+
+Le paquet Android ajoute une surface d'attaque par rapport à la PWA seule. Décisions prises :
+
+| Risque | Décision |
+|---|---|
+| Extraction des données locales via `adb backup` (progression, reçus, empreintes locales) | `android:allowBackup="false"` — les données applicatives ne sortent pas par la sauvegarde Android |
+| Interception réseau en clair (Firebase, service de paiement) | `android:usesCleartextTraffic="false"` + `allowMixedContent: false` dans [capacitor.config.ts](capacitor.config.ts) — cohérent avec la CSP |
+| Débogage WebView à distance (Chrome DevTools sur l'appareil) | `webContentsDebuggingEnabled: false` : le shell n'est pas inspectable en production |
+| Remplacement de l'APK par une version falsifiée | Signature de release obligatoire : `android/keystore.properties` est **ignoré par git**, et sans lui Gradle refuse de signer (échec bruyant plutôt qu'APK non authentifiable) |
+| Second cache PWA périmé dans la WebView | Service worker désactivé en natif (`Capacitor.isNativePlatform()` dans [main.tsx](src/main.tsx)) : l'APK EST la version, un double cache pourrait resservir du contenu obsolète après mise à jour |
+| Rétrogradation vers une version plus ancienne | Non couverte : c'est le rôle de `versionCode` + Play App Signing. À activer avant toute publication store |
+
+**À faire avant publication store** : activer `versionCode` incrémenté à chaque build, Play App
+Signing (clé d'upload détenue par Google, notre clé de release sert au signing local), et une
+politique de mise à jour. L'APK actuelle est `versionCode 1`, signée avec une clé auto-signée
+locale — suffisante pour une installation par sideloading, **pas** pour le Play Store.
+
 ---
 
 ## 7. Checklist de mise en production

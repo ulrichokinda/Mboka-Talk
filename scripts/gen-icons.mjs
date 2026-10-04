@@ -3,7 +3,7 @@
 import { deflateSync } from 'node:zlib';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const outDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'icons');
 mkdirSync(outDir, { recursive: true });
@@ -35,16 +35,21 @@ function chunk(type, data) {
 }
 
 function encodePng(size, rgba) {
+  return encodeRgba(size, size, rgba);
+}
+
+/** Encodeur PNG RGBA en dimensions libres (écrans non carrés inclus). */
+function encodeRgba(w, h, rgba) {
   const sig = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
   const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(size, 0);
-  ihdr.writeUInt32BE(size, 4);
+  ihdr.writeUInt32BE(w, 0);
+  ihdr.writeUInt32BE(h, 4);
   ihdr[8] = 8; // bit depth
   ihdr[9] = 6; // color type RGBA
-  const raw = Buffer.alloc(size * (size * 4 + 1));
-  for (let y = 0; y < size; y++) {
-    raw[y * (size * 4 + 1)] = 0; // filtre "none"
-    rgba.copy(raw, y * (size * 4 + 1) + 1, y * size * 4, (y + 1) * size * 4);
+  const raw = Buffer.alloc(h * (w * 4 + 1));
+  for (let y = 0; y < h; y++) {
+    raw[y * (w * 4 + 1)] = 0; // filtre "none"
+    rgba.copy(raw, y * (w * 4 + 1) + 1, y * w * 4, (y + 1) * w * 4);
   }
   return Buffer.concat([
     sig,
@@ -136,9 +141,15 @@ function drawIcon(size) {
   return px;
 }
 
-for (const size of [192, 512]) {
-  const png = encodePng(size, drawIcon(size));
-  const file = join(outDir, `icon-${size}.png`);
-  writeFileSync(file, png);
-  console.log(`✓ ${file} (${png.length} octets)`);
+export { encodePng, encodeRgba, drawIcon };
+
+// Ce fichier sert aussi de bibliothèque pour `npm run android:icons`
+// (mipmaps Android) : dans ce cas on ne régénère que les icônes web.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  for (const size of [192, 512]) {
+    const png = encodePng(size, drawIcon(size));
+    const file = join(outDir, `icon-${size}.png`);
+    writeFileSync(file, png);
+    console.log(`✓ ${file} (${png.length} octets)`);
+  }
 }
