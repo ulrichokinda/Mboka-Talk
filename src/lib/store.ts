@@ -3,15 +3,18 @@
 
 import { useEffect, useReducer } from 'react';
 import type {
+  AccountUser,
   Lesson,
   ListenExercise,
   PlacementResult,
   ProgressState,
+  Purchase,
   SrsCard,
   Settings,
   SoundFocus,
   WritingTask,
 } from '../types';
+import { resolveAccessCode, type AccessCodeResult } from './accessCodes';
 import { KEYS, storage } from './storage';
 import { todayKey } from './dates';
 import { applyGrace, DAILY_BONUS_XP } from './daily';
@@ -65,6 +68,10 @@ class MbokaStore {
   progress: ProgressState = DEFAULT_PROGRESS;
   cards: SrsCard[] = [];
   settings: Settings = DEFAULT_SETTINGS;
+  /** Compte connecté (fiche §12.1) — null en usage anonyme hors-ligne. */
+  account: AccountUser | null = null;
+  /** Reçus d'achat (fiche §12.3) : servent d'entitlements restaurables. */
+  purchases: Purchase[] = [];
   ready = false;
   private listeners = new Set<() => void>();
 
@@ -82,18 +89,28 @@ class MbokaStore {
       storage.set(KEYS.progress, this.progress),
       storage.set(KEYS.srs, this.cards),
       storage.set(KEYS.settings, this.settings),
+      // Comptes & paiements (fiche §12) : conservés même à la réinitialisation.
+      storage.set(KEYS.account, this.account),
+      storage.set(KEYS.purchases, this.purchases),
     ]);
   }
 
   async init(): Promise<void> {
-    const [progress, cards, settings] = await Promise.all([
+    const [progress, cards, settings, account, purchases] = await Promise.all([
       storage.get<ProgressState>(KEYS.progress, DEFAULT_PROGRESS),
       storage.get<SrsCard[]>(KEYS.srs, []),
       storage.get<Settings>(KEYS.settings, DEFAULT_SETTINGS),
+      storage.get<AccountUser | null>(KEYS.account, null),
+      storage.get<Purchase[]>(KEYS.purchases, []),
     ]);
     this.progress = { ...DEFAULT_PROGRESS, ...progress };
     this.cards = Array.isArray(cards) ? cards : [];
     this.settings = { ...DEFAULT_SETTINGS, ...settings };
+    this.account = account ?? null;
+    this.purchases = Array.isArray(purchases) ? purchases : [];
+    // Entitlements (fiche §12.3) : un achat confirmé débloque son pack, même
+    // si les réglages ont été perdus ou l'appareil changé.
+    this.applyEntitlements();
     // Jour de grâce (fiche §4.2) : au démarrage, si hier est manquant et que la
     // grâce hebdomadaire est disponible, le streak est conservé (jamais vindicatif).
     const grace = applyGrace(this.progress);
@@ -619,6 +636,90 @@ class MbokaStore {
     this.emit();
   }
 
+  // ---- compte & achats (fiche §12) ----
+
+  /** Enregistre (ou efface) le compte connecté. */
+  async setAccount(user: AccountUser | null): Promise<void> {
+    this.account = user;
+    await this.persist();
+    this.emit();
+  }
+
+  isSignedIn(): boolean {
+    return this.account !== null;
+  }
+
+  /** Débloque les packs des achats réussis (idempotent). */
+  private applyEntitlements(): void {
+    const earned = this.purchases.filter((p) => p.status === 'success').map((p) => p.packId);
+    const missing = earned.filter((id) => !this.settings.unlockedPacks.includes(id));
+    if (!missing.length) return;
+    this.settings = { ...this.settings, unlockedPacks: [...this.settings.unlockedPacks, ...missing] };
+  }
+
+  /**
+   * Enregistre un reçu d'achat (fiche §12.3) et débloque le pack si le
+   * paiement est confirmé. Idempotent par id de transaction.
+   */
+  async addPurchase(purchase: Purchase): Promise<void> {
+    if (!this.purchases.some((p) => p.id === purchase.id)) {
+      this.purchases = [...this.purchases, purchase];
+    }
+    if (purchase.status === 'success') {
+      this.applyEntitlements();
+      this.touchActivity();
+    }
+    await this.persist();
+    this.emit();
+  }
+
+  /** L'utilisateur possède-t-il un reçu confirmé pour ce pack ? */
+  hasPurchased(packId: string): boolean {
+    return this.purchases.some((p) => p.packId === packId && p.status === 'success');
+  }
+
+  /** Reçus triés du plus récent au plus ancien (écran « Mes achats »). */
+  purchaseList(): Purchase[] {
+    return [...this.purchases].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  }
+
+  /**
+   * Restaure les entitlements (fiche §12.3) : rejoue les reçus après une
+   * reconnexion ou un changement d'appareil, sans repasser par le paiement.
+   */
+  async restoreEntitlements(): Promise<number> {
+    const before = this.settings.unlockedPacks.length;
+    this.applyEntitlements();
+    const added = this.settings.unlockedPacks.length - before;
+    if (added > 0) {
+      await this.persist();
+      this.emit();
+    }
+    return added;
+  }
+
+  /**
+   * Utilise un code d'accès (fiche §12.5) : débloque le pack et écrit un reçu
+   * « access-code » pour garder une trace cohérente dans l'historique.
+   */
+  async redeemAccessCode(input: string): Promise<AccessCodeResult> {
+    const result = resolveAccessCode(input);
+    if (result.status !== 'ok') return result;
+    await this.unlockPack(result.packId);
+    await this.addPurchase({
+      id: `code_${result.packId}_${Date.now().toString(36)}`,
+      packId: result.packId,
+      amountFcfa: 0,
+      currency: 'XOF',
+      status: 'success',
+      provider: 'saspay',
+      createdAt: new Date().toISOString(),
+      verifiedAt: new Date().toISOString(),
+      via: 'access-code',
+    });
+    return result;
+  }
+
   async setSettings(patch: Partial<Settings>): Promise<void> {
     this.settings = { ...this.settings, ...patch };
     await this.persist();
@@ -756,15 +857,21 @@ class MbokaStore {
     }
   }
 
-  /** Remet tout à zéro (utilisé dans Progression > Réinitialiser). */
+  /**
+   * Remet tout à zéro (utilisé dans Progression > Réinitialiser).
+   * Les comptes et les reçus d'achat sont CONSERVÉS (fiche §12.3) : on efface
+   * la progression, jamais ce qui a été payé — les entitlements sont réappliqués.
+   */
   async resetAll(): Promise<void> {
     this.progress = DEFAULT_PROGRESS;
     this.cards = [];
-    this.settings = DEFAULT_SETTINGS;
+    this.settings = { ...DEFAULT_SETTINGS, unlockedPacks: [] };
+    this.applyEntitlements();
     await Promise.all([
       storage.del(KEYS.progress),
       storage.del(KEYS.srs),
       storage.del(KEYS.settings),
+      storage.set(KEYS.settings, this.settings),
     ]);
     this.emit();
   }

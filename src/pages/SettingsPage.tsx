@@ -1,6 +1,19 @@
 import { useEffect, useState } from 'react';
-import { Bell, Eye, Info, Volume2, PlayCircle, RotateCcw, Wifi } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import {
+  Bell,
+  ChevronRight,
+  Eye,
+  Info,
+  Volume2,
+  PlayCircle,
+  RotateCcw,
+  ShieldCheck,
+  UserRound,
+  Wifi,
+} from 'lucide-react';
 import { store, useMboka } from '../lib/store';
+import { auth } from '../lib/auth';
 import { planReminder, usualHourLabel } from '../lib/reminders';
 import { LANGUAGES } from '../lib/i18n';
 
@@ -66,6 +79,46 @@ export default function SettingsPage() {
   return (
     <div className="space-y-4 p-4 pt-6">
       <h1 className="text-2xl font-extrabold text-stone-900">Réglages</h1>
+
+      {/* Compte (fiche §12.1) : entrée vers connexion ou profil */}
+      {store.isSignedIn() ? (
+        <Link to="/profile" className="card flex items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-700">
+            <UserRound size={20} />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-bold text-stone-900">
+              {store.account?.displayName || store.account?.email || store.account?.phone}
+            </span>
+            <span className="block truncate text-xs text-stone-400">
+              Mon compte · mes packs et mes achats
+            </span>
+          </span>
+          <ChevronRight size={18} className="shrink-0 text-stone-300" />
+        </Link>
+      ) : (
+        <div className="card">
+          <p className="flex items-center gap-2 text-sm font-bold text-stone-900">
+            <UserRound size={16} className="text-brand-700" /> Compte
+          </p>
+          <p className="mt-1 text-xs text-stone-500">
+            Crée un compte pour retrouver tes packs payés sur un autre téléphone. Sans compte, tout
+            fonctionne déjà hors-ligne.
+          </p>
+          <Link
+            to="/auth"
+            state={{ from: '/profile' }}
+            className="btn-primary mt-3 w-full"
+          >
+            <ShieldCheck size={16} /> Se connecter ou m'inscrire
+          </Link>
+          {!auth.firebaseEnabled && (
+            <p className="mt-2 text-center text-[11px] text-amber-600">
+              Mode démonstration local (Firebase non configuré).
+            </p>
+          )}
+        </div>
+      )}
 
       {/* Langue de l'interface (fiche §8.1) */}
       <div className="card">

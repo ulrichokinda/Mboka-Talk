@@ -19,7 +19,10 @@ import ReferralPage from './pages/ReferralPage';
 import ConjugationPage from './pages/ConjugationPage';
 import StoriesPage from './pages/StoriesPage';
 import SongsPage from './pages/SongsPage';
+import AuthPage from './pages/AuthPage';
+import ProfilePage from './pages/ProfilePage';
 import BottomNav from './components/BottomNav';
+import RequireAuth from './components/RequireAuth';
 
 export default function App() {
   return (
@@ -47,6 +50,15 @@ export default function App() {
           <Route path="/culture" element={<CulturePage />} />
           <Route path="/review" element={<ReviewPage />} />
           <Route path="/progress" element={<ProgressPage />} />
+          <Route path="/auth" element={<AuthPage />} />
+          <Route
+            path="/profile"
+            element={
+              <RequireAuth>
+                <ProfilePage />
+              </RequireAuth>
+            }
+          />
           <Route path="/packs" element={<PacksPage />} />
           <Route path="/settings" element={<SettingsPage />} />
           <Route path="*" element={<HomePage />} />

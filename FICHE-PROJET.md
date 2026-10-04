@@ -1,6 +1,6 @@
 # Fiche projet — Mboka Talk 🇨🇬🗣️→🌍
 
-**Version 2.5 · octobre 2026 · document maître** (la V1 livrée du code reste décrite dans `README.md` ; cette fiche fixe le cap produit et s'enrichit à chaque priorité validée). Cette révision affine la **Priorité 11** (chansons) : **recalage manuel des horodatages** hors-ligne (§11.2 point 5) et **renforcement SRS à l'échec du quiz** (§11.4 point 5).
+**Version 2.6 · octobre 2026 · document maître** (la V1 livrée du code reste décrite dans `README.md` ; cette fiche fixe le cap produit et s'enrichit à chaque priorité validée). Cette révision ajoute la **Priorité 12** (comptes & paiement : Firebase Auth, passerelle SasPay, codes d'accès) et affine la **Priorité 11** (chansons) : recalage manuel des horodatages (§11.2 point 5) et renforcement SRS à l'échec du quiz (§11.4 point 5).
 
 > **Comment lire cette fiche :** chaque décision priorisée s'ajoute comme section numérotée.
 > La **Priorité 1** (contenu par métier, panafricain) est documentée en section 1, la
@@ -12,7 +12,8 @@
 > progression) en section 6, la **Priorité 7** (rappel intelligent, tableau de bord, parrainage) en
 > section 7, la **Priorité 8** (ancrage local : i18n, voix africaines, data saver, mobile money) en
 > section 8, la **Priorité 9** (module conjugaison anglaise) en section 9, la **Priorité 10**
-> (histoires courtes) en section 10, la **Priorité 11** (apprendre par les chansons) en section 11.
+> (histoires courtes) en section 10, la **Priorité 11** (apprendre par les chansons) en section 11, la
+> **Priorité 12** (comptes & paiement — Firebase Auth et passerelle SasPay) en section 12.
 
 ---
 
@@ -2064,6 +2065,82 @@ mode data saver (§8.3) par défaut.
   aucune connexion de compte (cohérent §0 et §7) ; la clé Data API reste une clé de build, jamais un
   identifiant utilisateur ;
 - **Mode karaoké chanté / micro** : hors périmètre, la correction par micro est déjà écartée (§2.6).
+
+---
+
+## 12. Comptes & paiement (Firebase Auth, passerelle SasPay)
+
+> ✅ **État d'avancement (octobre 2026) : implémenté côté app.** Connexion/inscription
+> (e-mail + mot de passe, code SMS), profil, historique d'achat, restauration des entitlements,
+> codes d'accès et routes protégées. **Firebase est optionnel** : sans variables d'env, l'app
+> retombe sur des comptes locaux de démonstration — l'esprit « 100 % hors-ligne » est préservé.
+> **SasPay est branché via un contrat serveur** : sans service configuré, le checkout passe en
+> simulation (aucun débit). Tests : `auth.test.ts`, `payments.test.ts`, `accessCodes.test.ts`,
+> `store.test.ts` (§12).
+
+### 12.1 Comptes (Firebase Authentication, facultatif)
+
+- **Deux modes automatiques.** Si `VITE_FIREBASE_*` est renseigné → vrais comptes Firebase
+  (e-mail/mot de passe + téléphone OTP), session persistée localement (l'app reste utilisable
+  hors-ligne une fois connectée). Sinon → **comptes locaux de démonstration** stockés sur
+  l'appareil (IndexedDB), mot de passe haché en SHA-256 salé ; rien ne quitte le téléphone.
+- **Chargement paresseux.** Le SDK Firebase n'est importé qu'au premier usage d'un compte
+  (`import()` dynamique) : il vit dans un chunk séparé et **ne pèse pas** sur le démarrage des
+  utilisateurs anonymes — conforme à l'exigence offline-first et basse consommation (§8.3).
+- **Pas d'inscription obligatoire.** Apprendre reste possible sans compte ; le compte sert à
+  **retrouver ses achats** sur un autre appareil (§12.3).
+- **Messages d'erreur** toujours en français, jamais un code brut (`authErrorMessage`).
+
+### 12.2 Encaissement (SasPay) — contrat serveur obligatoire
+
+- **Pourquoi un service.** La clé secrète SasPay (`sk_...`) donne un accès complet au compte
+  marchand : elle **ne peut pas** vivre dans le navigateur. L'app ne parle donc jamais à
+  `api.saspay.me` directement, mais à **notre** petit service (`VITE_PAYMENTS_API_URL`) qui crée
+  la session de checkout, vérifie le paiement et reçoit les webhooks. Contrat et exemple de
+  déploiement : `server/README.md`.
+- **Deux voies SasPay.** *Checkout hébergé* (`POST /checkout-sessions/` → `checkout_url`, l'app
+  y redirige l'utilisateur) et *softpay* (push USSD direct). `checkout_url` peut être vide en
+  push : ne jamais le supposer présent.
+- **Vérification, jamais un délai.** On ne considère un paiement réussi qu'après
+  `GET /payments/{id}/verify/` (via notre service) ou le webhook `transaction.success` — celui-ci
+  exige la vérification de l'âge (< 5 min) **et** de la signature HMAC-SHA256, en temps constant.
+- **Idempotence.** Une `Idempotency-Key` unique par intention de paiement : un retry réseau ne
+  crée pas un second débit.
+- **Montants serveur.** Le service recalcule le prix à partir du `packId` (table de prix
+  serveur) : le client ne dicte jamais le montant.
+- **Mode simulation.** Sans service configuré, aucun débit ; l'UI et les entitlements restent
+  testables (démo, CI). L'écran le dit explicitement.
+
+### 12.3 Achats & entitlements (reçus locaux)
+
+- Chaque achat confirmé écrit un **reçu local** (`progress`/`purchases`, IndexedDB) : id de
+  transaction, pack, montant, devise (XOF), statut, réseau, dates.
+- Les reçus sont des **entitlements restaurables** : `restoreEntitlements()` rejoue les achats
+  confirmés et débloque les packs — utile après reconnexion ou changement d'appareil. Idempotent.
+- **La réinitialisation de progression ne supprime ni le compte ni les achats** : on efface
+  l'apprentissage, jamais ce qui a été payé.
+
+### 12.4 Routes protégées
+
+- **Acheter et gérer ses packs exigent un compte** : le bouton d'achat d'un pack payant renvoie
+  vers l'écran de connexion (avec retour automatique). La page `/profile` est protégée.
+- **Le contenu reste ouvert** : les leçons d'essai, le tronc gratuit, les sons, les histoires —
+  aucune barrière sur l'apprentissage.
+
+### 12.5 Codes d'accès
+
+- Un code (`MBOKA-VOYAGE-2026`…) débloque un pack **sans paiement** : canal partenariats
+  (école, ONG, entreprise, concours) et secours si la confirmation de paiement ne revient pas.
+- Saisie tolérante (casse, tirets, points), résolution pure (`resolveAccessCode`), et un reçu
+  `via: 'access-code'` conservé pour l'historique.
+- **V2** : codes émis et vérifiés côté serveur (usage unique, rattachés à une transaction).
+
+### 12.6 Ce qu'on n'a PAS fait (et pourquoi)
+
+- **Clé secrète dans le client** : jamais — c'est la règle non négociable de SasPay.
+- **Comptes obligatoires** : non — l'app doit rester utilisable anonyme, hors-ligne.
+- **Déploiement du service de paiement** : hors de cette itération (contrat + simulation livrés ;
+  voir `server/README.md` pour la mise en route).
 
 ---
 

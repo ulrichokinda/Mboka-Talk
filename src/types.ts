@@ -450,6 +450,52 @@ export interface SongTransform {
   explain: string;
 }
 
+// ---- Comptes & paiements (fiche §12) ----
+
+/**
+ * Compte utilisateur (fiche §12.1). `provider` distingue un vrai compte
+ * Firebase d'un compte de démonstration local (utilisé quand Firebase n'est
+ * pas configuré : l'app reste 100 % utilisable hors-ligne).
+ */
+export interface AccountUser {
+  uid: string;
+  email?: string;
+  displayName?: string;
+  phone?: string;
+  provider: 'firebase' | 'local';
+  /** Date ISO de création du compte (ou de 1re connexion locale) */
+  createdAt: string;
+}
+
+/** Statut d'un encaissement SasPay (fiche §12.2). */
+export type PaymentStatus = 'pending' | 'success' | 'failed';
+
+/**
+ * Un achat de pack (reçu local, fiche §12.3). Il sert d'« entitlement » : un
+ * achat `success` débloque le pack, et l'historique permet de le restaurer sur
+ * un autre appareil (via le compte).
+ */
+export interface Purchase {
+  /** Id de transaction SasPay (ou id local en mode simulation) */
+  id: string;
+  packId: string;
+  amountFcfa: number;
+  /** Devise ISO 4217 — XOF pour la zone franc CFA */
+  currency: string;
+  status: PaymentStatus;
+  /** Fournisseur d'encaissement (SasPay) */
+  provider: 'saspay';
+  /** Réseau mobile money utilisé (ex. « mtn_bj », « orange_ci ») */
+  network?: string;
+  /** Numéro débité (chiffres seuls, jamais affiché en entier) */
+  msisdn?: string;
+  createdAt: string;
+  /** Date ISO de confirmation serveur (mode `success`) */
+  verifiedAt?: string;
+  /** Source du déblocage : achat réel ou code d'accès */
+  via?: 'checkout' | 'access-code' | 'referral';
+}
+
 // ---- Test de niveau initial (fiche §6.3) ----
 
 export interface PlacementQuestion {

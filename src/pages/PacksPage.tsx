@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Check,
   CheckCircle2,
@@ -7,15 +7,18 @@ import {
   ChevronRight,
   Crown,
   Ear,
-  LifeBuoy,
+  Loader2,
   Lock,
   LockOpen,
-  Phone,
+  LifeBuoy,
+  ShieldCheck,
+  UserRound,
   X,
 } from 'lucide-react';
 import { PACKS, getPackLessons } from '../data/lessons';
 import { SOUNDS } from '../data/sounds';
 import { store, useMboka } from '../lib/store';
+import { payments, buildPurchase } from '../lib/payments';
 import AudioButton from '../components/AudioButton';
 import type { Pack } from '../types';
 
@@ -61,8 +64,8 @@ export default function PacksPage() {
         <p className="text-sm text-brand-900">
           <Crown size={16} className="mr-1 inline text-brand-700" />
           <span className="font-semibold">Pay-as-you-go :</span> chaque module métier est offert en
-          leçon d’essai, puis se débloque pour toujours. Bientôt : Orange Money, MTN MoMo, Wave et
-          Airtel Money.
+          leçon d’essai, puis se débloque pour toujours. Paiement mobile money sécurisé (SasPay) —
+          Orange Money, MTN MoMo, Wave, Airtel Money.
         </p>
       </div>
 
@@ -280,69 +283,100 @@ function SoundSection() {
 }
 
 /**
- * Paiement mobile money (fiche §8.4) : parcours réel par opérateur (numéro,
- * push USSD, code de confirmation) — le flux UI est celui de la V2 CinetPay,
- * la confirmation serveur reste simulée en V1 (aucun débit). Les opérateurs
- * affichés sont ceux réellement actifs par pays (Annexe B).
+ * Paiement (fiche §12.2) : on passe par NOTRE service (`VITE_PAYMENTS_API_URL`)
+ * qui détient la clé secrète SasPay. Deux issues :
+ *   • service configuré → on ouvre la page de paiement hébergée SasPay
+ *     (`checkout_url`) et on vérifie le statut réel avant de débloquer ;
+ *   • service absent → MODE SIMULATION (aucun débit), l'UI reste testable.
+ * Un compte est requis pour acheter (fiche §12.4).
  */
-interface Operator {
-  id: string;
-  name: string;
-  color: string;
-  countries: string[];
-}
-
-// Opérateurs mobile money actifs par pays (fiche §8.4 / Annexe B).
-const OPERATORS: Operator[] = [
-  { id: 'orange', name: 'Orange Money', color: '#FF7900', countries: ['ci', 'sn', 'cm', 'bf', 'ml'] },
-  { id: 'mtn', name: 'MTN MoMo', color: '#FFCC00', countries: ['ci', 'cm', 'bj', 'gh'] },
-  { id: 'wave', name: 'Wave', color: '#1DC8FF', countries: ['sn', 'ci'] },
-  { id: 'moov', name: 'Moov Money', color: '#0066B3', countries: ['ci', 'bj', 'tg'] },
-  { id: 'airtel', name: 'Airtel Money', color: '#E40000', countries: ['cd', 'ga'] },
-];
-
 function CheckoutModal({ pack, onClose }: { pack: Pack; onClose: () => void }) {
-  // Étape 1 : choix opérateur → 2 : numéro → 3 : attente push USSD → 4 : succès.
-  const [stage, setStage] = useState<'operator' | 'phone' | 'waiting' | 'paid'>('operator');
-  const [operator, setOperator] = useState<Operator | null>(null);
-  const [phone, setPhone] = useState('');
+  const navigate = useNavigate();
+  const signedIn = store.isSignedIn();
+  const [stage, setStage] = useState<'auth' | 'review' | 'waiting' | 'paid' | 'error'>(
+    signedIn ? 'review' : 'auth',
+  );
+  const [simulated, setSimulated] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const firstLesson = getPackLessons(pack.id)[0];
 
-  const phoneOk = /^\+?\d{8,12}$/.test(phone.replace(/\s/g, ''));
-
-  const startPayment = () => {
-    if (!phoneOk || !operator) return;
-    setStage('waiting');
-    // V1 : la « confirmation opérateur » est simulée après 3 s (aucun débit).
-    // V2 (CinetPay) : ouverture du lien de paiement hébergé, puis webhook
-    // serveur → token de déblocage signé (fiche §8.4 point 3).
-    window.setTimeout(() => {
-      void store.unlockPack(pack.id);
+  async function finish(id: string): Promise<void> {
+    const status = await payments.verify(id);
+    await store.addPurchase(buildPurchase(pack, { id, status }));
+    if (status === 'success') {
       setStage('paid');
-    }, 3000);
-  };
+    } else {
+      setError('Le paiement n’est pas encore confirmé. Réessaie dans un instant.');
+      setStage('error');
+    }
+  }
+
+  async function startPayment(): Promise<void> {
+    setBusy(true);
+    setError(null);
+    try {
+      const session = await payments.createCheckout(pack);
+      setSimulated(session.simulated);
+      setStage('waiting');
+      if (session.simulated) {
+        await finish(session.id);
+      } else {
+        if (session.checkoutUrl) window.open(session.checkoutUrl, '_blank', 'noopener');
+        // On mémorise un reçu « en attente » pour pouvoir vérifier au retour.
+        await store.addPurchase(buildPurchase(pack, { id: session.id, status: 'pending' }));
+      }
+    } catch (e) {
+      setError((e as Error).message);
+      setStage('review');
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <div
       className="fixed inset-0 z-30 flex items-end justify-center bg-stone-900/50 p-4 sm:items-center"
       role="dialog"
       aria-modal="true"
-      aria-label="Paiement mobile money"
+      aria-label="Paiement du pack"
     >
       <div className="card w-full max-w-sm">
-        {stage === 'operator' ? (
+        <div className="flex items-start justify-between gap-2">
+          <h2 className="text-lg font-extrabold text-stone-900">Débloquer « {pack.title} »</h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Fermer"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-stone-400 hover:bg-stone-100"
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        {stage === 'auth' ? (
           <>
-            <div className="flex items-start justify-between gap-2">
-              <h2 className="text-lg font-extrabold text-stone-900">Débloquer « {pack.title} »</h2>
+            <div className="mt-3 rounded-xl bg-brand-50 p-4 ring-1 ring-brand-200">
+              <p className="text-sm text-brand-900">
+                <UserRound size={15} className="mr-1 inline" />
+                Connecte-toi pour acheter : ton compte retrouve tes packs sur un autre téléphone.
+              </p>
+            </div>
+            <div className="mt-4 space-y-2">
               <button
                 type="button"
-                onClick={onClose}
-                aria-label="Fermer"
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-stone-400 hover:bg-stone-100"
+                onClick={() => navigate('/auth', { state: { from: '/packs' } })}
+                className="btn-primary w-full"
               >
-                <X size={18} />
+                Se connecter / m’inscrire
+              </button>
+              <button type="button" onClick={onClose} className="btn-ghost w-full">
+                Plus tard
               </button>
             </div>
+          </>
+        ) : stage === 'review' ? (
+          <>
             <div className="mt-3 rounded-xl bg-brand-50 p-4 ring-1 ring-brand-200">
               <p className="text-sm text-brand-900">
                 <span className="text-2xl font-bold">{pack.priceFcfa} FCFA</span>
@@ -352,84 +386,54 @@ function CheckoutModal({ pack, onClose }: { pack: Pack; onClose: () => void }) {
                 {getPackLessons(pack.id).length} leçons : {pack.subtitle}
               </p>
             </div>
-            <p className="mt-4 text-sm font-semibold text-stone-700">Choisis ton opérateur :</p>
-            <div className="mt-2 grid gap-2">
-              {OPERATORS.map((op) => (
-                <button
-                  key={op.id}
-                  type="button"
-                  onClick={() => {
-                    setOperator(op);
-                    setStage('phone');
-                  }}
-                  className="flex items-center gap-3 rounded-xl border-2 border-sand-200 bg-white px-3 py-2.5 text-left transition hover:border-brand-300"
-                >
-                  <span
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[10px] font-extrabold text-white"
-                    style={{ backgroundColor: op.color }}
-                  >
-                    {op.name.slice(0, 2).toUpperCase()}
-                  </span>
-                  <span className="text-sm font-semibold text-stone-900">{op.name}</span>
-                </button>
-              ))}
-            </div>
-            <p className="mt-3 text-[11px] text-stone-400">
-              🔒 Paiement mobile money — aucun numéro de carte demandé, jamais.
+            {error && (
+              <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-xs font-medium text-red-700 ring-1 ring-red-200">
+                {error}
+              </p>
+            )}
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => void startPayment()}
+              className="btn-primary mt-4 w-full disabled:opacity-40"
+            >
+              {busy ? <Loader2 size={16} className="animate-spin" /> : <LockOpen size={16} />}
+              {busy ? 'Préparation…' : 'Payer par mobile money'}
+            </button>
+            <p className="mt-3 flex items-center justify-center gap-1 text-[11px] text-stone-400">
+              <ShieldCheck size={13} /> Paiement sécurisé — aucun numéro de carte, jamais.
             </p>
-          </>
-        ) : stage === 'phone' ? (
-          <>
-            <h2 className="text-lg font-extrabold text-stone-900">
-              {operator?.name} — {pack.priceFcfa} FCFA
-            </h2>
-            <p className="mt-2 text-sm text-stone-500">
-              Entre ton numéro {operator?.name.includes('Orange') ? 'Orange Money' : 'mobile money'} :
-            </p>
-            <input
-              type="tel"
-              inputMode="tel"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="Ex. 07 55 22 41 09"
-              aria-label="Numéro mobile money"
-              className="mt-3 w-full rounded-xl border-2 border-sand-200 bg-white px-4 py-3 text-lg font-bold text-stone-900 outline-none focus:border-brand-500"
-            />
-            <div className="mt-4 flex gap-2">
-              <button type="button" onClick={() => setStage('operator')} className="btn-outline flex-1">
-                Retour
-              </button>
-              <button
-                type="button"
-                disabled={!phoneOk}
-                onClick={startPayment}
-                className="btn-primary flex-1 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                <LockOpen size={16} /> Payer
-              </button>
-            </div>
-            <p className="mt-3 text-[11px] text-stone-400">
-              Tu recevras une demande de confirmation {operator?.name} sur ton téléphone : valide
-              avec ton code secret.
-            </p>
+            {payments.configured ? null : (
+              <p className="mt-2 text-center text-[11px] text-amber-600">
+                Mode démonstration : aucun débit réel n’aura lieu.
+              </p>
+            )}
           </>
         ) : stage === 'waiting' ? (
           <div className="flex flex-col items-center gap-3 py-6 text-center">
-            <span className="flex h-16 w-16 animate-pulse items-center justify-center rounded-full bg-brand-100 text-brand-700">
-              <Phone size={30} />
+            <span className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-100 text-brand-700">
+              <Loader2 size={30} className="animate-spin" />
             </span>
-            <h2 className="text-lg font-extrabold text-stone-900">Regarde ton téléphone</h2>
+            <h3 className="text-lg font-extrabold text-stone-900">
+              {simulated ? 'Confirmation…' : 'Complète le paiement'}
+            </h3>
             <p className="text-sm text-stone-500">
-              {operator?.name} t'envoie une demande de confirmation pour {pack.priceFcfa} FCFA.
-              Entre ton code secret pour valider.
+              {simulated
+                ? 'Simulation du paiement en cours (aucun débit).'
+                : 'Une page de paiement s’est ouverte : choisis ton opérateur et valide. Reviens ensuite ici.'}
             </p>
+            {!simulated && (
+              <button type="button" onClick={onClose} className="btn-outline w-full">
+                J’ai payé — vérifier plus tard
+              </button>
+            )}
           </div>
-        ) : (
+        ) : stage === 'paid' ? (
           <div className="flex flex-col items-center gap-3 py-2 text-center">
             <span className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-100 text-brand-700">
               <CheckCircle2 size={34} />
             </span>
-            <h2 className="text-xl font-extrabold text-stone-900">Pack débloqué !</h2>
+            <h3 className="text-xl font-extrabold text-stone-900">Pack débloqué !</h3>
             <p className="text-sm text-stone-500">
               « {pack.title} » est à toi. Les {getPackLessons(pack.id).length} leçons sont
               maintenant accessibles, même hors-ligne.
@@ -445,6 +449,24 @@ function CheckoutModal({ pack, onClose }: { pack: Pack; onClose: () => void }) {
             )}
             <button type="button" onClick={onClose} className="btn-ghost w-full">
               Plus tard
+            </button>
+          </div>
+        ) : (
+          <div className="flex flex-col items-center gap-3 py-4 text-center">
+            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-red-100 text-red-600">
+              <X size={28} />
+            </span>
+            <h3 className="text-lg font-extrabold text-stone-900">Paiement non confirmé</h3>
+            <p className="text-sm text-stone-500">{error}</p>
+            <button
+              type="button"
+              onClick={() => setStage('review')}
+              className="btn-primary w-full"
+            >
+              Réessayer
+            </button>
+            <button type="button" onClick={onClose} className="btn-ghost w-full">
+              Fermer
             </button>
           </div>
         )}

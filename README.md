@@ -36,6 +36,26 @@ npm run audio      # génère l'audio des modules « Sons difficiles » et « É
 > d'accueil_. En production (`npm run build` + `npm run preview`), un **service worker**
 > met l'app en cache : elle s'ouvre ensuite sans aucune connexion.
 
+### Comptes & paiement (facultatifs)
+
+L'app fonctionne **sans aucune configuration**. Deux intégrations sont optionnelles
+(copie `.env.example` → `.env`, fiche [§12](FICHE-PROJET.md)) :
+
+```bash
+# Comptes réels — sinon : comptes locaux de démonstration (rien n'est envoyé)
+VITE_FIREBASE_API_KEY=
+VITE_FIREBASE_AUTH_DOMAIN=
+VITE_FIREBASE_PROJECT_ID=
+
+# Service de paiement (proxy SasPay) — sinon : checkout en simulation (aucun débit)
+VITE_PAYMENTS_API_URL=
+```
+
+> ⚠️ **La clé secrète SasPay (`sk_...`) ne doit jamais aller dans une variable `VITE_*`**
+> (elle serait exposée au navigateur). Elle vit dans le service décrit par
+> [server/README.md](server/README.md), qui crée le checkout, vérifie le paiement et reçoit
+> les webhooks signés.
+
 ---
 
 ## ✅ Fonctionnalités V1 (correspondance avec la fiche projet)
@@ -172,4 +192,4 @@ Le service worker et IndexedDB fonctionnent tels quels dans la WebView Android.
 - Tuteur IA conversationnel, défis entre amis
 - ~~Vrais fichiers audio natifs~~ → **fait pour « Sons difficiles » (165 MP3) et les écoutes (71 répliques)** ; reste à faire pour les leçons métiers (voix locales anglophones en studio, réencodage Opus)
 - Correction d'écrit assistée par IA (le correcteur local à règles reste la base offline)
-- Paiement mobile money réel + synchronisation de progression multi-appareils (Firebase)
+- ~~Paiement mobile money réel + synchronisation de progression multi-appareils (Firebase)~~ → **fait (fiche §12)** : connexion/inscription Firebase (ou comptes locaux), passerelle SasPay via un contrat serveur, reçus et restauration d'achats, codes d'accès — le paiement réel ne s'active qu'une fois `VITE_PAYMENTS_API_URL` branché sur le service ([server/README.md](server/README.md)).

@@ -112,4 +112,9 @@ export const KEYS = {
   progress: 'progress',
   srs: 'srs',
   settings: 'settings',
+  // Comptes & paiements (fiche §12) : session du compte courant + reçus d'achat.
+  account: 'account',
+  purchases: 'purchases',
+  /** Comptes locaux de démonstration (utilisés seulement sans Firebase, §12.1) */
+  localAccounts: 'localAccounts',
 } as const;
