@@ -19,6 +19,7 @@ import { PACKS, getPackLessons } from '../data/lessons';
 import { SOUNDS } from '../data/sounds';
 import { store, useMboka } from '../lib/store';
 import { payments, buildPurchase } from '../lib/payments';
+import { formatFcfa, SUBSCRIPTION_PRICE_FCFA } from '../lib/subscription';
 import AudioButton from '../components/AudioButton';
 import type { Pack } from '../types';
 
@@ -31,8 +32,8 @@ export default function PacksPage() {
       <div>
         <h1 className="text-2xl font-extrabold text-stone-900">Packs de leçons</h1>
         <p className="text-sm text-stone-500">
-          Le premier pack est gratuit, les modules métiers se débloquent un par un (pay-as-you-go,
-          sans abonnement).
+          Un seul abonnement mensuel débloque tous les packs — modules métiers et tronc commun.
+          La 1re leçon de chaque pack reste gratuite pour essayer.
         </p>
       </div>
 
@@ -63,9 +64,10 @@ export default function PacksPage() {
       <div className="card bg-brand-50/60 !ring-brand-200">
         <p className="text-sm text-brand-900">
           <Crown size={16} className="mr-1 inline text-brand-700" />
-          <span className="font-semibold">Pay-as-you-go :</span> chaque module métier est offert en
-          leçon d’essai, puis se débloque pour toujours. Paiement mobile money sécurisé (SasPay) —
-          Orange Money, MTN MoMo, Wave, Airtel Money.
+          <span className="font-semibold">Abonnement unique :</span>{' '}
+          {formatFcfa(SUBSCRIPTION_PRICE_FCFA)} par mois, tous les packs, sans engagement (résiliable
+          depuis ton profil). Paiement mobile money sécurisé (SasPay) — Orange Money, MTN MoMo, Wave,
+          Airtel Money.
         </p>
       </div>
 
@@ -106,7 +108,7 @@ function PackCard({ pack, onBuy }: { pack: Pack; onBuy: () => void }) {
             {doneCount}/{lessons.length} leçons
           </span>
           {pack.priceFcfa ? (
-            <span className="rounded-full bg-white/20 px-2.5 py-1">{pack.priceFcfa} FCFA</span>
+            <span className="rounded-full bg-white/20 px-2.5 py-1">Inclus dans l’abonnement</span>
           ) : (
             <span className="rounded-full bg-white/25 px-2.5 py-1">Gratuit</span>
           )}
@@ -167,7 +169,7 @@ function PackCard({ pack, onBuy }: { pack: Pack; onBuy: () => void }) {
                 <p className="text-xs text-stone-400">{lesson.durationMin} min</p>
               </div>
               <span className="flex shrink-0 items-center gap-1 text-xs font-bold text-brand-700">
-                <Lock size={13} /> Débloquer
+                <Lock size={13} /> S’abonner
               </span>
             </button>
           );
@@ -212,10 +214,10 @@ function PackCard({ pack, onBuy }: { pack: Pack; onBuy: () => void }) {
         ) : (
           <div className="space-y-1.5">
             <p className="text-[11px] text-stone-400">
-              Commence par la 1re leçon gratuite, puis débloque le pack.
+              Essaie la 1re leçon gratuitement, puis prends l’abonnement pour ouvrir tous les packs.
             </p>
             <button type="button" onClick={onBuy} className="btn-primary w-full">
-              <LockOpen size={16} /> Débloquer pour {pack.priceFcfa} FCFA
+              <LockOpen size={16} /> S’abonner — {formatFcfa(SUBSCRIPTION_PRICE_FCFA)}/mois
             </button>
           </div>
         )}
@@ -303,7 +305,7 @@ function CheckoutModal({ pack, onClose }: { pack: Pack; onClose: () => void }) {
 
   async function finish(id: string): Promise<void> {
     const status = await payments.verify(id);
-    await store.addPurchase(buildPurchase(pack, { id, status }));
+    await store.addPurchase(buildPurchase({ id, status }));
     if (status === 'success') {
       setStage('paid');
     } else {
@@ -316,7 +318,7 @@ function CheckoutModal({ pack, onClose }: { pack: Pack; onClose: () => void }) {
     setBusy(true);
     setError(null);
     try {
-      const session = await payments.createCheckout(pack);
+      const session = await payments.createCheckout();
       setSimulated(session.simulated);
       setStage('waiting');
       if (session.simulated) {
@@ -324,7 +326,7 @@ function CheckoutModal({ pack, onClose }: { pack: Pack; onClose: () => void }) {
       } else {
         if (session.checkoutUrl) window.open(session.checkoutUrl, '_blank', 'noopener');
         // On mémorise un reçu « en attente » pour pouvoir vérifier au retour.
-        await store.addPurchase(buildPurchase(pack, { id: session.id, status: 'pending' }));
+        await store.addPurchase(buildPurchase({ id: session.id, status: 'pending' }));
       }
     } catch (e) {
       setError((e as Error).message);
@@ -339,11 +341,11 @@ function CheckoutModal({ pack, onClose }: { pack: Pack; onClose: () => void }) {
       className="fixed inset-0 z-30 flex items-end justify-center bg-stone-900/50 p-4 sm:items-center"
       role="dialog"
       aria-modal="true"
-      aria-label="Paiement du pack"
+      aria-label="Abonnement Mboka Talk"
     >
       <div className="card w-full max-w-sm">
         <div className="flex items-start justify-between gap-2">
-          <h2 className="text-lg font-extrabold text-stone-900">Débloquer « {pack.title} »</h2>
+          <h2 className="text-lg font-extrabold text-stone-900">S’abonner — tous les packs</h2>
           <button
             type="button"
             onClick={onClose}
@@ -379,11 +381,12 @@ function CheckoutModal({ pack, onClose }: { pack: Pack; onClose: () => void }) {
           <>
             <div className="mt-3 rounded-xl bg-brand-50 p-4 ring-1 ring-brand-200">
               <p className="text-sm text-brand-900">
-                <span className="text-2xl font-bold">{pack.priceFcfa} FCFA</span>
-                <span className="ml-1 text-xs">· paiement unique, pack à toi pour toujours</span>
+                <span className="text-2xl font-bold">{formatFcfa(SUBSCRIPTION_PRICE_FCFA)}</span>
+                <span className="ml-1 text-xs">/ mois · tous les packs, sans engagement</span>
               </p>
               <p className="mt-1 text-xs text-brand-700/80">
-                {getPackLessons(pack.id).length} leçons : {pack.subtitle}
+                « {pack.title} » ({getPackLessons(pack.id).length} leçons) + tous les packs gratuits
+                et modules métiers.
               </p>
             </div>
             {error && (
@@ -398,7 +401,7 @@ function CheckoutModal({ pack, onClose }: { pack: Pack; onClose: () => void }) {
               className="btn-primary mt-4 w-full disabled:opacity-40"
             >
               {busy ? <Loader2 size={16} className="animate-spin" /> : <LockOpen size={16} />}
-              {busy ? 'Préparation…' : 'Payer par mobile money'}
+              {busy ? 'Préparation…' : `S’abonner pour ${formatFcfa(SUBSCRIPTION_PRICE_FCFA)}`}
             </button>
             <p className="mt-3 flex items-center justify-center gap-1 text-[11px] text-stone-400">
               <ShieldCheck size={13} /> Paiement sécurisé — aucun numéro de carte, jamais.
@@ -433,10 +436,10 @@ function CheckoutModal({ pack, onClose }: { pack: Pack; onClose: () => void }) {
             <span className="flex h-16 w-16 items-center justify-center rounded-full bg-brand-100 text-brand-700">
               <CheckCircle2 size={34} />
             </span>
-            <h3 className="text-xl font-extrabold text-stone-900">Pack débloqué !</h3>
+            <h3 className="text-xl font-extrabold text-stone-900">Abonnement actif !</h3>
             <p className="text-sm text-stone-500">
-              « {pack.title} » est à toi. Les {getPackLessons(pack.id).length} leçons sont
-              maintenant accessibles, même hors-ligne.
+              Tous les packs sont à toi pendant {store.hasActiveSubscription() ? 'les 30 prochains jours' : '30 jours'},
+              même hors-ligne. Résiliable à tout moment depuis ton profil.
             </p>
             {firstLesson && (
               <Link

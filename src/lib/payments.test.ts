@@ -11,33 +11,20 @@ import {
   PaymentError,
   SASPAY_CURRENCY,
 } from './payments';
-import type { Pack } from '../types';
+import { SUBSCRIPTION_PRICE_FCFA, formatFcfa } from './subscription';
 
-const PACK: Pack = {
-  id: 'pack-voyage',
-  title: 'Voyage & Entretien',
-  subtitle: 'Se déplacer, voyager, décrocher un emploi',
-  priceFcfa: 1500,
-  color: '#c08a2e',
-  lessonIds: ['l-ville'],
-};
-
-describe('payments — helpers purs (§12.2)', () => {
-  it('construit un corps de checkout avec un montant décimal en chaîne', () => {
-    const body = buildCheckoutBody(PACK, 'https://app/#/profile?paid=1');
+describe('payments — helpers purs (abonnement mensuel, §12.2)', () => {
+  it('construit un corps de checkout pour le SEUL abonnement', () => {
+    const body = buildCheckoutBody('https://app/#/profile?paid=1');
     expect(body).toEqual({
-      packId: 'pack-voyage',
-      amount: '1500.00',
+      planId: 'abonnement',
+      amount: '1799.99',
       currency: SASPAY_CURRENCY,
-      description: 'Mboka Talk — pack « Voyage & Entretien »',
+      interval: 'month',
+      description: 'Mboka Talk — abonnement mensuel (tous les packs)',
       returnUrl: 'https://app/#/profile?paid=1',
     });
-    expect(body.currency).toBe('XOF');
-  });
-
-  it('normalise un montant à 2 décimales', () => {
-    expect(buildCheckoutBody({ ...PACK, priceFcfa: 2000 }, 'x').amount).toBe('2000.00');
-    expect(buildCheckoutBody({ ...PACK, priceFcfa: undefined }, 'x').amount).toBe('0.00');
+    expect(body.amount).toBe(SUBSCRIPTION_PRICE_FCFA.toFixed(2));
   });
 
   it('normalise les statuts SasPay vers le domaine', () => {
@@ -82,16 +69,29 @@ describe('payments — helpers purs (§12.2)', () => {
     expect(buildReturnUrl('pas une url')).toBe('#/profile?paid=1');
   });
 
-  it('construit un reçu cohérent avec le pack', () => {
-    const p = buildPurchase(PACK, { id: 'tx1', status: 'success', network: 'mtn_bj' });
-    expect(p.packId).toBe('pack-voyage');
-    expect(p.amountFcfa).toBe(1500);
+  it('construit un reçu d’abonnement cohérent', () => {
+    const p = buildPurchase({ id: 'tx1', status: 'success', network: 'mtn_bj' });
+    expect(p.packId).toBe('abonnement');
+    expect(p.amountFcfa).toBe(1799.99);
     expect(p.currency).toBe('XOF');
+    expect(p.interval).toBe('month');
     expect(p.provider).toBe('saspay');
     expect(p.status).toBe('success');
     expect(p.network).toBe('mtn_bj');
     expect(p.via).toBe('checkout');
     expect(p.verifiedAt).toBeTruthy();
+  });
+});
+
+describe('subscription — formatage et durée (§12.2)', () => {
+  it('affiche le montant mensuel au format FCFA', () => {
+    expect(SUBSCRIPTION_PRICE_FCFA).toBe(1799.99);
+    // Intl insère une espace insécable fine (U+202F) : on normalise les
+    // espaces au lieu de figer un caractère invisible dans l’assertion.
+    const plain = (s: string) => s.replace(/\s+/g, ' ');
+    expect(plain(formatFcfa(1799.99))).toBe('1 799,99 FCFA');
+    expect(plain(formatFcfa(0))).toBe('0,00 FCFA');
+    expect(plain(formatFcfa(2000))).toBe('2 000,00 FCFA');
   });
 });
 
@@ -103,15 +103,15 @@ describe('payments — mode simulation (service non configuré)', () => {
   });
 
   it('crée une session simulée sans URL de checkout', async () => {
-    const session = await payments.createCheckout(PACK);
+    const session = await payments.createCheckout();
     expect(session.simulated).toBe(true);
     expect(session.checkoutUrl).toBe('');
     expect(session.status).toBe('pending');
-    expect(session.id.startsWith('sim_pack-voyage_')).toBe(true);
+    expect(session.id.startsWith('sim_abonnement_')).toBe(true);
   });
 
   it('confirme un paiement simulé après le délai de vérification', async () => {
-    const session = await payments.createCheckout(PACK);
+    const session = await payments.createCheckout();
     const status = await payments.verify(session.id);
     expect(status).toBe('success');
   });

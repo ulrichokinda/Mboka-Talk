@@ -26,16 +26,18 @@ garde ses reçus localement, fiche §12.3).
 
 ### `POST /checkout`
 
-Crée une session de paiement pour un pack.
+Crée une session de paiement pour l'**abonnement mensuel** (1 799,99 FCFA/mois — tous les
+packs, fiche §12.2).
 
 Requête :
 
 ```json
 {
-  "packId": "pack-voyage",
-  "amount": "1500.00",
+  "planId": "abonnement",
+  "amount": "1799.99",
   "currency": "XOF",
-  "description": "Mboka Talk — pack « Voyage & Entretien »",
+  "interval": "month",
+  "description": "Mboka Talk — abonnement mensuel (tous les packs)",
   "returnUrl": "https://app.mbokatalk.app/#/profile?paid=1"
 }
 ```
@@ -61,9 +63,13 @@ curl -X POST https://api.saspay.me/api/v1/checkout-sessions/ \
   }'
 ```
 
-> Le montant et le libellé doivent être **recalculés côté serveur** à partir de
-> `packId` (table de prix), jamais acceptés tels quels du client : sinon un
-> utilisateur peut payer 1 FCFA pour un pack à 2 000 FCFA.
+> Le montant, le plan et la périodicité doivent être **recalculés côté serveur** à partir de
+> `planId` (table de plans), jamais acceptés tels quels du client : sinon un
+> utilisateur peut payer 1 FCFA par mois. Côté app, `amount` n'est qu'un affichage.
+>
+> **Renouvellement :** SasPay encaisse ici un mois à la fois ; à la fin des 30 jours, l'app
+> propose de prolonger (webhook `transaction.success` → nouvelle cotisation). Un abonnement
+> réellement automatique supposerait une facturation récurrente côté service.
 
 ### `GET /payments/{id}`
 
@@ -107,13 +113,13 @@ export default {
     };
     if (request.method === 'OPTIONS') return new Response(null, { headers: cors });
 
-    // Table de prix côté serveur — source de vérité.
-    const PRICES = { 'pack-voyage': '1500.00', 'pro-chauffeur': '2000.00' };
+    // Table de plans côté serveur — source de vérité.
+    const PLANS = { abonnement: { amount: '1799.99', currency: 'XOF' } };
 
     if (url.pathname === '/checkout' && request.method === 'POST') {
       const body = await request.json();
-      const amount = PRICES[body.packId];
-      if (!amount) return json({ error: 'unknown_pack' }, 400, cors);
+      const plan = PLANS[body.planId];
+      if (!plan) return json({ error: 'unknown_plan' }, 400, cors);
       const res = await fetch('https://api.saspay.me/api/v1/checkout-sessions/', {
         method: 'POST',
         headers: {
@@ -121,8 +127,8 @@ export default {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          amount,
-          currency: 'XOF',
+          amount: plan.amount,
+          currency: plan.currency,
           description: body.description,
           return_url: body.returnUrl,
         }),

@@ -21,10 +21,17 @@
 //        (ou se fie au webhook `transaction.success`).
 //   4. `success` → déblocage du pack + reçu local (§12.3).
 
-import type { Pack, PaymentStatus, Purchase } from '../types';
+import type { PaymentStatus, Purchase } from '../types';
+import {
+  SUBSCRIPTION_CURRENCY,
+  SUBSCRIPTION_INTERVAL,
+  SUBSCRIPTION_PLAN_ID,
+  SUBSCRIPTION_PRICE_FCFA,
+  subscriptionDescription,
+} from './subscription';
 
 /** Devise de la zone franc CFA (ISO 4217). */
-export const SASPAY_CURRENCY = 'XOF';
+export const SASPAY_CURRENCY = SUBSCRIPTION_CURRENCY;
 
 /** Base de NOTRE service de paiement (jamais l'API SasPay en direct). */
 export const PAYMENTS_API_URL = (import.meta.env.VITE_PAYMENTS_API_URL ?? '').replace(/\/+$/, '');
@@ -64,17 +71,27 @@ export function newIdempotencyKey(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-/** Corps envoyé à notre service pour créer un checkout. */
-export function buildCheckoutBody(
-  pack: Pack,
-  returnUrl: string,
-): { packId: string; amount: string; currency: string; description: string; returnUrl: string } {
+/**
+ * Corps envoyé à notre service pour créer un checkout.
+ * Un SEUL abonnement mensuel (fiche §12.2) : plus d'achat pack par pack.
+ * Le montant n'est envoyé qu'à titre indicatif — le service reprend la table
+ * de prix côté serveur.
+ */
+export function buildCheckoutBody(returnUrl: string): {
+  planId: string;
+  amount: string;
+  currency: string;
+  interval: 'month';
+  description: string;
+  returnUrl: string;
+} {
   return {
-    packId: pack.id,
-    // SasPay attend un montant décimal en chaîne (ex. « 1500.00 »).
-    amount: Number(pack.priceFcfa ?? 0).toFixed(2),
+    planId: SUBSCRIPTION_PLAN_ID,
+    // SasPay attend un montant décimal en chaîne (ex. « 1799.99 »).
+    amount: SUBSCRIPTION_PRICE_FCFA.toFixed(2),
     currency: SASPAY_CURRENCY,
-    description: `Mboka Talk — pack « ${pack.title} »`,
+    interval: SUBSCRIPTION_INTERVAL,
+    description: subscriptionDescription(),
     returnUrl,
   };
 }
@@ -124,14 +141,13 @@ export function buildReturnUrl(href: string): string {
 
 /** Reçu local construit après un paiement réussi (mode simulation ou réel). */
 export function buildPurchase(
-  pack: Pack,
   session: { id: string; status: PaymentStatus; network?: string; msisdn?: string },
   verifiedAt = new Date().toISOString(),
 ): Purchase {
   return {
     id: session.id,
-    packId: pack.id,
-    amountFcfa: pack.priceFcfa ?? 0,
+    packId: SUBSCRIPTION_PLAN_ID,
+    amountFcfa: SUBSCRIPTION_PRICE_FCFA,
     currency: SASPAY_CURRENCY,
     status: session.status,
     provider: 'saspay',
@@ -140,6 +156,7 @@ export function buildPurchase(
     createdAt: new Date().toISOString(),
     verifiedAt,
     via: 'checkout',
+    interval: SUBSCRIPTION_INTERVAL,
   };
 }
 
@@ -154,9 +171,9 @@ class PaymentService {
   readonly configured = paymentsConfigured();
   private simulated = new Map<string, PaymentStatus>();
 
-  /** Crée une session de paiement pour un pack. */
-  async createCheckout(pack: Pack): Promise<CheckoutSession> {
-    if (!this.configured) return this.simulateCheckout(pack);
+  /** Crée une session de paiement pour l'abonnement mensuel. */
+  async createCheckout(): Promise<CheckoutSession> {
+    if (!this.configured) return this.simulateCheckout();
 
     const returnUrl = buildReturnUrl(window.location.href);
     let res: Response;
@@ -167,7 +184,7 @@ class PaymentService {
           'Content-Type': 'application/json',
           'Idempotency-Key': newIdempotencyKey(),
         },
-        body: JSON.stringify(buildCheckoutBody(pack, returnUrl)),
+        body: JSON.stringify(buildCheckoutBody(returnUrl)),
       });
     } catch {
       throw new PaymentError('network', 'Service de paiement injoignable. Vérifie ta connexion.');
@@ -195,8 +212,8 @@ class PaymentService {
 
   // ---- mode simulation ----
 
-  private simulateCheckout(pack: Pack): CheckoutSession {
-    const id = `sim_${pack.id}_${newIdempotencyKey()}`;
+  private simulateCheckout(): CheckoutSession {
+    const id = `sim_${SUBSCRIPTION_PLAN_ID}_${newIdempotencyKey()}`;
     this.simulated.set(id, 'pending');
     return { id, checkoutUrl: '', status: 'pending', simulated: true };
   }

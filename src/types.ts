@@ -471,9 +471,22 @@ export interface AccountUser {
 export type PaymentStatus = 'pending' | 'success' | 'failed';
 
 /**
- * Un achat de pack (reçu local, fiche §12.3). Il sert d'« entitlement » : un
- * achat `success` débloque le pack, et l'historique permet de le restaurer sur
- * un autre appareil (via le compte).
+ * Abonnement mensuel unique (fiche §12.2 — « un seul abonnement, tous les
+ * packs »). `expiresAt` est recalculé à chaque encaissement confirmé ; l'app
+ * le relit hors-ligne pour décider du déblocage (jamais de vérification réseau
+ * à l'ouverture).
+ */
+export interface Subscription {
+  status: 'active' | 'canceled';
+  startedAt: string;
+  expiresAt: string;
+  /** Id de la dernière transaction (reçus) */
+  lastPaymentId?: string;
+}
+
+/**
+ * Un encaissement (reçu local, fiche §12.3) : cotise l'abonnement mensuel ou
+ * un code d'accès. Sert d'« entitlement » restaurable sur un autre appareil.
  */
 export interface Purchase {
   /** Id de transaction SasPay (ou id local en mode simulation) */
@@ -492,8 +505,10 @@ export interface Purchase {
   createdAt: string;
   /** Date ISO de confirmation serveur (mode `success`) */
   verifiedAt?: string;
-  /** Source du déblocage : achat réel ou code d'accès */
+  /** Source du déblocage : abonnement, code d'accès, parrainage */
   via?: 'checkout' | 'access-code' | 'referral';
+  /** Intervalle de facturation (abonnement mensuel) */
+  interval?: 'month';
 }
 
 // ---- Test de niveau initial (fiche §6.3) ----

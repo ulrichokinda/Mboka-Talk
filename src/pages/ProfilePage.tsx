@@ -14,6 +14,11 @@ import { PACKS } from '../data/lessons';
 import { store, useMboka } from '../lib/store';
 import { auth } from '../lib/auth';
 import { payments, buildPurchase } from '../lib/payments';
+import {
+  formatFcfa,
+  subscriptionDaysLeft,
+  SUBSCRIPTION_PRICE_FCFA,
+} from '../lib/subscription';
 import type { Pack } from '../types';
 
 /**
@@ -44,8 +49,7 @@ export default function ProfilePage() {
       for (const p of pending) {
         const status = await payments.verify(p.id);
         if (cancelled) return;
-        const pack = PACKS.find((x) => x.id === p.packId);
-        if (pack) await store.addPurchase(buildPurchase(pack, { id: p.id, status }));
+        await store.addPurchase(buildPurchase({ id: p.id, status }));
       }
       navigate('/profile', { replace: true });
     })();
@@ -86,6 +90,51 @@ export default function ProfilePage() {
   return (
     <div className="space-y-5 p-4 pt-6">
       <h1 className="text-2xl font-extrabold text-stone-900">Mon compte</h1>
+
+      {/* Abonnement mensuel unique (fiche §12.2) */}
+      <div
+        className={`card ${
+          store.hasActiveSubscription() ? 'bg-brand-50/60 !ring-brand-200' : 'bg-stone-50'
+        }`}
+      >
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <p className="text-sm font-extrabold text-stone-900">Abonnement mensuel</p>
+            <p className="text-xs text-stone-500">
+              {store.hasActiveSubscription()
+                ? `Actif jusqu’au ${new Date(store.subscriptionExpiryAt()!).toLocaleDateString('fr-FR')} · ${subscriptionDaysLeft(store.subscription)} jour(s) restant(s)`
+                : `Aucun abonnement actif — ${formatFcfa(SUBSCRIPTION_PRICE_FCFA)} / mois`}
+            </p>
+          </div>
+          <span
+            className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${
+              store.hasActiveSubscription() ? 'bg-success-600 text-white' : 'bg-stone-200 text-stone-600'
+            }`}
+          >
+            {store.hasActiveSubscription() ? 'Actif' : 'Inactif'}
+          </span>
+        </div>
+        <div className="mt-3 flex gap-2">
+          {store.hasActiveSubscription() ? (
+            <>
+              <Link to="/packs" className="btn-outline flex-1">
+                Gérer
+              </Link>
+              <button
+                type="button"
+                onClick={() => void store.cancelSubscription()}
+                className="btn-ghost flex-1 text-stone-500"
+              >
+                Résilier
+              </button>
+            </>
+          ) : (
+            <Link to="/packs" className="btn-primary w-full">
+              S’abonner — {formatFcfa(SUBSCRIPTION_PRICE_FCFA)}/mois
+            </Link>
+          )}
+        </div>
+      </div>
 
       {/* Identité */}
       <div className="card">
@@ -179,12 +228,12 @@ export default function ProfilePage() {
                     </p>
                     <p className="text-xs text-stone-400">
                       {new Date(p.createdAt).toLocaleDateString('fr-FR')} ·{' '}
-                      {p.via === 'access-code' ? 'code d’accès' : 'paiement mobile money'}
+                      {p.via === 'access-code' ? 'code d’accès' : 'abonnement mensuel'}
                     </p>
                   </div>
                   <div className="shrink-0 text-right">
                     <p className="text-sm font-bold text-stone-700">
-                      {p.amountFcfa ? `${p.amountFcfa} FCFA` : '—'}
+                      {p.amountFcfa ? formatFcfa(p.amountFcfa) : '—'}
                     </p>
                     <p
                       className={`text-[10px] font-semibold ${

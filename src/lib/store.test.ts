@@ -55,17 +55,19 @@ beforeEach(() => {
   store.settings = { soundEnabled: true, autoPlay: true, unlockedPacks: [], showTranscripts: false };
   store.account = null;
   store.purchases = [];
+  store.subscription = null;
 });
 
 const purchase = (over: Partial<Purchase> = {}): Purchase => ({
   id: 'tx-1',
-  packId: 'pack-voyage',
-  amountFcfa: 1500,
+  packId: 'abonnement',
+  amountFcfa: 1799.99,
   currency: 'XOF',
   status: 'success',
   provider: 'saspay',
   createdAt: new Date().toISOString(),
   via: 'checkout',
+  interval: 'month',
   ...over,
 });
 
@@ -138,39 +140,85 @@ describe('store — recalage manuel des lignes clés (§11.2)', () => {
   });
 });
 
-describe('store — compte, achats et codes d’accès (§12)', () => {
-  it('un achat confirmé débloque son pack, sans doublon de reçu', async () => {
+describe('store — abonnement mensuel & achats (§12)', () => {
+  it('un paiement confirmé active l’abonnement et débloque TOUS les packs', async () => {
     await store.addPurchase(purchase());
+    expect(store.hasActiveSubscription()).toBe(true);
     expect(store.isPackUnlocked('pack-voyage')).toBe(true);
-    expect(store.hasPurchased('pack-voyage')).toBe(true);
+    expect(store.isPackUnlocked('pro-chauffeur')).toBe(true);
+    expect(store.hasPurchased('abonnement')).toBe(true);
     expect(store.purchases).toHaveLength(1);
     // Rejouer le même reçu (idempotence par id) ne crée pas de doublon.
     await store.addPurchase(purchase());
     expect(store.purchases).toHaveLength(1);
   });
 
-  it('un achat en attente ou échoué ne débloque rien', async () => {
+  it('un paiement en attente ou échoué n’active rien', async () => {
     await store.addPurchase(purchase({ id: 'tx-p', status: 'pending' }));
     await store.addPurchase(purchase({ id: 'tx-f', status: 'failed' }));
+    expect(store.hasActiveSubscription()).toBe(false);
     expect(store.isPackUnlocked('pack-voyage')).toBe(false);
-    expect(store.hasPurchased('pack-voyage')).toBe(false);
+    expect(store.hasPurchased('abonnement')).toBe(false);
     expect(store.purchaseList()).toHaveLength(2);
+  });
+
+  it('l’abonnement expire après 30 jours (vérification hors-ligne)', () => {
+    const past = new Date(Date.now() - 31 * 86_400_000);
+    store.subscription = {
+      status: 'active',
+      startedAt: past.toISOString(),
+      expiresAt: past.toISOString(),
+    };
+    expect(store.hasActiveSubscription()).toBe(false);
+    expect(store.isPackUnlocked('pack-voyage')).toBe(false);
+  });
+
+  it('un renouvellement prolonge depuis l’échéance en cours (le mois non consommé compte)', async () => {
+    await store.addPurchase(purchase({ id: 'tx-1' }));
+    const firstExpiry = store.subscription!.expiresAt;
+    // Deuxième paiement le jour même : on part de l’échéance, pas de maintenant.
+    await store.addPurchase(purchase({ id: 'tx-2' }));
+    expect(new Date(store.subscription!.expiresAt).getTime()).toBe(
+      new Date(firstExpiry).getTime() + 30 * 86_400_000,
+    );
+    expect(store.purchases).toHaveLength(2);
+  });
+
+  it('la résiliation coupe l’accès mais conserve les reçus', async () => {
+    await store.addPurchase(purchase());
+    await store.cancelSubscription();
+    expect(store.hasActiveSubscription()).toBe(false);
+    expect(store.isPackUnlocked('pack-voyage')).toBe(false);
+    expect(store.purchases).toHaveLength(1);
   });
 
   it('restaure les entitlements depuis les reçus (reconnexion, autre appareil)', async () => {
     store.purchases = [purchase()];
+    store.subscription = null;
     store.settings = { ...store.settings, unlockedPacks: [] };
     const added = await store.restoreEntitlements();
     expect(added).toBe(1);
+    expect(store.hasActiveSubscription()).toBe(true);
     expect(store.isPackUnlocked('pack-voyage')).toBe(true);
     // Deuxième appel : rien de plus à restaurer.
     expect(await store.restoreEntitlements()).toBe(0);
   });
 
-  it('un code d’accès débloque le pack et laisse un reçu « access-code »', async () => {
+  it('un reçu ancien de plus de 30 jours ne relance PAS l’abonnement', async () => {
+    const old = new Date(Date.now() - 60 * 86_400_000).toISOString();
+    store.purchases = [purchase({ createdAt: old })];
+    store.subscription = null;
+    const added = await store.restoreEntitlements();
+    expect(added).toBe(0);
+    expect(store.hasActiveSubscription()).toBe(false);
+  });
+
+  it('un code d’accès débloque son pack SANS activer l’abonnement', async () => {
     const result = await store.redeemAccessCode('MBOKA-VOYAGE-2026');
     expect(result).toEqual({ status: 'ok', packId: 'pack-voyage' });
     expect(store.isPackUnlocked('pack-voyage')).toBe(true);
+    expect(store.isPackUnlocked('pro-chauffeur')).toBe(false);
+    expect(store.hasActiveSubscription()).toBe(false);
     const receipt = store.purchases.find((p) => p.via === 'access-code');
     expect(receipt?.packId).toBe('pack-voyage');
     expect(receipt?.amountFcfa).toBe(0);
@@ -182,13 +230,14 @@ describe('store — compte, achats et codes d’accès (§12)', () => {
     expect(store.purchases).toHaveLength(0);
   });
 
-  it('la remise à zéro efface la progression mais CONSERVE les achats', async () => {
+  it('la remise à zéro efface la progression mais CONSERVE le compte et l’abonnement', async () => {
     await store.addPurchase(purchase());
     store.progress = { ...freshProgress(), xp: 250 };
     await store.resetAll();
     expect(store.progress.xp).toBe(0);
     expect(store.purchases).toHaveLength(1);
-    // Les entitlements payés sont réappliqués : on ne re-verrouille pas un pack acheté.
+    expect(store.hasActiveSubscription()).toBe(true);
+    // Les packs restent ouverts : on ne re-verrouille pas ce qui a été payé.
     expect(store.isPackUnlocked('pack-voyage')).toBe(true);
   });
 

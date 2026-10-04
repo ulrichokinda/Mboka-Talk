@@ -2093,6 +2093,13 @@ mode data saver (§8.3) par défaut.
 
 ### 12.2 Encaissement (SasPay) — contrat serveur obligatoire
 
+- **Un seul abonnement, tous les packs (octobre 2026).** L'achat pack par pack est abandonné :
+  un **abonnement unique de 1 799,99 FCFA par mois** ouvre le tronc commun et les 7 modules
+  métiers (`src/lib/subscription.ts`). Le montant affiché côté client ne sert qu'à l'affichage —
+  le service reprend sa **table de prix serveur**. L'expiration est relue **hors-ligne**
+  (`subscription`, IndexedDB) : aucune vérification réseau à l'ouverture ; la durée d'un mois est
+  de 30 jours et un renouvellement prolonge depuis l'échéance en cours (le mois non consommé n'est
+  pas perdu).
 - **Pourquoi un service.** La clé secrète SasPay (`sk_...`) donne un accès complet au compte
   marchand : elle **ne peut pas** vivre dans le navigateur. L'app ne parle donc jamais à
   `api.saspay.me` directement, mais à **notre** petit service (`VITE_PAYMENTS_API_URL`) qui crée
@@ -2111,19 +2118,24 @@ mode data saver (§8.3) par défaut.
 - **Mode simulation.** Sans service configuré, aucun débit ; l'UI et les entitlements restent
   testables (démo, CI). L'écran le dit explicitement.
 
-### 12.3 Achats & entitlements (reçus locaux)
+### 12.3 Abonnements & reçus (entitlements locaux)
 
-- Chaque achat confirmé écrit un **reçu local** (`progress`/`purchases`, IndexedDB) : id de
-  transaction, pack, montant, devise (XOF), statut, réseau, dates.
-- Les reçus sont des **entitlements restaurables** : `restoreEntitlements()` rejoue les achats
-  confirmés et débloque les packs — utile après reconnexion ou changement d'appareil. Idempotent.
-- **La réinitialisation de progression ne supprime ni le compte ni les achats** : on efface
-  l'apprentissage, jamais ce qui a été payé.
+- Chaque encaissement confirmé écrit un **reçu local** (`purchases`, IndexedDB) : id de
+  transaction, plan, montant, devise (XOF), intervalle, statut, réseau, dates. Un paiement
+  confirmé **(ré)active ou prolonge l'abonnement** ; un code d'accès, lui, débloque son pack
+  sans toucher à l'abonnement.
+- Les reçus sont des **entitlements restaurables** : `restoreEntitlements()` relance l'abonnement
+  depuis le dernier reçu encore valable (moins de 30 jours) et rejoue les codes d'accès — utile
+  après reconnexion ou changement d'appareil. Idempotent.
+- **La réinitialisation de progression ne supprime ni le compte, ni l'abonnement, ni les achats** :
+  on efface l'apprentissage, jamais ce qui a été payé.
+- **Résiliation** : `cancelSubscription()` coupe l'accès à la fin du mois sans remboursement ;
+  les reçus sont conservés pour une réactivation.
 
 ### 12.4 Routes protégées
 
-- **Acheter et gérer ses packs exigent un compte** : le bouton d'achat d'un pack payant renvoie
-  vers l'écran de connexion (avec retour automatique). La page `/profile` est protégée.
+- **Abonner et gérer l'abonnement exigent un compte** : le bouton d'abonnement d'un pack payant
+  renvoie vers l'écran de connexion (avec retour automatique). La page `/profile` est protégée.
 - **Le contenu reste ouvert** : les leçons d'essai, le tronc gratuit, les sons, les histoires —
   aucune barrière sur l'apprentissage.
 
@@ -2146,18 +2158,17 @@ mode data saver (§8.3) par défaut.
 
 ## Annexe A — Modèle économique proposé (simulation)
 
-| Offre                                                                | Prix FCFA (simulation) | Notes                                                           |
-| -------------------------------------------------------------------- | ---------------------- | --------------------------------------------------------------- |
-| Leçon isolée / 1re leçon d'un module                                 | Gratuit                | Vitrine et test                                                 |
-| Pack « Premiers pas » (12 leçons — tronc commun, fiche §3)           | Gratuit                | Acquisition                                                     |
-| Pack « Voyage & Entretien » (existant)                               | 1 500                  | Payant                                                          |
-| Pack module métier (4-6 leçons)                                      | 2 000 à 2 500          | Pilier de la V2                                                 |
-| Lot « Tous les modules métiers »                                     | ~10 000                | Offre spéciale                                                  |
-| Module « Sons difficiles » (9 sons)                                  | **Gratuit**            | Acquisition & différenciation vs Elsa Speak (zéro coût serveur) |
-| Version entreprises (hôtel, société de gardiennage, centre d'appels) | Sur devis              | Licence pour former les équipes                                 |
+| Offre                                                                | Prix FCFA            | Notes                                                           |
+| -------------------------------------------------------------------- | -------------------- | --------------------------------------------------------------- |
+| Leçon isolée / 1re leçon d'un module                                 | Gratuit              | Vitrine et test                                                 |
+| Pack « Premiers pas » (12 leçons — tronc commun, fiche §3)           | Gratuit              | Acquisition                                                     |
+| **Abonnement mensuel (tous les packs)**                              | **1 799,99 / mois**  | **Modèle retenu en V1 (fiche §12.2) — remplace l'achat pack**   |
+| Module « Sons difficiles » (9 sons)                                  | **Gratuit**          | Acquisition & différenciation vs Elsa Speak (zéro coût serveur) |
+| Version entreprises (hôtel, société de gardiennage, centre d'appels) | Sur devis            | Licence pour former les équipes                                 |
 
-Paiement final prévu : mobile money local (Orange Money, MTN MoMo, Wave, Moov, Airtel Money…),
-sans carte bancaire. Hors zone FCFA, prix convertis en monnaie locale (RDC : USD/CDF, etc.).
+Paiement : mobile money local (Orange Money, MTN MoMo, Wave, Moov, Airtel Money…), sans carte
+bancaire, via **SasPay** (fiche §12.2). Hors zone FCFA, prix convertis en monnaie locale
+(RDC : USD/CDF, etc.).
 
 ## Annexe B — Principes de localisation panafricaine (actions)
 

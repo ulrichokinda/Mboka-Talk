@@ -106,11 +106,11 @@ function LessonContent({ lesson }: { lesson: Lesson }) {
         </span>
         <h1 className="text-xl font-bold text-stone-900">Leçon verrouillée</h1>
         <p className="text-sm text-stone-500">
-          Cette leçon fait partie du pack « {pack.title} ». Débloque le pack depuis l’onglet Packs
-          pour accéder à toutes les leçons.
+          Cette leçon fait partie du pack « {pack.title} ». L’abonnement mensuel ouvre tous les
+          packs d’un coup — depuis l’onglet Packs.
         </p>
         <Link to="/packs" className="btn-primary">
-          Voir les packs
+          S’abonner — tous les packs
         </Link>
       </div>
     );
@@ -146,7 +146,7 @@ function LessonContent({ lesson }: { lesson: Lesson }) {
           <div className="flex items-center justify-between gap-2 bg-brand-600 px-4 py-2 text-xs font-semibold text-white">
             <span>Leçon d’essai gratuite du pack « {pack.title} »</span>
             <Link to="/packs" className="shrink-0 underline underline-offset-2">
-              Débloquer
+              S’abonner
             </Link>
           </div>
         )}

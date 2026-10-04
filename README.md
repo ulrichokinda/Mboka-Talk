@@ -36,10 +36,13 @@ npm run audio      # génère l'audio des modules « Sons difficiles » et « É
 > d'accueil_. En production (`npm run build` + `npm run preview`), un **service worker**
 > met l'app en cache : elle s'ouvre ensuite sans aucune connexion.
 
-### Comptes & paiement (facultatifs)
+### Comptes & abonnement (facultatifs)
 
 L'app fonctionne **sans aucune configuration**. Deux intégrations sont optionnelles
 (copie `.env.example` → `.env`, fiche [§12](FICHE-PROJET.md)) :
+
+- **Abonnement mensuel unique — 1 799,99 FCFA/mois** pour tous les packs (plus d'achat pack
+  par pack). Sans service configuré, le checkout passe en **simulation** (aucun débit).
 
 ```bash
 # Comptes réels — sinon : comptes locaux de démonstration (rien n'est envoyé)
@@ -192,4 +195,4 @@ Le service worker et IndexedDB fonctionnent tels quels dans la WebView Android.
 - Tuteur IA conversationnel, défis entre amis
 - ~~Vrais fichiers audio natifs~~ → **fait pour « Sons difficiles » (165 MP3) et les écoutes (71 répliques)** ; reste à faire pour les leçons métiers (voix locales anglophones en studio, réencodage Opus)
 - Correction d'écrit assistée par IA (le correcteur local à règles reste la base offline)
-- ~~Paiement mobile money réel + synchronisation de progression multi-appareils (Firebase)~~ → **fait (fiche §12)** : connexion/inscription Firebase (ou comptes locaux), passerelle SasPay via un contrat serveur, reçus et restauration d'achats, codes d'accès — le paiement réel ne s'active qu'une fois `VITE_PAYMENTS_API_URL` branché sur le service ([server/README.md](server/README.md)).
+- ~~Paiement mobile money réel + synchronisation de progression multi-appareils (Firebase)~~ → **fait (fiche §12)** : connexion/inscription Firebase (ou comptes locaux), **abonnement mensuel unique (1 799,99 FCFA) via une passerelle SasPay**, reçus et restauration d'achats, codes d'accès — l'encaissement réel ne s'active qu'une fois `VITE_PAYMENTS_API_URL` branché sur le service ([server/README.md](server/README.md)). Reste : synchronisation multi-appareils (Firestore).

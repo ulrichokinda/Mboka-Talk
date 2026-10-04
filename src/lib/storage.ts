@@ -115,6 +115,8 @@ export const KEYS = {
   // Comptes & paiements (fiche §12) : session du compte courant + reçus d'achat.
   account: 'account',
   purchases: 'purchases',
+  /** Abonnement mensuel unique (fiche §12.2) */
+  subscription: 'subscription',
   /** Comptes locaux de démonstration (utilisés seulement sans Firebase, §12.1) */
   localAccounts: 'localAccounts',
 } as const;
