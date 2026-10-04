@@ -105,6 +105,8 @@ export interface ProgressState {
   songsCompleted?: Record<string, string>;
   /** Vidéo associée à une chanson : songId -> id YouTube, mémorisé hors-ligne (fiche §11.1) */
   songVideos?: Record<string, string>;
+  /** Recalage manuel des lignes clés : songId -> { texte de ligne -> secondes } (§11.2) */
+  songLineAt?: Record<string, Record<string, number>>;
 }
 
 export type SrsBox = 0 | 1 | 2 | 3 | 4 | 5;

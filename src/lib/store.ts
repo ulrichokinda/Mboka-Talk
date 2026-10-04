@@ -27,6 +27,7 @@ import {
 } from './referrals';
 import type { Song, Story } from '../types';
 import { SONG_BY_ID } from '../data/songs';
+import { songCardId } from './songs';
 
 export const XP_LESSON = 15;
 export const XP_SOUND = 15;
@@ -433,16 +434,58 @@ class MbokaStore {
         },
       };
     }
-    if (!this.cards.some((c) => c.id === `song:${song.id}`)) {
-      this.cards = [
-        ...this.cards,
-        newCard(`song:${song.id}`, {
-          en: `${song.title} — ${song.artist}`,
-          fr: `Réécoute et chante « ${song.title} » (${song.lines.length} lignes clés)`,
-          lessonId: song.id,
-        }),
-      ];
+    if (!this.cards.some((c) => c.id === songCardId(song.id))) {
+      this.cards = [...this.cards, this.songAnchorCard(song)];
     }
+    await this.persist();
+    this.emit();
+  }
+
+  /** Carte SRS d'ancrage d'une chanson (`song:<id>`, §11.4). */
+  private songAnchorCard(song: Song): SrsCard {
+    return newCard(songCardId(song.id), {
+      en: `${song.title} — ${song.artist}`,
+      fr: `Réécoute et chante « ${song.title} » (${song.lines.length} lignes clés)`,
+      lessonId: song.id,
+    });
+  }
+
+  /**
+   * Échec au quiz d'une chanson (§11.4, miroir du conjugueur §9.3) : la carte
+   * d'ancrage `song:<id>` est créée si absente, sinon repassée en boîte 0 —
+   * la chanson redevient à réviser. Pas d'XP : un échec ne rapporte rien.
+   */
+  async reinforceSong(song: Song): Promise<void> {
+    const id = songCardId(song.id);
+    const existing = this.cards.find((c) => c.id === id);
+    if (existing) {
+      this.cards = this.cards.map((c) => (c.id === id ? applyReview(c, 'fail') : c));
+    } else {
+      this.cards = [...this.cards, this.songAnchorCard(song)];
+    }
+    await this.persist();
+    this.emit();
+  }
+
+  /** Recale une ligne clé (§11.2) : override mémorisé hors-ligne, par texte de ligne. */
+  async setSongLineAt(songId: string, lineEn: string, at: number): Promise<void> {
+    this.progress = {
+      ...this.progress,
+      songLineAt: {
+        ...(this.progress.songLineAt ?? {}),
+        [songId]: { ...(this.progress.songLineAt?.[songId] ?? {}), [lineEn]: at },
+      },
+    };
+    await this.persist();
+    this.emit();
+  }
+
+  /** Supprime les recollages manuels d'une chanson (retour aux horodatages d'origine). */
+  async clearSongLineAt(songId: string): Promise<void> {
+    if (!this.progress.songLineAt?.[songId]) return;
+    const rest = { ...(this.progress.songLineAt ?? {}) };
+    delete rest[songId];
+    this.progress = { ...this.progress, songLineAt: rest };
     await this.persist();
     this.emit();
   }

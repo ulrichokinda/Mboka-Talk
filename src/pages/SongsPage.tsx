@@ -18,6 +18,7 @@ import {
   Music,
   Plus,
   Search,
+  Timer,
   X,
 } from 'lucide-react';
 import { SONGS, SONG_BY_ID, SONG_GENRES, SONG_GENRE_LABEL } from '../data/songs';
@@ -26,8 +27,8 @@ import {
   formatClock,
   normalizeSongSpeed,
   parseYouTubeId,
+  resolveLines,
   SONG_SPEEDS,
-  sortedLines,
   youtubeSearchUrl,
 } from '../lib/songs';
 import { checkTransform } from '../lib/conjugQuiz';
@@ -41,7 +42,7 @@ import {
   type YTPlayer,
 } from '../lib/youtube';
 import { store, useMboka } from '../lib/store';
-import type { Song, StoryQuestion } from '../types';
+import type { Song, SongLine, StoryQuestion } from '../types';
 
 const GENRE_BADGE: Record<Song['genre'], string> = {
   gospel: 'bg-violet-100 text-violet-700',
@@ -142,15 +143,17 @@ function SongPlayer({ song }: { song: Song }) {
   const [ready, setReady] = useState(false);
   const [playerError, setPlayerError] = useState(false);
   const [showFr, setShowFr] = useState(false);
+  const [adjusting, setAdjusting] = useState(false);
   const [phase, setPhase] = useState<'listen' | 'quiz' | 'done'>('listen');
   const [wordPopup, setWordPopup] = useState<{ word: string; fr: string } | null>(null);
 
   const playerRef = useRef<YTPlayer | null>(null);
   const hostRef = useRef<HTMLDivElement | null>(null);
-  const activeRef = useRef<HTMLButtonElement | null>(null);
+  const activeRef = useRef<HTMLDivElement | null>(null);
   const finalized = useRef(false);
 
-  const lines = useMemo(() => sortedLines(song), [song]);
+  const lineOverrides = store.progress.songLineAt?.[song.id];
+  const lines = useMemo(() => resolveLines(song, lineOverrides), [song, lineOverrides]);
   const active = activeLineIndex(lines, currentTime);
   const apiKey = youtubeApiKey();
 
@@ -243,6 +246,17 @@ function SongPlayer({ song }: { song: Song }) {
     p.playVideo();
     setCurrentTime(t);
   };
+
+  /** Recalage (§11.2) : la ligne commence maintenant → horodatage mémorisé hors-ligne. */
+  const markLineNow = (line: SongLine) => {
+    const p = playerRef.current;
+    if (!p) return;
+    const t = Math.max(0, Math.round(p.getCurrentTime()));
+    void store.setSongLineAt(song.id, line.en, t);
+    setCurrentTime(t);
+  };
+
+  const hasOverrides = Boolean(lineOverrides && Object.keys(lineOverrides).length > 0);
 
   const associate = (input: string) => {
     const id = parseYouTubeId(input);
@@ -379,44 +393,94 @@ function SongPlayer({ song }: { song: Song }) {
         </div>
       )}
 
-      {/* Paroles clés synchronisées (§11.2) */}
+      {/* Paroles clés synchronisées (§11.2) + recalage manuel des horodatages */}
       <div className="card space-y-2">
         <div className="flex items-center justify-between">
           <p className="text-xs font-bold uppercase tracking-wide text-stone-400">Lignes clés</p>
-          <button
-            type="button"
-            onClick={() => setShowFr((v) => !v)}
-            className="btn-outline !p-2"
-            aria-label="Afficher ou cacher la traduction"
-          >
-            {showFr ? <EyeOff size={16} /> : <Eye size={16} />}
-          </button>
+          <div className="flex gap-1.5">
+            {videoId && (
+              <button
+                type="button"
+                onClick={() => setAdjusting((v) => !v)}
+                className={`btn-outline !p-2 ${adjusting ? '!border-brand-500 !text-brand-700' : ''}`}
+                aria-label="Recaler les horodatages des lignes"
+                aria-pressed={adjusting}
+              >
+                <Timer size={16} />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => setShowFr((v) => !v)}
+              className="btn-outline !p-2"
+              aria-label="Afficher ou cacher la traduction"
+            >
+              {showFr ? <EyeOff size={16} /> : <Eye size={16} />}
+            </button>
+          </div>
         </div>
+        {adjusting && (
+          <p className="flex items-center gap-2 rounded-xl bg-brand-50 p-2 text-[11px] text-brand-800">
+            <Timer size={13} className="shrink-0" />
+            <span className="flex-1">
+              Recalage : quand une ligne commence, appuie sur « maintenant » — le réglage est
+              mémorisé hors-ligne.
+            </span>
+            {hasOverrides && (
+              <button
+                type="button"
+                onClick={() => void store.clearSongLineAt(song.id)}
+                className="shrink-0 font-bold underline"
+              >
+                Réinitialiser
+              </button>
+            )}
+          </p>
+        )}
         <div className="max-h-64 space-y-1 overflow-y-auto pr-1">
           {lines.map((line, i) => {
             const isActive = i === active;
             return (
-              <button
-                key={`${line.at}-${i}`}
+              <div
+                key={`${line.en}-${i}`}
                 ref={isActive ? activeRef : undefined}
-                type="button"
-                onClick={() => seekTo(line.at)}
-                className={`block w-full rounded-xl p-2 text-left transition ${
-                  isActive ? 'bg-brand-50 ring-1 ring-brand-200' : 'hover:bg-sand-100'
+                className={`flex items-center gap-1 rounded-xl p-1 transition ${
+                  isActive ? 'bg-brand-50 ring-1 ring-brand-200' : ''
                 }`}
               >
-                <span className="flex items-baseline gap-2">
-                  <span className="text-[10px] tabular-nums text-stone-300">{formatClock(line.at)}</span>
-                  <span
-                    className={`text-sm leading-snug ${
-                      isActive ? 'font-bold text-brand-900' : 'font-medium text-stone-700'
-                    }`}
-                  >
-                    {line.en}
+                <button
+                  type="button"
+                  onClick={() => seekTo(line.at)}
+                  className={`min-w-0 flex-1 rounded-lg p-1 text-left ${
+                    isActive ? '' : 'hover:bg-sand-100'
+                  }`}
+                >
+                  <span className="flex items-baseline gap-2">
+                    <span className="text-[10px] tabular-nums text-stone-300">
+                      {formatClock(line.at)}
+                    </span>
+                    <span
+                      className={`text-sm leading-snug ${
+                        isActive ? 'font-bold text-brand-900' : 'font-medium text-stone-700'
+                      }`}
+                    >
+                      {line.en}
+                    </span>
                   </span>
-                </span>
-                {showFr && <span className="mt-0.5 block pl-8 text-xs text-stone-500">{line.fr}</span>}
-              </button>
+                  {showFr && (
+                    <span className="mt-0.5 block pl-8 text-xs text-stone-500">{line.fr}</span>
+                  )}
+                </button>
+                {adjusting && (
+                  <button
+                    type="button"
+                    onClick={() => markLineNow(line)}
+                    className="btn-outline shrink-0 !px-2 !py-1 text-[10px] font-bold text-brand-700"
+                  >
+                    <Timer size={12} /> maintenant
+                  </button>
+                )}
+              </div>
             );
           })}
         </div>
@@ -542,7 +606,19 @@ function SongQuiz({
   const [input, setInput] = useState('');
   const [checked, setChecked] = useState(false);
   const [okCount, setOkCount] = useState(0);
+  const srsReinforced = useRef(false);
   const item = queue[index];
+
+  // §11.4, miroir du conjugueur (§9.3) : un échec (QCM ou transformation) (re)met
+  // la carte de la chanson dans la révision — une seule fois par session.
+  const record = (ok: boolean) => {
+    if (ok) {
+      setOkCount((c) => c + 1);
+    } else if (!srsReinforced.current) {
+      srsReinforced.current = true;
+      void store.reinforceSong(song);
+    }
+  };
 
   if (index >= queue.length) {
     const ratio = queue.length ? okCount / queue.length : 0;
@@ -594,7 +670,7 @@ function SongQuiz({
                     disabled={show}
                     onClick={() => {
                       setPicked(opt);
-                      if (isAnswer) setOkCount((c) => c + 1);
+                      record(isAnswer);
                     }}
                     className={`btn-outline !justify-start !py-3 text-left ${
                       show && isAnswer
@@ -642,7 +718,7 @@ function SongQuiz({
                 disabled={checked || !input.trim()}
                 onClick={() => {
                   setChecked(true);
-                  if (checkTransform(item.q, input)) setOkCount((c) => c + 1);
+                  record(checkTransform(item.q, input));
                 }}
                 className="btn-primary mt-2 w-full disabled:opacity-40"
               >

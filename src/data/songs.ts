@@ -6,8 +6,10 @@
 // avec un lien vers la vidéo officielle. La vidéo est un flux YouTube (§11.1),
 // jamais un fichier. V2 : licences ou partenariats artistes pour enrichir.
 //
-// Les horodatages (`at`, en secondes) servent le défilement synchronisé ; ils
-// sont volontairement approximatifs et ajustables sans toucher au code.
+// Les horodatages (`at`, en secondes) servent le défilement synchronisé ; ce
+// sont des ESTIMATIONS : l'app permet de les recaler en écoutant (mode
+// « recalage », override mémorisé hors-ligne — fiche §11.2) et le script
+// `scripts/extract-song-times.mjs` les vérifie via les sous-titres officiels.
 
 import type { Song } from '../types';
 

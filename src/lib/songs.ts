@@ -72,7 +72,22 @@ export function songKeywordCardId(songId: string, en: string): string {
   return `song:${songId}:kw:${en}`;
 }
 
+/**
+ * Lignes clés triées par instant croissant, recollage manuel appliqué (§11.2) :
+ * l'override persisté de l'utilisateur remplace l'horodatage d'origine, par
+ * texte de ligne (clé stable même si l'ordre des données change).
+ */
+export function resolveLines(
+  song: Song,
+  overrides?: Record<string, number> | null,
+): SongLine[] {
+  const lines = song.lines.map((l) =>
+    typeof overrides?.[l.en] === 'number' ? { ...l, at: overrides[l.en] } : l,
+  );
+  return lines.sort((a, b) => a.at - b.at);
+}
+
 /** Lignes triées par instant croissant (robustesse si le contenu bouge). */
 export function sortedLines(song: Song): SongLine[] {
-  return [...song.lines].sort((a, b) => a.at - b.at);
+  return resolveLines(song);
 }

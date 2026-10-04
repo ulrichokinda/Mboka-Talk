@@ -1,6 +1,6 @@
 # Fiche projet — Mboka Talk 🇨🇬🗣️→🌍
 
-**Version 2.4 · septembre 2026 · document maître** (la V1 livrée du code reste décrite dans `README.md` ; cette fiche fixe le cap produit et s'enrichit à chaque priorité validée).
+**Version 2.5 · octobre 2026 · document maître** (la V1 livrée du code reste décrite dans `README.md` ; cette fiche fixe le cap produit et s'enrichit à chaque priorité validée). Cette révision affine la **Priorité 11** (chansons) : **recalage manuel des horodatages** hors-ligne (§11.2 point 5) et **renforcement SRS à l'échec du quiz** (§11.4 point 5).
 
 > **Comment lire cette fiche :** chaque décision priorisée s'ajoute comme section numérotée.
 > La **Priorité 1** (contenu par métier, panafricain) est documentée en section 1, la
@@ -1972,6 +1972,14 @@ reste bloqué : trois états clairs — « lecture », « chercher la vidéo »,
    vers la vidéo officielle. La V2 vise des **licences ou partenariats artistes** pour enrichir les
    paroles ; en attendant, le contenu local reste de la citation, pas de la reproduction.
 4. **Poids :** ~1 Ko par chanson en texte — l'ajout au build est négligeable (aucun média extrait).
+5. **Horodatages estimés, recalage hors-ligne (octobre 2026).** Les `at` embarqués sont des
+   estimations (le script `scripts/extract-song-times.mjs` permet de les vérifier via les
+   sous-titres officiels, mais YouTube bloque les IP de dev par anti-bot : 429/captcha — à
+   relancer depuis un réseau « propre »). Dans l'app, **l'icône chrono du bloc « Lignes clés »
+   ouvre le recalage** : la vidéo tourne et, quand une ligne commence, l'utilisateur appuie sur
+   « maintenant » — l'override est mémorisé hors-ligne (`progress.songLineAt[songId][ligne]`,
+   IndexedDB) et surcharge l'estimation ; « Réinitialiser » revient aux valeurs d'origine. Le
+   défilement suit toujours l'ordre chronologique (`resolveLines`, lib pure testée).
 
 ### 11.3 Réglage de la vitesse de lecture (ralentir pour comprendre)
 
@@ -1987,7 +1995,9 @@ stockée est invalide. Aucun nouveau moteur — c'est une commande du lecteur of
 > questions) + **2 transformations par chanson** corrigées localement par la normalisation
 > `checkTransform` (§6.2, réutilisée telle quelle), entrelacées 2 QCM / 1 transformation ;
 > expressions surlignées → carte SRS `song:<id>:kw:` ; bilan +12 XP et carte d'ancrage
-> `song:<id>` (type `expression`). Tests : `src/lib/songs.test.ts` (dont transformations).
+> `song:<id>` (type `expression`). **Un échec au quiz (re)met la carte d'ancrage dans la
+> révision** (`reinforceSong`, miroir du conjugueur §9.3 — octobre 2026). Tests :
+> `src/lib/songs.test.ts` (dont transformations) et `src/lib/store.test.ts` (renforcement).
 
 Après l'écoute (ou à tout moment via « Continuer »), la chanson se **travaille** :
 
@@ -1999,7 +2009,11 @@ Après l'écoute (ou à tout moment via « Continuer »), la chanson se **travai
    (§6.2, `checkTransform`) pour remettre l'expression entendue en contexte utile (« It means no
    worries. » → « What does it mean? ») ;
 4. **Bilan** : +12 XP (une seule fois), carte d'ancrage SRS `song:<id>` (type `expression`) dans
-   la file unique — le vocabulaire chanté suit la même répétition espacée que tout le reste.
+   la file unique — le vocabulaire chanté suit la même répétition espacée que tout le reste ;
+5. **Échec = renforcement (octobre 2026)** : un QCM ou une transformation raté (re)met la carte
+   d'ancrage `song:<id>` dans la file — créée si absente, sinon repassée en boîte 0
+   (`applyReview('fail')`, lapses +1) — exactement comme le conjugueur renforce `conj:` (§9.3).
+   Une seule fois par session de quiz, sans XP (un échec ne rapporte rien).
 
 ### 11.5 Volume, stockage et chiffrage
 

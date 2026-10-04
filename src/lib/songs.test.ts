@@ -5,6 +5,7 @@ import {
   formatClock,
   normalizeSongSpeed,
   parseYouTubeId,
+  resolveLines,
   songCardId,
   songKeywordCardId,
   sortedLines,
@@ -166,6 +167,35 @@ describe('chansons — helpers (fiche §11.1/§11.2)', () => {
     expect(songKeywordCardId('sg-way-maker', 'way maker')).toBe('song:sg-way-maker:kw:way maker');
     expect(cardKindOf('song:sg-way-maker')).toBe('expression');
     expect(cardKindOf('song:sg-way-maker:kw:way maker')).toBe('expression');
+  });
+});
+
+describe('chansons — recalage manuel des horodatages (§11.2)', () => {
+  const song = SONG_BY_ID['sg-peru'];
+
+  it('resolveLines sans override = lignes triées par instant', () => {
+    expect(resolveLines(song).map((l) => l.en)).toEqual(sortedLines(song).map((l) => l.en));
+  });
+
+  it("l'override persisté remplace l'horodatage d'origine (par texte de ligne)", () => {
+    const target = song.lines[0].en;
+    const lines = resolveLines(song, { [target]: 12 });
+    expect(lines.find((l) => l.en === target)?.at).toBe(12);
+    expect(lines).toHaveLength(song.lines.length);
+  });
+
+  it('les lignes restent triées après recollage (le défilement suit la vidéo)', () => {
+    const last = song.lines[song.lines.length - 1].en;
+    const lines = resolveLines(song, { [last]: 1 });
+    expect(lines[0].en).toBe(last);
+    const ats = lines.map((l) => l.at);
+    expect([...ats].sort((a, b) => a - b)).toEqual(ats);
+  });
+
+  it('resolveLines ne mute pas les données d’origine', () => {
+    const before = song.lines.map((l) => l.at);
+    resolveLines(song, { [song.lines[0].en]: 99 });
+    expect(song.lines.map((l) => l.at)).toEqual(before);
   });
 });
 
