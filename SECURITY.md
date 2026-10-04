@@ -125,6 +125,9 @@ Aucune des autres advisories ne concerne un code exécuté en production.
       **la CSP ne s'applique pas par simple build**, elle vient du serveur.
 2. [ ] Déployer le service de paiement et renseigner `VITE_PAYMENTS_API_URL` ; ne **jamais** mettre
       `SASPAY_SECRET_KEY` dans une variable `VITE_*` (voir [.env.example](.env.example)).
+      **Et remplacer dans `connect-src` l'origine d'exemple `https://pay.mbokatalk.app` par
+      l'origine réelle** : sans elle, la CSP bloque `POST /checkout` et l'abonnement devient
+      impossible à acheter (constaté à la relecture du module [payments.ts](src/lib/payments.ts)).
 3. [ ] Activer les en-têtes `Content-Type` corrects et servir tout le site en **HTTPS**
       (le service worker l'exige).
 4. [ ] Firebase (si comptes cloud) : activer **E-mail/Mot de passe + Téléphone**, configurer les
