@@ -19,10 +19,11 @@
     "audio": "node scripts/gen-audio.mjs",
     "android:sync": "npm run build && cap sync android",
     "android:icons": "node scripts/gen-android-icons.mjs",
-    "android:apk": "cap sync android && cd android && gradlew.bat assembleRelease",
-    "android:apk:debug": "cap sync android && cd android && gradlew.bat assembleDebug",
-    "android:install": "cap sync android && cd android && gradlew.bat installRelease",
-    "android:run": "cap run android"
+    "android:apk": "cap sync android && node scripts/android-gradle.mjs assembleRelease",
+    "android:apk:debug": "cap sync android && node scripts/android-gradle.mjs assembleDebug",
+    "android:install": "cap sync android && node scripts/android-gradle.mjs installRelease",
+    "android:run": "cap run android",
+    "android:clean": "node scripts/android-gradle.mjs clean"
   },
   "dependencies": {
     "@capacitor/android": "^8.5.2",
