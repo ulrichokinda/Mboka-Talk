@@ -32,6 +32,8 @@ Object.defineProperty(globalThis, 'indexedDB', {
   writable: true,
 });
 
+const { KEYS, storage } = await import('./storage');
+
 const {
   auth,
   AuthError,
@@ -92,7 +94,14 @@ describe('auth — validations (§12.1)', () => {
   });
 });
 
-describe('auth — empreinte de mot de passe', () => {
+describe('auth — empreinte de mot de passe (PBKDF2)', () => {
+  it('utilise PBKDF2 avec 100 000 itérations et jamais de SHA-256 simple', async () => {
+    const hash = await hashPassword('secret123', 'sel1');
+    expect(hash).toMatch(/^pbkdf2\$100000\$[0-9a-f]{64}$/);
+    // La source ne doit pas être en clair dans l'empreinte.
+    expect(hash).not.toContain('secret123');
+  });
+
   it('est déterministe pour un même sel et change avec le sel', async () => {
     const a = await hashPassword('secret123', 'sel1');
     const b = await hashPassword('secret123', 'sel1');
@@ -100,6 +109,12 @@ describe('auth — empreinte de mot de passe', () => {
     expect(a).toBe(b);
     expect(a).not.toBe(c);
     expect(a).not.toContain('secret123');
+  });
+
+  it('deux mots de passe différents donnent deux empreintes distinctes', async () => {
+    expect(await hashPassword('secret123', 'sel1')).not.toBe(
+      await hashPassword('secret124', 'sel1'),
+    );
   });
 });
 
@@ -155,6 +170,49 @@ describe('auth — comptes locaux de démonstration (Firebase non configuré)', 
     await expect(auth.startPhoneVerification('+2250700000000', 'rc')).rejects.toMatchObject({
       code: 'local/phone-unsupported',
     });
+  });
+
+  it('migre une ancienne empreinte SHA-256 sans verrouiller le compte (§6 SECURITY)', async () => {
+    const salt = 'ancien-sel';
+    const digest = await globalThis.crypto.subtle.digest(
+      'SHA-256',
+      new TextEncoder().encode(`${salt}:ancien123`),
+    );
+    const legacy = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+    await storage.set(KEYS.localAccounts, {
+      'old@ex.com': {
+        uid: 'u-old',
+        email: 'old@ex.com',
+        salt,
+        hash: legacy,
+        createdAt: new Date().toISOString(),
+      },
+    });
+
+    // L’ancien compte peut se reconnecter…
+    const user = await auth.signIn('old@ex.com', 'ancien123');
+    expect(user.uid).toBe('u-old');
+
+    // …et son empreinte est réécrite en PBKDF2 (migration en une passe).
+    const saved = (await storage.get<Record<string, { hash: string }>>(KEYS.localAccounts, {}));
+    expect(saved['old@ex.com'].hash).toMatch(/^pbkdf2\$100000\$/);
+  });
+
+  it('n’accepte pas l’ancien format comme passe-partout : mauvais mot de passe refusé', async () => {
+    const salt = 'ancien-sel';
+    const digest = await globalThis.crypto.subtle.digest(
+      'SHA-256',
+      new TextEncoder().encode(`${salt}:ancien123`),
+    );
+    const legacy = [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+    await storage.set(KEYS.localAccounts, {
+      'old@ex.com': { uid: 'u-old', email: 'old@ex.com', salt, hash: legacy, createdAt: new Date().toISOString() },
+    });
+    await expect(auth.signIn('old@ex.com', 'mauvais')).rejects.toMatchObject({
+      code: 'local/invalid-credential',
+    });
+    const saved = (await storage.get<Record<string, { hash: string }>>(KEYS.localAccounts, {}));
+    expect(saved['old@ex.com'].hash).toBe(legacy); // pas de réécriture sur échec
   });
 
   it('restaure la session persistée à l’init', async () => {

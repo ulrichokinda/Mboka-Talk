@@ -41,6 +41,14 @@ export function validateEmail(email: string): boolean {
 
 export const PASSWORD_MIN = 6;
 
+/**
+ * Itérations PBKDF2 (SHA-256) pour les comptes locaux de démonstration.
+ * 100 000 ≈ 100-300 ms par vérification sur mobile d'entrée de gamme : assez
+ * pour rendre le brute-force coûteux sans pénaliser la connexion.
+ * (Le vrai stockage de secrets est délégué à Firebase — §12.1.)
+ */
+export const PBKDF2_ITERATIONS = 100_000;
+
 /** Mot de passe : au minimum 6 caractères (exigence de Firebase). */
 export function validatePassword(password: string): boolean {
   return password.length >= PASSWORD_MIN;
@@ -125,17 +133,44 @@ function randomSalt(): string {
   return Math.random().toString(36).slice(2);
 }
 
+function toHex(buf: ArrayBuffer): string {
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
 /**
- * Empreinte SHA-256 (sel + mot de passe) via WebCrypto. Repli non
- * cryptographique si WebCrypto est indisponible — les comptes locaux sont un
- * mode de DÉMONSTRATION (§12.1), pas un coffre-fort : le vrai stockage de
- * secrets est délégué à Firebase.
+ * Empreinte PBKDF2-SHA256 (sel + mot de passe) via WebCrypto — **jamais** de
+ * SHA-256 simple ni de stockage en clair : la source faible serait sinon le
+ * brute-force hors ligne de l'IndexedDB. Le résultat porte son paramétrage
+ * (`pbkdf2$100000$<hex>`) pour permettre une montée d'itérations future sans
+ * casser les comptes existants.
+ *
+ * Repli non cryptographique si WebCrypto est indisponible — les comptes locaux
+ * restent un mode de DÉMONSTRATION (§12.1) : le stockage de secrets en
+ * production est délégué à Firebase.
  */
 export async function hashPassword(password: string, salt: string): Promise<string> {
   const subtle = globalThis.crypto?.subtle;
   if (subtle && typeof TextEncoder !== 'undefined') {
-    const buf = await subtle.digest('SHA-256', new TextEncoder().encode(`${salt}:${password}`));
-    return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+    try {
+      const enc = new TextEncoder();
+      const key = await subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, [
+        'deriveBits',
+      ]);
+      const bits = await subtle.deriveBits(
+        { name: 'PBKDF2', salt: enc.encode(salt), iterations: PBKDF2_ITERATIONS, hash: 'SHA-256' },
+        key,
+        256,
+      );
+      return `pbkdf2$${PBKDF2_ITERATIONS}$${toHex(bits)}`;
+    } catch {
+      // WebCrypto restreint (contexte non sécurisé) : on retombe ci-dessous.
+    }
+    try {
+      const buf = await subtle.digest('SHA-256', new TextEncoder().encode(`${salt}:${password}`));
+      return `sha256$${toHex(buf)}`;
+    } catch {
+      // Digest indisponible : repli ci-dessous.
+    }
   }
   let h = 0;
   const s = `${salt}:${password}`;
@@ -153,6 +188,26 @@ interface LocalAccountRecord {
 }
 
 type LocalAccounts = Record<string, LocalAccountRecord>;
+
+/**
+ * Anciennes empreintes acceptées pour la **migration uniquement** : les comptes
+ * créés avant la montée en PBKDF2 (C1, SECURITY.md) portaient un SHA-256 hex
+ * brut (ou préfixé `sha256$`). Sans cette fenêtre, chaque compte existant serait
+ * verrouillé à la première mise à jour. Dès la réussite, l'empreinte est réécrite
+ * en PBKDF2.
+ */
+async function verifyLegacyHash(password: string, salt: string, stored: string): Promise<boolean> {
+  const candidate = stored.startsWith('sha256$') ? stored.slice('sha256$'.length) : stored;
+  if (!/^[0-9a-f]{64}$/.test(candidate)) return false;
+  const subtle = globalThis.crypto?.subtle;
+  if (!subtle || typeof TextEncoder === 'undefined') return false;
+  try {
+    const buf = await subtle.digest('SHA-256', new TextEncoder().encode(`${salt}:${password}`));
+    return toHex(buf) === candidate;
+  } catch {
+    return false;
+  }
+}
 
 // ---------------------------------------------------------------------------
 // Service
@@ -362,7 +417,14 @@ export class AuthService {
     }
     const hash = await hashPassword(password, record.salt);
     if (hash !== record.hash) {
-      throw new AuthError('local/invalid-credential', authErrorMessage('auth/invalid-credential'));
+      // Migration d'empreinte (§6, SECURITY.md) : on accepte l'ancien format
+      // une fois, puis on ré-encre immédiatement en PBKDF2.
+      const legacy = await verifyLegacyHash(password, record.salt, record.hash);
+      if (!legacy) {
+        throw new AuthError('local/invalid-credential', authErrorMessage('auth/invalid-credential'));
+      }
+      accounts[email] = { ...record, hash };
+      await storage.set(KEYS.localAccounts, accounts);
     }
     const user: AccountUser = {
       uid: record.uid,

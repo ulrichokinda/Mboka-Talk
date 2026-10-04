@@ -385,8 +385,8 @@ function CheckoutModal({ pack, onClose }: { pack: Pack; onClose: () => void }) {
                 <span className="ml-1 text-xs">/ mois · tous les packs, sans engagement</span>
               </p>
               <p className="mt-1 text-xs text-brand-700/80">
-                « {pack.title} » ({getPackLessons(pack.id).length} leçons) + tous les packs gratuits
-                et modules métiers.
+                Débloque d’un coup les {PACKS.filter((x) => x.priceFcfa).length} packs payants,
+                dont « {pack.title} », et tous les modules métiers.
               </p>
             </div>
             {error && (

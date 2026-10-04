@@ -1,0 +1,55 @@
+# CI Mboka Talk — garde-fou avant toute mise en production.
+# Bloque un push si le typecheck, le lint, les tests ou le build échouent.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Installation (lockfile verrouillé)
+        run: npm ci
+
+      # Typecheck + tests sont séparés des builds pour un retour rapide.
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tests
+        run: npm run test
+
+      - name: Audit des dépendances
+        # `npm audit` ne casse pas l'entreprise sur des CVE dev-only déjà
+        # documentés dans SECURITY.md : on affiche le rapport, on bloque
+        # uniquement sur un compromis critique.
+        run: |
+          npm audit --audit-level=critical || {
+            echo "::error::CVE critique détecté — voir SECURITY.md";
+            exit 1;
+          }
+
+      - name: Build de production
+        run: npm run build
+
+      - name: Build lite (mode économie de données)
+        run: npm run build:lite
+
+      - name: Upload du build
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist
+          retention-days: 7

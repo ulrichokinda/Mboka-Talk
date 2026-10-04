@@ -17,6 +17,7 @@ import { payments, buildPurchase } from '../lib/payments';
 import {
   formatFcfa,
   subscriptionDaysLeft,
+  SUBSCRIPTION_PLAN_ID,
   SUBSCRIPTION_PRICE_FCFA,
 } from '../lib/subscription';
 import type { Pack } from '../types';
@@ -102,7 +103,7 @@ export default function ProfilePage() {
             <p className="text-sm font-extrabold text-stone-900">Abonnement mensuel</p>
             <p className="text-xs text-stone-500">
               {store.hasActiveSubscription()
-                ? `Actif jusqu’au ${new Date(store.subscriptionExpiryAt()!).toLocaleDateString('fr-FR')} · ${subscriptionDaysLeft(store.subscription)} jour(s) restant(s)`
+                ? `Actif jusqu’au ${new Date(store.subscriptionExpiryAt()!).toLocaleDateString('fr-FR')} · ${(() => { const d = subscriptionDaysLeft(store.subscription); return d <= 1 ? 'dernier jour' : `${d} jours restants`; })()}`
                 : `Aucun abonnement actif — ${formatFcfa(SUBSCRIPTION_PRICE_FCFA)} / mois`}
             </p>
           </div>
@@ -209,6 +210,20 @@ export default function ProfilePage() {
           <div className="card divide-y divide-stone-100 !p-0">
             {purchases.map((p) => {
               const pack = PACKS.find((x) => x.id === p.packId);
+              // Reçu d'abonnement, de code d'accès, ou ancien achat par pack
+              // (tarifs abandonnés au profit de l'abonnement mensuel unique).
+              const isCode = p.via === 'access-code';
+              const isSub = !isCode && p.packId === SUBSCRIPTION_PLAN_ID;
+              const title = isSub
+                ? 'Abonnement mensuel (tous les packs)'
+                : isCode
+                  ? 'Code d’accès'
+                  : (pack?.title ?? p.packId);
+              const label = isCode
+                ? 'code d’accès'
+                : isSub
+                  ? 'abonnement mensuel'
+                  : 'achat par pack (ancien tarif)';
               return (
                 <div key={p.id} className="flex items-center gap-3 px-4 py-3">
                   <span
@@ -224,11 +239,10 @@ export default function ProfilePage() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-sm font-semibold text-stone-900">
-                      {pack?.title ?? p.packId}
+                      {title}
                     </p>
                     <p className="text-xs text-stone-400">
-                      {new Date(p.createdAt).toLocaleDateString('fr-FR')} ·{' '}
-                      {p.via === 'access-code' ? 'code d’accès' : 'abonnement mensuel'}
+                      {new Date(p.createdAt).toLocaleDateString('fr-FR')} · {label}
                     </p>
                   </div>
                   <div className="shrink-0 text-right">
