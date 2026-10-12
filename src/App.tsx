@@ -30,6 +30,8 @@ import RequireAuth from './components/RequireAuth';
 // d’entrée de gamme. Le service worker précache le fichier, donc elle reste
 // disponible hors-ligne dès la première ouverture.
 const ToolboxPage = lazy(() => import('./pages/ToolboxPage'));
+// Le quiz tire les mêmes données que la boîte à outils : même chargement à la demande.
+const ToolboxQuizPage = lazy(() => import('./pages/ToolboxQuizPage'));
 
 /** Attente du chargement de la boîte à outils (quelques centaines de ms hors-ligne). */
 function ToolboxLoading() {
@@ -73,6 +75,14 @@ export default function App() {
             element={
               <Suspense fallback={<ToolboxLoading />}>
                 <ToolboxPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/quiz/toolbox"
+            element={
+              <Suspense fallback={<ToolboxLoading />}>
+                <ToolboxQuizPage />
               </Suspense>
             }
           />

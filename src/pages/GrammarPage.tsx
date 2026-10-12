@@ -30,6 +30,7 @@ import { store, useMboka } from '../lib/store';
 export default function GrammarPage() {
   useMboka();
   const best = store.progress.modalQuizBest ?? 0;
+  const tbBest = store.progress.toolboxQuizBest ?? 0;
   const IRREGULAR_COUNT = 20; // fiche §9.1 — affiché dans la carte Conjugueur
 
   return (
@@ -300,6 +301,31 @@ export default function GrammarPage() {
             </p>
           </div>
           <ChevronRight size={18} className="shrink-0 text-violet-400" />
+        </Link>
+
+        <Link
+          to="/quiz/toolbox"
+          className="card flex items-center gap-3 !border-brand-200 !bg-brand-50/40 transition hover:shadow-md"
+        >
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-700 text-white">
+            <Wrench size={22} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold text-stone-900">
+              🧰 Quiz « boîte à outils » —{' '}
+              <span className="rounded-full bg-brand-100 px-1.5 py-0.5 text-[10px] font-bold text-brand-700">
+                GRATUIT
+              </span>
+            </p>
+            <p className="text-sm text-stone-500">
+              {TOOLBOX_SUMMARY.quizPool} questions sur les fiches de la boîte à outils : chaque
+              erreur envoie la fiche en révision.
+            </p>
+            <p className="mt-0.5 flex items-center gap-1 text-[11px] font-semibold text-brand-700">
+              <Trophy size={11} /> Record : {tbBest}/10
+            </p>
+          </div>
+          <ChevronRight size={18} className="shrink-0 text-brand-400" />
         </Link>
       </section>
     </div>

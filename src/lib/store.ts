@@ -639,6 +639,19 @@ class MbokaStore {
     return true;
   }
 
+  /**
+   * Enregistre le score du quiz « boîte à outils » (10 questions).
+   * Retourne true si c'est un nouveau record (meilleur score conservé).
+   */
+  async recordToolboxQuizScore(correct: number): Promise<boolean> {
+    const best = this.progress.toolboxQuizBest ?? 0;
+    if (correct <= best) return false;
+    this.progress = { ...this.progress, toolboxQuizBest: correct };
+    await this.persist();
+    this.emit();
+    return true;
+  }
+
   async unlockPack(packId: string): Promise<void> {
     if (this.settings.unlockedPacks.includes(packId)) return;
     this.settings = { ...this.settings, unlockedPacks: [...this.settings.unlockedPacks, packId] };

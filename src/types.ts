@@ -75,6 +75,8 @@ export interface ProgressState {
   activity: Record<string, number>;
   /** Jeu de quiz « verbes modaux » : meilleur score (bonnes réponses sur 10) */
   modalQuizBest?: number;
+  /** Quiz « boîte à outils » : meilleur score (bonnes réponses sur 10) */
+  toolboxQuizBest?: number;
   /** Jour de grâce du streak consommé cette semaine (fiche §4.2), format YYYY-MM-DD de la semaine (lundi) */
   graceWeek?: string;
   /** Défi quotidien du jour déjà réussi : YYYY-MM-DD (fiche §4.3) */

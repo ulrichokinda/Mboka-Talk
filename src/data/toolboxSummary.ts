@@ -27,4 +27,6 @@ export const TOOLBOX_SUMMARY = {
   beHaveTraps: 15,
   /** Total des fiches cherchables */
   total: 999,
+  /** Questions du quiz : les 999 fiches + les 15 pièges BE/HAVE (leur propre forme) */
+  quizPool: 1014,
 } as const;

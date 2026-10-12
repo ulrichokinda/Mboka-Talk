@@ -7,7 +7,8 @@
 
 import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Check, Plus, Search, Star, Wrench, X } from 'lucide-react';
+import { ArrowLeft, Check, ChevronRight, GraduationCap, Plus, Search, Star, Wrench, X } from 'lucide-react';
+import AudioButton from '../components/AudioButton';
 import {
   ADJECTIVE_GROUPS,
   ADVERB_GROUPS,
@@ -107,7 +108,11 @@ export default function ToolboxPage() {
           <p className="font-bold text-stone-900">{en}</p>
           <p className="text-sm text-stone-600">{fr}</p>
         </div>
-        <SaveButton id={id} en={en} fr={fr} />
+        <div className="flex shrink-0 items-center gap-1.5 self-start">
+          {/* On écoute l’exemple (la phrase complète) : c’est la prononciation en contexte */}
+          <AudioButton text={example ?? en} size={30} />
+          <SaveButton id={id} en={en} fr={fr} />
+        </div>
       </div>
       {note && <p className="mt-1.5 text-xs italic text-stone-500">💡 {note}</p>}
       {example && (
@@ -178,7 +183,10 @@ export default function ToolboxPage() {
                     <p className="font-bold text-stone-900">{hit.en}</p>
                     <p className="text-sm text-stone-600">{hit.fr}</p>
                   </div>
-                  <SaveButton id={`tb-${i}-${hit.en}`} en={hit.en} fr={hit.fr} />
+                  <div className="flex shrink-0 items-center gap-1.5 self-start">
+                    <AudioButton text={hit.example ?? hit.en} size={30} />
+                    <SaveButton id={`tb-${i}-${hit.en}`} en={hit.en} fr={hit.fr} />
+                  </div>
                 </div>
                 <p className="mt-1 text-[10px] font-bold uppercase tracking-wide text-stone-300">
                   {hit.family} · {hit.group}
@@ -227,6 +235,27 @@ export default function ToolboxPage() {
                 {current.count} {current.unit}
               </p>
             </div>
+
+            {/* Quiz : la référence devient exercice — chaque erreur part en révision */}
+            <Link
+              to="/quiz/toolbox"
+              className="card flex items-center gap-3 !border-violet-200 !bg-violet-50/40 transition hover:shadow-md"
+            >
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-violet-600 text-white">
+                <GraduationCap size={22} />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold text-stone-900">
+                  🎓 Quiz — teste-toi{' '}
+                  <span className="rounded-full bg-violet-100 px-1.5 py-0.5 text-[10px] font-bold text-violet-700">
+                    GRATUIT
+                  </span>
+                </p>
+                <p className="text-sm text-stone-500">
+                  10 questions tirées des fiches : chaque erreur envoie la fiche en révision.
+                </p>
+              </div>                <ChevronRight size={18} className="shrink-0 text-violet-400" />
+            </Link>
 
             {/* ---- 400 phrases utiles ---- */}
             {family === 'phrases' &&
@@ -322,9 +351,17 @@ export default function ToolboxPage() {
                           </p>
                           {s.traps.map((trap) => (
                             <div key={trap.fr} className="card !bg-white !p-3">
-                              <p className="text-sm font-bold text-stone-900">{trap.fr}</p>
-                              <p className="mt-1 text-sm text-red-600">❌ {trap.wrong}</p>
-                              <p className="text-sm font-semibold text-success-700">✅ {trap.right}</p>
+                              <div className="flex items-start gap-2">
+                                <div className="min-w-0 flex-1">
+                                  <p className="text-sm font-bold text-stone-900">{trap.fr}</p>
+                                  <p className="mt-1 text-sm text-red-600">❌ {trap.wrong}</p>
+                                  <p className="text-sm font-semibold text-success-700">
+                                    ✅ {trap.right}
+                                  </p>
+                                </div>
+                                {/* Écouter la bonne phrase : l’oreille retient mieux le correctif */}
+                                <AudioButton text={trap.right} size={30} className="self-start" />
+                              </div>
                               <p className="mt-1 text-xs text-stone-500">{trap.note}</p>
                             </div>
                           ))}
