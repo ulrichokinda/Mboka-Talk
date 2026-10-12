@@ -4,24 +4,47 @@ import { storyParagraphSlug } from './storyAudio';
 import { cardKindOf } from './srs';
 
 describe('histoires courtes — contenu (fiche §10.1/§10.2)', () => {
-  it('6 histoires au lancement, 2 par niveau, ids uniques', () => {
-    expect(STORIES).toHaveLength(6);
+  it('21 histoires au catalogue, au moins 6 par niveau, ids uniques', () => {
+    expect(STORIES).toHaveLength(21);
     const ids = STORIES.map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
+    // Répartition réelle du corpus : 8 A1 / 7 A2 / 6 B1 (contes courts > longs).
+    const counts = { a1: 8, a2: 7, b1: 6 } as const;
     for (const level of ['a1', 'a2', 'b1'] as const) {
-      expect(STORIES.filter((s) => s.level === level)).toHaveLength(2);
+      const found = STORIES.filter((s) => s.level === level);
+      expect(found.length, level).toBe(counts[level]);
+      // Au moins 6 histoires jouables par niveau (le MVP en promettait 5).
+      expect(found.length, level).toBeGreaterThanOrEqual(6);
     }
     for (const s of STORIES) expect(STORY_BY_ID[s.id]).toBe(s);
   });
 
-  it('chaque histoire déclare son origine (original ou conte adapté) — jamais de reproduction', () => {
+  it('chaque histoire déclare son origine (originale, conte adapté, ou texte importé) — jamais de reproduction', () => {
     for (const s of STORIES) {
-      expect(['original', 'folktale']).toContain(s.origin.kind);
+      expect(['original', 'folktale', 'sourced']).toContain(s.origin.kind);
       expect(s.origin.note.length).toBeGreaterThan(2);
       // Les adaptations citent leur nature traditionnelle (domaine public).
       if (s.origin.kind === 'folktale') {
         expect(s.origin.note.toLowerCase()).toContain('adaptation libre');
       }
+    }
+  });
+
+  it('les 15 histoires importées portent une attribution complète (licence vérifiable)', () => {
+    const sourced = STORIES.filter((s) => s.origin.kind === 'sourced');
+    expect(sourced).toHaveLength(15);
+    for (const s of sourced) {
+      const a = s.attribution;
+      expect(a, s.id).toBeTruthy();
+      expect(a!.author.length).toBeGreaterThan(2);
+      expect(a!.sourceUrl).toMatch(/^https:\/\/africanstorybook\.org\//);
+      expect(a!.license).toMatch(/CC BY/);
+      expect(a!.licenseUrl).toMatch(/^https:\/\/creativecommons\.org\//);
+      expect(a!.sourceName.length).toBeGreaterThan(2);
+    }
+    // Les histoires originales n'ont pas d'attribution externe.
+    for (const s of STORIES.filter((o) => o.origin.kind === 'original')) {
+      expect(s.attribution).toBeUndefined();
     }
   });
 

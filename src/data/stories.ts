@@ -5,8 +5,10 @@
 // culturel fort (prénoms, FCFA, mobile money, la traite du matin).
 
 import type { Story } from '../types';
+import { SOURCED_STORIES } from './storiesSourced';
 
-export const STORIES: Story[] = [
+// Histoires originales/contes adaptés — écrits et calibrés pour Mboka Talk.
+const ORIGINAL_STORIES: Story[] = [
   // ==================== Niveau A1 ====================
   {
     id: 'st-a1-marche-matin',
@@ -294,6 +296,13 @@ export const STORIES: Story[] = [
     relatedLessons: ['gu-2-sites', 'gu-3-groupe'],
   },
 ];
+
+/**
+ * Catalogue complet : 6 histoires originales/adaptées + 15 textes sous licence
+ * libre importés (African Storybook, CC BY 4.0 — attribution obligatoire).
+ * 21 histoires au total : 8 A1, 7 A2, 6 B1.
+ */
+export const STORIES: Story[] = [...ORIGINAL_STORIES, ...SOURCED_STORIES];
 
 export const STORY_BY_ID: Record<string, Story> = Object.fromEntries(
   STORIES.map((s) => [s.id, s]),

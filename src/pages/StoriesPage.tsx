@@ -28,6 +28,62 @@ const LEVEL_BADGE: Record<Story['level'], string> = {
   b1: 'B1',
 };
 
+/** Libellé d'origine affiché sur chaque carte de la liste (§10.1). */
+function originLabel(story: Story): string {
+  if (story.origin.kind === 'sourced') {
+    const a = story.attribution;
+    return a ? `${a.sourceName} · ${a.license}` : 'Texte sous licence libre';
+  }
+  return story.origin.kind === 'folktale'
+    ? 'Conte traditionnel · adaptation libre'
+    : 'Original Mboka Talk';
+}
+
+/**
+ * Crédit auteur/licence obligatoire en pied de chaque histoire importée
+ * (CC BY 4.0, fiche §10.1.4). N'affiche rien pour les histoires maison.
+ */
+function StoryCredit({ story }: { story: Story }) {
+  const a = story.attribution;
+  if (!a) return null;
+  return (
+    <div className="card text-xs text-stone-500">
+      <p className="text-[10px] font-bold uppercase tracking-wide text-stone-400">
+        Auteur et licence
+      </p>
+      <p className="mt-1">
+        Texte : <span className="font-semibold text-stone-700">{a.author}</span>
+        {a.country ? ` — ${a.country}` : ''}
+      </p>
+      <p className="mt-1">
+        Source :{' '}
+        <a
+          href={a.sourceUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="font-semibold text-brand-700 underline"
+        >
+          {a.sourceName}
+        </a>
+        {' · '}
+        Licence :{' '}
+        <a
+          href={a.licenseUrl}
+          target="_blank"
+          rel="noreferrer"
+          className="font-semibold text-brand-700 underline"
+        >
+          {a.license}
+        </a>
+      </p>
+      <p className="mt-1 text-[10px] text-stone-400">
+        Adapté au format court de Mboka Talk. Réutilisable en citant l'auteur et la licence.
+        Les liens s'ouvrent quand tu as du réseau.
+      </p>
+    </div>
+  );
+}
+
 export default function StoriesPage() {
   useMboka();
   const { id } = useParams();
@@ -47,11 +103,15 @@ function StoryList() {
   useMboka();
   const lessonsDone = Object.keys(store.progress.completedLessons).length;
   const placementLevel = store.progress.placement?.level;
+  // Filtre par niveau (§10.4) : « Toutes » par défaut, sinon un seul groupe.
+  const [levelFilter, setLevelFilter] = useState<'all' | Story['level']>('all');
 
-  const groups = (['a1', 'a2', 'b1'] as const).map((level) => ({
-    level,
-    stories: STORIES.filter((s) => s.level === level),
-  }));
+  const groups = (['a1', 'a2', 'b1'] as const)
+    .filter((level) => levelFilter === 'all' || levelFilter === level)
+    .map((level) => ({
+      level,
+      stories: STORIES.filter((s) => s.level === level),
+    }));
 
   const isUnlocked = (story: Story): boolean => {
     const threshold = storyUnlockThreshold(story);
@@ -71,6 +131,30 @@ function StoryList() {
         Des récits d'ici, écrits en anglais simple : le marché, le taxi, le village — et les
         contes que nos grands-mères racontent. 2 à 5 minutes par histoire.
       </p>
+
+      {/* Filtre de niveau : liste légère, un tap, aucun rechargement. */}
+      <div className="flex flex-wrap gap-2">
+        {(
+          [
+            ['all', 'Toutes'],
+            ['a1', 'A1'],
+            ['a2', 'A2'],
+            ['b1', 'B1'],
+          ] as const
+        ).map(([value, label]) => (
+          <button
+            key={value}
+            type="button"
+            onClick={() => setLevelFilter(value)}
+            aria-pressed={levelFilter === value}
+            className={`rounded-full px-3 py-1 text-xs font-bold transition ${
+              levelFilter === value ? 'bg-brand-700 text-white' : 'bg-sand-100 text-stone-600'
+            }`}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
 
       {groups.map(({ level, stories }) => (
         <div key={level} className="space-y-2">
@@ -101,9 +185,7 @@ function StoryList() {
                   </p>
                   <p className="text-sm text-stone-500">{story.intro}</p>
                   <p className="mt-1 text-[10px] uppercase tracking-wide text-stone-300">
-                    {story.origin.kind === 'folktale'
-                      ? `Conte traditionnel · adaptation libre`
-                      : 'Original Mboka Talk'}
+                    {originLabel(story)}
                   </p>
                   {!unlocked && (
                     <p className="text-[11px] font-semibold text-stone-400">
@@ -185,6 +267,9 @@ function StoryReader({ story }: { story: Story }) {
           <Link to="/stories" className="btn-primary mt-2 w-full">
             Autres histoires
           </Link>
+        </div>
+        <div className="mt-3">
+          <StoryCredit story={story} />
         </div>
       </div>
     );
@@ -335,6 +420,9 @@ function StoryReader({ story }: { story: Story }) {
           ))}
         </div>
       </div>
+
+      {/* Crédit obligatoire CC BY en bas de l'histoire (§10.1.4) */}
+      <StoryCredit story={story} />
     </div>
   );
 }

@@ -376,12 +376,31 @@ export interface StoryQuestion {
   explain: string;
 }
 
-/** Une histoire courte originale ou adaptation libre de conte (§10.1). */
+/** Une histoire courte : création originale, conte adapté, ou texte libre importé (§10.1). */
 export interface Story {
   id: string;
   title: { en: string; fr: string };
-  /** 'original' ou 'conte traditionnel, adaptation libre' + pays d'origine (§10.1) */
-  origin: { kind: 'original' | 'folktale'; note: string };
+  /**
+   * 'original'  — création Mboka Talk ;
+   * 'folktale'  — conte traditionnel, adaptation libre (domaine public, §10.1) ;
+   * 'sourced'   — texte sous licence libre importé d'une source citée (CC BY…).
+   */
+  origin: { kind: 'original' | 'folktale' | 'sourced'; note: string };
+  /** Attributions obligatoires pour tout texte importé (licence libre, §10.1.4). */
+  attribution?: {
+    /** Auteur du texte original (crédit obligatoire sous CC BY) */
+    author: string;
+    /** URL de la page source de l'histoire (licence vérifiable) */
+    sourceUrl: string;
+    /** Nom de la licence, p.ex. 'CC BY 4.0' */
+    license: string;
+    /** Lien vers le texte de la licence */
+    licenseUrl: string;
+    /** Nom de la plateforme/source (p.ex. 'African Storybook') */
+    sourceName: string;
+    /** Pays/ région d'origine du récit (ancrage culturel §10.1) */
+    country?: string;
+  };
   level: 'a1' | 'a2' | 'b1';
   /** Situation (une phrase FR) */
   intro: string;
