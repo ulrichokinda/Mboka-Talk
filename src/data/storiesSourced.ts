@@ -693,6 +693,55 @@ export const SOURCED_STORIES: Story[] = [
       { q: 'Comment attrapent-ils leur nourriture sous l’eau ?', options: ['Avec un long cou et un bec courbé', 'Avec les pattes', 'Avec la queue'], answer: 'Avec un long cou et un bec courbé', explain: 'long necks and curved bills to catch food under water.' },
     ],
   },
+  {
+    id: 'st-b1-roi-foret',
+    title: { en: 'The New King of the Forest', fr: 'Le nouveau roi de la forêt' },
+    origin: { kind: 'sourced', note: 'texte libre ' + ASB + ' (CC BY 4.0), adapté au format court' },
+    attribution: attribution('African Storybook', 35085, 'Afrique australe'),
+    level: 'b1',
+    intro: 'Les animaux de la forêt s’affrontent pour devenir le nouveau roi — et le vainqueur n’est pas celui qu’on attendait.',
+    paragraphs: [
+      {
+        en: 'One day the King of the Forest decided that it was time to find the next king. He called all the animals together and told them, “The new king will have to win a competition.”',
+        fr: 'Un jour, le roi de la forêt décida qu’il était temps de trouver le prochain roi. Il rassembla tous les animaux et leur dit : « Le nouveau roi devra gagner une compétition. »',
+      },
+      {
+        en: 'He explained the rule: “Anyone who wants to be king must throw my magic spear. The spear must stand on its sharp point. The first animal to do that will be the next King of the Forest.” All the animals were very excited.',
+        fr: 'Il expliqua la règle : « Celui qui veut être roi doit lancer ma lance magique. La lance doit se planter sur sa pointe. Le premier animal qui y arrive sera le nouveau roi de la forêt. » Tous les animaux étaient très excités.',
+      },
+      {
+        en: 'Elephant threw the spear first. The magic spear failed to stand on its sharp point and fell flat on the ground. Elephant was very angry. Wild Pig tried next, but he failed too and walked away angry.',
+        fr: 'L’éléphant lança la lance en premier. La lance magique ne se planta pas sur sa pointe et tomba à plat sur le sol. L’éléphant était très en colère. Le phacochère essaya ensuite, mais il échoua lui aussi et partit fâché.',
+      },
+      {
+        en: 'Then came Baboon. He threw the spear with all his strength, but it flew into the sky and fell flat on the ground. He too failed, and sat down with disbelief.',
+        fr: 'Puis vint le babouin. Il lança la lance de toutes ses forces, mais elle s’envola dans le ciel et retomba à plat sur le sol. Il échoua lui aussi et s’assit, incrédule.',
+      },
+      {
+        en: 'At the end, Deer shouted, “It is my turn!” All the animals looked at him with disbelief and laughed. Deer ignored them, took the spear and threw it with all his strength.',
+        fr: 'À la fin, le cerf cria : « C’est mon tour ! » Tous les animaux le regardèrent avec incrédulité et rirent. Le cerf les ignora, prit la lance et la lança de toutes ses forces.',
+      },
+      {
+        en: 'The spear made a curve and landed in the ground on its sharp point. The animals were surprised. They could not believe that Deer would be the new King of the Forest. A ceremony was organised, and Deer became the new king.',
+        fr: 'La lance décrivit une courbe et se planta dans le sol sur sa pointe. Les animaux furent surpris. Ils ne pouvaient pas croire que le cerf serait le nouveau roi de la forêt. Une cérémonie fut organisée, et le cerf devint le nouveau roi.',
+      },
+    ],
+    glossary: [
+      { en: 'competition', fr: 'la compétition' },
+      { en: 'spear', fr: 'la lance' },
+      { en: 'sharp', fr: 'pointu' },
+      { en: 'ground', fr: 'le sol' },
+      { en: 'strength', fr: 'la force' },
+      { en: 'disbelief', fr: 'l’incrédulité' },
+      { en: 'curve', fr: 'la courbe' },
+    ],
+    questions: [
+      { q: 'Pourquoi le roi de la forêt organise-t-il une compétition ?', options: ['Pour choisir le prochain roi', 'Pour trouver de la nourriture', 'Pour fêter la saison des pluies'], answer: 'Pour choisir le prochain roi', explain: '« It was time for him to find the next King. »' },
+      { q: 'Combien d’animaux échouent avant le cerf ?', options: ['Trois : l’éléphant, le phacochère et le babouin', 'Un seul', 'Aucun'], answer: 'Trois : l’éléphant, le phacochère et le babouin', explain: 'Elephant, Wild Pig and Baboon all failed.' },
+      { q: 'Comment les animaux réagissent-ils quand le cerf réussit ?', options: ['Ils sont surpris et n’y croient pas', 'Ils sont furieux', 'Ils partent sans rien dire'], answer: 'Ils sont surpris et n’y croient pas', explain: '« They could not believe that Deer would be the new King. » — « would » pour le futur vu du passé.' },
+      { q: 'Quelle leçon tire-t-on de l’histoire ?', options: ['Ne pas juger sur les apparences', 'Il faut toujours lancer une lance', 'Les plus grands gagnent toujours'], answer: 'Ne pas juger sur les apparences', explain: 'Les animaux ont ri du cerf avant de le voir gagner.' },
+    ],
+  },
 ];
 
 export const SOURCED_BY_ID: Record<string, Story> = Object.fromEntries(

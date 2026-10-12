@@ -298,9 +298,9 @@ const ORIGINAL_STORIES: Story[] = [
 ];
 
 /**
- * Catalogue complet : 6 histoires originales/adaptées + 15 textes sous licence
+ * Catalogue complet : 6 histoires originales/adaptées + 16 textes sous licence
  * libre importés (African Storybook, CC BY 4.0 — attribution obligatoire).
- * 21 histoires au total : 8 A1, 7 A2, 6 B1.
+ * 22 histoires au total : 8 A1, 7 A2, 7 B1.
  */
 export const STORIES: Story[] = [...ORIGINAL_STORIES, ...SOURCED_STORIES];
 

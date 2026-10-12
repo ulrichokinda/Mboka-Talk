@@ -4,12 +4,12 @@ import { storyParagraphSlug } from './storyAudio';
 import { cardKindOf } from './srs';
 
 describe('histoires courtes — contenu (fiche §10.1/§10.2)', () => {
-  it('21 histoires au catalogue, au moins 6 par niveau, ids uniques', () => {
-    expect(STORIES).toHaveLength(21);
+  it('22 histoires au catalogue, au moins 6 par niveau, ids uniques', () => {
+    expect(STORIES).toHaveLength(22);
     const ids = STORIES.map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
-    // Répartition réelle du corpus : 8 A1 / 7 A2 / 6 B1 (contes courts > longs).
-    const counts = { a1: 8, a2: 7, b1: 6 } as const;
+    // Répartition réelle du corpus : 8 A1 / 7 A2 / 7 B1.
+    const counts = { a1: 8, a2: 7, b1: 7 } as const;
     for (const level of ['a1', 'a2', 'b1'] as const) {
       const found = STORIES.filter((s) => s.level === level);
       expect(found.length, level).toBe(counts[level]);
@@ -30,9 +30,9 @@ describe('histoires courtes — contenu (fiche §10.1/§10.2)', () => {
     }
   });
 
-  it('les 15 histoires importées portent une attribution complète (licence vérifiable)', () => {
+  it('les 16 histoires importées portent une attribution complète (licence vérifiable)', () => {
     const sourced = STORIES.filter((s) => s.origin.kind === 'sourced');
-    expect(sourced).toHaveLength(15);
+    expect(sourced).toHaveLength(16);
     for (const s of sourced) {
       const a = s.attribution;
       expect(a, s.id).toBeTruthy();
@@ -41,6 +41,11 @@ describe('histoires courtes — contenu (fiche §10.1/§10.2)', () => {
       expect(a!.license).toMatch(/CC BY/);
       expect(a!.licenseUrl).toMatch(/^https:\/\/creativecommons\.org\//);
       expect(a!.sourceName.length).toBeGreaterThan(2);
+    }
+    // La fiche promet 5 textes importés par niveau (A1 en compte un de plus).
+    for (const level of ['a1', 'a2', 'b1'] as const) {
+      const perLevel = sourced.filter((s) => s.level === level).length;
+      expect(perLevel, `importés en ${level}`).toBeGreaterThanOrEqual(5);
     }
     // Les histoires originales n'ont pas d'attribution externe.
     for (const s of STORIES.filter((o) => o.origin.kind === 'original')) {
