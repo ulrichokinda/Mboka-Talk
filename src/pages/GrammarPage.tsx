@@ -14,6 +14,7 @@ import {
   MessageSquare,
   Table2,
   Trophy,
+  Wrench,
 } from 'lucide-react';
 import { GRAMMAR_LEVELS, levelColor } from '../data/grammar';
 import { LESSONS_BY_ID } from '../data/lessons';
@@ -21,6 +22,9 @@ import { ALL_EXPRESSIONS } from '../data/realEnglish';
 import { CULTURE_TIPS } from '../data/culture';
 import { WRITING_TASKS } from '../data/writing';
 import { CONJUGATION_TENSES } from '../data/conjugaison';
+// Résumé chiffré léger : la page /toolbox (et ses données) est chargée à la
+// demande, la carte ci-dessous n’a besoin que des compteurs.
+import { TOOLBOX_SUMMARY } from '../data/toolboxSummary';
 import { store, useMboka } from '../lib/store';
 
 export default function GrammarPage() {
@@ -156,6 +160,34 @@ export default function GrammarPage() {
             </p>
           </div>
           <ChevronRight size={18} className="shrink-0 text-brand-400" />
+        </Link>
+      </section>
+
+      {/* Boîte à outils (fiche §5.2) — références consultables hors-ligne */}
+      <section className="space-y-2">
+        <h2 className="flex items-center gap-1.5 text-sm font-extrabold uppercase tracking-wide text-stone-400">
+          <Wrench size={15} className="text-sky-600" /> Boîte à outils
+        </h2>
+        <Link
+          to="/toolbox"
+          className="card flex items-center gap-3 !border-sky-200 !bg-sky-50/40 transition hover:shadow-md"
+        >
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sky-600 text-white">
+            <Wrench size={22} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold text-stone-900">
+              🧰 Phrases, adverbes, prépositions, verbes, adjectifs{' '}
+              <span className="rounded-full bg-sky-100 px-1.5 py-0.5 text-[10px] font-bold text-sky-700">
+                GRATUIT
+              </span>
+            </p>
+            <p className="text-sm text-stone-500">
+              {TOOLBOX_SUMMARY.phrases} phrases du quotidien + {TOOLBOX_SUMMARY.entries} mots classés
+              par fonction, chaque fiche avec son exemple. Recherche hors-ligne.
+            </p>
+          </div>
+          <ChevronRight size={18} className="shrink-0 text-sky-400" />
         </Link>
       </section>
 

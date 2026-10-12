@@ -556,3 +556,68 @@ export interface PlacementResult {
   score: number;
   asked: number;
 }
+
+// ---- Boîte à outils (fiche §5.2) : références consultables hors-ligne ----
+// Quatre familles de contenu « on cherche un mot, pas une leçon » : 400 phrases
+// du quotidien, adverbes, prépositions, verbes groupés par fonction, adjectifs,
+// et les tables BE / HAVE — tout est bilingue et toujours accompagné d'un
+// exemple complet, parce qu'un mot sans phrase ne s'apprend pas.
+
+/** Paire EN/FR minimale (phrase utile ou exemple). */
+export interface ToolPhrase {
+  en: string;
+  fr: string;
+}
+
+/** Un thème de phrases utiles (ex. « Au marché »), 20 phrases chacune. */
+export interface PhraseTheme {
+  id: string;
+  title: string;
+  emoji: string;
+  /** À quoi sert le thème, en une phrase */
+  subtitle: string;
+  phrases: ToolPhrase[];
+}
+
+/** Entrée de référence : la forme, son sens, son mode d'emploi, un exemple. */
+export interface ToolEntry {
+  en: string;
+  fr: string;
+  /** Mode d'emploi : position dans la phrase, construction, piège du français */
+  note?: string;
+  example: string;
+  exampleFr: string;
+}
+
+/** Groupe d'entrées (ex. « Adverbes de fréquence »). */
+export interface ToolGroup {
+  id: string;
+  title: string;
+  emoji: string;
+  /** La règle générale du groupe, en une phrase */
+  subtitle: string;
+  entries: ToolEntry[];
+}
+
+/** Erreur classique du francophone, corrigée côte à côte. */
+export interface BeHaveTrap {
+  /** Le sens à rendre, en français */
+  fr: string;
+  /** Ce que dit le francophone (faux) */
+  wrong: string;
+  /** Ce que dit l'anglophone (juste) */
+  right: string;
+  note: string;
+}
+
+/** Une section des tables BE / HAVE : un usage, ses exemples, ses pièges. */
+export interface BeHaveSection {
+  id: string;
+  verb: 'be' | 'have';
+  title: string;
+  /** La règle en une ligne */
+  rule: string;
+  explanation: string;
+  examples: ToolPhrase[];
+  traps?: BeHaveTrap[];
+}

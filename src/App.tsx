@@ -1,3 +1,4 @@
+import { Suspense, lazy } from 'react';
 import { HashRouter, Route, Routes } from 'react-router-dom';
 import HomePage from './pages/HomePage';
 import LessonPage from './pages/LessonPage';
@@ -24,6 +25,19 @@ import ProfilePage from './pages/ProfilePage';
 import BottomNav from './components/BottomNav';
 import RequireAuth from './components/RequireAuth';
 
+// La boîte à outils pèse lourd en données (phrases, adverbes, verbes, adjectifs) :
+// on la charge à la demande pour ne pas alourdir le démarrage sur un téléphone
+// d’entrée de gamme. Le service worker précache le fichier, donc elle reste
+// disponible hors-ligne dès la première ouverture.
+const ToolboxPage = lazy(() => import('./pages/ToolboxPage'));
+
+/** Attente du chargement de la boîte à outils (quelques centaines de ms hors-ligne). */
+function ToolboxLoading() {
+  return (
+    <div className="p-6 text-center text-sm text-stone-400">Chargement de la boîte à outils…</div>
+  );
+}
+
 export default function App() {
   return (
     <HashRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
@@ -46,6 +60,22 @@ export default function App() {
           <Route path="/writing/:id" element={<WritingMissionPage />} />
           <Route path="/quiz/modaux" element={<ModalQuizPage />} />
           <Route path="/grammar" element={<GrammarPage />} />
+          <Route
+            path="/toolbox"
+            element={
+              <Suspense fallback={<ToolboxLoading />}>
+                <ToolboxPage />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/toolbox/:section"
+            element={
+              <Suspense fallback={<ToolboxLoading />}>
+                <ToolboxPage />
+              </Suspense>
+            }
+          />
           <Route path="/real-english" element={<RealEnglishPage />} />
           <Route path="/culture" element={<CulturePage />} />
           <Route path="/review" element={<ReviewPage />} />

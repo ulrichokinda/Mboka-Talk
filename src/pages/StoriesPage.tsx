@@ -166,6 +166,7 @@ function StoryList() {
             const done = store.isStoryDone(story.id);
             const card = (
               <Link
+                key={story.id}
                 to={unlocked ? `/stories/${story.id}` : '#'}
                 className={`card flex items-start gap-3 transition ${
                   unlocked ? 'hover:shadow-md' : 'pointer-events-none opacity-60'
