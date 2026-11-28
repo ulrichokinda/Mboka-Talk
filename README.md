@@ -38,6 +38,31 @@ npm run audio      # génère l'audio des modules « Sons difficiles » et « É
 > d'accueil_. En production (`npm run build` + `npm run preview`), un **service worker**
 > met l'app en cache : elle s'ouvre ensuite sans aucune connexion.
 
+### Installer sur iPhone / iPad
+
+Aucun compte Apple ni Mac n'est nécessaire : l'app s'installe comme une application, depuis
+Safari.
+
+1. Ouvrir l'adresse de l'app dans **Safari** (obligatoirement Safari : Chrome sur iOS ne sait pas
+   installer une PWA).
+2. Bouton **Partager** (le carré avec la flèche) → **Sur l'écran d'accueil** → *Ajouter*.
+3. Lancer l'app depuis l'icône : elle s'ouvre en plein écran, sans barre d'adresse, avec son
+   propre nom (« Mboka Talk ») et son icône 180 × 180.
+
+Ce qui est déjà prévu pour iOS : balises `apple-mobile-web-app-*` (`index.html`), marge de la
+zone sûre en haut et en bas (`env(safe-area-inset-*)` dans `index.css` et `BottomNav.tsx`), champs
+à 16 px sur petit écran Safari (sinon Safari zoome à chaque saisie), fond sombre pendant le
+rebond de défilement, et prononciation via la Web Speech API (`src/lib/tts.ts`, qui bascule sur le
+moteur natif dans l'APK Android).
+
+> ⚠️ iOS peut **purger le stockage** d'une application web non ouverte pendant plusieurs
+> semaines : la progression locale (IndexedDB) est alors perdue pour cette installation. C'est
+> une raison de plus pour activer les comptes Firebase (`VITE_FIREBASE_*`) quand c'est possible.
+>
+> Une **application App Store** (fichier `.ipa`) demanderait en plus un Mac avec Xcode et un
+> compte Apple Developer (99 $/an) : elle n'est pas nécessaire pour utiliser Mboka Talk sur
+> iPhone, la version installable ci-dessus suffit.
+
 ### Comptes & abonnement (facultatifs)
 
 L'app fonctionne **sans aucune configuration**. Deux intégrations sont optionnelles
