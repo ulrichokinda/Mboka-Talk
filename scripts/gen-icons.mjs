@@ -146,7 +146,8 @@ export { encodePng, encodeRgba, drawIcon };
 // Ce fichier sert aussi de bibliothèque pour `npm run android:icons`
 // (mipmaps Android) : dans ce cas on ne régénère que les icônes web.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  for (const size of [192, 512]) {
+  // 180 = taille exigée par iOS pour l'écran d'accueil (`apple-touch-icon`).
+  for (const size of [180, 192, 512]) {
     const png = encodePng(size, drawIcon(size));
     const file = join(outDir, `icon-${size}.png`);
     writeFileSync(file, png);

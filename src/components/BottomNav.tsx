@@ -17,8 +17,13 @@ export default function BottomNav() {
   useMboka();
   const due = store.dueCards().length;
 
+  // iPhone : la barre gestuelle occupe le bas de l'écran. Sans cette marge, les
+  // libellés sont à moitié cachés. `env()` vaut 0 sur Android et sur ordinateur.
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-sand-200/80 bg-sand/95 backdrop-blur-md">
+    <nav
+      className="fixed inset-x-0 bottom-0 z-20 border-t border-sand-200/80 bg-sand/95 backdrop-blur-md"
+      style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+    >
       <div className="mx-auto grid max-w-md grid-cols-6">
         {items.map(({ to, labelKey, icon: Icon, badge }) => {
           const showBadge = badge && due > 0;

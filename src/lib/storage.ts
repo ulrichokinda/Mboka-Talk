@@ -119,4 +119,12 @@ export const KEYS = {
   subscription: 'subscription',
   /** Comptes locaux de démonstration (utilisés seulement sans Firebase, §12.1) */
   localAccounts: 'localAccounts',
+  /** Réponses à la phrase du jour, par date (fiche §13.16, rang 2) */
+  dailyPhraseAnswers: 'dailyPhraseAnswers',
+  /** Certificat de niveau émis sur l'appareil (fiche §13.17.8) */
+  certificate: 'certificate',
+  /** Cercle d'échange de 2 à 5 apprenants (fiche §13.17.10) */
+  community: 'community',
+  /** Messages écrits hors connexion, à renvoyer au retour du réseau (§13.17.10) */
+  circleOutbox: 'circleOutbox',
 } as const;

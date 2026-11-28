@@ -22,21 +22,60 @@ export interface FirebaseConfig {
   appId?: string;
 }
 
+/**
+ * Mode test local : `VITE_FIREBASE_EMULATOR=1` fait pointer Auth et Firestore
+ * vers les émulateurs Firebase (127.0.0.1), avec un faux projet `demo-mboka`.
+ * Utile pour essayer l'échange entre deux appareils sans créer de projet.
+ * Jamais activé par défaut, jamais présent dans un build de production.
+ */
+const EMULATOR_ENABLED = import.meta.env.VITE_FIREBASE_EMULATOR === '1';
+
 const FIREBASE_CONFIG: FirebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  apiKey: EMULATOR_ENABLED ? 'demo-key' : import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: EMULATOR_ENABLED
+    ? 'demo-mboka.firebaseapp.com'
+    : import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: EMULATOR_ENABLED
+    ? import.meta.env.VITE_FIREBASE_PROJECT_ID || 'demo-mboka'
+    : import.meta.env.VITE_FIREBASE_PROJECT_ID,
   storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
   messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  appId: EMULATOR_ENABLED ? 'demo-app' : import.meta.env.VITE_FIREBASE_APP_ID,
 };
+
+/** Ports des émulateurs Firebase (voir firebase/firebase.json). */
+export interface EmulatorConfig {
+  host: string;
+  authPort: number;
+  firestorePort: number;
+}
+
+export function firebaseEmulator(): EmulatorConfig | null {
+  if (!EMULATOR_ENABLED) return null;
+  return { host: '127.0.0.1', authPort: 9099, firestorePort: 8080 };
+}
 
 /**
  * Firebase est-il utilisable ? apiKey + authDomain + projectId suffisent à
  * l'authentification par e-mail/mot de passe et par téléphone.
  */
 export function isFirebaseConfigured(config: FirebaseConfig = FIREBASE_CONFIG): boolean {
+  if (EMULATOR_ENABLED) return true;
   return Boolean(config.apiKey && config.authDomain && config.projectId);
+}
+
+/**
+ * Instance Firebase partagée (Auth, Firestore…), chargée à la demande.
+ * `null` si Firebase n'est pas configuré ou si le SDK ne se charge pas.
+ */
+export async function loadFirebaseApp(): Promise<import('firebase/app').FirebaseApp | null> {
+  if (!isFirebaseConfigured()) return null;
+  try {
+    const { initializeApp, getApps, getApp } = await import('firebase/app');
+    return getApps().length ? getApp() : initializeApp(FIREBASE_CONFIG as Required<FirebaseConfig>);
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -47,11 +86,8 @@ export function isFirebaseConfigured(config: FirebaseConfig = FIREBASE_CONFIG): 
 export async function loadFirebaseAuth(): Promise<import('firebase/auth').Auth | null> {
   if (!isFirebaseConfigured()) return null;
   try {
-    const [{ initializeApp, getApps, getApp }, authMod] = await Promise.all([
-      import('firebase/app'),
-      import('firebase/auth'),
-    ]);
-    const app = getApps().length ? getApp() : initializeApp(FIREBASE_CONFIG as Required<FirebaseConfig>);
+    const [app, authMod] = await Promise.all([loadFirebaseApp(), import('firebase/auth')]);
+    if (!app) return null;
     const auth = authMod.getAuth(app);
     // Persistance locale explicite (PWA §12.1) : la session survit au
     // redémarrage et reste disponible hors-ligne.

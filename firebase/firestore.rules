@@ -1,0 +1,46 @@
+rules_version = '2';
+
+// Règles Firestore de Mboka Talk (fiche §13.17.10).
+//
+// À déployer AVANT d'ouvrir la communauté :
+//   firebase deploy --only firestore:rules --project VOTRE_PROJET
+//
+// Principe : on ne lit un cercle qu'en connaissant son code, jamais en listant.
+// Aucun annuaire, donc aucune fuite possible en balayant la collection.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /circles/{code} {
+      // Code à 6 caractères, sans 0/O ni 1/I/L (voir CIRCLE_ALPHABET dans src/lib/circle.ts).
+      function codeValide() {
+        return code.matches('^[2-9A-HJKMNP-Z]{6}$');
+      }
+
+      // Un cercle : 5 membres maximum, 200 messages maximum.
+      function tailleAcceptable() {
+        return request.resource.data.members.size() <= 5
+          && request.resource.data.messages.size() <= 200;
+      }
+
+      // Rejoindre par code = lire le document (session anonyme acceptée).
+      allow get: if request.auth != null && codeValide();
+
+      // Créer son cercle, puis le compléter par fusion (arrayUnion).
+      allow create, update: if request.auth != null && codeValide() && tailleAcceptable();
+
+      // Jamais de list (annuaire), jamais de delete depuis l'app.
+      allow list, delete: if false;
+    }
+
+    // Le contenu de cours reste public en lecture, écriture réservée à l'admin.
+    match /modal_verbs/{verbId} {
+      allow read: if true;
+      allow write: if request.auth != null && request.auth.token.admin == true;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -7,13 +7,29 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1"
     />
     <meta name="theme-color" content="#15171a" />
+    <meta name="color-scheme" content="dark" />
     <meta
       name="description"
       content="Mboka Talk — Apprends l'anglais, même avec peu de connexion. Leçons courtes, 100% hors-ligne, pensée pour l'Afrique francophone."
     />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" type="image/png" href="/icons/icon-192.png" />
-    <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+
+    <!-- iPhone / iPad : installation sur l'écran d'accueil (Safari → Partager →
+         « Sur l'écran d'accueil »). Sans ces balises, iOS ouvre l'app dans un
+         onglet avec la barre d'adresse, au lieu du plein écran comme Android. -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Mboka Talk" />
+    <!-- Contenu sous la barre d'état : le fond sombre passe derrière l'heure et
+         la batterie, et le CSS (index.css) ajoute la marge de sécurité. -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <!-- iOS transforme sinon les nombres en liens d'appel bleus. -->
+    <meta name="format-detection" content="telephone=no" />
+    <!-- 180×180 est la taille exacte que demande iOS ; 192 reste en secours. -->
+    <link rel="apple-touch-icon" sizes="180x180" href="/icons/icon-180.png" />
+    <link rel="apple-touch-icon" sizes="192x192" href="/icons/icon-192.png" />
+
     <title>Mboka Talk — Apprends l'anglais</title>
   </head>
   <body>

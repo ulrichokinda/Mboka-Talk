@@ -32,6 +32,10 @@ const AuthPage = lazy(() => import('./pages/AuthPage'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const ToolboxPage = lazy(() => import('./pages/ToolboxPage'));
 const ToolboxQuizPage = lazy(() => import('./pages/ToolboxQuizPage'));
+const DailyPhrasePage = lazy(() => import('./pages/DailyPhrasePage'));
+const CertificatePage = lazy(() => import('./pages/CertificatePage'));
+const CertificateVerifyPage = lazy(() => import('./pages/CertificateVerifyPage'));
+const CommunityPage = lazy(() => import('./pages/CommunityPage'));
 
 /** Attente d'un écran chargé à la demande (quelques centaines de ms au pire). */
 function PageLoading() {
@@ -59,6 +63,10 @@ export default function App() {
             <Route path="/stories/:id" element={<StoriesPage />} />
             <Route path="/songs" element={<SongsPage />} />
             <Route path="/songs/:id" element={<SongsPage />} />
+            <Route path="/phrase-du-jour" element={<DailyPhrasePage />} />
+            <Route path="/certificat" element={<CertificatePage />} />
+            <Route path="/certificat/:id" element={<CertificateVerifyPage />} />
+            <Route path="/communaute" element={<CommunityPage />} />
             <Route path="/lesson/:id" element={<LessonPage />} />
             <Route path="/sound/:id" element={<SoundLessonPage />} />
             <Route path="/listening" element={<ListeningPage />} />

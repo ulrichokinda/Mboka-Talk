@@ -5,7 +5,7 @@
 
 import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, CheckCircle2, Headphones, Sparkles, Volume2, X } from 'lucide-react';
+import { ArrowRight, Award, CheckCircle2, Headphones, Sparkles, Volume2, X } from 'lucide-react';
 import { buildPlacementTest, placementLevelLabel, scorePlacement } from '../lib/placement';
 import { playSoundToken } from '../lib/soundAudio';
 import { speak } from '../lib/tts';
@@ -159,6 +159,9 @@ export default function PlacementPage() {
           <button type="button" className="btn-primary w-full" onClick={() => navigate('/')}>
             C’est parti <ArrowRight size={16} />
           </button>
+          <Link to="/certificat" className="btn-outline w-full">
+            <Award size={16} /> Mon certificat de niveau
+          </Link>
         </div>
       </div>
     );

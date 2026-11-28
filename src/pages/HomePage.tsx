@@ -2,12 +2,15 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
+  Award,
   CalendarCheck,
   Flame,
   Layers,
   MessageSquare,
+  PenLine,
   Play,
   Target,
+  Users,
   Zap,
 } from 'lucide-react';
 import { LESSONS, PACKS } from '../data/lessons';
@@ -191,6 +194,40 @@ export default function HomePage() {
         </Link>
       )}
 
+      {/* Phrase du jour : production écrite quotidienne (fiche §13.16) -- */}
+      <Link
+        to="/phrase-du-jour"
+        className="card flex items-center gap-3 !p-4 transition hover:-translate-y-0.5"
+      >
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-700 text-white">
+          <PenLine size={20} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="font-semibold text-stone-900">✍️ La phrase du jour</p>
+          <p className="text-sm text-stone-500">
+            Une phrase à écrire en anglais — gardée sur ton téléphone.
+          </p>
+        </div>
+        <ArrowRight size={18} className="shrink-0 text-brand-800" />
+      </Link>
+
+      {/* Communauté : échange dans l'appli, 2 à 5 apprenants (fiche §13.17.10) */}
+      <Link
+        to="/communaute"
+        className="card flex items-center gap-3 !p-4 transition hover:-translate-y-0.5"
+      >
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-teal-600/90 text-white">
+          <Users size={20} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="font-semibold text-stone-900">🤝 Communauté</p>
+          <p className="text-sm text-stone-500">
+            Échange avec 2 à 5 apprenants, ici dans l’appli — sans WhatsApp.
+          </p>
+        </div>
+        <ArrowRight size={18} className="shrink-0 text-teal-300" />
+      </Link>
+
       {/* Parcours : quatre entrées illustrées ----------------------- */}
       <section className="space-y-2">
         <div className="flex items-baseline justify-between">
@@ -339,6 +376,26 @@ export default function HomePage() {
             </p>
           </div>
           <ArrowRight size={18} className="shrink-0 text-green-300" />
+        </Link>
+      )}
+
+      {/* Certificat de niveau (fiche §13.17.8) — après le test seulement */}
+      {store.progress.placement && (
+        <Link
+          to="/certificat"
+          className="card flex items-center gap-3 !p-4 transition hover:-translate-y-0.5"
+        >
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-amber-600/90 text-white">
+            <Award size={20} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="font-semibold text-stone-900">🎓 Mon certificat de niveau</p>
+            <p className="text-sm text-stone-500">
+              Niveau {store.progress.placement.level.toUpperCase()} — une carte vérifiable à
+              partager sur WhatsApp.
+            </p>
+          </div>
+          <ArrowRight size={18} className="shrink-0 text-amber-300" />
         </Link>
       )}
 

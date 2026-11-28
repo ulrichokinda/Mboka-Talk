@@ -6,6 +6,9 @@
   html {
     -webkit-tap-highlight-color: transparent;
     color-scheme: dark;
+    /* iPhone : sans ce fond, le rebond élastique du défilement montre du blanc
+       sous le contenu sombre. */
+    background-color: #15171a;
   }
   body {
     @apply bg-sand text-stone-900 antialiased;
@@ -14,6 +17,18 @@
       radial-gradient(70rem 40rem at 15% -10%, rgba(192, 88, 48, 0.16), transparent 60%),
       radial-gradient(50rem 35rem at 110% 0%, rgba(56, 132, 168, 0.12), transparent 55%);
     background-attachment: fixed;
+    /* Défilement contenu dans la page (évite le rebond qui repeint le fond). */
+    overscroll-behavior-y: none;
+  }
+
+  /* Zones sûres iOS (encoche, barre d'état, barre gestuelle). Le viewport est en
+     `viewport-fit=cover` et la barre d'état est translucide : sans cette marge,
+     le titre d'un écran passerait sous l'heure et la batterie. Sur Android et
+     sur ordinateur, `env()` vaut 0 : aucun effet. */
+  body {
+    padding-top: env(safe-area-inset-top);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
   }
   button {
     touch-action: manipulation;
@@ -33,6 +48,20 @@
   }
   ::selection {
     background: rgba(212, 112, 58, 0.35);
+  }
+
+  /* Safari sur iPhone agrandit la page dès qu'on touche un champ dont la police
+     fait moins de 16 px — puis il faut pincer pour revenir. On force donc 16 px
+     sur les champs, uniquement sur petit écran Safari : la mise en page des
+     autres navigateurs ne bouge pas. */
+  @media (max-width: 767px) {
+    @supports (-webkit-touch-callout: none) {
+      input,
+      textarea,
+      select {
+        font-size: 16px;
+      }
+    }
   }
 }
 

@@ -1,6 +1,6 @@
 # Fiche projet — Mboka Talk 🇨🇬🗣️→🌍
 
-**Version 2.6 · octobre 2026 · document maître** (la V1 livrée du code reste décrite dans `README.md` ; cette fiche fixe le cap produit et s'enrichit à chaque priorité validée). Cette révision ajoute la **Priorité 12** (comptes & paiement : Firebase Auth, passerelle SasPay, codes d'accès) et affine la **Priorité 11** (chansons) : recalage manuel des horodatages (§11.2 point 5) et renforcement SRS à l'échec du quiz (§11.4 point 5).
+**Version 3.0 · novembre 2026 · document maître** (la V1 livrée du code reste décrite dans `README.md` ; cette fiche fixe le cap produit et s'enrichit à chaque priorité validée). Cette révision ajoute à la **Priorité 13** sa **§13.17** : sept fonctionnalités communautaires « uniques » (dictionnaire d'argot, concours de proverbes, mentors, certificat, mini-CV métier, cercles d'échange, défis inter-pays) chiffrées en effort, coût, risques et priorité V1/V2 — et **le bot WhatsApp y est abandonné** (novembre 2026) : son coût Meta est hors de portée du projet, et l'échange entre apprenants se fait désormais **dans l'appli**. Les **cercles d'échange de 2 à 5 apprenants** (§13.17.10) sont implémentés ; la **§13.16** (suites classées par valeur), la **Priorité 12** (comptes & paiement) et la **Priorité 11** restent inchangées.
 
 > **Comment lire cette fiche :** chaque décision priorisée s'ajoute comme section numérotée.
 > La **Priorité 1** (contenu par métier, panafricain) est documentée en section 1, la
@@ -13,7 +13,14 @@
 > section 7, la **Priorité 8** (ancrage local : i18n, voix africaines, data saver, mobile money) en
 > section 8, la **Priorité 9** (module conjugaison anglaise) en section 9, la **Priorité 10**
 > (histoires courtes) en section 10, la **Priorité 11** (apprendre par les chansons) en section 11, la
-> **Priorité 12** (comptes & paiement — Firebase Auth et passerelle SasPay) en section 12.
+> **Priorité 12** (comptes & paiement — Firebase Auth et passerelle SasPay) en section 12, la
+> **Priorité 13** (communauté d'apprenants : salons, jeux de rôle, notes vocales, correction
+> collaborative, duo de révision, modération et coûts) en section 13 — la §13.16 classe les suites
+> par valeur et sert de feuille de route d'implémentation ; la §13.17 détaille les sept
+> fonctionnalités communautaires « uniques » (dictionnaire d'argot, concours de proverbes, mentors,
+> certificat partageable, mini-CV métier, cercles d'échange, défis inter-pays) avec
+> faisabilité, priorité V1/V2, effort, coût et risques — le bot WhatsApp, huitième piste, est
+> abandonné (§13.17.12).
 
 ---
 
@@ -2158,6 +2165,965 @@ mode data saver (§8.3) par défaut.
 - **Comptes obligatoires** : non — l'app doit rester utilisable anonyme, hors-ligne.
 - **Déploiement du service de paiement** : hors de cette itération (contrat + simulation livrés ;
   voir `server/README.md` pour la mise en route).
+
+---
+
+## 13. PRIORITÉ 13 — Communauté d'apprenants : interactions structurées, modération tenable pour une personne
+
+> 🟡 **État d'avancement (novembre 2026) : spécifié, non implémenté.** Rien dans le code actuel ne
+> crée de contenu partagé entre apprenants. Cette section fixe la conception, les seuils de
+> modération, le modèle de données, le comportement hors-ligne et le chiffrage — pour que
+> l'implémentation n'ait plus qu'à suivre, sans réouvrir les arbitrages.
+
+**Le choix structurant : pas de chat libre.** Dans une app d'apprentissage, le chat libre est un
+puits sans fond : il faut du volume pour qu'il vive, il faut le modérer 24 h/24 dès qu'il vit, et
+il produit surtout de l'anglais fautif non corrigé. Ici, **chaque interaction a un schéma** (un
+salon + un sujet, un tour de rôle imposé, une note vocale en réponse à une phrase, une correction
+proposée) : le contenu est borné par construction, donc filtrable, donc modérable par une seule
+personne. C'est aussi meilleur pédagogiquement : on n'échange pas pour échanger, on échange pour
+produire une phrase et se la faire corriger.
+
+### 13.1 Principes de conception (ce qui borne la modération)
+
+| Règle produit                                          | Conséquence technique                                                                 | Effet sur la modération                                        |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| **Aucun message privé, jamais**                        | Pas de collection `dm`, pas d'écran de conversation 1:1                                | Supprime 90 % des abus (harcèlement, sollicitation, doxxing)   |
+| **Pas de chat libre**                                  | Chaque publication appartient à un salon et répond à un sujet                          | Contenu prévisible, filtrable, courts textes                   |
+| **Quotas par compte**                                  | 5 publications/jour, 3 corrections/jour, 3 notes vocales/jour, 30 s max                | Un compte abusif produit peu avant d'être coupé                |
+| **Aucun média hors audio**                             | Pas de photo, vidéo, fichier, lien cliquable (les URL sont rejetées)                    | Pas de contenu visuel illégal à traiter                        |
+| **Identité jamais publique**                           | Profil public = pseudo + pays + niveau + métier + initiales d'avatar                   | Pas de téléphone, pas de nom réel, pas de photo                |
+| **Tout est asynchrone et daté**                        | Pas de présence, pas de "en train d'écrire", pas d'appel                                | Pas de pression sociale ni de harcèlement en temps réel        |
+| **La communauté est un bonus**                         | Aucune leçon, aucun test, aucun contenu payant n'exige la communauté                    | Une communauté vide ou coupée ne casse pas l'apprentissage     |
+
+Corollaire technique : **le client n'écrit jamais directement dans Firestore pour le contenu
+communautaire.** Toutes les écritures passent par un petit service (Cloudflare Worker, gratuit
+jusqu'à 100 000 requêtes/jour) qui valide la taille, le type, les quotas, applique le filtre de
+mots et écrit avec les droits admin. Les règles Firestore interdisent l'écriture directe : sans
+cela, un client modifié contourne filtre et quotas. La lecture, elle, reste directe (moins cher,
+plus simple).
+
+### 13.2 Modèle de données (Firestore + Storage)
+
+| Chemin                                     | Champs principaux                                                                                                              |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `community/posts/{postId}`                 | `salonId`, `authorUid`, `authorPseudo`, `level`, `text` (≤ 140), `voicePath?`, `voiceSeconds?`, `createdAt`, `status` (`visible` \| `masked` \| `removed`), `reportCount`, `replyTo?` |
+| `community/posts/{postId}/replies/{id}`    | idem sans `replyTo` (un seul niveau de réponse, pas de fils imbriqués)                                                          |
+| `community/corrections/{threadId}`         | `promptId`, `authorUid`, `sentence` (≤ 30 mots), `status` (`open` \| `resolved` \| `expired`), `acceptedCorrectionId?`, `createdAt` |
+| `community/corrections/{threadId}/proposals/{id}` | `authorUid`, `authorPseudo`, `corrected`, `reasonTag`, `votes`, `createdAt`                                              |
+| `community/roleplays/{matchId}`            | `scenarioId`, `roleA`, `roleB` (uids), `turn`, `status` (`waiting` \| `active` \| `done` \| `abandoned`), `deadlineAt`            |
+| `community/roleplays/{matchId}/turns/{n}`  | `uid`, `fragments`, `text` (≤ 20 mots), `createdAt`                                                                             |
+| `community/duos/{duoId}`                   | `uids[2]`, `startDay`, `endDay`, `dailyDone` (map uid → `YYYY-MM-DD`), `status`                                                    |
+| `community/reports/{reportId}`             | `targetType` (`post` \| `reply` \| `voice` \| `proposal`), `targetPath`, `reporterUid`, `reason`, `note?` (≤ 200), `createdAt`, `state` |
+| `community/blocks/{uid_blockedUid}`        | `createdAt` (blocage silencieux, jamais notifié à l'autre)                                                                       |
+| `users/{uid}/publicProfile`                | `pseudo`, `countryCode`, `level`, `profession?`, `avatarInitials`, `joinedAt`                                                    |
+| `users/{uid}/consents`                     | `rulesVersion`, `rulesAcceptedAt`, `voiceAcceptedAt`, `voiceVersion`, `voiceRevokedAt?`                                          |
+| Storage `community/voice/{uid}/{noteId}.opus` | Opus mono 24 kbit/s, 5-30 s ; nom opaque, aucun métadonnée d'appareil                                                        |
+
+Champs **jamais écrits** : téléphone, e-mail, nom réel, coordonnées GPS, IP, âge exact, adresse.
+Le pays vient d'une liste fermée choisie par l'utilisateur, jamais d'une géolocalisation.
+
+### 13.3 Salons thématiques par métier
+
+- **9 salons au lancement**, alignés sur les modules existants : Chauffeur, Vigile, Réception,
+  Vente, Guide, Santé, Restauration + 2 salons généraux (« Une phrase à corriger », « Prononciation »).
+  Chaque salon porte une **consigne du jour** issue du contenu déjà écrit (une phrase de leçon, un
+  piège de francophone) : on ne demande jamais « parlez de ce que vous voulez ».
+- **Format d'une publication** : 140 caractères max, une note vocale facultative de 30 s max,
+  **une seule** réponse possible par personne, un seul niveau de réponses. Pas de « like »
+  public (un compteur de lectures suffit) : pas de compétition, pas de harcèlement par downvote.
+- **Tri par jour, pas par popularité** : un fil de 40 messages ne remonte pas éternellement ; les
+  publications de plus de 7 jours sont archivées (lecture seule) puis purgées à 90 jours.
+- **Pourquoi ça marche à faible volume** : un salon avec 3 publications par jour reste lisible.
+  Le seuil d'activation est explicite : un salon s'ouvre quand **50 apprenants actifs par semaine**
+  existent ; en dessous, il reste affiché « bientôt » (voir §13.12).
+
+### 13.4 Jeux de rôle guidés entre apprenants (scénarios imposés)
+
+- **Scénario = contenu existant.** On réutilise les dialogues des leçons métiers et les dialogues
+  d'écoute (`ListenExercise`) : deux rôles (A/B), 3 à 6 répliques, une situation déjà validée.
+  12 scénarios dédiés « duo » sont écrits en plus pour les situations de désaccord (réclamation,
+  négociation de prix), là où l'échange à deux a le plus de valeur.
+- **Un tour = un choix, pas une improvisation.** À chaque tour, l'apprenant voit la réplique du
+  partenaire, **3 fragments** dont un correct, plus un champ libre limité à **20 mots**. La
+  validation est locale (normalisation casse/ponctuation, mêmes règles que `writingCheck`) et non
+  bloquante : une variante acceptable passe, une phrase fautive est renvoyée avec la correction.
+  Le but n'est pas de noter l'anglais, c'est de **finir le scénario**.
+- **Appariement** : même niveau (`a1`/`a2`/`b1`), même métier si possible, un seul partenaire à la
+  fois. Tour suivant attendu sous 24 h, match abandonné automatiquement à 72 h sans pénalité.
+- **Anti-abus structurel** : pas de champ libre illimité, pas de contact possible (les numéros,
+  e-mails et URL sont rejetés par le filtre), pas de relance hors des 3 messages types prévus.
+
+### 13.5 Notes vocales asynchrones (compatibles connexion faible)
+
+- **Format** : `MediaRecorder` → Opus mono **24 kbit/s** (fallback AAC 32 kbit/s si le WebView
+  refuse Opus). Durée 5 à 30 s. Poids réel : **15 Ko pour 5 s, 45 Ko pour 15 s, 90 Ko pour 30 s** —
+  une note tient dans un paquet WhatsApp texte.
+- **Enregistrement hors-ligne d'abord** : le blob va dans IndexedDB, la lecture se fait en local,
+  l'envoi est mis en file (§13.10). Aucune note n'est perdue si le réseau tombe pendant l'envoi.
+- **Écoute à la demande, jamais en flux** : la note n'est téléchargée qu'au tap (URL signée de
+  5 min), jamais préchargée ; en mode économie de données (§8.3), rien n'est téléchargé sans action
+  explicite et la taille est annoncée (« 45 Ko »).
+- **Consentement explicite et révocable** : à la première note, une case **non cochée** explique
+  qui peut écouter (les membres du salon), combien de temps (30 jours par défaut), et comment
+  supprimer. Refuser laisse l'apprenant écrire du texte. Le consentement est horodaté et
+  versionné (`users/{uid}/consents`) ; le retirer supprime le blob côté serveur et les copies
+  locales.
+- **Retour borné, donc non harcelant** : deux boutons seulement — « compréhensible » /
+  « à retravailler » — plus éventuellement un emoji de encouragement. **Aucun commentaire libre
+  sur une voix** : c'est le vecteur d'abus le plus direct, et il n'apporte rien de plus qu'un
+  bouton.
+- **Conservation** : 30 jours par défaut (purge planifiée), option « garder cette note » pour la
+  sienne uniquement. Quota 20 Mo/mois et 3 notes/jour par compte.
+
+### 13.6 Correction collaborative de phrases
+
+- **La phrase du jour** : une phrase à produire (consigne en français, contexte métier), soumise à
+  la communauté. L'auteur écrit **≤ 30 mots**, ou colle une phrase de son travail.
+- **Corriger = éditer, pas discuter** : un pair propose une version corrigée en **modifiant au plus
+  5 mots** (diff calculé, pas de réécriture totale) et choisit **une raison dans une liste fermée**
+  (temps verbal, préposition, article, orthographe, ordre des mots, autre). Aucun commentaire
+  libre : la correction *est* le message.
+- **Validation** : l'auteur accepte une proposition (ou la signale) ; 2 pairs peuvent confirmer une
+  correction proposée, ce qui la marque « fiable » et donne +1 de réputation au correcteur.
+  Réputation = nombre de corrections acceptées, affichée sobrement — pas de classement public.
+- **Garde-fous** : on ne corrige pas sa propre phrase, 3 corrections/jour, une seule proposition par
+  personne et par phrase, phrase expirée à 72 h (archive). Les leurres et pièges de `writingCheck`
+  servent de **vérification automatique** : une proposition qui réintroduit un piège connu est
+  signalée à l'auteur (« cette correction conserve *I am agree* »).
+- **Pourquoi c'est la première brique** : elle a de la valeur avec **3 utilisateurs** (contrairement
+  aux salons), elle sert directement l'objectif « améliorer vocabulaire et expression », et elle
+  produit un contenu court, structuré, trivial à modérer.
+
+### 13.7 Duo de révision (tenir un streak à deux)
+
+- **Un duo = 2 apprenants, 7 jours, un objectif partagé** : 10 cartes SRS par jour chacun (le même
+  volume que le défi quotidien, §4.3). Le streak du duo n'avance que si **les deux** ont fait leurs
+  cartes ; le streak individuel reste indépendant (personne ne perd sa série à cause d'un tiers).
+- **Trois messages types, aucun libre** : « Courage ! », « Il te reste 3 cartes », « On a tenu
+  5 jours ». C'est tout — et c'est suffisant pour la motivation, sans créer de canal d'abus.
+- **Fin de duo** : à J+7, proposition de continuer ou de changer de partenaire. Partenaire
+  inactif 48 h → duo « en pause », remise en relation possible, aucune pénalité.
+- **Appariement** : niveau proche, même métier si possible, décalage horaire ≤ 2 h (pour que les
+  rappels tombent à une heure utile). Rappel local seulement (§7.1), pas de notification serveur.
+
+### 13.8 Modération minimale (tenable par une personne)
+
+#### 13.8.1 Signalement et masquage automatique
+
+- **Motifs proposés** (liste fermée) : harcèlement / insulte, contenu sexuel, spam ou publicité,
+  coordonnées personnelles, propos discriminatoires, autre (200 caractères max).
+- **Seuil de masquage automatique : 3 signalements de 3 comptes différents** (2 pour une note
+  vocale, où le risque est plus élevé). Conditions : comptes créés depuis plus de 24 h, un seul
+  signalement par compte et par contenu. Dès le seuil, le contenu passe en `masked` : invisible
+  pour tout le monde sauf l'auteur (qui voit « en cours d'examen ») et le modérateur.
+- **File de modération** : un seul écran, les 20 éléments les plus récents, 4 actions d'un tap —
+  *rétablir*, *masquer définitivement*, *avertir*, *suspendre 7 jours* — plus *bannir* (double
+  confirmation). Chaque action écrit une ligne de journal (qui, quoi, quand, pourquoi) conservée
+  6 mois, sans donnée personnelle au-delà du pseudo.
+- **Recours** : l'auteur peut contester une fois ; la contestation remonte dans la même file avec
+  priorité. Objectif de traitement : **24 h ouvrées**, 72 h maximum.
+- **Faux signalements** : au-delà de 3 signalements jugés infondés, le compte perd le droit de
+  signaler pendant 30 jours (pas de sanction d'apprentissage).
+
+#### 13.8.2 Filtre de mots interdits
+
+- **~200 entrées** FR / EN / lingala (insultes, sollicitations sexuelles, arnaques), plus des
+  **motifs** : URL, e-mail, suites de 8 chiffres ou plus (téléphone, numéro mobile money), « @pseudo ».
+- **Normalisation avant comparaison** : minuscules, accents retirés, `0→o`, `1→i`, `3→e`, `@→a`,
+  suppression des espaces et ponctuations intercalées — sinon le filtre se contourne avec trois
+  astuces connues de tous.
+- **Blocage à la publication** avec un message neutre (« ce message contient un élément interdit :
+  coordonnées ou insulte »), jamais un extrait du dictionnaire, et **re-vérification côté service**
+  (le filtre client est une aide à l'écriture, pas la sécurité).
+- Le filtre ne remplace pas la relecture : il attrape le spam et les insultes évidentes, le
+  signalement attrape le reste.
+
+#### 13.8.3 Règles claires à l'inscription
+
+- **6 règles, un écran, une case à cocher** (non pré-cochée) : respect, pas de coordonnées
+  personnelles, pas de contenu sexuel ni haineux, pas de spam, on corrige sans se moquer, un
+  signalement n'est pas un avis.
+- **Versionnées** : `rulesVersion` + `rulesAcceptedAt` enregistrés ; un changement de règles
+  redemande l'acceptation à la prochaine ouverture de la communauté (et seulement là).
+- **Affichage permanent** : lien « Règles » dans l'en-tête de chaque écran communautaire, et rappel
+  de la règle concernée au moment d'un signalement.
+
+#### 13.8.4 Bloquer un utilisateur
+
+- Bouton sur chaque contenu et chaque profil. Effet **immédiat, silencieux et bidirectionnel** :
+  plus aucun contenu de l'autre, plus d'appariement possible (jeu de rôle, duo, correction).
+- **Aucune notification à l'autre**, aucune justification demandée. Le blocage est local d'abord
+  (l'app le lit hors-ligne), puis synchronisé.
+- Levée possible depuis Réglages → « Utilisateurs bloqués ».
+
+#### 13.8.5 Âge minimum et protection des mineurs
+
+- **Communauté réservée aux 16 ans et plus ; notes vocales réservées aux 18 ans et plus.** L'âge
+  est déclaré à la première action communautaire (pas à l'installation : l'apprentissage seul ne
+  demande rien), avec un rappel clair que c'est déclaratif et que la modération peut retirer
+  l'accès.
+- **Compte 16-17 ans** : pseudo imposé (pas de nom réel), pas de note vocale, pas de photo (il n'y
+  en a pas de toute façon), appariement **uniquement avec la même tranche d'âge**, aucun salon
+  « adultes ». L'âge n'est jamais affiché publiquement.
+- **Détection et retrait** : un compte manifestement mineur de moins de 16 ans est suspendu de la
+  communauté (l'apprentissage reste intact) ; un compte suspecté d'être un adulte se faisant passer
+  pour un mineur est suspendu immédiatement, en attendant vérification.
+- **Pas de vérification d'identité** (pas de pièce d'identité, pas de selfie) : coût et risque de
+  fuite disproportionnés pour une petite équipe. On assume une barrière déclarative + surveillance
+  communautaire + réaction rapide, et on le dit dans les règles.
+- **Signalement sensible** : un motif dédié « adulte en contact avec un mineur » remonte en tête de
+  file et déclenche un masquage immédiat du contenu visé, sans attendre les 3 signalements.
+
+#### 13.8.6 Charge réelle de modération
+
+| Volume | Publications/jour | Signalements/jour | Temps de modération |
+| ------ | ----------------- | ----------------- | ------------------- |
+| 1 000 utilisateurs actifs/mois | ~50 | 0 à 1 | **~20 min/semaine** |
+| 10 000 utilisateurs actifs/mois | ~500 | 2 à 3 | **~15 min/jour** |
+| 50 000 utilisateurs actifs/mois | ~2 500 | 10 à 15 | 1 h/jour → modérateur à temps partiel |
+
+- **Interrupteur général** (`communityEnabled`, drapeau distant lu au démarrage) : couper la
+  communauté en 30 secondes sans publier de version, si une attaque ou un raid survient.
+- **Mode « nouveau compte »** : pendant les 24 premières heures, pas de note vocale et 5
+  publications maximum. C'est la mesure anti-raid la plus rentable.
+- **Escalade** : menaces crédibles et contenus illégaux → conservation des preuves, signalement aux
+  autorités compétentes, pas de traitement « interne ».
+
+### 13.9 Protection des données et sécurité
+
+| Donnée                                   | Traitement                                                                                                      |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| **Téléphone**                            | Utilisé uniquement pour l'OTP Firebase. Jamais renvoyé par l'API, jamais dans un profil, jamais affiché — même au modérateur (seul un hachage salé sert à repérer les multi-comptes). |
+| **E-mail**                               | Privé, jamais exposé dans la communauté, jamais dans un contenu.                                                  |
+| **Localisation**                         | Pays choisi dans une liste fermée. **Aucune permission GPS demandée par l'app** ; pas de ville précise, pas de quartier, pas d'IP stockée. |
+| **Pseudo**                               | **Obligatoire** pour publier : 3-20 caractères, unique, sans suite de chiffres ressemblant à un téléphone, mots réservés filtrés. Le nom du compte (displayName) n'est jamais utilisé publiquement. |
+| **Voix**                                 | Consentement explicite, horodaté, révocable ; URL signée 5 min ; pas de téléchargement public ; purge à 30 jours ; suppression immédiate sur demande. |
+| **Profil public**                        | Pseudo, pays, niveau, métier, initiales. Rien d'autre.                                                            |
+| **Journal de modération**                | Pseudo + action + date, 6 mois, puis purge. Pas de contenu intégral conservé au-delà du nécessaire.              |
+| **Export / suppression**                 | Export JSON de ses contenus et consentements ; suppression du compte = purge des publications, des notes et du profil sous 30 jours (les journaux sont anonymisés). |
+
+Sécurité d'implémentation : **App Check** obligatoire sur les écritures, authentification requise
+pour toute action communautaire, règles Firestore refusant toute écriture directe, service
+d'écriture validant type/ taille/ durée/ quota, URL signées courtes, aucune donnée personnelle
+dans les logs, en-têtes de sécurité déjà en place dans `deploy/security-headers.conf`.
+
+### 13.10 Hors ligne et synchronisation
+
+| Action                                        | Hors-ligne                                                                            | Au retour de la connexion                                                        |
+| --------------------------------------------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| Écrire une publication / une correction        | Enregistrée localement, marquée « en attente », visible par l'auteur seul              | Envoi automatique dans l'ordre, idempotent                                        |
+| Enregistrer une note vocale                    | Blob + métadonnées dans IndexedDB, réécoute locale possible                            | Envoi du blob puis de la métadonnée ; l'échec laisse la note en « non envoyée »   |
+| Lire les salons                                | 50 derniers messages par salon + ses propres fils, en cache                           | Rafraîchissement à l'ouverture, date de dernière synchro affichée                 |
+| Signaler / bloquer                             | File locale immédiate                                                                  | Envoi prioritaire (avant les publications)                                        |
+| Duo de révision                                | Cartes SRS faites hors-ligne, compteur local                                          | Envoi du jour validé, streak recalculé côté serveur                               |
+
+- **File d'attente** : `community:outbox` dans IndexedDB (même mécanisme que `src/lib/storage.ts`),
+  un élément = `{clientId (ULID), kind, payload, createdAt, attempts, bytes}`. **`clientId` sert
+  d'identifiant de document** : un renvoi ne crée pas de doublon.
+- **Bornes** : 20 éléments et 10 Mo maximum en attente ; au-delà, l'app demande de vider la file.
+  Réessais exponentiels (1 min → 1 h) pendant 24 h, puis état « non envoyé » avec copie conservée
+  et bouton « réessayer ».
+- **Ordre** : par `createdAt` dans un même fil ; aucune fusion de contenu (tout est additif), donc
+  pas de conflit d'écriture. Les masquages et suppressions sont des décisions serveur qui écrasent
+  l'affichage local à la synchro suivante.
+- **Jamais bloquant** : l'apprentissage, les leçons et les révisions ne dépendent jamais de la file
+  communautaire. Un badge discret indique « 3 en attente ».
+- **Tests** : file (idempotence, ordre, quotas, expiration) en `vitest` sans réseau, et un scénario
+  `scripts/verify.mjs` « couper le réseau → écrire → rétablir → vérifier un seul envoi ».
+
+### 13.11 Coûts serveur et stockage audio
+
+Hypothèses : 20 % des utilisateurs actifs participent ; 8 publications texte et 6 notes vocales de
+15 s (45 Ko) par mois et par participant ; 4 écoutes par note ; audio purgé à 30 jours.
+
+| Poste                                    | 1 000 actifs/mois              | 10 000 actifs/mois              |
+| ---------------------------------------- | ------------------------------ | ------------------------------- |
+| Écritures Firestore                      | ~5 000/mois (offert : 600 k)   | ~50 000/mois (offert : 600 k)   |
+| Lectures Firestore                       | ~120 000/mois (offert : 1,5 M) | ~1,2 M/mois (offert : 1,5 M)    |
+| Stockage audio (30 j glissants)          | ~0,3 Go → **0,3 $/mois**       | ~3 Go → **3 $/mois**            |
+| Egress audio (Firebase Storage 0,12 $/Go)| ~2 Go → **0,25 $/mois**        | ~20 Go → **2,40 $/mois**        |
+| Service d'écriture (Worker gratuit)      | 0 $                            | 0 $ (sous 100 k req/jour)       |
+| **Total infra**                          | **≈ 0,5 $/mois**               | **≈ 6 $/mois**                  |
+| **Équivalent FCFA**                      | ~300 FCFA/mois                 | ~3 600 FCFA/mois                |
+
+- **Le vrai coût est l'egress audio**, pas le stockage : la purge à 30 jours et l'écoute à la
+  demande le maintiennent linéaire. Si l'egress dépasse ~5 $/mois, basculer les blobs vers
+  **Cloudflare R2** (0,015 $/Go stocké, **egress gratuit**) derrière le même Worker : le code ne
+  change qu'à un endroit (l'URL signée).
+- **Coût humain** : ~20 min/semaine à 1 000 actifs, ~15 min/jour à 10 000 (§13.8.6). Au-delà de
+  50 000, un modérateur à temps partiel (≈ 50 000-80 000 FCFA/mois selon le pays) devient
+  nécessaire — c'est le poste à budgéter avant la croissance, pas après.
+- **Coût évité** : aucune transcription automatique (ASR), aucune traduction automatique, aucune
+  IA de correction en V1 — trois postes qui coûteraient plus cher que toute l'infra ci-dessus.
+
+### 13.12 Plan de lancement
+
+| Étape  | Contenu                                                                                       | Effort (solo) | Condition d'ouverture                          |
+| ------ | --------------------------------------------------------------------------------------------- | ------------- | ---------------------------------------------- |
+| **V1** | Correction collaborative de phrases + notes vocales asynchrones + signalement / masquage / blocage / filtre + règles et consentements + file hors-ligne | 5-6 semaines | Aucune : utile dès 3 utilisateurs               |
+| **V1.1** | Salons thématiques (9) + consignes du jour                                                   | 3 semaines   | ≥ 50 apprenants actifs/semaine                 |
+| **V2** | Jeux de rôle guidés (12 scénarios, appariement, tours)                                        | 4 semaines   | ≥ 200 actifs/semaine et ≥ 40 % des visiteurs du salon actifs |
+| **V2.1** | Duo de révision (7 jours, 3 messages types)                                                   | 3 semaines   | ≥ 300 actifs/semaine                           |
+
+**Pourquoi cet ordre.** La correction et les notes vocales créent de la valeur **sans densité** :
+une phrase trouve un correcteur même avec cinq utilisateurs. Les salons, eux, meurent vides si on
+les ouvre trop tôt ; le jeu de rôle exige un appariement ; le duo exige des paires. Chaque brique
+reste donc **derrière un seuil**, et l'écran affiche « bientôt » au lieu d'un salon désert — un
+salon vide est pire que pas de salon.
+
+**Critère de sortie de la V1** : sur 2 semaines, ≥ 60 % des phrases reçoivent une correction en
+moins de 24 h, ≥ 30 % des notes vocales reçoivent un retour, taux de signalement < 5 pour 1 000
+publications, et aucune fuite de donnée personnelle constatée.
+
+### 13.13 Indicateurs
+
+| Indicateur                                            | Cible                        |
+| ----------------------------------------------------- | ---------------------------- |
+| Publications avec au moins une réponse sous 24 h       | ≥ 60 %                       |
+| Délai médian de première correction                   | < 12 h                       |
+| Corrections acceptées par l'auteur                     | ≥ 50 %                       |
+| Notes vocales avec retour (2 boutons)                  | ≥ 30 %                       |
+| Signalements pour 1 000 publications                   | < 5                          |
+| Masquages automatiques confirmés après examen          | ≥ 70 % (sinon revoir le seuil) |
+| Temps de modération par jour (1 000 actifs)            | < 5 min                      |
+| Rétention J7 des participants vs non-participants      | +5 points                    |
+| Incidents de données personnelles                      | 0                            |
+
+### 13.14 Volontairement exclu de cette priorité
+
+- **Chat libre et messages privés** : c'est le choix de conception, pas un oubli (§13.1).
+- **Photos, vidéos, fichiers, liens cliquables** : coût de modération et de stockage sans rapport
+  avec le bénéfice pédagogique.
+- **Appels audio/vidéo, présence, « en train d'écrire »** : temps réel = modération temps réel.
+- **Recherche d'utilisateurs, annuaire, classement public** : cibles d'abus et de vanité.
+- **Transcription automatique des notes vocales, correction par IA, traduction automatique** : coût
+  récurrent et dépendance externe ; la correction humaine est le cœur du produit.
+- **Notes vocales de plus de 30 s et stockage permanent** : le stockage deviendrait le premier poste
+  de coût, et une note longue est plus difficile à modérer.
+- **Vérification d'identité ou d'âge par document** : disproportionné pour l'équipe et risqué pour
+  les données.
+
+### 13.15 Ce qu'on n'a PAS fait (décisions assumées)
+
+- **Pas de communauté en temps réel en V1** : lecture à l'ouverture + rafraîchissement manuel, pas
+  d'écouteurs Firestore. Moins de lectures facturées, moins de batterie, et la communauté est
+  asynchrone par nature.
+- **Pas de modération 24/7** : masquage automatique immédiat, examen humain sous 24 h ouvrées. On
+  l'annonce dans les règles plutôt que de promettre une permanence intenable.
+- **Pas de backend communautaire dédié** : un Worker de validation + Firestore + Storage suffisent
+  jusqu'à ~50 000 actifs ; on n'écrit pas de service temps réel avant d'en avoir besoin.
+- **Pas d'ouverture des salons sans seuil d'activité** : une communauté vide nuit plus qu'elle
+  n'aide.
+
+### 13.16 Suites classées par valeur (feuille de route d'implémentation)
+
+> 🟡 **État d'avancement (novembre 2026) : proposé, non implémenté.** Cette sous-section ordonne
+> les suites de la §13 par **rapport valeur / effort** pour une personne seule, et ajoute quatre
+> idées non couvertes plus haut (🆕). Le classement ne remplace pas les seuils d'activation de la
+> §13.12 : il dit seulement **par quoi commencer**.
+
+#### 13.16.1 Tableau de classement
+
+| Rang | Suite | Effort solo | Statut | Dépend de |
+| ---- | ----- | ----------- | ------ | --------- |
+| **1** | Socle d'écriture : Worker validateur + règles Firestore fermées + App Check | ~1 semaine | Déjà spécifié (§13.1, §13.9) | — |
+| **2** | « Phrase du jour » comme moteur unique de contenu (banque de 90 phrases) | ~3 jours | 🆕 Nouveau | 1 |
+| **3** | Correction collaborative + pré-vérification automatique des propositions | ~2 semaines | Spécifié (§13.6), durci ici | 1, 2 |
+| **4** | File hors-ligne `community:outbox` (idempotente, testée sans réseau) | ~1 semaine | Spécifié (§13.10) | 1 |
+| **5** | Console de modération unique + journal + interrupteur général | ~4 jours | Spécifié (§13.8.1, §13.8.6) | 1, 3 |
+| **6** | « Corriger pour apprendre » (entraînement hors communauté) | ~1 semaine | 🆕 Nouveau | 3 |
+| **7** | Notes vocales avec comparaison au modèle (shadowing) | ~1 semaine | Spécifié (§13.5), enrichi ici | 4 |
+| **8** | Cohortes / groupes fermés par code d'accès | ~1,5 semaine | 🆕 Nouveau | 1, 3 |
+| **9** | Tuteurs ambassadeurs (réputation bornée, quota élargi) | ~3 jours | 🆕 Nouveau | 3, 5 |
+| **10** | Règles et consentements en lingala + version audio | ~2 jours | 🆕 Nouveau | 5 |
+| **11** | Portfolio de preuves exportable | ~1 semaine | 🆕 Nouveau | 3, 7 |
+| **12** | Salons par métier, jeux de rôle, duo de révision | 3-4 semaines chacun | Spécifié (§13.3, §13.4, §13.7) | Seuils §13.12 |
+
+**Lecture du classement.** Les rangs 1 à 5 ne sont pas « les plus séduisants », ce sont ceux dont
+l'absence rend les autres faux : sans socle d'écriture le filtre est décoratif, sans phrase du jour
+la communauté est vide, sans file hors-ligne elle trahit la promesse offline de l'app, sans console
+elle devient ingérable dès le premier signalement. Les rangs 6 à 11 sont des multiplicateurs à
+coût faible, dont quatre idées nouvelles. Le rang 12 reste volontairement en dernier : ce sont les
+briques qui exigent de la densité.
+
+#### 13.16.2 Palier 1 — ce qui conditionne tout le reste (rangs 1 à 5)
+
+- **1 · Socle d'écriture.** Le client ne doit jamais écrire directement le contenu communautaire
+  (§13.1) : un Worker valide taille, type, quotas et filtre, puis écrit avec les droits admin ;
+  les règles Firestore refusent toute écriture directe et App Check est exigé. **Pourquoi d'abord :**
+  c'est la seule brique dont l'absence invalide toutes les autres, et c'est aussi là que le
+  chiffrage §13.11 se vérifie pour de vrai (Worker gratuit + projet Firebase de test).
+- **2 · Phrase du jour (🆕).** Une seule phrase à produire par jour, **dérivée du contenu déjà
+  écrit** : une réplique de leçon métier, un piège de francophone, un leurre de `writingCheck`.
+  Une banque de 90 phrases couvre trois mois sans travail éditorial et sans IA. **Pourquoi :** c'est
+  le correctif au problème n°1 d'une communauté naissante — le silence. On ne demande jamais
+  « parlez de ce que vous voulez » ; le sujet existe avant les participants, donc la communauté est
+  lisible dès cinq utilisateurs, et le contenu prévisible reste modérable par simple relecture.
+- **3 · Correction collaborative durcie.** La §13.6 décrit déjà l'édition bornée à 5 mots et la
+  raison choisie dans une liste fermée ; on y ajoute la **pré-vérification automatique** de chaque
+  proposition par `analyzeWriting` (`src/lib/writingCheck.ts`) : une correction qui réintroduit un
+  piège connu est signalée à l'auteur (« cette correction conserve *I am agree* »). **Pourquoi :**
+  c'est de la qualité gratuite, et cela protège le point le plus fragile du produit — une mauvaise
+  correction enseignée à un débutant.
+- **4 · File hors-ligne.** `community:outbox` dans IndexedDB (même mécanisme que
+  `src/lib/storage.ts`), un élément = `{clientId (ULID), kind, payload, createdAt, attempts, bytes}`,
+  `clientId` servant d'identifiant de document pour qu'un renvoi ne crée pas de doublon (§13.10).
+  **Pourquoi :** l'app est offline-first ; une communauté qui perd un brouillon à la coupure
+  contredit son positionnement. Entièrement testable en `vitest` sans réseau, donc peu risqué, et
+  c'est le prérequis des notes vocales.
+- **5 · Console de modération et interrupteur.** Un écran, quatre actions d'un tap, un journal de
+  6 mois, un drapeau distant `communityEnabled` qui coupe la communauté en 30 secondes sans
+  publier de version. **Pourquoi :** c'est l'assurance la moins chère du projet ; à faire **avant**
+  d'ouvrir quoi que ce soit, pas après le premier raid.
+
+#### 13.16.3 Palier 2 — multiplicateurs à coût faible (rangs 6 à 11)
+
+- **6 · Corriger pour apprendre (🆕).** Proposer des phrases **fautives anonymes** à corriger, avec
+  correction automatique immédiate, **sans rien publier**. **Pourquoi :** trois bénéfices d'un coup
+  — la brique a de la valeur avec un seul utilisateur (aucun effet de réseau), repérer l'erreur
+  d'autrui est plus formateur que produire, et cela **forme les correcteurs** avant qu'ils touchent
+  aux vraies phrases. Coût : réutiliser les pièges déjà écrits, aucun stockage serveur.
+- **7 · Notes vocales comparées au modèle (shadowing).** La §13.5 prévoit l'enregistrement et deux
+  boutons de retour ; on ajoute l'essentiel manquant : écouter **le modèle** (TTS ou audio de leçon
+  existant) puis sa propre note, côte à côte, **avant** de publier. **Pourquoi :** l'apprenant
+  s'auto-corrige, le volume de notes médiocres baisse et le retour des pairs devient utile. Presque
+  gratuit : `src/lib/tts.ts` et les audios de leçon sont en place.
+- **8 · Cohortes / groupes fermés (🆕).** Un centre de formation, une entreprise hôtelière ou un
+  groupe WhatsApp de vingt personnes entrent ensemble avec un **code d'accès** ; les échanges
+  restent dans le groupe. **Pourquoi :** le vrai remède au démarrage à froid n'est pas un seuil,
+  c'est une classe — densité immédiate, modération naturellement portée par l'enseignant, et chemin
+  commercial B2B déjà prévu en annexe A. `src/lib/accessCodes.ts` et `src/lib/referrals.ts`
+  fournissent déjà codes et partages : c'est surtout du rangement.
+- **9 · Tuteurs ambassadeurs (🆕).** Quand 5 % des membres font 80 % des corrections, les
+  reconnaître sans classement public : badge discret, quota de corrections élargi, priorité sur les
+  phrases du jour. **Pourquoi :** c'est le levier de modération le moins coûteux qui existe — mais
+  seulement après la correction collaborative, sinon il n'y a rien à reconnaître.
+- **10 · Règles et consentements en lingala + audio (🆕).** **Pourquoi :** le public cible a une
+  faible littératie et une connexion lente ; des règles qu'on ne comprend pas ne protègent personne,
+  et un consentement vocal mal compris est un problème juridique autant qu'éthique. Coût : deux
+  jours, avec la voix déjà en place — et un différenciateur net face aux concurrents.
+- **11 · Portfolio de preuves (🆕).** Un récapitulatif **exportable** (phrases écrites et corrigées,
+  scénarios terminés, notes vocales, niveau). **Pourquoi :** pour un chauffeur ou un vigile, la
+  valeur d'apprendre l'anglais est de **prouver** qu'on le parle ; cela donne une raison de publier
+  qui n'est ni sociale ni vaniteuse — exactement la motivation qui tient dans le temps sans
+  produire d'abus.
+
+#### 13.16.4 Palier 3 — bonnes idées, mauvais moment (rang 12)
+
+- **Salons par métier, jeux de rôle, duo de révision.** Déjà ordonnés par seuils dans la §13.12 :
+  ils ne créent de valeur qu'à densité. Rien à changer, sinon résister à la tentation de les ouvrir
+  « pour voir ».
+- **Récapitulatif hebdomadaire** (« les 3 corrections qui reviennent le plus ») : utile seulement à
+  partir de ~500 actifs — en dessous il n'a rien à raconter, et il exige une adresse e-mail ou un
+  canal WhatsApp, donc une donnée personnelle de plus à protéger. À garder pour la V2.
+- **Transcription automatique, correction par IA, traduction automatique** : toujours non (§13.14) —
+  coût récurrent supérieur à toute l'infra, et la valeur du produit se déplacerait vers un service
+  externe.
+
+#### 13.16.5 Écarté même plus tard
+
+- **Chat libre et messages privés, photos et vidéos, classement public, présence et « en train
+  d'écrire », vérification d'identité par document, annuaire d'utilisateurs.** Chacun rouvre un
+  vecteur d'abus ou un poste de coût que la §13 a précisément fermé.
+
+#### 13.16.6 Recommandation
+
+**Commencer par le couple 1 + 2** : le socle d'écriture, puis la phrase du jour. Le socle est un
+prérequis technique incontournable ; la phrase du jour est ce qui fait exister la communauté le
+premier jour, sans attendre un seuil d'activité et sans travail éditorial quotidien. C'est aussi la
+paire la plus facile à démontrer de bout en bout : une phrase publiée, une correction proposée, une
+proposition rejetée par le filtre, une coupure réseau, un renvoi sans doublon — tout est vérifiable
+avant d'écrire une ligne d'interface.
+
+### 13.17 Fonctionnalités communautaires « uniques » — faisabilité, priorité, coût
+
+> 🟡 **État (novembre 2026) : partiellement implémenté.** Le certificat (§13.17.8) et les cercles
+> d'échange (§13.17.10) sont livrés ; les autres pistes restent spécifiées. La §13.16 ordonne les
+> suites *internes* (ce qui doit tenir debout). Cette sous-section chiffre sept fonctionnalités
+> **différenciantes**, celles qu'aucun concurrent international ne peut copier sans des locuteurs et
+> un terrain : dictionnaire d'argot, concours de proverbes, mentors, certificat, mini-CV métier,
+> cercles d'échange, défis inter-pays. Chacune est jugée sur quatre axes : **faisabilité** (briques
+> déjà dans le code), **priorité** (V1 / V1.5 / V2 / V3), **coût** (FCFA + minutes de modération) et
+> **risque** (modération, fraude, spam).
+>
+> ⛔ **Décision de novembre 2026 : pas de bot WhatsApp.** Le porteur du projet n'a pas les moyens
+> de payer Meta (29 000 à 96 000 FCFA/mois, §13.17.12) et un canal payant par message ferait sortir
+> l'échange de l'appli. Tout ce qui se fait entre apprenants se fait donc **dans l'appli**, à
+> commencer par les cercles de 2 à 5 personnes.
+
+#### 13.17.1 Conventions de chiffrage
+
+- **Effort** en jours-homme solo (1 j = 6 h utiles), **hors** travail éditorial récurrent, qui est
+  signalé à part quand il existe.
+- **Coût récurrent** en FCFA/mois **et** en minutes de modération/jour. Le second est le vrai
+  plafond : à 1 000 actifs, la §13.11 tient en 0,5 $/mois d'infra, alors qu'une fonctionnalité qui
+  ajoute 10 min/jour de relecture coûte plus cher que toute l'infrastructure.
+- **Priorités** : **V1** = dans la première version publique de la communauté ; **V1.5** = dans les
+  six semaines qui suivent, sans nouvelle brique technique ; **V2** = après les seuils de la §13.12 ;
+  **V3** = seulement si un pilote manuel a prouvé la demande.
+- **Références de prix** : Firebase + Worker ≈ 0,5 $/mois à 1 000 actifs (§13.11). Message WhatsApp
+  livré vers l'Afrique ≈ **0,004 $** (≈ 2,4 FCFA) en utilitaire/service et 0,0225 $ en marketing
+    (tarif Meta du 1er octobre 2026, marché « Rest of Africa »), avec **1 000 messages service
+  offerts par numéro et par mois**. Taux à revérifier au lancement : Meta ne change ses prix qu'au
+  début d'un trimestre, avec un mois de préavis.
+- **1 799,99 FCFA/mois** (abonnement, annexe A) sert de référence : une fonctionnalité qui coûte
+  plus de ~35 FCFA/utilisateur/mois mange la marge.
+
+#### 13.17.2 Profils de référence (à valider)
+
+> Les huit prénoms sont ceux fournis par le porteur du projet. Ils sont traités ici comme des
+> **profils de référence** — rôles et situations *supposés*, à corriger s'ils diffèrent de la
+> réalité. Leur intérêt n'est pas anecdotique : chaque fonctionnalité est recalée sur une personne
+> réelle, dans un quartier réel, avec un téléphone réel.
+
+| Profil | Ville / quartier | Situation supposée | Ce qu'il/elle révèle | Brique qui le/la sert |
+| ------ | ---------------- | ------------------ | -------------------- | --------------------- |
+| **Ulrich Okinda** | Brazzaville — Bacongo | Porteur du projet, développeur et **unique modérateur** | Le temps de modération est le vrai budget ; tout ce qui exige une relecture humaine doit être justifié | Console (§13.8), dictionnaire (validation), cercles (2 à 5, donc presque rien à modérer) |
+| **Koutou** | Brazzaville — Ouenzé | ~29 ans, chauffeur de taxi, Android d'entrée de gamme, forfait data hebdomadaire | Motivation **instrumentale** : trouver des clients anglophones ; partage par WhatsApp, jamais par e-mail | Mini-CV (§13.17.9), certificat (§13.17.8), cercle (§13.17.10) |
+| **Kestia** | Pointe-Noire — Tié-Tié | Gérante d'un petit centre de formation | Le canal **B2B** : elle amène 20 apprenants d'un coup et modère pour eux | Cercles/cohortes (§13.17.10), CV pour ses clients entreprises |
+| **Issa** | Abidjan — Yopougon | ~24 ans, apprenti mécanicien | Le **second marché** : autre argot (nouchi), autre pays, autre mobile money | Dictionnaire (nouchi), défis inter-pays (§13.17.11) |
+| **Tania** | Douala — Bonabéri | ~27 ans, réceptionniste d'hôtel | La **preuve** : elle a besoin d'un document à montrer à un employeur | Certificat, concours de proverbes (§13.17.6) |
+| **Nora** | Kinshasa — Lemba | ~31 ans, infirmière, 2 h/semaine disponibles | Le **mentor bénévole** : compétente, pressée, à protéger de l'épuisement | Mentors (§13.17.7) |
+| **Christ** | Lomé — quartier populaire | ~19 ans, lycéen, vit sur WhatsApp | Le **mineur** : il impose les garde-fous (pas de rencontre, pas de MP, pas de contact hors app) | Défis inter-pays, réactions fermées |
+| **Divine Wamba** | Pointe-Noire — Loandjili | ~38 ans, entrepreneuse, anime un groupe WhatsApp de ~300 femmes | Le **relais** : un message dans son groupe vaut une campagne d'acquisition | Cercles locaux, diffusion du concours |
+
+**Ce que ces profils interdisent d'emblée** : un produit qui suppose un e-mail, une carte bancaire,
+un téléphone récent, un vrai nom public ou un rendez-vous physique. Christ a 19 ans et Divine
+Wamba diffuse à 300 personnes : les deux exigent que rien ne fuite et que rien ne se retourne
+contre elles.
+
+#### 13.17.3 Territoires : Brazzaville d'abord, puis l'Afrique francophone
+
+**Pourquoi une ville d'abord.** Une communauté ne démarre pas dans un pays, elle démarre dans des
+groupes WhatsApp qui se connaissent. Le Congo-Brazzaville est le bon point de départ : le contenu
+V1 y est écrit, les exemples y sont ancrés, le fuseau horaire est unique (donc la modération aussi),
+le mobile money est connu, et un seul quartier suffit à remplir les 90 phrases du jour.
+
+| Phase | Territoires | Objectif | Critère de passage |
+| ----- | ----------- | -------- | ------------------ |
+| **0 — amorçage (V1)** | **Brazzaville** : Bacongo, Poto-Poto, Moungali, Ouenzé, Talangaï, Makélékélé, Mfilou | 150 apprenants, 30 publications/semaine, 1 mentor | ≥ 60 % des phrases corrigées en < 24 h (§13.12) |
+| **1 — deuxième ville (V1.5)** | **Pointe-Noire** : Tié-Tié, Loandjili, Mpaka, Ngoyo/OCH ; puis Dolisie, Nkayi | 400 apprenants cumulés ; premier cercle animé par une formatrice | ≥ 300 actifs/semaine |
+| **2 — Congo profond (V2)** | Owando, Ouesso, Impfondo, Gamboma, Sibiti | Couvrir le pays hors des deux métropoles | Rétention J30 ≥ 20 % |
+| **3 — bassin Congo (V2)** | **Kinshasa** (Lemba, Masina, Ngaliema, Gombe), Lubumbashi, Goma, Bukavu | Défis inter-pays crédibles ; lingala partagé avec Brazzaville | 2 pays ≥ 100 actifs chacun |
+| **4 — Afrique de l'Ouest (V2)** | **Abidjan** (Yopougon, Abobo, Adjamé, Cocody), **Dakar** (Parcelles Assainies, Guédiawaye, Pikine), Bamako, Ouagadougou, Conakry, Cotonou, Lomé | nouchi, wolof, bambara : le dictionnaire s'ouvre langue par langue | 1 mentor local par ville |
+| **5 — Afrique centrale & autres (V3)** | **Douala** (Bonabéri, Ndogbong, Bépanda), Yaoundé, Libreville, Bangui, N'Djamena, Antananarivo, Moroni, Port-au-Prince (diaspora) | camfranglais, haïtien ; test des prix hors zone FCFA | Demande entrante documentée |
+
+**Règle de territoire.** Une fonctionnalité communautaire ne s'ouvre que là où il existe **au moins
+un locuteur natif pour relire** : le dictionnaire d'argot en lingala/kituba à Brazzaville et
+Pointe-Noire avant le nouchi à Abidjan, le concours de proverbes en français d'abord. C'est aussi
+pourquoi la phase 0 ne coûte presque rien : tout est déjà dans le fuseau, la langue et le contenu.
+
+#### 13.17.4 Tableau de synthèse
+
+| # | Fonctionnalité | Priorité | Effort | Coût récurrent | Risque dominant | Effet rétention |
+| - | -------------- | -------- | ------ | -------------- | --------------- | --------------- |
+| 1 | Dictionnaire d'argot → anglais | **V1** (lecture seule) / **V2** (collaboratif) | 3 j / +10 j | 0 FCFA + **15-25 min/j** | Contenu offensant, votes truqués | Faible (consultation), **fort en acquisition** |
+| 2 | Concours mensuel de proverbes | **V2** | 8 j + 1 j/mois | ~3 000 FCFA/mois (prix) | Plagiat, textes IA, spam de partage | Faible seule ; **acquisition/presse** |
+| 3 | Mentors bénévoles | **V1.5** | 4 j | 0 FCFA + 30 min/mois | **Autorité sur mineurs**, réputation croisée | **La plus forte** de la liste |
+| 4 | Certificat de niveau partageable | **V1.5** | 4 j | 0 FCFA | **Faux certificat** (image forgée) | Forte (but daté) + acquisition |
+| 5 | Profil métier + mini-CV | **V2** | 6 j | 0 FCFA | Fuite de données perso, CV mensonger | Forte chez les chercheurs d'emploi |
+| 6 | Cercles d'échange par code (2 à 5 apprenants) | **V1 — ✅ implémenté** | 2 j | 0 FCFA | Rencontres physiques, cercle détourné en MP | Très forte (pairs du quartier) |
+| 7 | Défis hebdomadaires inter-pays | **V2** | 8 j | 0 FCFA + 10 min/sem | **Dérive nationaliste**, triche | Modérée mais régulière (+2-4 pts J7) |
+| 8 | ~~Bot WhatsApp quotidien~~ | **⛔ Abandonné** (nov. 2026) | — | 29 000-96 000 FCFA/mois | Coût Meta hors de portée, numéro de téléphone | Remplacé par les cercles **dans l'appli** (§13.17.10) |
+
+**Lecture.** Quatre fonctionnalités (1, 3, 4, 6) valent d'être faites tôt parce qu'elles coûtent
+peu et se mesurent ; trois (2, 5, 7) sont des multiplicateurs qui exigent de la matière ou de la
+densité. La huitième est tranchée : le bot WhatsApp est **abandonné** — c'était un piège coûteux
+déguisé en évidence, et l'échange entre apprenants tient dans un cercle de 2 à 5 personnes, dans
+l'appli, pour 0 FCFA.
+
+#### 13.17.5 Dictionnaire collaboratif d'argot africain → anglais
+
+**Le besoin.** Un chauffeur de Bacongo sait dire « laisse tomber » en lingala et « le patron est
+parti » en français, mais pas en anglais. Les dictionnaires classiques ignorent le nouchi, le
+camfranglais, le lingala de rue ; les traducteurs automatiques les rendent mal. C'est le seul
+contenu de cette liste qu'aucune IA ne peut produire de façon fiable.
+
+**Mécanique.** Une entrée = `{terme, langue, sens en français, équivalent anglais, exemple d'usage,
+variantes régionales, auteur, votes}`. Trois états : **proposée** (privée, visible de l'auteur seul),
+**en relecture** (2 relecteurs), **publiée**. Rien n'est public avant validation, donc le filtre de
+mots reste une ceinture, pas la bretelle. Publication à +3 votes nets et 2 relectures ; une entrée
+validée est **verrouillée** (seul un relecteur l'édite) pour éviter les guerres d'édition.
+
+**Faisabilité.** Le socle d'écriture (§13.1 : Worker validateur, Firestore fermé en écriture,
+App Check) couvre tout. Pas de moteur de recherche nécessaire : index alphabétique + filtre par
+langue + 5 000 entrées tiennent en moins d'1 Mo. Aucune IA. **Le travail réel est la validation,
+pas le code.**
+
+**Priorité.** **V1 en lecture seule** : 150 entrées éditoriales figées, embarquées dans le bundle,
+zéro réseau, zéro modération — et elles servent de modèle de qualité. **V2 pour la contribution**,
+quand deux relecteurs existent. Ouverture langue par langue : lingala et kituba (Brazzaville,
+Pointe-Noire), puis nouchi (Abidjan), camfranglais (Douala), wolof (Dakar).
+
+**Effort.** 3 j (lecture seule : rédaction de 150 entrées à ~4 min + écran + tests) ; +10 j pour le
+collaboratif (file de relecture, votes, verrouillage, historique).
+
+**Coût.** 0 FCFA d'infra. **15-25 min/jour de modération** à 1 000 actifs : c'est la fonctionnalité
+la plus chère en temps humain de la liste, malgré sa petite taille de données.
+
+**Risques.** *Contenu* : insultes, vocabulaire sexuel, insultes communautaires, termes diffamatoires
+— parade : rien n'est public avant deux relectures, liste noire, et refus des termes visant un
+groupe. *Fraude* : bourrage de votes et auto-promotion d'un mot inventé — 1 vote par compte, droit
+de vote à partir de 7 jours et 3 leçons, plafond de 10 propositions/jour. *Conflit régional* : deux
+sens pour un même mot → champ « variantes » plutôt que guerre d'édition. *Qualité pédagogique* :
+l'argot n'est pas de l'anglais professionnel → étiquette « familier », jamais utilisé dans les leçons
+métier ni dans le certificat.
+
+**Rétention.** Faible en production, correcte en consultation (on revient voir « le mot du jour »).
+Son vrai effet est l'**acquisition** : un contenu qu'on ne trouve nulle part, très partageable, et
+qui fait parler du produit dans les groupes WhatsApp.
+
+**Positionnement.** Duolingo, Babbel, Elsa et FunEasyLearn n'ont aucun argot africain, et leurs
+modèles de traduction le ratent. C'est un fossé défensif réel — à condition que ce soit juste :
+un dictionnaire drôle mais faux abîme la crédibilité pédagogique, d'où la validation à deux.
+
+**Validé par.** Issa (nouchi, Yopougon) et Koutou (lingala, Ouenzé) : deux langues, deux marchés,
+et la preuve qu'une définition tient devant un locuteur.
+
+#### 13.17.6 Concours mensuel de traduction de proverbes africains
+
+**Le besoin.** Un proverbe est ce qu'il y a de plus difficile à traduire et de plus fier à partager.
+Il donne au produit une vitrine culturelle que personne n'attend d'une app d'anglais.
+
+**Mécanique.** Le 1er du mois : un proverbe + sa glose en français (le sens est fixé, on ne juge que
+l'anglais). Dix jours de soumissions **privées** (une par compte, non modifiable). Jury : porteur +
+2 mentors, grille à 3 critères (sens, naturel, créativité) notés 0-3. Publication du top 10, carte-
+image partageable, prix : 1 mois d'abonnement ou 2 000 FCFA de crédit data. **Pas de vote public.**
+
+**Faisabilité.** Formulaire + Worker + une collection ; carte-image en `<canvas>` (aucune
+dépendance) ; partage via `whatsappShareUrl()` (`src/lib/referrals.ts`) et l'API Web Share. Aucune
+notation automatique : la grille humaine est le produit.
+
+**Priorité.** **V2.** Pas en V1 : c'est un **engagement éditorial mensuel** que rien n'automatise, et
+il ne vaut rien avant ~100 participants potentiels.
+
+**Effort.** 8 j de code, puis **1 j/mois** (choix du proverbe, jury, publication, carte).
+
+**Coût.** ~2 000-5 000 FCFA/mois de prix, plus 2 h de jury à trois.
+
+**Risques.** *Plagiat* entre participants → soumissions privées horodatées + contrôle de similarité
+(normalisation puis distance d'édition). *Textes générés par IA* → indétectables : pas de prix en
+argent, et une explication en français de deux phrases qui départage ; on juge le naturel, pas
+l'origine. *Bourrage* → aucun vote public. *Spam* → une seule carte-image par mois, aucune relance.
+
+**Rétention.** Faible seule (une fois par mois) : c'est un outil d'**acquisition et de presse**, pas
+un moteur de retour. Ne pas le vendre comme tel.
+
+**Positionnement.** Inimitable par un concurrent international, excellent pour la presse
+panafricaine et les pages culturelles ; aucune concurrence directe. C'est aussi le contenu le plus
+« exportable » de la liste (diaspora, Haïti, enseignants).
+
+**Validé par.** Tania (Douala) et Nora (Kinshasa) pour le jury ; Divine Wamba pour la diffusion
+dans un groupe de 300 personnes.
+
+#### 13.17.7 Programme de mentors bénévoles
+
+**Le besoin.** Quand 5 % des membres font 80 % des corrections (§13.16 rang 9), il faut les
+reconnaître sans créer de classement public — et il faut surtout un adulte identifiable vers qui un
+débutant peut se tourner.
+
+**Mécanique.** Critères **calculés**, pas négociés : ≥ 50 corrections acceptées, ≥ 3 mois
+d'ancienneté, 0 signalement confirmé, ≥ 1 note vocale ayant reçu un retour, charte acceptée et
+horodatée. Badge discret « Mentor » (jamais de palmarès). Contreparties : quota de corrections
+élargi, accès aux phrases du jour avant publication, mention dans le portfolio, un mois offert à
+partir de 100 corrections. **Charte** : 18+, pas de contact hors app, pas de rendez-vous, pas de
+prix, pas de données personnelles échangées, signalement immédiat, badge révocable en un tap.
+
+**Faisabilité.** Tout existe déjà : réputation = compteurs de la correction collaborative, badge =
+champ de profil, charte = écran statique + `storage`. Rien de nouveau côté infra. 4 j.
+
+**Priorité.** **V1.5** — après la correction collaborative (rang 3) qui produit la matière, et après
+la console (rang 5) qui traite les incidents. Avant, il n'y a rien à reconnaître et personne pour
+surveiller.
+
+**Coût.** 0 FCFA ; 30 min/mois de revue des candidatures.
+
+**Risques.** *Le plus grave de la liste* : un mentor est un adulte en position d'autorité face à des
+membres de 16-17 ans. Parades : 18+, aucun message privé (déjà exclu §13.14), aucun contact hors
+app, journal des actions du mentor dans la console, signalement prioritaire, révocation immédiate.
+*Fraude* : réputation fermée entre deux comptes → ne compter que des auteurs **distincts**, plafonner
+5 corrections par auteur et par semaine. *Épuisement* : quota **maximal**, jamais minimal ; un mentor
+doit pouvoir partir sans casser le système.
+
+**Rétention.** Le levier le plus fort de la liste — un lien personnel bat n'importe quel streak — mais
+il ne couvre que 10-15 % des apprenants. Mesure : rétention J30 des mentorés vs apprenants seuls.
+
+**Positionnement.** C'est exactement ce qu'une app internationale ne peut pas offrir. En contrepartie
+c'est une promesse humaine, donc une dette : si le mentor disparaît, l'apprenant part. Toujours
+annoncer « bénévole, réponse sous 48 h ouvrées », jamais « professeur ».
+
+**Validé par.** Nora (Kinshasa, 2 h/semaine) et Divine Wamba (Pointe-Noire, anime déjà un groupe).
+
+#### 13.17.8 Certificat de niveau partageable sur WhatsApp
+
+> ✅ **Implémenté (novembre 2026).** `src/lib/certificate.ts` (émission, code à 8 caractères,
+> vérification locale, péremption 12 mois), `src/lib/certificateCard.ts` (carte-image 1080 × 1350
+> en `<canvas>`), `src/pages/CertificatePage.tsx` (`/certificat`) et
+> `src/pages/CertificateVerifyPage.tsx` (`/certificat/:id`) ; `src/lib/certificate.test.ts` couvre
+> l'émission et la vérification. Écart assumé par rapport au texte ci-dessous : le code est un
+> **condensé calculé localement** (deux passes FNV-1a sur niveau + date + score + nom), pas un
+> identifiant stocké en base — d'où zéro backend, et une limite affichée honnêtement : on vérifie que
+> le code correspond aux données, pas l'identité de la personne.
+
+**Le besoin.** « Tu parles anglais ? » est la question de tout entretien d'embauche à Brazzaville,
+Abidjan ou Douala. Une capture d'écran de streak ne répond pas ; un certificat, oui.
+
+**Mécanique.** À la fin du test de niveau, génération d'un certificat : niveau estimé (A1-B2), date,
+périmètre testé (25 questions, écoute + lecture), identifiant court de 8 caractères, URL de
+vérification. Deux rendus : carte-image 1080×1350 (statut WhatsApp) et page A4 imprimable. Le code
+suffit en V1 ; le QR (lib `qrcode`, ~10 Ko) en V1.5.
+
+**Faisabilité.** `buildPlacementTest`, `scorePlacement` et `placementLevelLabel` existent déjà
+(`src/lib/placement.ts`). Il manque : rendu canvas, page publique de vérification (Worker + 1
+collection), expiration. 4 j.
+
+**Priorité.** **V1.5**, et c'est le **meilleur rapport valeur/effort de la liste** : 4 jours, zéro
+coût récurrent, un objet que l'apprenant a une raison de partager de lui-même.
+
+**Coût.** 0 FCFA (la page de vérification tient dans le Worker gratuit).
+
+**Risques.** *Fraude* — un certificat non vérifiable est un PNG Photoshop et une atteinte à la marque
+dès qu'un employeur en voit un faux. Parades : code unique en base, page de vérification publique,
+expiration 12 mois, et surtout **aucune mention « certifié » ni « CEFR officiel »** — « niveau estimé
+par Mboka Talk », avec le nombre de questions et la date. *Vie privée* : pseudo par défaut, vrai nom
+optionnel, avertissement clair qu'une image partagée ne se reprend pas.
+
+**Rétention.** Forte : elle donne un **but daté** au test de niveau et une raison de le repasser dans
+12 mois. Effet secondaire : chaque certificat partagé porte un code, donc un canal d'acquisition.
+
+**Positionnement.** Duolingo vend son English Test à 65 $ — hors de portée ici. Personne ne propose
+une preuve gratuite, payable en FCFA, pour un marché où l'employeur teste l'anglais à l'oral en
+entretien. C'est aussi l'argument B2B le plus vendable (annexe A) : un hôtel peut exiger un niveau.
+
+**Validé par.** Tania (réception d'hôtel, Douala) et Koutou (chauffeur, Ouenzé) : deux usages, deux
+employeurs, deux niveaux.
+
+#### 13.17.9 Profil « métier + anglais » et mini-CV généré
+
+**Le besoin.** Un apprenant ne veut pas « apprendre l'anglais » : il veut un emploi, un client, une
+promotion. Le produit doit produire un **document de travail**, pas un score.
+
+**Mécanique.** Une page profil : métier (parmi `src/data/professions`), niveau, 12 phrases métier
+réellement travaillées, 3 scénarios réussis, notes vocales, puis une section « ce que je sais faire
+en anglais au travail » rédigée **à partir des preuves**. Export : A4 imprimable (feuille de style
+`@media print`, zéro dépendance) + image de partage. Aucune donnée inventée : tout vient de
+l'activité.
+
+**Faisabilité.** Dépend du portfolio (§13.16 rang 11), de `store` et de `dashboard.ts` (déjà là). Le
+PDF par `window.print()` évite jsPDF ; en APK, l'impression/partage passe par l'Intent système —
+**point ouvert à vérifier sur l'appareil** avant de promettre l'export.
+
+**Priorité.** **V2** : c'est le sommet de la pile de preuves (portfolio → certificat → CV), et il n'a
+de valeur que si les preuves existent.
+
+**Effort.** 6 j, dont 2 j de mise en page et de relecture des formulations.
+
+**Coût.** 0 FCFA.
+
+**Risques.** *Fraude* : un CV qui laisse croire « bilingue » après 12 leçons est un mensonge qui
+retombe sur l'apprenant et sur la marque → formuler en capacités vérifiables (« je peux accueillir un
+client, prendre une réservation ») et afficher le nombre de leçons. *Vie privée* : c'est le document
+le plus dangereux de l'app (nom, téléphone, quartier, photo) → par défaut pseudo, aucun téléphone,
+aucune adresse, photo optionnelle, avertissement au partage, et rien n'est publié en ligne.
+
+**Rétention.** Forte chez les chercheurs d'emploi (motivation instrumentale, la plus durable), faible
+chez les autres : à proposer comme objectif de fin de parcours, pas comme écran d'accueil.
+
+**Positionnement.** Personne ne le fait : Duolingo produit un streak, pas un document de travail.
+C'est aussi la porte d'entrée B2B — un hôtel veut les CV de son personnel formé, pas des médailles.
+
+**Validé par.** Koutou (chauffeur) et Kestia (qui peut le montrer à ses clients entreprises).
+
+#### 13.17.10 Cercles d'échange de 2 à 5 apprenants — dans l'appli
+
+> ✅ **Implémenté (novembre 2026).** `src/lib/circle.ts` (cercle, code à 6 caractères, plafond de
+> 5 membres, messages bornés, fusion), `src/lib/outbox.ts` (file des messages écrits hors
+> connexion, renvoyés automatiquement), `src/lib/circleSync.ts` (échange entre téléphones via
+> Firestore, **facultatif**), `src/pages/CommunityPage.tsx` (`/communaute`), plus
+> `src/lib/circle.test.ts` et `src/lib/outbox.test.ts` (27 tests). Le bot WhatsApp étant abandonné
+> (§13.17.12), ce cercle est **le** canal communautaire de la V1 : tout reste dans l'appli, sans
+> numéro de téléphone et sans coût par message.
+>
+> **Échange entre téléphones vérifié pour de vrai** (novembre 2026) contre l'émulateur Firebase :
+> deux appareils isolés (deux storages, deux comptes anonymes) voient le même cercle, échangent un
+> message, et un message écrit réseau coupé part tout seul au retour de la connexion. Le pas-à-pas
+> de création du projet gratuit est dans `firebase/README.md` §4.
+
+**Le besoin.** Le pair du même quartier est ce qui tient un apprenant quand la motivation tombe. Un
+petit groupe qui se connaît déjà et qui s'écrit dans l'appli remplace le groupe WhatsApp — sans en
+payer le coût ni en subir les fuites.
+
+**Mécanique (livrée).** Un cercle = **2 à 5 personnes**, créé en un formulaire, **sur invitation** :
+code de 6 caractères sans ambiguïté (ni 0/O, ni 1/I/L) qui se dicte au téléphone. Le cercle partage
+un fil de messages court (≤ 300 caractères, 200 derniers conservés), sans fil public, sans annuaire,
+sans géolocalisation, sans numéro de téléphone. **Créer et écrire fonctionnent hors-ligne** ;
+rejoindre le cercle d'un autre téléphone passe par la synchronisation Firebase (gratuite) — sans
+elle, l'écran le dit franchement et tout reste local.
+
+**Hors connexion (livré).** Un message écrit sans réseau ne peut pas être perdu : l'écriture non
+confirmée entre dans une file locale (`src/lib/outbox.ts`, identifiants seulement), l'apprenant voit
+« 1 message en attente d'envoi » et un ⏳ sur sa bulle, et la file repart seule — sur l'événement
+`online`, toutes les 15 s, et au démarrage suivant. Comme l'envoi est une fusion (`arrayUnion`),
+un renvoi après une réponse perdue ne crée jamais de doublon. Deux pièges corrigés au passage :
+un échec de connexion Firebase n'est plus mémorisé pour toujours, et chaque écriture a un délai
+maximal de 8 s (sinon le SDK garde l'écriture en attente sans jamais la refuser et la file ne
+réessaie pas).
+
+**Faisabilité.** Fait : l'écran de création, l'adhésion par code et le partage du code sont livrés
+(`src/pages/CommunityPage.tsx`). Reste optionnel : le QR (lib 10 Ko ou pré-génération côté Worker).
+
+**Priorité.** **V1 — fait**, et non V2 : c'était la seule brique capable de remplacer le bot
+WhatsApp abandonné sans coût récurrent. Le plafond de 5 membres est ce qui rend le pilotage
+possible : un cercle, c'est un groupe d'amis, pas une cohorte à animer.
+
+**Coût.** 0 FCFA d'infra (Firestore gratuit largement suffisant à 5 personnes par cercle).
+Modération : ~0 tant que les cercles sont fermés (chacun ne parle qu'à des gens qu'il a invités) ;
+en cas de signalement, l'apprenant quitte le cercle et le code est réémis.
+
+**Risques.** *Le risque physique* : un cercle peut devenir un rendez-vous réel, y compris avec des
+mineurs. On ne peut pas le modérer. Parades : rencontres physiques **18+**, charte explicite (« Mboka
+Talk n'organise ni ne couvre aucune rencontre »), aucun lieu stocké, aucun annuaire, code expirant
+sous 90 j. *Arnaque* : quelqu'un fait payer l'accès à un « cercle officiel » → liste des cercles
+vérifiés, et un cercle non listé n'est jamais présenté comme officiel. *Spam de codes* → expiration
+et régénération par l'animateur.
+
+**Rétention.** La plus élevée en théorie : la pression des pairs du même quartier est ce qui survit
+aux semaines creuses. Mesure : taux de retour à 4 semaines des membres vs non-membres. Limite
+assumée : un cercle de 2 à 5 ne s'auto-anime pas — sans message, il meurt en deux semaines ; d'où
+l'amorce éditoriale (phrase du jour, corrections) dans le fil.
+
+**Positionnement.** C'est le nom du produit (« mboka ») rendu vrai, et l'exact inverse d'une app solo
+mondialisée. Aucun concurrent international ne peut l'organiser ; un concurrent local le peut — d'où
+l'intérêt d'occuper Brazzaville puis Pointe-Noire avant eux. Et c'est un argument direct face au
+bot WhatsApp : « ton groupe reste dans l'appli, gratuitement ».
+
+**Validé par.** Kestia (Tié-Tié, centre de formation) et Divine Wamba (groupe de 300 femmes,
+Loandjili).
+
+#### 13.17.11 Défis hebdomadaires inter-pays
+
+**Le besoin.** Un rendez-vous fixe, collectif et court : la cadence hebdomadaire est celle qui
+installe une habitude sans exiger une présence quotidienne.
+
+**Mécanique.** Chaque lundi, un défi de 10 items tirés du contenu existant (phrases, pièges, sons),
+7 jours pour le faire, score **agrégé par pays** — moyenne des participants, jamais un total (sinon
+le pays le plus peuplé gagne toujours) — et classement par **progression** par rapport à la semaine
+précédente. Plafond 30 items/jour/compte. Aucun classement individuel (déjà exclu §13.14), aucun
+texte libre, 6 réactions prédéfinies.
+
+**Faisabilité.** Demande un champ **pays déclaré** à l'inscription (jamais déduit d'un numéro de
+téléphone) et des compteurs agrégés côté Worker. 8 j. Le contenu existe : aucun travail éditorial.
+
+**Priorité.** **V2**, et seulement avec ≥ 2 pays à ≥ 100 actifs : un « défi inter-pays » à un seul
+pays est ridicule.
+
+**Coût.** 0 FCFA (agrégats seulement) ; 10 min/semaine.
+
+**Risques.** *Le pire risque de la liste en réputation* : dérive nationaliste (Congo/RDC, CIV/Sénégal)
+— parades : zéro commentaire, agrégats seuls, réactions fermées, et la formulation « défi », jamais
+« compétition » ni « classement ». *Triche* : multi-comptes → plafond quotidien, un seul pays par
+compte, détection des comptes créés le même jour sur le même appareil. *Frustration* : un petit pays
+ne peut jamais gagner → classement par progression, et mise en avant des « meilleures progressions ».
+
+**Rétention.** La bonne cadence : hebdomadaire, avec un rendez-vous identifiable le lundi. Effet
+attendu modeste mais régulier (+2-4 points de J7), et surtout mesurable.
+
+**Positionnement.** Duolingo a des ligues individuelles ; personne n'a un défi panafricain par pays,
+et c'est un sujet de conversation naturel sur WhatsApp. C'est aussi le seul endroit où le produit
+parle de l'Afrique sans le dire.
+
+**Validé par.** Issa (Abidjan) et Christ (Lomé) : deux pays voisins, deux petites communautés — bon
+test de la frustration et du fair-play.
+
+#### 13.17.12 Bot WhatsApp de pratique quotidienne — ⛔ ABANDONNÉ (novembre 2026)
+
+> **Décision.** Le bot ne sera pas construit : **le projet n'a pas les moyens de payer Meta**, et un
+> canal facturé par message ferait sortir l'échange de l'appli. Les cercles de 2 à 5 apprenants
+> (§13.17.10) remplacent le besoin réel (« se parler tous les jours ») à 0 FCFA. La section est
+> conservée comme **mémoire du chiffrage** : elle documente pourquoi c'était un piège, pour ne pas
+> la reproposer dans six mois.
+
+**Le besoin apparent.** Les apprenants vivent sur WhatsApp ; une notification d'app est ignorée, un
+message WhatsApp est lu. L'idée est donc séduisante — c'est précisément pourquoi elle mérite un
+examen sévère.
+
+**Mécanique minimale.** Opt-in explicite, 1 exercice/jour (une phrase déjà en banque,
+`src/data/dailyPhrases.ts`), réponse en texte libre, retour grossier (`compareAnswer` de
+`src/lib/dailyPhrase.ts`), lien vers l'app pour la correction humaine. Templates approuvés par Meta,
+un par langue, fenêtre de service de 24 h.
+
+**Faisabilité.** Worker webhook + Cloud API + vérification Meta Business + numéro dédié + gestion des
+templates. **12-15 j**, et une maintenance permanente : un template rejeté casse le produit.
+
+**Priorité.** **Aucune — abandonné.** Le palier V3 supposait un pilote manuel gratuit puis un budget
+Meta ; le second n'existe pas, donc le premier n'a pas d'objet. Décision du porteur du projet
+(novembre 2026) : tout reste dans l'appli, sans numéro de téléphone et sans coût par message.
+
+**Coût — le point qui décide.** Meta facture par message **livré** : ~0,004 $ (≈ 2,4 FCFA) en « Rest
+of Africa », 1 000 messages service offerts/mois. Un exercice = au moins 2 messages payants
+(question + retour) :
+
+| Volume | Messages/mois | Coût Meta | Équivalent |
+| ------ | ------------- | --------- | ---------- |
+| 300 apprenants × 20 j | 12 000 | ≈ 48 $ | ≈ 29 000 FCFA/mois |
+| 1 000 apprenants × 20 j | 40 000 | ≈ 160 $ | ≈ 96 000 FCFA/mois |
+| 10 000 apprenants × 20 j | 400 000 | ≈ 1 600 $ | ≈ 960 000 FCFA/mois |
+
+C'est **100 à 300 fois** l'infra communautaire de la §13.11, pour un canal qui ne fait pas apprendre
+davantage. Variante soutenable : un **résumé hebdomadaire** (4 messages/mois/utilisateur ≈ 10 FCFA)
+qui renvoie vers l'app — environ 2 % de l'abonnement, et le lien reste le produit.
+
+**Risques.** *Conformité Meta* : opt-in obligatoire, templates, numéro dédié, blocage possible du
+numéro si le taux de blocage monte. *Vie privée — le plus grave* : le bot exige un **numéro de
+téléphone**, que la §13.9 a précisément exclu, et le relie à une progression et à des erreurs
+d'anglais → consentement séparé, `STOP` en un mot, aucune réutilisation, numéro jamais visible des
+autres. *Spam* : les exercices se transfèrent, la boucle casse. *Fraude* : numéros virtuels en masse
+→ opt-in + plafond.
+
+**Rétention.** Théoriquement la plus forte (l'habitude existe déjà), en pratique elle **déplace la
+valeur hors de l'app** : si le bot suffit, l'abonnement devient difficile à justifier. À traiter
+comme un canal d'acquisition et de rappel, jamais comme le produit.
+
+**Positionnement.** Des dizaines de bots « learn English on WhatsApp » existent, souvent médiocres et
+sans contenu africain : ce n'est pas un avantage, c'est un canal. Le différenciateur reste le
+contenu métier — donc dans l'app.
+
+**Validé par.** Koutou (data limitée, taxi) et Christ (19 ans, tout sur WhatsApp) — et Ulrich Okinda
+comme test de charge : 30 réponses/jour à la main, ce qui a précisément montré que la version
+payante serait hors budget. C'est la raison de l'abandon, pas un défaut d'usage : les deux profils
+confirment la demande, et c'est le cercle dans l'appli qui la sert.
+
+#### 13.17.13 Ce qu'on ne fait pas, même plus tard
+
+- **Vote public** sur les proverbes ou l'argot : trois comptes suffisent à truquer un résultat, et un
+  vote public transforme une validation en concours de popularité.
+- **Chat avec un bot WhatsApp** : c'est un MP déguisé, avec les mêmes risques et un coût par message — et le bot est de toute façon abandonné (novembre 2026).
+- **Numéro de téléphone obligatoire** : il ne l'est que pour le bot, en opt-in, et jamais pour créer
+  un compte.
+- **CV ou certificat publics en ligne** : un document de travail se partage, il ne s'indexe pas.
+- **Organisation de rencontres physiques** : le produit fournit un code, pas un lieu.
+- **Classement individuel, notation des mentors, palmarès** : la reconnaissance passe par un badge
+  révocable, pas par un concours de vanité.
+
+#### 13.17.14 Ordre d'exécution recommandé
+
+1. **Certificat (V1.5, 4 j)** — meilleur ratio de la liste, zéro coût, effet immédiat sur le test de
+   niveau et sur le partage.
+2. **Dictionnaire en lecture seule (V1, 3 j)** — acquisition et temps passé sans une minute de
+   modération ; à embarquer dans le bundle pour rester hors-ligne.
+3. **Mentors (V1.5, 4 j)** — dès que la correction collaborative tourne et que la console existe.
+4. **Mini-CV (V2, 6 j)** — après le portfolio (rang 11), dont il est l'aboutissement.
+5. **Cercles d'échange 2 à 5 (V1, ✅ fait)** — le canal communautaire de la V1, avec Kestia et
+   Divine Wamba comme premiers animateurs.
+6. **Concours de proverbes puis défis inter-pays (V2, 8 j chacun)** — quand il y a 100 participants
+   au concours et 2 pays à 100 actifs pour les défis.
+7. **Bot WhatsApp (V3)** — ⛔ **abandonné** (novembre 2026) : coût Meta hors budget, et le cercle
+   dans l'appli couvre le même besoin à 0 FCFA.
+
+**Territoire de la V1** : Brazzaville (Bacongo, Poto-Poto, Moungali, Ouenzé, Talangaï, Makélékélé,
+Mfilou), puis Pointe-Noire (Tié-Tié, Loandjili, Mpaka, Ngoyo). Le reste de l'Afrique francophone
+n'ouvre une fonctionnalité communautaire que lorsqu'un locuteur natif peut la relire : c'est la seule
+règle qui protège à la fois la qualité et le temps d'Ulrich.
 
 ---
 
