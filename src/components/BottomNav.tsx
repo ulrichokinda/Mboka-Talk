@@ -18,11 +18,13 @@ export default function BottomNav() {
   const due = store.dueCards().length;
 
   // iPhone : la barre gestuelle occupe le bas de l'écran. Sans cette marge, les
-  // libellés sont à moitié cachés. `env()` vaut 0 sur Android et sur ordinateur.
+  // libellés sont à moitié cachés. La variable vaut 0 sur Android et sur
+  // ordinateur. La coquille (App.tsx) réserve la MÊME valeur en plus de son
+  // propre rembourrage, sinon le dernier élément d'un écran finit sous la nav.
   return (
     <nav
       className="fixed inset-x-0 bottom-0 z-20 border-t border-sand-200/80 bg-sand/95 backdrop-blur-md"
-      style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
+      style={{ paddingBottom: 'var(--mboka-safe-bottom)' }}
     >
       <div className="mx-auto grid max-w-md grid-cols-6">
         {items.map(({ to, labelKey, icon: Icon, badge }) => {

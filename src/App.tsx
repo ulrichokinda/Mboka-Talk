@@ -51,7 +51,13 @@ export default function App() {
     <HashRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       {/* Voile de lancement animé (>= 2 s) : remplace le logo figé du WebView. */}
       <SplashScreen />
-      <div className="mx-auto min-h-dvh max-w-md bg-sand pb-24">
+      {/* La barre de navigation est fixe : on réserve sa hauteur (6 rem) PLUS la
+          zone sûre basse d'iOS. Sinon, sur un iPhone à barre gestuelle, la nav
+          grandit de ~34 px et le dernier élément d'un écran passe dessous. */}
+      <div
+        className="mx-auto min-h-dvh max-w-md bg-sand"
+        style={{ paddingBottom: 'calc(6rem + var(--mboka-safe-bottom))' }}
+      >
         <Suspense fallback={<PageLoading />}>
           <Routes>
             <Route path="/" element={<HomePage />} />

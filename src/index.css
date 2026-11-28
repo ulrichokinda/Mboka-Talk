@@ -24,9 +24,17 @@
   /* Zones sûres iOS (encoche, barre d'état, barre gestuelle). Le viewport est en
      `viewport-fit=cover` et la barre d'état est translucide : sans cette marge,
      le titre d'un écran passerait sous l'heure et la batterie. Sur Android et
-     sur ordinateur, `env()` vaut 0 : aucun effet. */
+     sur ordinateur, `env()` vaut 0 : aucun effet.
+
+     Les deux valeurs sont exposées en variables : la coquille de l'app peut
+     alors empiler sa propre marge PAR-DESSUS la zone sûre (voir App.tsx), au
+     lieu de la partager avec la barre de navigation. */
+  :root {
+    --mboka-safe-top: env(safe-area-inset-top, 0px);
+    --mboka-safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
   body {
-    padding-top: env(safe-area-inset-top);
+    padding-top: var(--mboka-safe-top);
     padding-left: env(safe-area-inset-left);
     padding-right: env(safe-area-inset-right);
   }
