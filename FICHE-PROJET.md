@@ -2170,10 +2170,19 @@ mode data saver (§8.3) par défaut.
 
 ## 13. PRIORITÉ 13 — Communauté d'apprenants : interactions structurées, modération tenable pour une personne
 
-> 🟡 **État d'avancement (novembre 2026) : spécifié, non implémenté.** Rien dans le code actuel ne
-> crée de contenu partagé entre apprenants. Cette section fixe la conception, les seuils de
-> modération, le modèle de données, le comportement hors-ligne et le chiffrage — pour que
-> l'implémentation n'ait plus qu'à suivre, sans réouvrir les arbitrages.
+> 🟢 **État d'avancement (novembre 2026) : première brique livrée.** L'écran `Communauté`
+> (`src/pages/CommunityPage.tsx`) implémente la **correction collaborative** (§13.6) : trois salons,
+> une phrase courte par publication, une correction bornée à 5 mots avec raison choisie dans une
+> liste fermée, l'acceptation par l'auteur, le filtre de mots, les quotas (5 publications et
+> 3 corrections par jour), le profil pseudo + pays et la fusion hors-ligne. Les **défis
+> hebdomadaires par pays** (§13.17.11) sont livrés en même temps, calculés sur l'activité réelle
+> (`progress.activity`) et affichés en **moyenne par pays, triée par progression** — aucun
+> classement individuel.
+>
+> **Reste spécifié, non implémenté :** notes vocales (§13.5), jeux de rôle (§13.4), duos (§13.7),
+> salons par métier ouverts sur seuil, console de modération et journal (§13.8.1), Worker
+> d'écriture et App Check (§13.1, §13.9), blocage d'utilisateur et tranches d'âge (§13.8.4-5).
+> Le reste de cette section fixe la conception de ces briques, sans réouvrir les arbitrages.
 
 **Le choix structurant : pas de chat libre.** Dans une app d'apprentissage, le chat libre est un
 puits sans fond : il faut du volume pour qu'il vive, il faut le modérer 24 h/24 dès qu'il vit, et
@@ -2638,7 +2647,8 @@ avant d'écrire une ligne d'interface.
 ### 13.17 Fonctionnalités communautaires « uniques » — faisabilité, priorité, coût
 
 > 🟡 **État (novembre 2026) : partiellement implémenté.** Le certificat (§13.17.8) et les cercles
-> d'échange (§13.17.10) sont livrés ; les autres pistes restent spécifiées. La §13.16 ordonne les
+> d'échange (§13.17.10), la correction entre pairs (§13.6) et les défis par pays (§13.17.11) sont
+> livrés ; les autres pistes restent spécifiées. La §13.16 ordonne les
 > suites *internes* (ce qui doit tenir debout). Cette sous-section chiffre sept fonctionnalités
 > **différenciantes**, celles qu'aucun concurrent international ne peut copier sans des locuteurs et
 > un terrain : dictionnaire d'argot, concours de proverbes, mentors, certificat, mini-CV métier,
@@ -3004,6 +3014,13 @@ Loandjili).
 
 **Le besoin.** Un rendez-vous fixe, collectif et court : la cadence hebdomadaire est celle qui
 installe une habitude sans exiger une présence quotidienne.
+
+> 🟢 **Livré (novembre 2026) — en avance sur le seuil de la §13.12, à la demande explicite du
+> porteur du projet.** Le score vient de `progress.activity` : un exercice fait (leçon, révision,
+> écoute, correction) compte un point, plafonné à **30 points par jour**, et le tableau affiche la
+> **moyenne** des participants par pays, triée par **progression** sur la semaine précédente.
+> Ce qui reste à faire pour la version complète : un jeu de 10 items imposé (aujourd'hui c'est
+> l'activité libre qui compte) et les 6 réactions prédéfinies.
 
 **Mécanique.** Chaque lundi, un défi de 10 items tirés du contenu existant (phrases, pièges, sons),
 7 jours pour le faire, score **agrégé par pays** — moyenne des participants, jamais un total (sinon

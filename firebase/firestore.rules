@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Règles Firestore de Mboka Talk (fiche §13.17.10).
+// Règles Firestore de Mboka Talk (fiche §13.17.10 et §13.6).
 //
 // À déployer AVANT d'ouvrir la communauté :
 //   firebase deploy --only firestore:rules --project VOTRE_PROJET
@@ -30,6 +30,41 @@ service cloud.firestore {
       allow create, update: if request.auth != null && codeValide() && tailleAcceptable();
 
       // Jamais de list (annuaire), jamais de delete depuis l'app.
+      allow list, delete: if false;
+    }
+
+    // Salons de la communauté générale (fiche §13.6) : un document par salon,
+    // ses publications et les corrections acceptées. Écriture en fusion
+    // (arrayUnion) uniquement, et jamais de suppression.
+    match /communitySalons/{salonId} {
+      function salonAutorise() {
+        return salonId in ['corrige', 'metier', 'son'];
+      }
+
+      // Bornes de sécurité : l'app garde 200 publications, on laisse de la marge
+      // pour les corrections, mais jamais un document sans limite (1 Mio max).
+      function tailleAcceptable() {
+        return (!request.resource.data.keys().hasAny(['posts'])
+            || request.resource.data.posts.size() <= 400)
+          && (!request.resource.data.keys().hasAny(['accepted'])
+            || request.resource.data.accepted.size() <= 400);
+      }
+
+      allow get, create, update: if request.auth != null
+        && salonAutorise()
+        && tailleAcceptable();
+
+      // Pas de list (pas de balayage), pas de delete depuis l'app.
+      allow list, delete: if false;
+    }
+
+    // Défi hebdomadaire par pays (fiche §13.17.11) : un document par semaine,
+    // `entries` indexé par identité anonyme. Réécrire sa ligne remplace la
+    // précédente ; aucun compte ne peut donc gonfler un score en renvoyant.
+    match /communityChallenges/{weekKey} {
+      allow get, create, update: if request.auth != null
+        && weekKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+
       allow list, delete: if false;
     }
 

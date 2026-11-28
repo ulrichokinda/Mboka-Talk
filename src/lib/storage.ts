@@ -127,4 +127,8 @@ export const KEYS = {
   community: 'community',
   /** Messages écrits hors connexion, à renvoyer au retour du réseau (§13.17.10) */
   circleOutbox: 'circleOutbox',
+  /** Communauté générale : profil (pseudo + pays), salons et corrections (§13.6) */
+  communityHub: 'communityHub',
+  /** Contributions au défi hebdomadaire par pays (§13.17.11) */
+  communityChallenge: 'communityChallenge',
 } as const;

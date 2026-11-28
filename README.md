@@ -207,6 +207,38 @@ Le script utilise Edge ou Chrome installé (`PW_CHANNEL=chrome` pour forcer Chro
 
 ---
 
+## 🤝 Communauté (dans l'appli, sans réseau social)
+
+L'écran **`/communaute`** est le seul endroit où les apprenants se parlent. Trois onglets, et aucune
+fonction de réseau social : pas de fil infini, pas de « like » public, pas de message privé, pas
+d'annuaire, pas de photo, pas de numéro de téléphone.
+
+| Onglet | Ce qu'on y fait |
+| --- | --- |
+| **Salon** | On écrit **une phrase** (140 caractères) dans un des trois salons — *Une phrase à corriger*, *Mon métier en anglais*, *Prononciation* — et un pair propose la version corrigée. Chaque salon porte une **consigne du jour**. |
+| **Défis** | Un rendez-vous hebdomadaire **par pays** : chaque exercice fait (leçon, révision, écoute, correction) rapporte 1 point, plafonné à 30 par jour. Le tableau montre la **moyenne** des participants par pays, triée par **progression** — jamais un total, jamais un classement individuel. |
+| **Cercles** | Les petits groupes de **2 à 5** apprenants reliés par un code à 6 caractères (écran historique, inchangé). |
+
+**Règles tenues par le code** (`src/lib/community.ts`, testé) :
+
+- **pseudo (3-20 caractères) + pays déclaré** dans une liste fermée — jamais un nom réel, jamais une
+  position GPS, jamais un numéro ;
+- **corriger, c'est éditer** : au plus **5 mots changés** (comparaison par sous-séquence commune) et
+  une **raison dans une liste fermée** — aucun commentaire libre, c'est ce qui rend la modération
+  tenable par une seule personne ;
+- **quotas** : 5 publications et 3 corrections par jour et par appareil ;
+- **filtre** : liens, e-mails, numéros (8 chiffres ou plus), identifiants d'autres réseaux et
+  insultes évidentes sont refusés avec un message neutre ;
+- **un « merci » par personne**, un signalement masque le contenu, aucun compteur public.
+
+**Hors-ligne** : on publie, on corrige et on accepte sans réseau ; tout repart en `arrayUnion` dès
+que la connexion revient (aucun doublon possible). Sans projet Firebase configuré, l'écran le dit
+et tout reste sur l'appareil — voir `firebase/README.md`, puis
+`firebase deploy --only firestore:rules` (les règles couvrent `communitySalons` et
+`communityChallenges`).
+
+---
+
 ## 📱 Application Android (APK)
 
 L'app est livrée en **APK Android via [Capacitor](https://capacitorjs.com)** : le build Vite est
