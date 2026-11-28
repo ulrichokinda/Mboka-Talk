@@ -305,8 +305,6 @@ export const IRREGULAR_VERBS: IrregularVerb[] = [
 
 // ---- Exercices (fiche §9.3) : QCM + transformations ----
 
-const T = CONJ_TENSE_BY_ID;
-
 export const CONJUGATION_QUIZ: ConjugQuizItem[] = [
   // Présent simple — distracteurs : 3e personne sans -s, do/does mal formés
   { tenseId: 'pres-simple', prompt: 'The shop ___ at eight.', options: ['open', 'opens', 'opening', 'is open at'], answer: 'opens', explain: '3e personne (the shop = it) → -s : « opens ». Habitude/horaire → présent simple.' },
@@ -396,11 +394,6 @@ export const CONJUGATION_TRANSFORMS: ConjugTransform[] = [
   { tenseId: 'cond-2', task: 'Complète poliment (hypothèse)', prompt: 'Would you lower the price if I ___ (take) both?', answer: 'took', explain: 'Dans le if du conditionnel 2 : passé simple (take → took).' },
   { tenseId: 'cond-2', task: 'Mets à la forme négative', prompt: 'I would accept that price.', answer: 'I wouldn’t accept that price.', alt: 'I would not accept that price.', explain: 'wouldn’t + verbe nu.' },
 ];
-
-/** Fiche par id de temps pour le quiz. */
-export function quizTense(id: string): ConjugTense | undefined {
-  return T[id];
-}
 
 /**
  * Fiche de conjugaison liée à une leçon (renvoi croisé §9.4 : la leçon affiche

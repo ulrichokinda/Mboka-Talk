@@ -66,7 +66,7 @@ export default function ProgressPage() {
           <p className="text-xs text-stone-500">leçons terminées</p>
         </div>
         <div className="card !p-4">
-          <Target size={20} className="text-sky-600" />
+          <Target size={20} className="text-sky-300" />
           <p className="mt-1.5 text-2xl font-extrabold text-stone-900">{totalCards}</p>
           <p className="text-xs text-stone-500">cartes en révision</p>
         </div>
@@ -76,7 +76,7 @@ export default function ProgressPage() {
           <p className="text-xs text-stone-500">cartes dues</p>
         </div>
         <div className="card !p-4">
-          <Ear size={20} className="text-sky-600" />
+          <Ear size={20} className="text-sky-300" />
           <p className="mt-1.5 text-2xl font-extrabold text-stone-900">
             {Object.keys(p.soundsCompleted).length}
             <span className="text-sm text-stone-300">/{SOUNDS.length}</span>
@@ -107,7 +107,7 @@ export default function ProgressPage() {
                   className={`h-8 w-full rounded-lg ${intensity} ${isToday ? 'ring-2 ring-stone-400' : ''}`}
                   title={label}
                 />
-                <span className="text-[9px] text-stone-400">{formatShortDate(day)}</span>
+                <span className="text-xs text-stone-400">{formatShortDate(day)}</span>
               </div>
             );
           })}
@@ -130,7 +130,7 @@ export default function ProgressPage() {
                 >
                   {l.title}
                 </p>
-                <p className="text-[11px] text-stone-400">
+                <p className="text-xs text-stone-400">
                   {doneAt
                     ? `Terminée le ${formatShortDate(todayKey(new Date(doneAt)))}`
                     : 'Pas encore faite'}
@@ -154,7 +154,7 @@ export default function ProgressPage() {
       <button
         type="button"
         onClick={handleReset}
-        className="flex w-full items-center justify-center gap-2 rounded-xl border border-sand-200 bg-sand-50 py-3 text-sm font-semibold text-stone-400 hover:text-red-600"
+        className="flex w-full items-center justify-center gap-2 rounded-xl border border-sand-200 bg-sand-50 py-3 text-sm font-semibold text-stone-400 hover:text-red-300"
       >
         <RefreshCw size={16} /> Réinitialiser ma progression
       </button>
@@ -181,7 +181,7 @@ function DashboardBlock() {
           <p className="text-xl font-extrabold leading-tight text-stone-900">
             {stats.level.toUpperCase()}
           </p>
-          <p className="text-[11px] leading-tight text-stone-500">{dashboardLevelLabel(stats.level)}</p>
+          <p className="text-xs leading-tight text-stone-500">{dashboardLevelLabel(stats.level)}</p>
         </div>
       </div>
       {/* Activité 14 jours : 14 barres CSS, zéro librairie */}
@@ -200,9 +200,9 @@ function DashboardBlock() {
           );
         })}
       </div>
-      <p className="mt-1 text-[10px] text-stone-400">14 derniers jours</p>
+      <p className="mt-1 text-xs text-stone-400">14 derniers jours</p>
       {stats.contextSentence && (
-        <p className="mt-3 rounded-xl bg-white/70 p-3 text-sm text-stone-600">
+        <p className="mt-3 rounded-xl bg-sand-100 p-3 text-sm text-stone-600">
           {stats.contextSentence}
         </p>
       )}
@@ -214,7 +214,7 @@ function Stat({ value, label }: { value: number; label: string }) {
   return (
     <div>
       <p className="text-xl font-extrabold leading-tight text-stone-900">{value}</p>
-      <p className="text-[11px] leading-tight text-stone-500">{label}</p>
+      <p className="text-xs leading-tight text-stone-500">{label}</p>
     </div>
   );
 }

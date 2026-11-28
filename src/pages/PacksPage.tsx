@@ -97,7 +97,7 @@ function PackCard({ pack, onBuy }: { pack: Pack; onBuy: () => void }) {
           </div>
           <span
             className={`flex h-10 w-10 items-center justify-center rounded-full ${
-              allDone ? 'bg-white text-success-700' : 'bg-white/20 text-white'
+              allDone ? 'bg-sand-50 text-success-700' : 'bg-white/20 text-white'
             }`}
           >
             {allDone ? <Check size={22} /> : unlocked ? <LockOpen size={20} /> : <Lock size={20} />}
@@ -146,7 +146,7 @@ function PackCard({ pack, onBuy }: { pack: Pack; onBuy: () => void }) {
                   <p className="text-xs text-stone-400">{lesson.durationMin} min</p>
                 </div>
                 {!unlocked && lesson.order === 1 && (
-                  <span className="rounded-full bg-brand-100 px-2 py-0.5 text-[10px] font-bold text-brand-700">
+                  <span className="rounded-full bg-brand-100 px-2 py-0.5 text-xs font-bold text-brand-700">
                     Essai gratuit
                   </span>
                 )}
@@ -178,9 +178,9 @@ function PackCard({ pack, onBuy }: { pack: Pack; onBuy: () => void }) {
 
       {/* Fiche d'urgence (module métier débloqué) */}
       {unlocked && hasEmergency && (
-        <details className="border-t border-stone-100 bg-orange-50/40 px-5 py-3">
+        <details className="border-t border-stone-100 bg-orange-950/40 px-5 py-3">
           <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-bold text-stone-700">
-            <LifeBuoy size={16} className="text-orange-600" />
+            <LifeBuoy size={16} className="text-orange-300" />
             {pack.profession ? 'Fiche d’urgence du métier' : 'Fiche d’urgence du quotidien'}
             <span className="ml-auto text-xs font-medium text-stone-400">
               {pack.emergency!.length} phrases à connaître
@@ -192,7 +192,7 @@ function PackCard({ pack, onBuy }: { pack: Pack; onBuy: () => void }) {
                 key={i}
                 className="flex items-start gap-2 rounded-lg bg-sand-50 px-3 py-2 ring-1 ring-orange-100"
               >
-                <span className="mt-1 text-[10px] font-bold text-orange-400">{i + 1}</span>
+                <span className="mt-1 text-xs font-bold text-orange-400">{i + 1}</span>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-semibold text-stone-900">{e.en}</p>
                   <p className="text-xs text-stone-500">{e.fr}</p>
@@ -213,7 +213,7 @@ function PackCard({ pack, onBuy }: { pack: Pack; onBuy: () => void }) {
           </p>
         ) : (
           <div className="space-y-1.5">
-            <p className="text-[11px] text-stone-400">
+            <p className="text-xs text-stone-400">
               Essaie la 1re leçon gratuitement, puis prends l’abonnement pour ouvrir tous les packs.
             </p>
             <button type="button" onClick={onBuy} className="btn-primary w-full">
@@ -390,7 +390,7 @@ function CheckoutModal({ pack, onClose }: { pack: Pack; onClose: () => void }) {
               </p>
             </div>
             {error && (
-              <p className="mt-3 rounded-xl bg-red-50 px-3 py-2 text-xs font-medium text-red-700 ring-1 ring-red-200">
+              <p className="mt-3 rounded-xl bg-red-950/40 px-3 py-2 text-xs font-medium text-red-300 ring-1 ring-red-800/70">
                 {error}
               </p>
             )}
@@ -403,11 +403,11 @@ function CheckoutModal({ pack, onClose }: { pack: Pack; onClose: () => void }) {
               {busy ? <Loader2 size={16} className="animate-spin" /> : <LockOpen size={16} />}
               {busy ? 'Préparation…' : `S’abonner pour ${formatFcfa(SUBSCRIPTION_PRICE_FCFA)}`}
             </button>
-            <p className="mt-3 flex items-center justify-center gap-1 text-[11px] text-stone-400">
+            <p className="mt-3 flex items-center justify-center gap-1 text-xs text-stone-400">
               <ShieldCheck size={13} /> Paiement sécurisé — aucun numéro de carte, jamais.
             </p>
             {payments.configured ? null : (
-              <p className="mt-2 text-center text-[11px] text-amber-600">
+              <p className="mt-2 text-center text-xs text-amber-300">
                 Mode démonstration : aucun débit réel n’aura lieu.
               </p>
             )}
@@ -456,7 +456,7 @@ function CheckoutModal({ pack, onClose }: { pack: Pack; onClose: () => void }) {
           </div>
         ) : (
           <div className="flex flex-col items-center gap-3 py-4 text-center">
-            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-red-100 text-red-600">
+            <span className="flex h-14 w-14 items-center justify-center rounded-full bg-red-900/50 text-red-300">
               <X size={28} />
             </span>
             <h3 className="text-lg font-extrabold text-stone-900">Paiement non confirmé</h3>

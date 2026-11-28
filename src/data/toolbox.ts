@@ -15,7 +15,7 @@ import { VERB_GROUPS } from './verbs';
 import { ADJECTIVE_GROUPS } from './adjectives';
 import { BE_HAVE_SECTIONS } from './beHave';
 
-export { ALL_PHRASES, PHRASE_THEMES } from './phrases';
+export { PHRASE_THEMES } from './phrases';
 export { ADVERB_GROUPS } from './adverbs';
 export { PREPOSITION_GROUPS } from './prepositions';
 export { VERB_GROUPS } from './verbs';

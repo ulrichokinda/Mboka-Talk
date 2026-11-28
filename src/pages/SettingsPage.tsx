@@ -53,7 +53,7 @@ function ToggleRow({
         }`}
       >
         <span
-          className={`block h-5 w-5 rounded-full bg-white shadow transition ${
+          className={`block h-5 w-5 rounded-full bg-sand-50 shadow transition ${
             value ? 'translate-x-5' : 'translate-x-0'
           }`}
         />
@@ -113,7 +113,7 @@ export default function SettingsPage() {
             <ShieldCheck size={16} /> Se connecter ou m'inscrire
           </Link>
           {!auth.firebaseEnabled && (
-            <p className="mt-2 text-center text-[11px] text-amber-600">
+            <p className="mt-2 text-center text-xs text-amber-300">
               Mode démonstration local (Firebase non configuré).
             </p>
           )}
@@ -137,15 +137,15 @@ export default function SettingsPage() {
                 className={`flex items-center justify-between rounded-xl border-2 px-3 py-2.5 text-left transition ${
                   active
                     ? 'border-brand-600 bg-brand-50'
-                    : 'border-sand-200 bg-white hover:border-brand-300'
+                    : 'border-sand-200 bg-sand-50 hover:border-brand-300'
                 }`}
               >
                 <span>
                   <span className="block text-sm font-semibold text-stone-900">{lang.name}</span>
-                  <span className="block text-[11px] text-stone-400">{lang.countries}</span>
+                  <span className="block text-xs text-stone-400">{lang.countries}</span>
                 </span>
                 {active && (
-                  <span className="rounded-full bg-brand-600 px-2 py-0.5 text-[10px] font-bold text-white">
+                  <span className="rounded-full bg-brand-600 px-2 py-0.5 text-xs font-bold text-white">
                     actif
                   </span>
                 )}

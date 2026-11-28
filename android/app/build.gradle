@@ -21,7 +21,7 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
         versionName "1.0"
-        testInstrumentationRunner "androidx.testrunner.AndroidJUnitRunner"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
@@ -79,4 +79,23 @@ try {
     }
 } catch(Exception e) {
     logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}
+
+// Garde-fou de signature. Sans keystore, AGP produit un APK NON SIGNÉ : le build
+// « réussit » et le fichier est ininstallable — le pire des cas pour un
+// livrable, puisqu'un script ou une CI annoncerait un succès. On transforme ça
+// en échec explicite et actionnable, sauf demande délibérée d'un build non
+// signé (`-PallowUnsignedRelease`).
+def allowUnsignedRelease = project.hasProperty('allowUnsignedRelease')
+
+tasks.configureEach { t ->
+    if (t.name == 'assembleRelease' && !hasKeystore && !allowUnsignedRelease) {
+        t.doFirst {
+            throw new GradleException(
+                'Keystore de signature introuvable (android/keystore.properties absent).\n' +
+                'Generez-le avec `npm run android:keystore`, ou passez -PallowUnsignedRelease\n' +
+                'si vous voulez vraiment un APK non signe.'
+            )
+        }
+    }
 }

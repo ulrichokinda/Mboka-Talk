@@ -5,13 +5,13 @@
 
 import type { WritingTask } from '../types';
 
-export interface ChecklistItem {
+interface ChecklistItem {
   key: string;
   label: string;
   ok: boolean;
 }
 
-export interface DetectedTrap {
+interface DetectedTrap {
   fix: string;
   note: string;
 }

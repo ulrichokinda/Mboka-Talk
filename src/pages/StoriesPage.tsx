@@ -20,6 +20,7 @@ import {
 import { STORIES, STORY_BY_ID, storyUnlockThreshold } from '../data/stories';
 import { loadStoryManifest, playStoryParagraph, stopStoryAudio } from '../lib/storyAudio';
 import { store, useMboka } from '../lib/store';
+import { ArtStory } from '../components/Illustrations';
 import type { Story, StoryQuestion } from '../types';
 
 const LEVEL_BADGE: Record<Story['level'], string> = {
@@ -48,7 +49,7 @@ function StoryCredit({ story }: { story: Story }) {
   if (!a) return null;
   return (
     <div className="card text-xs text-stone-500">
-      <p className="text-[10px] font-bold uppercase tracking-wide text-stone-400">
+      <p className="text-xs font-bold uppercase tracking-wide text-stone-400">
         Auteur et licence
       </p>
       <p className="mt-1">
@@ -76,7 +77,7 @@ function StoryCredit({ story }: { story: Story }) {
           {a.license}
         </a>
       </p>
-      <p className="mt-1 text-[10px] text-stone-400">
+      <p className="mt-1 text-xs text-stone-400">
         Adapté au format court de Mboka Talk. Réutilisable en citant l'auteur et la licence.
         Les liens s'ouvrent quand tu as du réseau.
       </p>
@@ -124,13 +125,18 @@ function StoryList() {
 
   return (
     <div className="space-y-4 p-4 pt-6">
-      <h1 className="flex items-center gap-2 text-2xl font-extrabold text-stone-900">
-        <BookOpen size={24} className="text-brand-700" /> Histoires courtes
-      </h1>
-      <p className="text-sm text-stone-500">
-        Des récits d'ici, écrits en anglais simple : le marché, le taxi, le village — et les
-        contes que nos grands-mères racontent. 2 à 5 minutes par histoire.
-      </p>
+      <div className="flex items-start gap-2">
+        <div className="min-w-0 flex-1">
+          <h1 className="flex items-center gap-2 text-2xl font-extrabold text-stone-900">
+            <BookOpen size={24} className="text-brand-600" /> Histoires courtes
+          </h1>
+          <p className="mt-1 text-sm text-stone-500">
+            Des récits d'ici, écrits en anglais simple : le marché, le taxi, le village — et les
+            contes que nos grands-mères racontent. 2 à 5 minutes par histoire.
+          </p>
+        </div>
+        <ArtStory className="h-24 w-28 shrink-0 opacity-90" />
+      </div>
 
       {/* Filtre de niveau : liste légère, un tap, aucun rechargement. */}
       <div className="flex flex-wrap gap-2">
@@ -185,11 +191,11 @@ function StoryList() {
                     {done && <span className="text-xs font-bold text-success-600">— lu ✓</span>}
                   </p>
                   <p className="text-sm text-stone-500">{story.intro}</p>
-                  <p className="mt-1 text-[10px] uppercase tracking-wide text-stone-300">
+                  <p className="mt-1 text-xs uppercase tracking-wide text-stone-300">
                     {originLabel(story)}
                   </p>
                   {!unlocked && (
-                    <p className="text-[11px] font-semibold text-stone-400">
+                    <p className="text-xs font-semibold text-stone-400">
                       S'ouvre après {storyUnlockThreshold(story)} leçons terminées — ou continue
                       ton chemin, il arrive vite.
                     </p>
@@ -300,7 +306,7 @@ function StoryReader({ story }: { story: Story }) {
       <div>
         <h1 className="text-2xl font-extrabold text-stone-900">{story.title.en}</h1>
         <p className="text-sm text-stone-500">{story.title.fr}</p>
-        <p className="mt-1 text-[10px] uppercase tracking-wide text-stone-300">
+        <p className="mt-1 text-xs uppercase tracking-wide text-stone-300">
           {story.origin.note} · {story.level.toUpperCase()} · {story.paragraphs.length} paragraphes
         </p>
       </div>
@@ -482,7 +488,7 @@ function StoryQuiz({ story, onDone }: { story: Story; onDone: () => void }) {
                   show && isAnswer
                     ? '!border-success-500 !bg-success-50 !text-success-700'
                     : show && isPicked
-                      ? '!border-red-400 !bg-red-50 !text-red-700'
+                      ? '!border-red-400 !bg-red-950/40 !text-red-300'
                       : ''
                 }`}
               >
@@ -496,7 +502,7 @@ function StoryQuiz({ story, onDone }: { story: Story; onDone: () => void }) {
         {picked !== null && q && (
           <div
             className={`mt-3 rounded-xl p-3 text-sm ${
-              picked === q.answer ? 'bg-success-50 text-success-700' : 'bg-red-50 text-red-600'
+              picked === q.answer ? 'bg-success-50 text-success-700' : 'bg-red-950/40 text-red-300'
             }`}
           >
             {picked === q.answer ? '✅ ' : '❌ '}

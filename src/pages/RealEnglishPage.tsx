@@ -38,7 +38,7 @@ export default function RealEnglishPage() {
           </Link>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-bold text-stone-900">Anglais réel</p>
-            <p className="text-[11px] font-medium uppercase tracking-wide text-brand-700">
+            <p className="text-xs font-medium uppercase tracking-wide text-brand-700">
               {ALL_EXPRESSIONS.length} expressions · ce que les manuels n'écrivent pas
             </p>
           </div>
@@ -73,7 +73,7 @@ export default function RealEnglishPage() {
                       )}
                     </div>
                     <span
-                      className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${REGISTER_COLOR[e.register]}`}
+                      className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${REGISTER_COLOR[e.register]}`}
                     >
                       {e.register}
                     </span>
@@ -88,7 +88,7 @@ export default function RealEnglishPage() {
                     <p className="text-xs text-stone-500">{e.exampleFr}</p>
                   </div>
                   <div className="flex items-center justify-between gap-2 pt-1">
-                    <span className="text-[10px] text-stone-400">
+                    <span className="text-xs text-stone-400">
                       {REGISTER_LABEL[e.register]}
                     </span>
                     {saved ? (

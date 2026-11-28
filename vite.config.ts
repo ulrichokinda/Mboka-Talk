@@ -8,10 +8,11 @@ import { VitePWA } from 'vite-plugin-pwa';
 // fallback de navigation vers index.html, mise à jour automatique du SW.
 //
 // Deux builds (fiche §8.3 — mode « données ultra-légères ») :
-//   npm run build        → complet : audio sons + écoutes précachés (~4,6 Mo)
-//   npm run build:lite   → lite (`vite build --mode lite`) : précache sans
-//                          audio (~2,3 Mo), l'app lit alors tout en synthèse
-//                          vocale (réglage dataSaver proposé sur l'accueil).
+//   npm run build        → complet : code + images précachés, audio mis en
+//                          cache à la première écoute (~0,7 Mo à l'installation)
+//   npm run build:lite   → lite (`vite build --mode lite`) : aucun cache audio,
+//                          l'app lit alors tout en synthèse vocale (réglage
+//                          dataSaver proposé sur l'accueil).
 // Le mode Vite est utilisé plutôt qu'une variable d'environnement : syntaxe
 // identique Windows/macOS/Linux (cmd.exe ne comprend pas « VAR=1 commande »).
 export default defineConfig(({ mode }) => {
@@ -25,23 +26,29 @@ export default defineConfig(({ mode }) => {
         manifest: false,
         workbox: {
           navigateFallback: '/index.html',
-          // L'audio des modules « Sons difficiles » et « Écoute progressive »
-          // (généré par npm run audio) est précaché : les deux fonctionnent
-          // 100 % hors-ligne après 1re ouverture. En build lite, l'audio est
-          // exclu du précache (téléchargement 2× plus léger, TTS à la place).
-          globPatterns: [
-            '**/*.{js,css,html,png,svg,webmanifest}',
-            ...(LITE
-              ? []
-              : [
-                  'audio/sounds/**/*.mp3',
-                  'audio/sounds/manifest.json',
-                  'audio/listening/**/*.mp3',
-                  'audio/listening/manifest.json',
-                  'audio/stories/**/*.mp3',
-                  'audio/stories/manifest.json',
-                ]),
-          ],
+          // Seuls le code et les images sont précachés à l'installation.
+          // L'audio (sons difficiles, écoutes, histoires ≈ 6,7 Mo) n'est plus
+          // téléchargé d'office : il est mis en cache à la PREMIÈRE écoute
+          // (CacheFirst ci-dessous). Hors-ligne, un fichier déjà écouté reste
+          // disponible ; un fichier jamais écouté bascule sur la synthèse vocale,
+          // comme en build lite. On divise ainsi le poids d'installation par ~10.
+          globPatterns: ['**/*.{js,css,html,png,svg,webmanifest}'],
+          runtimeCaching: LITE
+            ? []
+            : [
+                {
+                  urlPattern: /\/audio\/.*\.(?:mp3|json)$/,
+                  handler: 'CacheFirst',
+                  options: {
+                    cacheName: 'mboka-audio-v1',
+                    expiration: {
+                      maxEntries: 400,
+                      maxAgeSeconds: 60 * 60 * 24 * 180,
+                    },
+                    cacheableResponse: { statuses: [0, 200] },
+                  },
+                },
+              ],
           cleanupOutdatedCaches: true,
           clientsClaim: true,
           skipWaiting: true,

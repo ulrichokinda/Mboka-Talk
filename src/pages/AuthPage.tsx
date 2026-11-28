@@ -94,8 +94,8 @@ export default function AuthPage() {
       </div>
 
       {!auth.firebaseEnabled && (
-        <div className="card !p-3 bg-amber-50/70 !ring-amber-200">
-          <p className="text-xs text-amber-900">
+        <div className="card !p-3 bg-amber-950/70 !ring-amber-800/70">
+          <p className="text-xs text-amber-300">
             <span className="font-semibold">Mode démonstration local.</span> Aucun serveur n’est
             configuré : le compte est créé uniquement sur cet appareil (rien n’est envoyé sur
             internet). Pour de vrais comptes, renseigne les variables Firebase (voir `.env.example`).
@@ -123,7 +123,7 @@ export default function AuthPage() {
               onChange={(e) => setName(e.target.value)}
               placeholder="Ex. Awa"
               autoComplete="name"
-              className="w-full rounded-xl border-2 border-sand-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-brand-500"
+              className="w-full rounded-xl border-2 border-sand-200 bg-sand-50 px-4 py-2.5 text-sm outline-none focus:border-brand-500"
             />
           </label>
         )}
@@ -141,7 +141,7 @@ export default function AuthPage() {
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+225 07 00 00 00 00"
                   autoComplete="tel"
-                  className="w-full rounded-xl border-2 border-sand-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-brand-500"
+                  className="w-full rounded-xl border-2 border-sand-200 bg-sand-50 px-4 py-2.5 text-sm outline-none focus:border-brand-500"
                 />
               </label>
             ) : (
@@ -156,7 +156,7 @@ export default function AuthPage() {
                   onChange={(e) => setCode(e.target.value)}
                   placeholder="123456"
                   autoComplete="one-time-code"
-                  className="w-full rounded-xl border-2 border-sand-200 bg-white px-4 py-2.5 text-center text-lg font-bold tracking-widest outline-none focus:border-brand-500"
+                  className="w-full rounded-xl border-2 border-sand-200 bg-sand-50 px-4 py-2.5 text-center text-lg font-bold tracking-widest outline-none focus:border-brand-500"
                 />
               </label>
             )}
@@ -173,7 +173,7 @@ export default function AuthPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="toi@exemple.com"
                 autoComplete="email"
-                className="w-full rounded-xl border-2 border-sand-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-brand-500"
+                className="w-full rounded-xl border-2 border-sand-200 bg-sand-50 px-4 py-2.5 text-sm outline-none focus:border-brand-500"
               />
             </label>
 
@@ -188,7 +188,7 @@ export default function AuthPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={`${PASSWORD_MIN} caractères minimum`}
                   autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-                  className="w-full rounded-xl border-2 border-sand-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-brand-500"
+                  className="w-full rounded-xl border-2 border-sand-200 bg-sand-50 px-4 py-2.5 text-sm outline-none focus:border-brand-500"
                 />
               </label>
             )}
@@ -196,12 +196,12 @@ export default function AuthPage() {
         )}
 
         {error && (
-          <p className="rounded-xl bg-red-50 px-3 py-2 text-xs font-medium text-red-700 ring-1 ring-red-200">
+          <p className="rounded-xl bg-red-950/40 px-3 py-2 text-xs font-medium text-red-300 ring-1 ring-red-800/70">
             {error}
           </p>
         )}
         {notice && (
-          <p className="rounded-xl bg-success-50 px-3 py-2 text-xs font-medium text-success-700 ring-1 ring-green-200">
+          <p className="rounded-xl bg-success-50 px-3 py-2 text-xs font-medium text-success-700 ring-1 ring-green-800/70">
             {notice}
           </p>
         )}
@@ -309,7 +309,7 @@ export default function AuthPage() {
         </p>
       </div>
 
-      <p className="text-center text-[11px] text-stone-400">
+      <p className="text-center text-xs text-stone-400">
         {store.isSignedIn() ? 'Tu es connecté(e).' : 'Aucune inscription n’est obligatoire pour apprendre.'}
       </p>
     </div>

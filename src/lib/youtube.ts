@@ -25,6 +25,7 @@ export interface YTPlayer {
   setPlaybackRate(rate: number): void;
   getCurrentTime(): number;
   getDuration(): number;
+  getPlayerState(): number;
   destroy(): void;
   addEventListener(event: string, cb: (e: { data: number }) => void): void;
 }

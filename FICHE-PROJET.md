@@ -499,7 +499,7 @@ Un socle commun sert plusieurs modules et évite de tout réécrire :
 ### 2.1 Objectif et positionnement
 
 > ✅ **État d'avancement (septembre 2026) :** implémenté dans l'app — 9 sons, 165 fichiers audio
-> préenregistrés (1,9 Mo, précachés hors-ligne), quiz de discrimination, shadowing, lié aux
+> préenregistrés (1,9 Mo, mis en cache à la première écoute), quiz de discrimination, shadowing, lié aux
 > modules métiers. Voir `src/data/sounds.ts`, `src/pages/SoundLessonPage.tsx`,
 > `scripts/gen-audio.mjs`.
 
@@ -567,10 +567,11 @@ africaines restent la cible de production** pour l'enregistrement studio des mê
 **Poids & format :** MP3 24 kHz mono (~11 Ko/mot en moyenne) — **1,9 Mo pour les 165 fichiers**,
 sous l'objectif de 2 Mo du module. En production, réencodage Opus (~2× plus léger) via ffmpeg.
 
-**Hors-ligne :** les fichiers et le manifest sont **précachés par le service worker**
-(vite-plugin-pwa, `globPatterns` inclut `audio/sounds/**/*.mp3`) : le module fonctionne sans
-connexion après la première ouverture. Repli élégant : si un fichier manque, l'app joue la
-synthèse vocale du téléphone.
+**Hors-ligne :** l'audio n'est **plus** téléchargé à l'installation. Les fichiers et le manifest
+sont mis en cache par le service worker **à la première écoute** (vite-plugin-pwa,
+`runtimeCaching` CacheFirst sur `/audio/**/*.mp3`) : un son déjà écouté reste disponible sans
+connexion, les autres basculent sur la synthèse vocale du téléphone. Ce choix divise le poids
+d'installation de la PWA par ~6 (7,3 Mo → 1,3 Mo) sans priver personne du module.
 
 **Extensibilité (ajouter un son en 3 étapes) :** 1) ajouter l'entrée dans `SOUNDS`
 (`src/data/sounds.ts`) ; 2) `npm run audio` (les fichiers existants ne sont pas regénérés) ; 3) `npm run build` (précache). Le générateur échoue fort si un token n'a pas de fichier, et un
@@ -854,7 +855,7 @@ minutes aujourd'hui ? »), désactivable dans Réglages, jamais relancé dans la
 
 > ✅ **État d'avancement (septembre 2026) :** la Priorité 5 est **implémentée dans l'app** —
 > SRS généralisé à tout le contenu (cartes `rule:` grammaire, `sound:` sons, `real:` expressions,
-> file unique inchangée), **grammaire A1→B2** (parcours 4 niveaux, déblocage à 80 %, 12 leçons
+> file unique inchangée), **grammaire A1→C2** (parcours 6 niveaux, déblocage à 80 %, 18 leçons
 > nouvelles + les 6 leçons modaux reclassées A2/B1, encart « La règle » dès l'intro),
 > **35 expressions « anglais réel »** (registre + exemples, ajout à la révision en un tap) et
 > **10 réflexes culturels** US/UK. Tout est servi par l'onglet **Grammaire**, reste 100 % offline
@@ -870,12 +871,12 @@ contrainte offline**. Rien de ce qui suit ne crée un nouveau type d'écran : la
 (onglet dédié, déjà en place avec les modaux) devient la maison des cours progressifs ; les
 leçons restent servies par le pipeline standard ; la révision reste une file unique.
 
-### 5.2 Grammaire progressive structurée par niveau (A1 → B2)
+### 5.2 Grammaire progressive structurée par niveau (A1 → C2)
 
-**Organisation façon Babbel : un parcours continu en 4 niveaux**, pas des rubriques en vrac.
-Chaque niveau = un **parcours de 6-10 leçons** affiché dans l'onglet Grammaire, débloqué
+**Organisation façon Babbel : un parcours continu en 6 niveaux**, pas des rubriques en vrac.
+Chaque niveau = un **parcours de 3-10 leçons** affiché dans l'onglet Grammaire, débloqué
 séquentiellement (le niveau N+1 s'ouvre quand 80 % du niveau N est terminé — même mécanique de
-progression que les packs). Le niveau affiché s'étiquette A1/A2/B1/B2 pour donner un repère
+progression que les packs). Le niveau affiché s'étiquette A1/A2/B1/B2/C1/C2 pour donner un repère
 connu (et un objectif de parcours), sans prétendre à une certification CECRL.
 
 | Niveau                      | Contenu                                                                                                                                                        | Leçons | Articulation avec l'existant                                                                                                                                                                                                                          |
@@ -884,6 +885,8 @@ connu (et un objectif de parcours), sans prétendre à une certification CECRL.
 | **A2 — Passé et quotidien** | Past simple (réguliers/irréguliers fréquents), was/were, futur proche (going to, will), prpositions temps/lieu, comparatif de base                             | 10     | Le tronc (urgences, médecin, rendez-vous) a déjà utilisé ces structures en contexte ; le cours les rend transférables. Les phrasal verbs quotidiens (get up, go out, come back) entrent ici                                                           |
 | **B1 — Travail et nuance**  | Present perfect (expérience), conditionnels 0/1 (if + résultat), passif simple, phrasal verbs pro (fill in, call back, put off, hand in), connecteurs logiques | 10     | C'est le niveau qui sert les **modules métiers** : « call back » est déjà dans la leçon téléphone, « fill in » dans sécurité — le cours B1 systématise. Le conditionnel type « If you pay now, I give you a discount » (négociation) est enseigné ici |
 | **B2 — Précision**          | Conditionnel 2 (hypothèse), présent perfect vs past simple, phrasal verbs avancés (turn down, come across, bring up), registres (direct/neutre/formel)         | 8      | Cap vers l'autonomie : entretien d'embauche approfondi (pack payant existant), réclamations complexes (hôtellerie, centres d'appels)                                                                                                                  |
+| **C1 — Fluidité et argumentation** | Inversion après adverbe négatif (Never have I…), phrases clivées (It was X that… / What I need is…), passif de reportage (It is said that… / He is said to…), connecteurs d'argumentation (whereas, hence, nevertheless) | 3      | Le niveau des réunions, négociations et écrits professionnels : la structure sert à **mettre en avant** l'information, pas seulement à la rendre correcte                                                                                              |
+| **C2 — Nuance et maîtrise** | Subjonctif figé (I insist that he be…), formules figées, idiomes et collocations du travail (get the ball rolling, on the same page), litote et atténuation (not bad, I'm afraid) | 3      | Comprendre ce qui n'est **pas** dit : refus poli, désaccord feutré, humour — le seuil où l'on cesse de traduire mentalement                                                                                                                          |
 
 **Anti-doublon (règle héritée du tronc §3.3) :** un point de grammaire vit dans **un seul**
 parcours de niveau. Si un module métier a besoin de la structure, il l'**importe** (la leçon
@@ -983,7 +986,7 @@ appris, elle ne devance pas le cours.
 
 | Chantier              | Leçons/fiches nouvelles                 | Poids texte | Audio nouveau | Effort                                             |
 | --------------------- | --------------------------------------- | ----------- | ------------- | -------------------------------------------------- |
-| Grammaire A1→B2 (5.2) | 36 leçons (+ reclassement des 6 modaux) | ~150 Ko     | 0 (TTS)       | Contenu écrit + flag de séquençage des niveaux     |
+| Grammaire A1→C2 (5.2) | 24 leçons (+ reclassement des 6 modaux) | ~150 Ko     | 0 (TTS)       | Contenu écrit + flag de séquençage des niveaux     |
 | Anglais réel (5.3)    | ~60 fiches + enrichissement dialogues   | ~30 Ko      | 0 (TTS)       | Écriture + passe sur dialogues + migration ids SRS |
 | Culture (5.4)         | ~10 fiches                              | ~5 Ko       | 0             | Écriture seule                                     |
 | SRS généralisé (5.5)  | 0 (mécanique)                           | —           | 0             | ~80 lignes de code + tests                         |
@@ -1042,8 +1045,8 @@ s'étendent : % d'utilisateurs qui terminent A1, taux de retour au dictionnaire 
 > ✅ **État d'avancement (septembre 2026) : implémenté dans l'app** — 12 dialogues
 > (`src/data/listening.ts`), lecteur en 3 étapes (écoute libre → segmentée → aveugle) avec
 > questions QCM, transcription cachée par défaut (préférence Réglages `showTranscripts` + bouton
-> 👁️ par session), **71 répliques MP3 préenregistrées** (3,87 Mo avec les sons, précachées hors
-> ligne) via `npm run audio` + repli synthèse vocale (`src/lib/listenAudio.ts`). XP +10 à la
+> 👁️ par session), **71 répliques MP3 préenregistrées** (3,87 Mo avec les sons, mises en cache
+> à la première écoute) via `npm run audio` + repli synthèse vocale (`src/lib/listenAudio.ts`). XP +10 à la
 > complétion, carte SRS « listen: », mots-clés ajoutables à la révision. Le 4e point du format
 > (« écoute à l'endroit puis à l'envers ») reste une évolution possible, non critique.
 
@@ -1076,9 +1079,9 @@ structure que `DialogueLine`), `global` (questions de compréhension globale), `
 **12 dialogues** (2 par module métier majeur + 2 tronc commun quotidien), ~1 Ko/dialogue.
 
 **Logique offline :** même pipeline que le module sons (§2.4) — `npm run audio` génère un MP3
-par réplique (`public/audio/listening/<dialogue>/<ligne>.mp3` + manifest), précaché par le
-service worker (pattern `audio/listening/**/*.mp3`) ; lecture via une généralisation de
-`playSoundToken` (fichier préenregistré → repli TTS silencieux). Budget audio : 12 dialogues ×
+par réplique (`public/audio/listening/<dialogue>/<ligne>.mp3` + manifest), mis en cache à la
+première écoute par le service worker (runtime caching `/audio/**`), pas à l'installation ;
+lecture via une généralisation de `playSoundToken` (fichier préenregistré → repli TTS silencieux). Budget audio : 12 dialogues ×
 ~6 répliques × ~8 s ≈ **3-4 Mo MP3 24 kHz** (≈ 2 Mo en Opus) — priorisé sur les dialogues du
 tronc et des métiers de la phase 1, tient dans l'enveloppe 30-50 Mo installés.
 
@@ -1517,9 +1520,9 @@ l'accent que l'utilisateur entendra dans sa vie. L'anglais à répéter (leçons
 
 ### 8.3 Mode « données ultra-légères » (data saver)
 
-> ✅ **État d'avancement (septembre 2026) : implémenté en V1.** Deux builds :
-> `npm run build` (246 fichiers précachés, 4,5 Mo) et `npm run build:lite`
-> (`--mode lite`, 7 fichiers, 0,6 Mo — audio exclu du précache, lecture TTS).
+> ✅ **État d'avancement (novembre 2026) : implémenté en V1.** Deux builds :
+> `npm run build` (65 fichiers précachés, ~1,3 Mo — audio mis en cache à la première écoute)
+> et `npm run build:lite` (`--mode lite`, même install, **aucun cache audio** : lecture TTS).
 > Réglage « Mode économie de données » (Réglages) qui court-circuite les MP3 dans
 > `soundAudio.ts`/`listenAudio.ts`, détection `saveData`/2G sur l'accueil avec bandeau
 > de proposition (une seule fois, `progress.dataSaverProposed`). Asset packs Android : V2.
@@ -1528,13 +1531,14 @@ l'accent que l'utilisateur entendra dans sa vie. L'anglais à répéter (leçons
 laisser l'utilisateur **choisir** son poids, pas le subir.
 
 **Faisabilité — le problème n'est pas le streaming (tout est préenregistré), c'est le
-**téléchargement initial** (~4,6 Mo avec l'audio sons+écoutes, précaché par le service worker).
+**téléchargement initial**. Il est désormais réduit à ~1,3 Mo de code : l'audio (6,7 Mo) n'est
+plus précaché et arrive **au premier usage** (`runtimeCaching`).
 **Implémentation :**
 
-1. **Build « lite » séparé** (`npm run build:lite`) : le même code, mais le précache PWA
-   exclut `audio/**` (globPatterns réduits). L'app lit alors tout en synthèse vocale TTS —
-   aucune perte de fonctionnalité, un léger recul d'expérience d'écoute (voix système vs
-   neurale). ~2,2 Mo au lieu de ~4,6 Mo installé, le reste étant le code app.
+1. **Build « lite » séparé** (`npm run build:lite`) : le même code et la même installation, mais
+   **aucun cache audio** (`runtimeCaching` désactivé). L'app lit alors tout en synthèse vocale
+   TTS — aucune perte de fonctionnalité, un léger recul d'expérience d'écoute (voix système vs
+   neurale), et zéro Mo d'audio téléchargé même après des heures d'utilisation.
 2. **Réglage explicite dans l'app** (« Mode économie de données ») : quand activé, l'app
    affiche systématiquement le bouton TTS comme source d'audio et n'indique plus les MP3
    préenregistrés comme « hors-ligne » — l'utilisateur comprend que son forfait n'est pas
@@ -1732,7 +1736,7 @@ Aucun exemple inventé hors-sol, aucune illustration à produire.
 ### 9.4 Intégration au parcours (greffe, pas module parallèle)
 
 > ✅ **État d'avancement (septembre 2026) : implémenté dans l'app.** Rubrique « Conjugueur »
-> dans l'onglet Grammaire (entre le parcours A1→B2 et « Anglais réel »), disponible dès le
+> dans l'onglet Grammaire (entre le parcours A1→C2 et « Anglais réel »), disponible dès le
 > tronc commun sans déblocage ; niveaux affichés par pastille A1/A2/B1/B2. Liaison bidirectionnelle
 > : fiche → « À approfondir » vers la leçon-mère, leçon de temps → « Table de conjugaison » vers
 > la fiche. Volume réel : ~25 Ko de texte, zéro audio nouveau (exemples joués par le TTS ou les
@@ -1857,8 +1861,9 @@ questions, keywords révisables. ~2,5 Ko par histoire en texte.
 
 > ✅ **État d'avancement (septembre 2026) : implémenté.** 34 MP3 (2,13 Mo, voix africaine
 > en-NG-EzinneNeural, un par paragraphe) générés par la 3e sortie du pipeline `npm run audio`
-> (`root: 'stories'`, manifest `audio/stories/manifest.json`), précachés dans le build
-> complet (globPatterns étendus), exclus du build lite (TTS). Total audio app : 5,9 Mo.
+> (`root: 'stories'`, manifest `audio/stories/manifest.json`), mis en cache à la première écoute
+> dans le build complet, jamais mis en cache dans le build lite (TTS). Total audio app : 6,7 Mo,
+> dont seulement ce qui a été écouté occupe le stockage.
 
 
 

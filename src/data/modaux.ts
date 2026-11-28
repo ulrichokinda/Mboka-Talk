@@ -9,7 +9,6 @@
 // ---------------------------------------------------------------------------
 
 import type { Lesson, Pack } from '../types';
-import { buildModalQuiz, type ModalQuizQuestion } from '../lib/modalQuiz';
 
 export const MODAUX_PACK: Pack = {
   id: 'pack-modaux',
@@ -1038,5 +1037,3 @@ export function pickQuizQuestions(
   }
   return picked;
 }
-
-export type { ModalQuizQuestion, buildModalQuiz };

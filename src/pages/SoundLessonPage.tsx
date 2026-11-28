@@ -108,7 +108,7 @@ function SoundContent({ focus }: { focus: SoundFocus }) {
           </Link>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-bold text-stone-900">{focus.title}</p>
-            <p className="text-[11px] font-medium uppercase tracking-wide text-brand-700">
+            <p className="text-xs font-medium uppercase tracking-wide text-brand-700">
               {segmentTitle(kind)}
             </p>
           </div>
@@ -238,10 +238,10 @@ function IntroStep({ focus }: { focus: SoundFocus }) {
         </p>
         <p className="mt-1 text-sm leading-relaxed text-stone-700">{focus.why}</p>
       </div>
-      <div className="card bg-amber-50/70 !ring-amber-200">
+      <div className="card bg-amber-950/70 !ring-amber-800/70">
         <p className="text-sm">
-          <span className="font-semibold text-amber-800">Astuce : </span>
-          <span className="text-amber-900">{focus.tip}</span>
+          <span className="font-semibold text-amber-300">Astuce : </span>
+          <span className="text-amber-300">{focus.tip}</span>
         </p>
       </div>
       {focus.jobs.length > 0 && (
@@ -409,11 +409,11 @@ function QuizStep({
           </div>
         ) : (
           <div
-            className={`mt-4 rounded-lg p-4 ${answered.correct ? 'bg-success-50' : 'bg-red-50'}`}
+            className={`mt-4 rounded-lg p-4 ${answered.correct ? 'bg-success-50' : 'bg-red-950/40'}`}
           >
             <p
               className={`flex items-center gap-2 font-bold ${
-                answered.correct ? 'text-success-700' : 'text-red-600'
+                answered.correct ? 'text-success-700' : 'text-red-300'
               }`}
             >
               {answered.correct ? <CheckCircle2 size={18} /> : <X size={18} />}
@@ -460,7 +460,7 @@ function WordsStep({ focus }: { focus: SoundFocus }) {
               <p className="font-bold text-stone-900">{w.en}</p>
               <p className="text-sm text-stone-500">{w.fr}</p>
               {w.job && (
-                <span className="mt-0.5 inline-block rounded-full bg-stone-100 px-2 py-0.5 text-[10px] font-semibold text-stone-500">
+                <span className="mt-0.5 inline-block rounded-full bg-stone-100 px-2 py-0.5 text-xs font-semibold text-stone-500">
                   {w.job}
                 </span>
               )}
@@ -486,9 +486,9 @@ function ShadowStep({
   const done = checked.size;
   return (
     <div className="step-in space-y-2.5">
-      <div className="card bg-sky-50/70 !ring-sky-200">
+      <div className="card bg-sky-950/70 !ring-sky-800/70">
         <p className="flex items-center gap-2 text-sm">
-          <Mic size={16} className="shrink-0 text-sky-600" />
+          <Mic size={16} className="shrink-0 text-sky-300" />
           <span>
             <span className="font-semibold">Shadowing :</span> écoute la phrase, puis répète-la{' '}
             <span className="font-semibold">à voix haute pour toi-même</span>. Aucune analyse vocale
@@ -510,7 +510,7 @@ function ShadowStep({
                 <p className="font-semibold leading-snug text-stone-900">{line.en}</p>
                 <p className="text-sm text-stone-500">{line.fr}</p>
                 {line.job && (
-                  <span className="mt-1 inline-block rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-semibold text-sky-700">
+                  <span className="mt-1 inline-block rounded-full bg-sky-900/50 px-2 py-0.5 text-xs font-semibold text-sky-300">
                     {line.job}
                   </span>
                 )}

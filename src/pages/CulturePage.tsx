@@ -20,7 +20,7 @@ export default function CulturePage() {
           </Link>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-bold text-stone-900">Réflexes culturels</p>
-            <p className="text-[11px] font-medium uppercase tracking-wide text-brand-700">
+            <p className="text-xs font-medium uppercase tracking-wide text-brand-700">
               US / UK · ce qui change vraiment pour toi
             </p>
           </div>
@@ -57,7 +57,7 @@ export default function CulturePage() {
             </ul>
             {tip.related.length > 0 && (
               <div className="flex flex-wrap items-center gap-1.5 border-t border-sand-200 pt-2">
-                <span className="text-[10px] font-bold uppercase tracking-wide text-stone-400">
+                <span className="text-xs font-bold uppercase tracking-wide text-stone-400">
                   Utile dans :
                 </span>
                 {tip.related.map((lessonId) => {
@@ -67,7 +67,7 @@ export default function CulturePage() {
                     <Link
                       key={lessonId}
                       to={`/lesson/${lessonId}`}
-                      className="flex items-center gap-1 rounded-full bg-sand-100 px-2 py-0.5 text-[11px] font-semibold text-stone-600 transition hover:bg-sand-200"
+                      className="flex items-center gap-1 rounded-full bg-sand-100 px-2 py-0.5 text-xs font-semibold text-stone-600 transition hover:bg-sand-200"
                     >
                       {lesson.title} <ExternalLink size={10} />
                     </Link>

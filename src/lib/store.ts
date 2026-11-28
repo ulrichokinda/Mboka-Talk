@@ -40,14 +40,14 @@ import { songCardId } from './songs';
 
 export const XP_LESSON = 15;
 export const XP_SOUND = 15;
-export const XP_LISTEN = 10;
-export const XP_WRITE = 10;
-export const XP_PLACEMENT = 15;
-export const XP_STORY = 12;
+const XP_LISTEN = 10;
+const XP_WRITE = 10;
+const XP_PLACEMENT = 15;
+const XP_STORY = 12;
 export const XP_SONG = 12;
-export const XP_OK = 5;
-export const XP_AGAIN = 2;
-export const XP_FAIL = 1;
+const XP_OK = 5;
+const XP_AGAIN = 2;
+const XP_FAIL = 1;
 
 const DEFAULT_PROGRESS: ProgressState = {
   xp: 0,
@@ -516,6 +516,27 @@ class MbokaStore {
     this.progress = { ...this.progress, songLineAt: rest };
     await this.persist();
     this.emit();
+  }
+
+  /**
+   * Meilleur score du karaoké synchronisé (§11.3) : mémorisé par chanson, comme
+   * le record du quiz boîte à outils. Retourne true si c'est un nouveau record.
+   */
+  async recordSongKaraokeScore(songId: string, score: number): Promise<boolean> {
+    const best = this.progress.songKaraokeBest?.[songId] ?? 0;
+    if (score <= best) return false;
+    this.progress = {
+      ...this.progress,
+      songKaraokeBest: { ...(this.progress.songKaraokeBest ?? {}), [songId]: score },
+    };
+    await this.persist();
+    this.emit();
+    return true;
+  }
+
+  /** Meilleur score karaoké d'une chanson (0 si jamais jouée). */
+  songKaraokeBest(songId: string): number {
+    return this.progress.songKaraokeBest?.[songId] ?? 0;
   }
 
   /** Ajoute une expression d'une chanson à la révision (`song:<id>:kw:`, §11.4). */

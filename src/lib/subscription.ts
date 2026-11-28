@@ -16,7 +16,7 @@ export const SUBSCRIPTION_PRICE_FCFA = 1799.99;
 export const SUBSCRIPTION_CURRENCY = 'XOF';
 export const SUBSCRIPTION_INTERVAL = 'month' as const;
 /** Durée d'un mois d'abonnement en jours (renouvellement par nouvel encaissement). */
-export const SUBSCRIPTION_DURATION_DAYS = 30;
+const SUBSCRIPTION_DURATION_DAYS = 30;
 
 /** Formatage monétaire « 1 799,99 FCFA » (espace fine insécable via Intl). */
 export function formatFcfa(amount: number): string {

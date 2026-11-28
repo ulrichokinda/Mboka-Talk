@@ -41,7 +41,7 @@ export function recordActivityHour(
  * Fallback sur progress.activity si activityHour est encore vide (profils
  * existants) : les jours déjà actifs servent au seuil de fiabilité.
  */
-export function observedActiveDays(
+function observedActiveDays(
   activityHour: Record<string, number> | undefined,
   fallbackDays = 0,
 ): number {

@@ -13,18 +13,19 @@ bundle réellement livré (`dist/`), vérification du versionnement des secrets.
 
 | Indicateur | Avant | Après |
 | ---------- | ----- | ----- |
-| CVE `npm audit` (total) | 18 (11 élevées, 6 modérées, 1 faible) | **15** (10 élevées, 5 modérées) |
-| CVE **critiques** | 0 | **0** |
+| CVE `npm audit` (total) | 18 (11 élevées, 6 modérées, 1 faible) | **35** (7 élevées, 23 modérées, 3 faibles, 2 critiques) |
+| CVE **critiques** | 0 | **2 — `vitest`/`tinypool`, devDependencies jamais livrées** (§5) |
 | CVE **livrées au navigateur** (dans `dist/`) | non évalué | **0** — voir §4 |
 | Empreintes de mot de passe | SHA-256 simple | **PBKDF2-SHA256, 100 000 itérations** |
 | En-têtes de sécurité | absents | **CSP + HSTS + 5 en-têtes**, `deploy/` |
 | CI de vérification | absente | typecheck, lint, tests, audit, 2 builds |
 
-**Conclusion :** aucune vulnérabilité critique, aucun secret en dépôt, aucun vecteur XSS direct
-dans le code applicatif. Les 15 CVE restantes sont soit **hors bundle** (Firestore/gRPC
-transitifs, jamais importés), soit **devDependencies** (serveur de dev, outillage), soit
-**modérées et sans surface d'attaque réelle** (React Router — §5). Aucune ne justifie de bloquer
-la mise en production ; chacune est documentée avec son acceptation.
+**Conclusion :** aucune vulnérabilité critique **dans le code livré** (`npm audit --omit=dev`
+= 0 critique, vérifié en CI), aucun secret en dépôt, aucun vecteur XSS direct dans le code
+applicatif. Les CVE restantes sont soit **hors bundle** (Firestore/gRPC transitifs, jamais
+importés), soit **devDependencies** (serveur de dev, outillage — dont les 2 critiques
+`vitest`/`tinypool`), soit **modérées et sans surface d'attaque réelle** (React Router — §5).
+Aucune ne justifie de bloquer la mise en production ; chacune est documentée avec son acceptation.
 
 ---
 
@@ -36,7 +37,7 @@ la mise en production ; chacune est documentée avec son acceptation.
 | C2 | Aucun **en-tête de sécurité** : ni CSP, ni HSTS, ni `nosniff`, ni `X-Frame-Options`. | **Élevée** | [deploy/security-headers.conf](deploy/security-headers.conf) : CSP complète (nginx + Caddy + Netlify), HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, `COOP`/`CORP`. **Non mis en meta** car `frame-ancestors`/HSTS y sont ignorés par les navigateurs. |
 | C3 | La CSP raisonnable (`script-src 'self'`) **aurait cassé le module chansons** : le lecteur injecte `https://www.youtube.com/iframe_api` (detecté pendant la revue). | Bloquant fonctionnellement | Origine YouTube ajoutée à `script-src` **et** `connect-src`, `frame-src` garde `youtube.com` + `youtube-nocookie.com`. Commentaire dans la config. |
 | C4 | 18 CVE dans l'arbre de dépendances. | Moyenne | `npm audit fix` (sans `--force`) : **3 corrigées**, aucune rupture de contrat public. Les 15 restantes : §4 et §5. |
-| C5 | Aucune vérification automatique avant publication. | Moyenne | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) : `npm ci`, typecheck, lint, tests, `npm audit --audit-level=critical` (bloque sur critique), build complet **et** build lite. |
+| C5 | Aucune vérification automatique avant publication. | Moyenne | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) : `npm ci`, typecheck, lint, tests, `knip` (code mort), `npm audit --omit=dev --audit-level=critical` (bloque sur une critique **livrée** ; l'arbre complet reste affiché en informatif), build complet, build lite, puis le **parcours E2E Playwright sur le build de production**. |
 
 ---
 
@@ -90,15 +91,17 @@ Vérification directe sur le bundle (`dist/assets/*.js`) :
 - **`braces`, `micromatch`, `chokidar`, `fast-glob`, `tailwindcss`** (élevées) → déni de service
   par motifs imbriqués : **devDependencies uniquement** (outil de build, jamais exécuté chez
   l'utilisateur final).
-- **`esbuild` / `vite` (≤ 6.4.2), `vitest`, `@vitest/mocker`** (modérées) → exposent le **serveur de
-  dev** (un site peut interroger `localhost:5173`) et un parcours de lecture de fichiers en dev.
-  **Non présents en production** : le build est statique (`dist/`), servi par un CDN/nginx sans
-  le serveur Vite.
+- **`esbuild` / `vite` (≤ 6.4.2), `vitest`, `@vitest/mocker`, `tinypool`** (modérées à
+  **critiques**) → exposent le **serveur de dev** (un site peut interroger `localhost:5173`) et un
+  parcours de lecture de fichiers / injection dans le **banc de test**. **Non présents en
+  production** : le build est statique (`dist/`), servi par un CDN/nginx sans le serveur Vite, et
+  `vitest` n'est jamais importé par `src/`. Vérifiable : `grep -c vitest dist/assets/*.js` = 0.
 
 ## 5. CVE résiduelles — acceptées, avec justification
 
 | CVE | Sévérité | Pourquoi elle est acceptable | Contre-mesure |
 | --- | -------- | --------------------------- | ------------- |
+| **`tinypool` / `vitest`** — lectures de fichiers et injection de mocks dans le banc de test | **Critique** | Le code vulnérable est le **lanceur de tests** : il ne tourne que sur nos machines et sur le runner CI, sur du code de confiance. Vérifié : `grep -l "vitest\|tinypool" dist/assets/*.js` = **0 fichier**, `grep -rl vitest dist` = **0** ; `npm audit --omit=dev` = **0 critique**. Aucun utilisateur n'exécute ce code. | Mise à jour vers `vitest@4.1.11+` (corrigée) **bloquée** par son exigence de Vite ≥ 6, alors que le projet est en Vite 5 : à faire lors du passage Vite 7 (déjà planifié §7). D'ici là la CI n'ouvre que les audits de production, donc aucun risque de publication. |
 | **React Router** — redirect ouvert via `\` dans `<Link>`/`useNavigate` (GHSA-wrjc-x8rr-h8h6) et injection de constructeur en hydratation SSR (GHSA-337j-9hxr-rhxg) | Modérée | **Nous n'avons aucun SSR** : la seconde moitié de l'advisory est non applicable. La première requiert une destination non contrôlée or toutes nos navigations sont des littéraux (`/auth`, `/packs`, `/profile`) ou `location.state.from` issu de `location.pathname` (un chemin, jamais une URL). `state` n'est pas lisible depuis un lien externe. | Correctif : `react-router-dom@7`, **breaking change** (suppression des flags `v7_*` de notre `HashRouter`, compat React à revalider). À faire lors d'une dépendance volontaire, pas à chaud. |
 
 Aucune des autres advisories ne concerne un code exécuté en production.
@@ -124,7 +127,7 @@ Le paquet Android ajoute une surface d'attaque par rapport à la PWA seule. Déc
 | Extraction des données locales via `adb backup` (progression, reçus, empreintes locales) | `android:allowBackup="false"` — les données applicatives ne sortent pas par la sauvegarde Android |
 | Interception réseau en clair (Firebase, service de paiement) | `android:usesCleartextTraffic="false"` + `allowMixedContent: false` dans [capacitor.config.ts](capacitor.config.ts) — cohérent avec la CSP |
 | Débogage WebView à distance (Chrome DevTools sur l'appareil) | `webContentsDebuggingEnabled: false` : le shell n'est pas inspectable en production |
-| Remplacement de l'APK par une version falsifiée | Signature de release obligatoire : `android/keystore.properties` est **ignoré par git**, et sans lui Gradle refuse de signer (échec bruyant plutôt qu'APK non authentifiable) |
+| Remplacement de l'APK par une version falsifiée | Signature de release obligatoire : la clé et `android/keystore.properties` sont **ignorés par git** (créés par `npm run android:keystore`, jamais écrasés en silence), et sans eux `assembleRelease` **échoue** (`GradleException`) au lieu de livrer un APK non signé silencieusement ininstallable |
 | Second cache PWA périmé dans la WebView | Service worker désactivé en natif (`Capacitor.isNativePlatform()` dans [main.tsx](src/main.tsx)) : l'APK EST la version, un double cache pourrait resservir du contenu obsolète après mise à jour |
 | Rétrogradation vers une version plus ancienne | Non couverte : c'est le rôle de `versionCode` + Play App Signing. À activer avant toute publication store |
 

@@ -5,7 +5,9 @@
 // culturel fort (prénoms, FCFA, mobile money, la traite du matin).
 
 import type { Story } from '../types';
-import { SOURCED_STORIES } from './storiesSourced';
+// Extension explicite : `scripts/gen-audio.mjs` importe ce module directement
+// avec Node (type stripping natif), qui n'invente pas les extensions .ts.
+import { SOURCED_STORIES } from './storiesSourced.ts';
 
 // Histoires originales/contes adaptés — écrits et calibrés pour Mboka Talk.
 const ORIGINAL_STORIES: Story[] = [

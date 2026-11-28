@@ -13,6 +13,9 @@
     "esModuleInterop": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
+    // Autorise un import explicite en ".ts" : indispensable aux scripts Node
+    // qui chargent nos données directement (scripts/gen-audio.mjs).
+    "allowImportingTsExtensions": true,
     "noEmit": true,
     "types": ["vite/client", "vite-plugin-pwa/client", "node"]
   },

@@ -1,108 +1,93 @@
 import { Suspense, lazy } from 'react';
 import { HashRouter, Route, Routes } from 'react-router-dom';
 import HomePage from './pages/HomePage';
-import LessonPage from './pages/LessonPage';
-import ReviewPage from './pages/ReviewPage';
-import ProgressPage from './pages/ProgressPage';
-import PacksPage from './pages/PacksPage';
-import SettingsPage from './pages/SettingsPage';
-import SoundLessonPage from './pages/SoundLessonPage';
-import ModalQuizPage from './pages/ModalQuizPage';
-import GrammarPage from './pages/GrammarPage';
-import RealEnglishPage from './pages/RealEnglishPage';
-import CulturePage from './pages/CulturePage';
-import ListeningPage from './pages/ListeningPage';
-import ListenLessonPage from './pages/ListenLessonPage';
-import WritingPage from './pages/WritingPage';
-import WritingMissionPage from './pages/WritingMissionPage';
-import PlacementPage from './pages/PlacementPage';
-import ReferralPage from './pages/ReferralPage';
-import ConjugationPage from './pages/ConjugationPage';
-import StoriesPage from './pages/StoriesPage';
-import SongsPage from './pages/SongsPage';
-import AuthPage from './pages/AuthPage';
-import ProfilePage from './pages/ProfilePage';
 import BottomNav from './components/BottomNav';
 import RequireAuth from './components/RequireAuth';
+import SplashScreen from './components/SplashScreen';
 
-// La boîte à outils pèse lourd en données (phrases, adverbes, verbes, adjectifs) :
-// on la charge à la demande pour ne pas alourdir le démarrage sur un téléphone
-// d’entrée de gamme. Le service worker précache le fichier, donc elle reste
-// disponible hors-ligne dès la première ouverture.
+// Découpage par route : sur un téléphone d'entrée de gamme, seuls l'accueil et
+// la navigation sont téléchargés au démarrage. Chaque écran arrive à la demande
+// (quelques dizaines de Ko au lieu d'un bundle unique de ~800 Ko), et le service
+// worker les précache ensuite, donc ils restent disponibles hors-ligne.
+const LessonPage = lazy(() => import('./pages/LessonPage'));
+const ReviewPage = lazy(() => import('./pages/ReviewPage'));
+const ProgressPage = lazy(() => import('./pages/ProgressPage'));
+const PacksPage = lazy(() => import('./pages/PacksPage'));
+const SettingsPage = lazy(() => import('./pages/SettingsPage'));
+const SoundLessonPage = lazy(() => import('./pages/SoundLessonPage'));
+const ModalQuizPage = lazy(() => import('./pages/ModalQuizPage'));
+const GrammarPage = lazy(() => import('./pages/GrammarPage'));
+const RealEnglishPage = lazy(() => import('./pages/RealEnglishPage'));
+const CulturePage = lazy(() => import('./pages/CulturePage'));
+const ListeningPage = lazy(() => import('./pages/ListeningPage'));
+const ListenLessonPage = lazy(() => import('./pages/ListenLessonPage'));
+const WritingPage = lazy(() => import('./pages/WritingPage'));
+const WritingMissionPage = lazy(() => import('./pages/WritingMissionPage'));
+const PlacementPage = lazy(() => import('./pages/PlacementPage'));
+const ReferralPage = lazy(() => import('./pages/ReferralPage'));
+const ConjugationPage = lazy(() => import('./pages/ConjugationPage'));
+const StoriesPage = lazy(() => import('./pages/StoriesPage'));
+const SongsPage = lazy(() => import('./pages/SongsPage'));
+const AuthPage = lazy(() => import('./pages/AuthPage'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const ToolboxPage = lazy(() => import('./pages/ToolboxPage'));
-// Le quiz tire les mêmes données que la boîte à outils : même chargement à la demande.
 const ToolboxQuizPage = lazy(() => import('./pages/ToolboxQuizPage'));
 
-/** Attente du chargement de la boîte à outils (quelques centaines de ms hors-ligne). */
-function ToolboxLoading() {
+/** Attente d'un écran chargé à la demande (quelques centaines de ms au pire). */
+function PageLoading() {
   return (
-    <div className="p-6 text-center text-sm text-stone-400">Chargement de la boîte à outils…</div>
+    <div className="p-6 text-center text-sm text-stone-400" role="status">
+      Chargement…
+    </div>
   );
 }
 
 export default function App() {
   return (
     <HashRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+      {/* Voile de lancement animé (>= 2 s) : remplace le logo figé du WebView. */}
+      <SplashScreen />
       <div className="mx-auto min-h-dvh max-w-md bg-sand pb-24">
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/placement" element={<PlacementPage />} />
-          <Route path="/referral" element={<ReferralPage />} />
-          <Route path="/conjugaison" element={<ConjugationPage />} />
-          <Route path="/conjugaison/:id" element={<ConjugationPage />} />
-          <Route path="/stories" element={<StoriesPage />} />
-          <Route path="/stories/:id" element={<StoriesPage />} />
-          <Route path="/songs" element={<SongsPage />} />
-          <Route path="/songs/:id" element={<SongsPage />} />
-          <Route path="/lesson/:id" element={<LessonPage />} />
-          <Route path="/sound/:id" element={<SoundLessonPage />} />
-          <Route path="/listening" element={<ListeningPage />} />
-          <Route path="/listening/:id" element={<ListenLessonPage />} />
-          <Route path="/writing" element={<WritingPage />} />
-          <Route path="/writing/:id" element={<WritingMissionPage />} />
-          <Route path="/quiz/modaux" element={<ModalQuizPage />} />
-          <Route path="/grammar" element={<GrammarPage />} />
-          <Route
-            path="/toolbox"
-            element={
-              <Suspense fallback={<ToolboxLoading />}>
-                <ToolboxPage />
-              </Suspense>
-            }
-          />
-          <Route
-            path="/toolbox/:section"
-            element={
-              <Suspense fallback={<ToolboxLoading />}>
-                <ToolboxPage />
-              </Suspense>
-            }
-          />
-          <Route
-            path="/quiz/toolbox"
-            element={
-              <Suspense fallback={<ToolboxLoading />}>
-                <ToolboxQuizPage />
-              </Suspense>
-            }
-          />
-          <Route path="/real-english" element={<RealEnglishPage />} />
-          <Route path="/culture" element={<CulturePage />} />
-          <Route path="/review" element={<ReviewPage />} />
-          <Route path="/progress" element={<ProgressPage />} />
-          <Route path="/auth" element={<AuthPage />} />
-          <Route
-            path="/profile"
-            element={
-              <RequireAuth>
-                <ProfilePage />
-              </RequireAuth>
-            }
-          />
-          <Route path="/packs" element={<PacksPage />} />
-          <Route path="/settings" element={<SettingsPage />} />
-          <Route path="*" element={<HomePage />} />
-        </Routes>
+        <Suspense fallback={<PageLoading />}>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/placement" element={<PlacementPage />} />
+            <Route path="/referral" element={<ReferralPage />} />
+            <Route path="/conjugaison" element={<ConjugationPage />} />
+            <Route path="/conjugaison/:id" element={<ConjugationPage />} />
+            <Route path="/stories" element={<StoriesPage />} />
+            <Route path="/stories/:id" element={<StoriesPage />} />
+            <Route path="/songs" element={<SongsPage />} />
+            <Route path="/songs/:id" element={<SongsPage />} />
+            <Route path="/lesson/:id" element={<LessonPage />} />
+            <Route path="/sound/:id" element={<SoundLessonPage />} />
+            <Route path="/listening" element={<ListeningPage />} />
+            <Route path="/listening/:id" element={<ListenLessonPage />} />
+            <Route path="/writing" element={<WritingPage />} />
+            <Route path="/writing/:id" element={<WritingMissionPage />} />
+            <Route path="/quiz/modaux" element={<ModalQuizPage />} />
+            <Route path="/grammar" element={<GrammarPage />} />
+            <Route path="/toolbox" element={<ToolboxPage />} />
+            <Route path="/toolbox/:section" element={<ToolboxPage />} />
+            <Route path="/quiz/toolbox" element={<ToolboxQuizPage />} />
+            <Route path="/real-english" element={<RealEnglishPage />} />
+            <Route path="/culture" element={<CulturePage />} />
+            <Route path="/review" element={<ReviewPage />} />
+            <Route path="/progress" element={<ProgressPage />} />
+            <Route path="/auth" element={<AuthPage />} />
+            <Route
+              path="/profile"
+              element={
+                <RequireAuth>
+                  <ProfilePage />
+                </RequireAuth>
+              }
+            />
+            <Route path="/packs" element={<PacksPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
+            <Route path="*" element={<HomePage />} />
+          </Routes>
+        </Suspense>
         <BottomNav />
       </div>
     </HashRouter>

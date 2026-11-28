@@ -18,7 +18,7 @@ export default function BottomNav() {
   const due = store.dueCards().length;
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-sand-200 bg-sand-50/95 backdrop-blur">
+    <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-sand-200/80 bg-sand/95 backdrop-blur-md">
       <div className="mx-auto grid max-w-md grid-cols-6">
         {items.map(({ to, labelKey, icon: Icon, badge }) => {
           const showBadge = badge && due > 0;
@@ -28,20 +28,29 @@ export default function BottomNav() {
               to={to}
               end={to === '/'}
               className={({ isActive }) =>
-                `relative flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-medium transition ${
-                  isActive ? 'text-brand-700' : 'text-stone-400 hover:text-stone-600'
+                `relative flex flex-col items-center gap-1 pb-2.5 pt-2 text-[10px] font-semibold transition ${
+                  isActive ? 'text-brand-800' : 'text-stone-400 hover:text-stone-600'
                 }`
               }
             >
-              <span className="relative">
-                <Icon size={22} strokeWidth={2.2} />
-                {showBadge && (
-                  <span className="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-orange-500 px-1 text-[9px] font-bold text-white">
-                    {due > 9 ? '9+' : due}
+              {({ isActive }) => (
+                <>
+                  <span
+                    className={`absolute top-0 h-0.5 w-8 rounded-full transition-opacity ${
+                      isActive ? 'bg-brand-600 opacity-100' : 'opacity-0'
+                    }`}
+                  />
+                  <span className="relative">
+                    <Icon size={21} strokeWidth={isActive ? 2.5 : 2} />
+                    {showBadge && (
+                      <span className="absolute -right-2 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-orange-500 px-1 text-[10px] font-bold text-white">
+                        {due > 9 ? '9+' : due}
+                      </span>
+                    )}
                   </span>
-                )}
-              </span>
-              {t(labelKey)}
+                  {t(labelKey)}
+                </>
+              )}
             </NavLink>
           );
         })}

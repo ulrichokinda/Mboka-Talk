@@ -31,6 +31,8 @@ import {
   SONG_SPEEDS,
   youtubeSearchUrl,
 } from '../lib/songs';
+import { normalizeSongDifficulty, type SongDifficulty } from '../lib/karaoke';
+import SongKaraoke, { type KaraokePlayer } from '../components/SongKaraoke';
 import { checkTransform } from '../lib/conjugQuiz';
 import type { SongTransform } from '../types';
 import {
@@ -45,10 +47,10 @@ import { store, useMboka } from '../lib/store';
 import type { Song, SongLine, StoryQuestion } from '../types';
 
 const GENRE_BADGE: Record<Song['genre'], string> = {
-  gospel: 'bg-violet-100 text-violet-700',
+  gospel: 'bg-violet-900/50 text-violet-300',
   rap: 'bg-stone-200 text-stone-700',
-  rnb: 'bg-rose-100 text-rose-700',
-  populaire: 'bg-amber-100 text-amber-700',
+  rnb: 'bg-rose-900/50 text-rose-300',
+  populaire: 'bg-amber-900/50 text-amber-300',
 };
 
 export default function SongsPage() {
@@ -74,9 +76,9 @@ function SongList() {
         hors-ligne.
       </p>
 
-      <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3">
-        <AlertTriangle size={16} className="mt-0.5 shrink-0 text-amber-600" />
-        <p className="text-xs text-amber-800">
+      <div className="flex items-start gap-2 rounded-xl border border-amber-800/60 bg-amber-950/40 p-3">
+        <AlertTriangle size={16} className="mt-0.5 shrink-0 text-amber-300" />
+        <p className="text-xs text-amber-300">
           <strong>Vidéo : connexion requise.</strong> C'est le seul module qui a besoin d'internet
           dans l'app — tout le reste fonctionne hors-ligne.
         </p>
@@ -111,7 +113,7 @@ function SongList() {
                       {done && <span className="text-xs font-bold text-success-600"> — travaillée ✓</span>}
                     </p>
                     <p className="text-sm text-stone-500">{song.intro}</p>
-                    <p className="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] uppercase tracking-wide text-stone-300">
+                    <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs uppercase tracking-wide text-stone-300">
                       <span className={`rounded-full px-1.5 py-0.5 font-bold ${GENRE_BADGE[song.genre]}`}>
                         {song.level.toUpperCase()}
                       </span>
@@ -144,7 +146,12 @@ function SongPlayer({ song }: { song: Song }) {
   const [playerError, setPlayerError] = useState(false);
   const [showFr, setShowFr] = useState(false);
   const [adjusting, setAdjusting] = useState(false);
-  const [phase, setPhase] = useState<'listen' | 'quiz' | 'done'>('listen');
+  const [phase, setPhase] = useState<'listen' | 'karaoke' | 'quiz' | 'done'>('listen');
+  // Difficulté du karaoké : c'est l'utilisateur qui décide, et son choix est
+  // mémorisé d'une chanson à l'autre (§11.3).
+  const [difficulty, setDifficulty] = useState<SongDifficulty>(() =>
+    normalizeSongDifficulty(store.settings.songDifficulty),
+  );
   const [wordPopup, setWordPopup] = useState<{ word: string; fr: string } | null>(null);
 
   const playerRef = useRef<YTPlayer | null>(null);
@@ -239,6 +246,27 @@ function SongPlayer({ song }: { song: Song }) {
     activeRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, [active]);
 
+  /** Adaptateur du lecteur pour le karaoké (pause/reprise/position, §11.2). */
+  const karaokePlayer = useMemo<KaraokePlayer | null>(() => {
+    if (!ready) return null;
+    return {
+      pause: () => playerRef.current?.pauseVideo(),
+      play: () => playerRef.current?.playVideo(),
+      seek: (seconds: number) => playerRef.current?.seekTo(seconds, true),
+      time: () => playerRef.current?.getCurrentTime() ?? 0,
+      isPlaying: () => {
+        const state = playerRef.current?.getPlayerState?.();
+        return state === YT_STATE.playing;
+      },
+    };
+  }, [ready]);
+
+  /** Le choix de difficulté est persisté (réglage global, comme la vitesse). */
+  const changeDifficulty = (d: SongDifficulty) => {
+    setDifficulty(d);
+    void store.setSettings({ songDifficulty: d });
+  };
+
   const seekTo = (t: number) => {
     const p = playerRef.current;
     if (!p) return;
@@ -298,6 +326,43 @@ function SongPlayer({ song }: { song: Song }) {
     );
   }
 
+  if (phase === 'karaoke') {
+    return (
+      <div className="space-y-4 p-4 pt-6">
+        <button
+          type="button"
+          onClick={() => setPhase('listen')}
+          className="inline-flex items-center gap-1 text-sm font-semibold text-stone-500"
+        >
+          <ArrowLeft size={16} /> {song.title}
+        </button>
+        <div>
+          <h1 className="text-xl font-extrabold text-stone-900">Karaoké synchronisé</h1>
+          <p className="text-sm text-stone-500">
+            {song.title} — {song.artist} · {lines.length} lignes
+          </p>
+        </div>
+        <SongKaraoke
+          song={song}
+          lines={lines}
+          difficulty={difficulty}
+          onDifficulty={changeDifficulty}
+          currentTime={currentTime}
+          player={karaokePlayer}
+          best={store.songKaraokeBest(song.id)}
+          onFail={() => void store.reinforceSong(song)}
+          onDone={({ score, hits, fails }) => {
+            void store.recordSongKaraokeScore(song.id, score);
+            // XP : +3 par ligne réussie, +10 si aucune erreur — un échec ne rapporte rien.
+            const xp = hits * 3 + (fails === 0 && hits > 0 ? 10 : 0);
+            if (xp > 0) void store.addXp(xp);
+            setPhase('quiz');
+          }}
+        />
+      </div>
+    );
+  }
+
   if (phase === 'quiz') {
     return (
       <SongQuiz
@@ -322,7 +387,7 @@ function SongPlayer({ song }: { song: Song }) {
         <p className="text-sm text-stone-500">
           {song.artist} · <span className="text-stone-400">{song.scene}</span>
         </p>
-        <p className="mt-1 text-[10px] uppercase tracking-wide text-stone-300">
+        <p className="mt-1 text-xs uppercase tracking-wide text-stone-300">
           {song.level.toUpperCase()} · {SONG_GENRE_LABEL[song.genre]} · {lines.length} lignes clés
         </p>
       </div>
@@ -336,11 +401,11 @@ function SongPlayer({ song }: { song: Song }) {
             <div ref={hostRef} className="aspect-video w-full [&_iframe]:h-full [&_iframe]:w-full" />
           </div>
           {playerError && (
-            <p className="rounded-xl bg-red-50 p-3 text-xs text-red-600">
+            <p className="rounded-xl bg-red-950/40 p-3 text-xs text-red-300">
               Cette vidéo refuse la lecture intégrée. Associe une autre vidéo ci-dessous.
             </p>
           )}
-          <p className="flex items-center gap-1.5 text-[11px] text-amber-700">
+          <p className="flex items-center gap-1.5 text-xs text-amber-300">
             <AlertTriangle size={13} /> Vidéo : connexion requise — le reste du module fonctionne
             hors-ligne.
           </p>
@@ -420,7 +485,7 @@ function SongPlayer({ song }: { song: Song }) {
           </div>
         </div>
         {adjusting && (
-          <p className="flex items-center gap-2 rounded-xl bg-brand-50 p-2 text-[11px] text-brand-800">
+          <p className="flex items-center gap-2 rounded-xl bg-brand-50 p-2 text-xs text-brand-800">
             <Timer size={13} className="shrink-0" />
             <span className="flex-1">
               Recalage : quand une ligne commence, appuie sur « maintenant » — le réglage est
@@ -456,7 +521,7 @@ function SongPlayer({ song }: { song: Song }) {
                   }`}
                 >
                   <span className="flex items-baseline gap-2">
-                    <span className="text-[10px] tabular-nums text-stone-300">
+                    <span className="text-xs tabular-nums text-stone-300">
                       {formatClock(line.at)}
                     </span>
                     <span
@@ -475,7 +540,7 @@ function SongPlayer({ song }: { song: Song }) {
                   <button
                     type="button"
                     onClick={() => markLineNow(line)}
-                    className="btn-outline shrink-0 !px-2 !py-1 text-[10px] font-bold text-brand-700"
+                    className="btn-outline shrink-0 !px-2 !py-1 text-xs font-bold text-brand-700"
                   >
                     <Timer size={12} /> maintenant
                   </button>
@@ -484,7 +549,7 @@ function SongPlayer({ song }: { song: Song }) {
             );
           })}
         </div>
-        <p className="text-[10px] text-stone-300">{song.rights.note}</p>
+        <p className="text-xs text-stone-300">{song.rights.note}</p>
       </div>
 
       {/* Expressions clés → révision */}
@@ -506,7 +571,20 @@ function SongPlayer({ song }: { song: Song }) {
         </div>
       </div>
 
-      <button type="button" className="btn-primary w-full" onClick={() => setPhase('quiz')}>
+      {/* Karaoké synchronisé (esprit LingoClip / Sounter, §11.2) : la vidéo
+          s'arrête sur chaque ligne, l'utilisateur choisit sa difficulté. */}
+      <button
+        type="button"
+        className="btn-primary w-full"
+        onClick={() => setPhase('karaoke')}
+      >
+        <Music size={16} /> Lancer le karaoké synchronisé
+      </button>
+      <p className="-mt-2 px-1 text-center text-xs text-stone-400">
+        La chanson s’arrête sur chaque ligne — 4 niveaux de difficulté, au choix.
+      </p>
+
+      <button type="button" className="btn-outline w-full" onClick={() => setPhase('quiz')}>
         Travailler le vocabulaire <ArrowRight size={16} />
       </button>
 
@@ -568,7 +646,7 @@ function VideoAssociate({
           <Link2 size={14} /> Associer
         </button>
       </div>
-      {invalid && <p className="mt-1 text-[11px] text-red-500">Lien YouTube non reconnu.</p>}
+      {invalid && <p className="mt-1 text-xs text-red-500">Lien YouTube non reconnu.</p>}
     </div>
   );
 }
@@ -676,7 +754,7 @@ function SongQuiz({
                       show && isAnswer
                         ? '!border-success-500 !bg-success-50 !text-success-700'
                         : show && isPicked
-                          ? '!border-red-400 !bg-red-50 !text-red-700'
+                          ? '!border-red-400 !bg-red-950/40 !text-red-300'
                           : ''
                     }`}
                   >
@@ -690,7 +768,7 @@ function SongQuiz({
             {picked !== null && (
               <div
                 className={`mt-3 rounded-xl p-3 text-sm ${
-                  picked === item.q.answer ? 'bg-success-50 text-success-700' : 'bg-red-50 text-red-600'
+                  picked === item.q.answer ? 'bg-success-50 text-success-700' : 'bg-red-950/40 text-red-300'
                 }`}
               >
                 {picked === item.q.answer ? '✅ ' : '❌ '}
@@ -711,7 +789,7 @@ function SongQuiz({
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Écris la phrase complète…"
-                className="w-full rounded-xl border-2 border-sand-200 bg-white px-4 py-3 text-sm font-medium text-stone-900 outline-none focus:border-brand-500"
+                className="w-full rounded-xl border-2 border-sand-200 bg-sand-50 px-4 py-3 text-sm font-medium text-stone-900 outline-none focus:border-brand-500"
               />
               <button
                 type="button"
@@ -730,7 +808,7 @@ function SongQuiz({
                     className={`mt-3 rounded-xl p-3 text-sm ${
                       checkTransform(item.q, input)
                         ? 'bg-success-50 text-success-700'
-                        : 'bg-red-50 text-red-600'
+                        : 'bg-red-950/40 text-red-300'
                     }`}
                   >
                     {checkTransform(item.q, input) ? '✅ Exact ! ' : '❌ La réponse : '}

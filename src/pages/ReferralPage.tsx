@@ -105,18 +105,18 @@ export default function ReferralPage() {
               placeholder="Ex. K7M2XA"
               maxLength={6}
               aria-label="Code de ton ami"
-              className="mt-3 w-full rounded-xl border-2 border-sand-200 bg-white px-4 py-3 text-center font-mono text-xl font-bold uppercase tracking-[0.3em] text-stone-900 outline-none focus:border-brand-500"
+              className="mt-3 w-full rounded-xl border-2 border-sand-200 bg-sand-50 px-4 py-3 text-center font-mono text-xl font-bold uppercase tracking-[0.3em] text-stone-900 outline-none focus:border-brand-500"
             />
             <button type="button" onClick={submit} className="btn-primary mt-3 w-full">
               Débloquer le pack
             </button>
             {feedback === 'invalid' && (
-              <p className="mt-2 text-xs font-semibold text-red-600">
+              <p className="mt-2 text-xs font-semibold text-red-300">
                 Ce code ne ressemble pas à un code Mboka (6 caractères, chiffres et lettres).
               </p>
             )}
             {feedback === 'locked' && (
-              <p className="mt-2 text-xs font-semibold text-red-600">
+              <p className="mt-2 text-xs font-semibold text-red-300">
                 Termine d'abord ta première leçon — après seulement, tu pourras activer un code.
               </p>
             )}

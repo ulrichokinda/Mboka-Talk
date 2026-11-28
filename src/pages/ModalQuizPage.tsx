@@ -87,7 +87,7 @@ export default function ModalQuizPage() {
           </Link>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-bold text-stone-900">Quiz — Verbes modaux</p>
-            <p className="text-[11px] font-medium uppercase tracking-wide text-brand-700">
+            <p className="text-xs font-medium uppercase tracking-wide text-brand-700">
               {finished ? 'Résultats' : `Question ${index + 1} / ${questions.length}`}
             </p>
           </div>
@@ -109,7 +109,7 @@ export default function ModalQuizPage() {
         {!finished && q && (
           <div className="step-in space-y-4">
             <div className="card">
-              <span className="chip mb-2 !bg-violet-50 !text-violet-700">
+              <span className="chip mb-2 !bg-violet-950/40 !text-violet-300">
                 {MODAUX_TITLE_BY_ID[`m-${q.modal === 'may/might' ? 'may-might' : q.modal}`] ??
                   q.modal}
               </span>
@@ -129,7 +129,7 @@ export default function ModalQuizPage() {
                         showStates && isAnswer
                           ? '!border-success-500 !bg-success-50 !text-success-700'
                           : showStates && isPicked
-                            ? '!border-red-400 !bg-red-50 !text-red-700'
+                            ? '!border-red-400 !bg-red-950/40 !text-red-300'
                             : ''
                       }`}
                     >
@@ -144,11 +144,11 @@ export default function ModalQuizPage() {
 
             {picked !== null && (
               <div
-                className={`card ${picked === q.answer ? 'bg-success-50 !ring-success-200' : 'bg-red-50 !ring-red-200'}`}
+                className={`card ${picked === q.answer ? 'bg-success-50 !ring-success-200' : 'bg-red-950/40 !ring-red-800/70'}`}
               >
                 <p
                   className={`flex items-center gap-2 font-bold ${
-                    picked === q.answer ? 'text-success-700' : 'text-red-600'
+                    picked === q.answer ? 'text-success-700' : 'text-red-300'
                   }`}
                 >
                   {picked === q.answer ? (
@@ -173,14 +173,14 @@ export default function ModalQuizPage() {
 
         {finished && (
           <div className="step-in flex flex-col items-center gap-4 pt-6 text-center">
-            <span className="flex h-20 w-20 items-center justify-center rounded-full bg-violet-100 text-violet-700">
+            <span className="flex h-20 w-20 items-center justify-center rounded-full bg-violet-900/50 text-violet-300">
               <GraduationCap size={40} />
             </span>
             <h2 className="text-2xl font-extrabold text-stone-900">
               {correctCount}/{questions.length} bonnes réponses
             </h2>
             {isRecord && correctCount > 0 && (
-              <p className="flex items-center gap-1.5 text-sm font-bold text-yellow-600">
+              <p className="flex items-center gap-1.5 text-sm font-bold text-yellow-300">
                 <Sparkles size={16} /> Nouveau record personnel !
               </p>
             )}

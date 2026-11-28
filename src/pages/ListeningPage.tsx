@@ -6,6 +6,7 @@ import { Check, ChevronRight, Headphones, Lock } from 'lucide-react';
 import { LISTENING } from '../data/listening';
 import { PACKS_BY_ID } from '../data/lessons';
 import { store, useMboka } from '../lib/store';
+import { ArtListening } from '../components/Illustrations';
 
 const LEVEL_LABEL: Record<string, string> = { a1: 'A1', a2: 'A2', b1: 'B1' };
 
@@ -24,17 +25,20 @@ export default function ListeningPage() {
 
   return (
     <div className="space-y-6 p-4 pt-6">
-      <div>
-        <h1 className="flex items-center gap-2 text-2xl font-extrabold text-stone-900">
-          <Headphones size={22} className="text-sky-600" /> Écoute progressive
-        </h1>
-        <p className="mt-1 text-sm text-stone-500">
-          Des dialogues réels de 3 à 5 min : écoute, comprends, vérifie. La transcription reste
-          cachée par défaut — ton oreille d'abord.
-        </p>
-        <p className="mt-1 text-xs font-semibold text-sky-700">
-          {doneCount}/{LISTENING.length} dialogues travaillés
-        </p>
+      <div className="flex items-start gap-2">
+        <div className="min-w-0 flex-1">
+          <h1 className="flex items-center gap-2 text-2xl font-extrabold text-stone-900">
+            <Headphones size={22} className="text-sky-300" /> Écoute progressive
+          </h1>
+          <p className="mt-1 text-sm text-stone-500">
+            Des dialogues réels de 3 à 5 min : écoute, comprends, vérifie. La transcription reste
+            cachée par défaut — ton oreille d'abord.
+          </p>
+          <p className="mt-1 text-xs font-semibold text-sky-300">
+            {doneCount}/{LISTENING.length} dialogues travaillés
+          </p>
+        </div>
+        <ArtListening className="h-24 w-28 shrink-0 opacity-90" />
       </div>
 
       {groups.map((g) => {
@@ -55,7 +59,7 @@ export default function ListeningPage() {
                   >
                     <span
                       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                        done ? 'bg-success-600 text-white' : 'bg-sky-50 text-sky-700'
+                        done ? 'bg-success-600 text-white' : 'bg-sky-950/40 text-sky-300'
                       }`}
                     >
                       {done ? <Check size={16} /> : <Headphones size={16} />}
@@ -76,9 +80,9 @@ export default function ListeningPage() {
         );
       })}
 
-      <div className="card border-dashed !border-sky-200 !bg-sky-50/50">
-        <p className="text-sm font-semibold text-sky-900">💡 Comment travailler un dialogue</p>
-        <p className="mt-1 text-sm text-sky-800/80">
+      <div className="card border-dashed !border-sky-800/60 !bg-sky-950/50">
+        <p className="text-sm font-semibold text-sky-300">💡 Comment travailler un dialogue</p>
+        <p className="mt-1 text-sm text-sky-300/80">
           1. Écoute sans lire, réponds aux questions globales. 2. Réplique par réplique avec les
           questions ciblées. 3. Écoute aveugle pour vérifier. Active la transcription seulement si
           tu bloques (bouton 👁️ ou Réglages).

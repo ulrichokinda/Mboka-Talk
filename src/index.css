@@ -5,37 +5,71 @@
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
+    color-scheme: dark;
   }
   body {
     @apply bg-sand text-stone-900 antialiased;
+    /* Deux halos très diffus : le fond reste gris foncé, mais n'est plus plat. */
+    background-image:
+      radial-gradient(70rem 40rem at 15% -10%, rgba(192, 88, 48, 0.16), transparent 60%),
+      radial-gradient(50rem 35rem at 110% 0%, rgba(56, 132, 168, 0.12), transparent 55%);
+    background-attachment: fixed;
   }
   button {
     touch-action: manipulation;
+  }
+  /* Champs de formulaire : le navigateur les rend blancs par défaut, ce qui
+     ferait des trous lumineux dans un thème sombre. Les utilitaires `bg-*`
+     des écrans gardent la priorité. */
+  input,
+  textarea,
+  select {
+    @apply bg-sand-100 text-stone-900;
+    caret-color: #e18e5a;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    @apply text-stone-400;
+  }
+  ::selection {
+    background: rgba(212, 112, 58, 0.35);
   }
 }
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition duration-200 active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100;
   }
   .btn-primary {
-    @apply btn bg-brand-700 text-white hover:bg-brand-800;
+    @apply btn text-white shadow-lg shadow-black/30 hover:brightness-110;
+    background-image: linear-gradient(160deg, #d4703a 0%, #b4522b 100%);
   }
   .btn-outline {
-    @apply btn border border-sand-200 bg-sand-50 text-stone-700 hover:bg-sand-100;
+    @apply btn border border-sand-200 bg-sand-100 text-stone-700 hover:bg-sand-200;
   }
   .btn-ghost {
     @apply btn text-brand-800 hover:bg-brand-50;
   }
   .card {
-    @apply rounded-2xl bg-sand-50 p-5 shadow-sm ring-1 ring-sand-200/70;
+    @apply rounded-2xl p-5 shadow-lg shadow-black/20 ring-1 ring-sand-200/80;
+    background-image: linear-gradient(165deg, #24272e 0%, #1d2026 100%);
   }
   .chip {
-    @apply inline-flex items-center gap-1 rounded-full bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-800;
+    @apply inline-flex items-center gap-1 rounded-full bg-sand-100 px-2.5 py-1 text-xs font-medium text-stone-600 ring-1 ring-sand-200/80;
+  }
+  /* Tuile d'accès rapide (accueil) : illustration + libellé, effet de levier. */
+  .tile {
+    @apply relative flex flex-col gap-1 overflow-hidden rounded-2xl p-3 text-left ring-1 ring-sand-200/80 transition duration-300 hover:-translate-y-0.5 hover:ring-brand-400/60;
+    background-image: linear-gradient(160deg, #24272e 0%, #1c1f25 100%);
+  }
+  .tile-art {
+    @apply relative mb-1 h-16 w-full;
   }
 }
 
-/* Animation d'apparition douce des étapes de leçon */
+/* ------------------------------------------------------------------ */
+/* Animations partagées                                                */
+/* ------------------------------------------------------------------ */
 @keyframes step-in {
   from {
     opacity: 0;
@@ -53,4 +87,311 @@
 /* Barre de progression de leçon */
 .lesson-progress {
   transition: width 0.3s ease;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Apparition douce au chargement d'un écran (respecte prefers-reduced-motion). */
+.rise {
+  animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+/* Cascade : chaque enfant direct apparaît un peu après le précédent. */
+.stagger > * {
+  animation: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.stagger > *:nth-child(1) {
+  animation-delay: 0.02s;
+}
+.stagger > *:nth-child(2) {
+  animation-delay: 0.07s;
+}
+.stagger > *:nth-child(3) {
+  animation-delay: 0.12s;
+}
+.stagger > *:nth-child(4) {
+  animation-delay: 0.17s;
+}
+.stagger > *:nth-child(5) {
+  animation-delay: 0.22s;
+}
+.stagger > *:nth-child(6) {
+  animation-delay: 0.27s;
+}
+.stagger > *:nth-child(7) {
+  animation-delay: 0.32s;
+}
+.stagger > *:nth-child(8) {
+  animation-delay: 0.37s;
+}
+.stagger > *:nth-child(n + 9) {
+  animation-delay: 0.42s;
+}
+
+/* Flottement lent : un personnage ou un objet « respire ». */
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+.anim-float {
+  animation: float-y 4s ease-in-out infinite;
+}
+.anim-float-slow {
+  animation: float-y 6s ease-in-out infinite;
+}
+
+/* Balancement doux (feuille, drapeau, note de musique). */
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+.anim-sway {
+  transform-origin: 50% 90%;
+  animation: sway 5s ease-in-out infinite;
+}
+
+/* Halo qui pulse : met en avant l'action principale. */
+@keyframes pulse-halo {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.06);
+  }
+}
+.anim-halo {
+  animation: pulse-halo 3.2s ease-in-out infinite;
+}
+
+/* Petit rebond une seule fois : confirme une réussite. */
+@keyframes pop-once {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.6;
+  }
+  60% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+.anim-pop {
+  animation: pop-once 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Trait d'illustration qui se dessine (compréhension visuelle). */
+@keyframes draw-line {
+  from {
+    stroke-dashoffset: 240;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.draw-line {
+  stroke-dasharray: 240;
+  animation: draw-line 1.6s ease-out both;
+}
+
+/* Rayons sonores : écoutes (sons, dialogues). */
+@keyframes sound-wave {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.7);
+  }
+  80%,
+  100% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+.sound-wave {
+  transform-origin: center;
+  animation: sound-wave 2.4s ease-out infinite;
+}
+.sound-wave-2 {
+  animation-delay: 0.8s;
+}
+.sound-wave-3 {
+  animation-delay: 1.6s;
+}
+
+/* ------------------------------------------------------------------ */
+/* Écran de lancement animé (>= 2 s) — voir components/SplashScreen    */
+/* ------------------------------------------------------------------ */
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+  background: radial-gradient(120% 120% at 50% 0%, #23262c 0%, #191b1f 55%, #131518 100%);
+  transition:
+    opacity 0.4s ease,
+    transform 0.4s ease;
+}
+.splash-out {
+  opacity: 0;
+  transform: scale(1.03);
+  pointer-events: none;
+}
+.splash-mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 104px;
+  margin-bottom: 0.9rem;
+}
+.splash-logo {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 9999px;
+  background: linear-gradient(160deg, #e18e5a 0%, #b4522b 70%);
+  color: #fdf6ee;
+  font-size: 2.25rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  box-shadow: 0 12px 32px -10px rgba(212, 112, 58, 0.75);
+  animation: splash-pop 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.splash-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2px solid rgba(225, 142, 90, 0.55);
+  animation: splash-ring 1.9s ease-out infinite;
+}
+.splash-ring-late {
+  animation-delay: 0.95s;
+}
+.splash-wordmark {
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #f3f1ec;
+  animation: splash-rise 0.6s ease-out 0.1s both;
+}
+.splash-wordmark span {
+  color: #e18e5a;
+}
+.splash-tagline {
+  margin-top: 0.35rem;
+  max-width: 17rem;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  color: #8d939d;
+  animation: splash-rise 0.6s ease-out 0.22s both;
+}
+.splash-bar {
+  margin-top: 1.75rem;
+  width: 132px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: rgba(225, 142, 90, 0.18);
+}
+.splash-bar span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, #e18e5a, #c05830);
+  animation: splash-bar 2s ease-in-out both;
+}
+
+@keyframes splash-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.65);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes splash-ring {
+  0% {
+    opacity: 0.7;
+    transform: scale(0.82);
+  }
+  70% {
+    opacity: 0;
+    transform: scale(1.55);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.55);
+  }
+}
+@keyframes splash-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes splash-bar {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Mouvement réduit : toutes les animations décoratives s'arrêtent. */
+@media (prefers-reduced-motion: reduce) {
+  .splash-logo,
+  .splash-wordmark,
+  .splash-tagline,
+  .splash-bar span,
+  .rise,
+  .stagger > *,
+  .anim-float,
+  .anim-float-slow,
+  .anim-sway,
+  .anim-halo,
+  .anim-pop,
+  .sound-wave,
+  .draw-line {
+    animation: none;
+  }
+  .splash-ring {
+    animation: none;
+    opacity: 0.35;
+  }
 }

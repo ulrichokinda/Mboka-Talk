@@ -3,7 +3,6 @@
 // fichier manque (dev sans audio généré). Même mécanique que soundAudio.ts :
 // manifest précaché par le service worker, lecture hors-ligne après 1re ouverture.
 
-import { tokenSlug } from './audioTokens';
 import { speak, stopSpeaking } from './tts';
 import { store } from './store';
 
@@ -15,7 +14,6 @@ interface ListenManifest {
 
 let manifest: ListenManifest | null = null;
 let loadPromise: Promise<void> | null = null;
-const listeners = new Set<() => void>();
 
 /** Chargement unique du manifest (silencieux en cas d'échec → repli TTS). */
 export function loadListenManifest(): Promise<void> {
@@ -27,21 +25,13 @@ export function loadListenManifest(): Promise<void> {
       })
       .catch(() => {
         manifest = null;
-      })
-      .finally(() => {
-        listeners.forEach((cb) => cb());
       });
   }
   return loadPromise;
 }
 
-export function subscribeListenAudio(cb: () => void): () => void {
-  listeners.add(cb);
-  return () => listeners.delete(cb);
-}
-
 /** URL d'une réplique, ou null si le fichier n'existe pas (repli TTS). */
-export function listenAudioUrl(dialogueId: string, text: string): string | null {
+function listenAudioUrl(dialogueId: string, text: string): string | null {
   const file = manifest?.files?.[dialogueId]?.[text];
   return file ? `audio/listening/${dialogueId}/${file}` : null;
 }
@@ -99,9 +89,4 @@ export function playListenLine(
     return true;
   }
   return speak(text, { rate, onEnd });
-}
-
-/** Nom de fichier attendu pour une réplique (miroir du générateur). */
-export function listenLineSlug(text: string): string {
-  return tokenSlug(text);
 }

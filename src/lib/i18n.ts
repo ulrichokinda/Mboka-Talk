@@ -46,3 +46,23 @@ export function t(key: string, lang?: LangCode): string {
   const active = lang ?? (store.settings.uiLang as LangCode | undefined) ?? 'fr';
   return DICTS[active]?.[key] ?? fr[key] ?? key;
 }
+
+/**
+ * Traduit puis remplace les gabarits `{nom}` par leurs valeurs — indispensable
+ * aux parcours de leçon, dont les consignes contiennent le mot ou la phrase à
+ * travailler (« Comment dit-on « {fr} » en anglais ? »).
+ *
+ * Un paramètre manquant laisse le gabarit visible : on repère la régression au
+ * lieu d'afficher « undefined » à l'apprenant.
+ */
+export function tp(
+  key: string,
+  params?: Record<string, string | number>,
+  lang?: LangCode,
+): string {
+  const raw = t(key, lang);
+  if (!params) return raw;
+  return raw.replace(/\{(\w+)\}/g, (match, name: string) =>
+    params[name] === undefined ? match : String(params[name]),
+  );
+}

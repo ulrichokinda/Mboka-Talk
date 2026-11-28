@@ -22,7 +22,7 @@ export interface FirebaseConfig {
   appId?: string;
 }
 
-export const FIREBASE_CONFIG: FirebaseConfig = {
+const FIREBASE_CONFIG: FirebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
   authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
   projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,

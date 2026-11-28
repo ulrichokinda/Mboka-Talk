@@ -68,7 +68,7 @@ function TenseList() {
               <span className="block truncate text-sm font-semibold text-stone-900">{t.title}</span>
               <span className="block truncate text-xs text-stone-400">{t.usage}</span>
             </span>
-            <span className="shrink-0 text-[10px] tracking-widest text-orange-400">
+            <span className="shrink-0 text-xs tracking-widest text-orange-400">
               {'★'.repeat(t.priority)}
             </span>
           </Link>
@@ -83,7 +83,7 @@ function TenseList() {
         <div className="overflow-hidden rounded-xl ring-1 ring-sand-200">
           <table className="w-full text-sm">
             <thead>
-              <tr className="bg-sand-100 text-left text-[11px] uppercase tracking-wide text-stone-400">
+              <tr className="bg-sand-100 text-left text-xs uppercase tracking-wide text-stone-400">
                 <th className="px-3 py-2">Verbe</th>
                 <th className="px-3 py-2">Passé</th>
                 <th className="px-3 py-2">Participe</th>
@@ -180,7 +180,7 @@ function TenseFiche({ tenseId }: { tenseId: string }) {
       <div className="card">
         <p className="text-xs font-bold uppercase tracking-wide text-stone-400">La règle</p>
         <p className="mt-1 text-sm text-stone-800">{tense.rule}</p>
-        <p className="mt-2 rounded-xl bg-amber-50 p-3 text-xs text-amber-800">
+        <p className="mt-2 rounded-xl bg-amber-950/40 p-3 text-xs text-amber-300">
           ⚠️ {tense.exception}
         </p>
         <p className="mt-2 text-xs text-stone-500">
@@ -199,7 +199,7 @@ function TenseFiche({ tenseId }: { tenseId: string }) {
                 <p className="truncate text-sm font-semibold text-stone-900">
                   {f.en}
                   {f.short && (
-                    <span className="ml-2 rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-bold text-brand-700">
+                    <span className="ml-2 rounded-full bg-brand-50 px-2 py-0.5 text-xs font-bold text-brand-700">
                       {f.short}
                     </span>
                   )}
@@ -240,7 +240,7 @@ function TenseFiche({ tenseId }: { tenseId: string }) {
                 <p className="text-sm font-semibold text-stone-900">{ex.en}</p>
                 <p className="text-xs text-stone-500">{ex.fr}</p>
                 {ex.source && (
-                  <p className="text-[10px] uppercase tracking-wide text-stone-300">{ex.source}</p>
+                  <p className="text-xs uppercase tracking-wide text-stone-300">{ex.source}</p>
                 )}
               </div>
               <AudioButton text={ex.en} />
@@ -370,7 +370,7 @@ function TenseTraining({ tenseId }: { tenseId: string }) {
                     show && isAnswer
                       ? '!border-success-500 !bg-success-50 !text-success-700'
                       : show && isPicked
-                        ? '!border-red-400 !bg-red-50 !text-red-700'
+                        ? '!border-red-400 !bg-red-950/40 !text-red-300'
                         : ''
                   }`}
                 >
@@ -388,7 +388,7 @@ function TenseTraining({ tenseId }: { tenseId: string }) {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Écris la phrase complète…"
-              className="w-full rounded-xl border-2 border-sand-200 bg-white px-4 py-3 text-sm font-medium text-stone-900 outline-none focus:border-brand-500"
+              className="w-full rounded-xl border-2 border-sand-200 bg-sand-50 px-4 py-3 text-sm font-medium text-stone-900 outline-none focus:border-brand-500"
             />
             <button
               type="button"
@@ -406,7 +406,7 @@ function TenseTraining({ tenseId }: { tenseId: string }) {
             {checked && q && (
               <div
                 className={`mt-3 rounded-xl p-3 text-sm ${
-                  checkTransform(q, input) ? 'bg-success-50 text-success-700' : 'bg-red-50 text-red-600'
+                  checkTransform(q, input) ? 'bg-success-50 text-success-700' : 'bg-red-950/40 text-red-300'
                 }`}
               >
                 {checkTransform(q, input) ? '✅ Exact ! ' : '❌ La réponse : '}
@@ -420,7 +420,7 @@ function TenseTraining({ tenseId }: { tenseId: string }) {
         {q?.kind === 'quiz' && picked !== null && (
           <div
             className={`mt-3 rounded-xl p-3 text-sm ${
-              picked === q.answer ? 'bg-success-50 text-success-700' : 'bg-red-50 text-red-600'
+              picked === q.answer ? 'bg-success-50 text-success-700' : 'bg-red-950/40 text-red-300'
             }`}
           >
             {picked === q.answer ? '✅ ' : '❌ '}

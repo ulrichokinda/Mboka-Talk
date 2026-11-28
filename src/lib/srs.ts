@@ -9,11 +9,11 @@
 import type { ReviewResult, SrsBox, SrsCard } from '../types';
 import { addDaysKey, todayKey } from './dates';
 
-export const BOX_INTERVALS: number[] = [1, 2, 4, 7, 15, 30];
-export const MAX_BOX: SrsBox = 5;
+const BOX_INTERVALS: number[] = [1, 2, 4, 7, 15, 30];
+const MAX_BOX: SrsBox = 5;
 
 /** Préfixes de clés des familles de cartes révisables (fiche §5.5 + §6). */
-export const CARD_KIND_BY_PREFIX = {
+const CARD_KIND_BY_PREFIX = {
   'vocab:': 'vocab',
   'phrase:': 'phrase',
   'rule:': 'rule',

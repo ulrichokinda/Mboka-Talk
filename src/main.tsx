@@ -36,3 +36,15 @@ store.init().finally(() => {
 if ('serviceWorker' in navigator && import.meta.env.PROD && !Capacitor.isNativePlatform()) {
   registerSW({ immediate: true });
 }
+
+// Filet de sécurité natif : normalement le voile animé retire lui-même le
+// splash Android dès son premier rendu. Si le stockage local bloquait le
+// démarrage (React jamais monté), on le retire quand même au bout de 8 s pour
+// ne pas laisser le logo figé indéfiniment.
+if (Capacitor.isNativePlatform()) {
+  window.setTimeout(() => {
+    void import('@capacitor/splash-screen')
+      .then(({ SplashScreen: NativeSplash }) => NativeSplash.hide({ fadeOutDuration: 250 }))
+      .catch(() => {});
+  }, 8000);
+}

@@ -3,12 +3,14 @@
 **Apprends l'anglais, même avec peu de connexion.**
 Application PWA offline-first pensée pour les smartphones d'entrée de gamme d'Afrique
 francophone : leçons courtes (audio + texte), répétition espacée, progression en français,
-le tout **100 % hors-ligne** après le premier chargement. Première itération de la fiche projet
+le tout **100 % hors-ligne** après le premier chargement (l'audio se met en cache à la première
+écoute, avec repli sur la synthèse vocale). Première itération de la fiche projet
 _Mboka Talk_ — le cap produit en cours (modules par métier panafricains, prix FCFA, mobile money)
 est détaillé dans **[FICHE-PROJET.md](FICHE-PROJET.md)**.
 
 > Projet autonome — ne dépend d'aucun autre dépôt. Stack : **React + TypeScript + Vite (PWA)**,
-> Tailwind CSS, données locales **IndexedDB**. Léger : ~230 kB de JS (72 kB gzip) à l'installation.
+> Tailwind CSS, données locales **IndexedDB**. Léger : ~480 kB de JS au démarrage (149 kB gzip),
+> chaque écran étant chargé à la demande ; installation PWA ≈ 1,3 Mo (audio mis en cache à la première écoute).
 
 ---
 
@@ -72,12 +74,12 @@ VITE_PAYMENTS_API_URL=
 | 5. Prononciation : audio natif à réécouter       | Boutons « écouter » partout via synthèse vocale anglaise (remplaçable par de vrais fichiers Opus/MP3)                                                                                                                   |
 | 6. Interface en français, simple                 | Tout le parcours en français, grandes zones tactiles, peu d'icônes                                                                                                                                                      |
 | 7. Contenu par métier (panafricain)              | 7 modules métiers (38 leçons) : chaque pack payant offre une **1re leçon gratuite** + une **fiche d'urgence**                                                                                                           |
-| 8. Sons difficiles sans IA (Priorité 2)          | 9 sons prioritaires pour francophones : 165 fichiers audio **préenregistrés** (1,9 Mo, précachés hors-ligne), paires à écouter, quiz de discrimination, shadowing auto-évalué — **zéro micro, zéro serveur**            |
+| 8. Sons difficiles sans IA (Priorité 2)          | 9 sons prioritaires pour francophones : 165 fichiers audio **préenregistrés** (1,9 Mo, mis en cache à la première écoute), paires à écouter, quiz de discrimination, shadowing auto-évalué — **zéro micro, zéro serveur**            |
 | 9. Tronc commun (Priorité 3)                     | Pack gratuit « Premiers pas » étendu à **12 leçons** (urgence/santé, mobile money, rendez-vous, méta-communication…) + **fiche d'urgence « quotidien »** (10 phrases)                                                   |
-| 10. Grammaire progressive A1→B2 (Priorité 5)     | Parcours continu **4 niveaux A1→B2** (12 leçons nouvelles + 6 leçons modaux reclassées), déblocage à **80 % du niveau précédent**, encart « La règle » dans chaque leçon — onglet **Grammaire**                         |
+| 10. Grammaire progressive A1→C2 (Priorité 5)     | Parcours continu **6 niveaux A1→C2** (18 leçons nouvelles + 6 leçons modaux reclassées), déblocage à **80 % du niveau précédent**, encart « La règle » dans chaque leçon — onglet **Grammaire**                         |
 | 11. Anglais parlé réel + culture (Priorité 5)    | Dictionnaire **35 expressions** (« What's up? », « No worries »…) avec registre + exemples, et **10 réflexes culturels** US/UK (miles/km, dollars/livres, formel/informel) — onglet **Grammaire**                       |
 | 12. Streak tolérant + défi quotidien (Priorité 4) | **1 jour de grâce par semaine** (le streak ne casse pas), **défi du jour** sur l'accueil (+5 XP, une seule récompense/jour) : leçon du jour lun-ven, rejouer le samedi, sons le dimanche                                             |
-| 13. Écoute progressive (Priorité 6, §6.1)        | **12 dialogues réels** (boutique, appel, réclamation, aéroport…), lecteur en 3 étapes (écoute libre → segmentée → aveugle), transcription cachée par défaut (préférence dans Réglages), **71 répliques MP3 préenregistrées** (+1,9 Mo, repli synthèse vocale) |
+| 13. Écoute progressive (Priorité 6, §6.1)        | **12 dialogues réels** (boutique, appel, réclamation, aéroport…), lecteur en 3 étapes (écoute libre → segmentée → aveugle), transcription cachée par défaut (préférence dans Réglages), **71 répliques MP3 préenregistrées** (+1,9 Mo, mises en cache à la première écoute, repli synthèse vocale) |
 | 14. Écrit guidé (Priorité 6, §6.2)               | **18 missions réelles** (SMS, WhatsApp, e-mail) en 3 modes (fragments → trous → clavier libre), **correcteur 100 % local à règles** : checklist, pièges du francophone (« I will send to you »…), message modèle EN/FR |
 | 15. Test de niveau initial (Priorité 6, §6.3)    | Au 1er lancement : **12 questions max, adaptatif** (écoute audio / vocabulaire / lecture), niveau **suggéré A1-A2-B1** qui oriente le plan de démarrage — sans jamais verrouiller                                        |
 
@@ -90,8 +92,9 @@ paiement réel (Orange Money / MTN MoMo / Wave / Airtel Money) est prévu en Pha
 quiz** — 15 leçons générales (12 gratuites en tronc commun : quotidien, santé/urgence, mobile
 money, rendez-vous, méta-communication… + 3 payantes) + **6 leçons « Verbes modaux »** (can,
 could, must, have to, should, may/might : cours + explications, gratuits, dans l'onglet
-**Grammaire**) + **12 leçons de grammaire progressive** (A1 → B2 : BE, questions, temps,
-conditionnels, phrasal verbs, registres — onglet **Grammaire**) + **38 leçons métiers** en 7
+**Grammaire**) + **18 leçons de grammaire progressive** (A1 → C2 : BE, questions, temps,
+conditionnels, phrasal verbs, registres, inversion, passif de presse, connecteurs, subjonctif
+figé, idiomes, litote — onglet **Grammaire**) + **38 leçons métiers** en 7
 modules pour toute l'Afrique francophone (Chauffeur, Sécurité / Vigile, Hôtellerie &
 Restauration, Aéroport & Agents de bord, Vente & Commerce, Guides touristiques, Centres
 d'appels) + **9 sons prioritaires** (module « Sons difficiles », gratuit) avec audio
@@ -117,7 +120,7 @@ src/
 ├── data/lessons.ts        # contenu de base (packs + leçons) + assemblage des modules
 ├── data/tronc.ts          # tronc commun : 6 leçons quotidiennes (santé, numérique, rdv…)
 ├── data/modaux.ts         # pack « Verbes modaux » (6 leçons) + pool du jeu de quiz
-├── data/grammar.ts        # grammaire progressive A1→B2 (4 niveaux, 18 leçons avec les modaux)
+├── data/grammar.ts        # grammaire progressive A1→C2 (6 niveaux, 24 leçons avec les modaux)
 ├── data/realEnglish.ts    # dictionnaire « anglais réel » (35 expressions, 3 registres)
 ├── data/culture.ts        # 10 réflexes culturels US/UK (unités, monnaie, politesse)
 ├── data/professions/      # les 7 modules métiers (un fichier par métier)
@@ -166,7 +169,7 @@ npm test
 
 **Parcours de bout en bout** : `scripts/verify.mjs` parcourt l'app en **12 sections** (accueil →
 leçon complète → persistance → révision → progression → packs → déblocage payant → session SRS →
-sons difficiles → tronc commun → verbes modaux & quiz → grammaire A1→B2 → anglais réel & culture)
+sons difficiles → tronc commun → verbes modaux & quiz → grammaire A1→C2 → anglais réel & culture)
 et prend des captures dans `scripts/artifacts/`.
 
 ```bash
@@ -186,20 +189,32 @@ embarqué dans le paquet, donc **100 % hors-ligne dès l'installation**, sans se
 `minSdk 24` (Android 7.0), cible API 36.
 
 ```bash
-npm run android:apk     # build web + sync + assembleRelease (APK signé)
+npm run android:keystore    # prérequis : crée la clé de signature (une seule fois)
+npm run android:apk         # build web + sync + assembleRelease (APK signé)
 npm run android:apk:debug   # variante debug, pour itérer
-npm run android:install # installe directement sur l'appareil branché en USB
-npm run android:icons   # régénère mipmaps + écran de démarrage depuis le logo PWA
-npm run android:run     # build + install + lancement sur l'appareil
+npm run android:install     # installe directement sur l'appareil branché en USB
+npm run android:icons       # régénère mipmaps + écran de démarrage depuis le logo PWA
+npm run android:run         # build + install + lancement sur l'appareil
 ```
 
 L'APK produit : `android/app/build/outputs/apk/release/app-release.apk` (~9 Mo, signé, vérifié
 avec `apksigner`).
 
-**Signature.** Les identifiants vivent dans `android/keystore.properties` (généré, **ignoré par
-git**). Sans ce fichier, `assembleRelease` produit un APK non signé — échec volontaire plutôt qu'un
-binaire que personne ne peut authentifier. Pour une publication Play Store, utiliser une clé gérée
-par Play App Signing et ne jamais versionner cette clé.
+**Signature.** La clé (`android/mbokatalk-release.jks`) et ses mots de passe
+(`android/keystore.properties`) sont **ignorés par git** et créés une seule fois par machine :
+
+```bash
+npm run android:keystore
+```
+
+Le script **refuse d'écraser une clé existante** (changer de clé rendrait l'app non installable
+par mise à jour) et n'affiche jamais les mots de passe — ils ne passent ni par la ligne de
+commande ni par les logs. **Sauvegardez ces deux fichiers hors du dépôt.**
+
+Sans `keystore.properties`, `assembleRelease` **échoue** avec un message explicite au lieu de
+produire en silence un APK non signé et donc ininstallable (`-PallowUnsignedRelease` force un
+build non signé si c'est réellement voulu). Pour une publication Play Store, utiliser une clé
+gérée par Play App Signing et ne jamais versionner la clé locale.
 
 **Différences avec la PWA web :**
 

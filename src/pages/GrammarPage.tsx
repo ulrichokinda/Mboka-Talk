@@ -1,4 +1,4 @@
-// Page « Grammaire » (fiche §5.2) : le parcours progressif A1 → B2, les leçons
+// Page « Grammaire » (fiche §5.2) : le parcours progressif A1 → C2, les leçons
 // par niveau (déblocage à 80 % du niveau précédent), le dictionnaire
 // « anglais réel », les réflexes culturels et le jeu de quiz modaux.
 
@@ -38,7 +38,7 @@ export default function GrammarPage() {
       <div>
         <h1 className="text-2xl font-extrabold text-stone-900">Grammaire</h1>
         <p className="text-sm text-stone-500">
-          Un parcours progressif A1 → B2 : la règle derrière ce que tu pratiques déjà, sans jargon
+          Un parcours progressif A1 → C2 : la règle derrière ce que tu pratiques déjà, sans jargon
           scolaire.
         </p>
       </div>
@@ -115,7 +115,7 @@ export default function GrammarPage() {
                     >
                       <span
                         className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                          lessonDone ? 'bg-success-600 text-white' : 'bg-violet-50 text-violet-700'
+                          lessonDone ? 'bg-success-600 text-white' : 'bg-violet-950/40 text-violet-300'
                         }`}
                       >
                         {lessonDone ? <Check size={16} /> : j + 1}
@@ -151,7 +151,7 @@ export default function GrammarPage() {
           <div className="min-w-0 flex-1">
             <p className="font-semibold text-stone-900">
               📋 Table de conjugaison{' '}
-              <span className="rounded-full bg-brand-100 px-1.5 py-0.5 text-[10px] font-bold text-brand-700">
+              <span className="rounded-full bg-brand-100 px-1.5 py-0.5 text-xs font-bold text-brand-700">
                 GRATUIT
               </span>
             </p>
@@ -167,11 +167,11 @@ export default function GrammarPage() {
       {/* Boîte à outils (fiche §5.2) — références consultables hors-ligne */}
       <section className="space-y-2">
         <h2 className="flex items-center gap-1.5 text-sm font-extrabold uppercase tracking-wide text-stone-400">
-          <Wrench size={15} className="text-sky-600" /> Boîte à outils
+          <Wrench size={15} className="text-sky-300" /> Boîte à outils
         </h2>
         <Link
           to="/toolbox"
-          className="card flex items-center gap-3 !border-sky-200 !bg-sky-50/40 transition hover:shadow-md"
+          className="card flex items-center gap-3 !border-sky-800/60 !bg-sky-950/40 transition hover:shadow-md"
         >
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sky-600 text-white">
             <Wrench size={22} />
@@ -179,7 +179,7 @@ export default function GrammarPage() {
           <div className="min-w-0 flex-1">
             <p className="font-semibold text-stone-900">
               🧰 Phrases, adverbes, prépositions, verbes, adjectifs{' '}
-              <span className="rounded-full bg-sky-100 px-1.5 py-0.5 text-[10px] font-bold text-sky-700">
+              <span className="rounded-full bg-sky-900/50 px-1.5 py-0.5 text-xs font-bold text-sky-300">
                 GRATUIT
               </span>
             </p>
@@ -199,7 +199,7 @@ export default function GrammarPage() {
         </h2>
         <Link
           to="/real-english"
-          className="card flex items-center gap-3 !border-orange-200 !bg-orange-50/40 transition hover:shadow-md"
+          className="card flex items-center gap-3 !border-orange-800/60 !bg-orange-950/40 transition hover:shadow-md"
         >
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-orange-500 text-white">
             <MessageCircleQuestion size={22} />
@@ -207,7 +207,7 @@ export default function GrammarPage() {
           <div className="min-w-0 flex-1">
             <p className="font-semibold text-stone-900">
               🗣️ Dictionnaire « anglais réel »{' '}
-              <span className="rounded-full bg-orange-100 px-1.5 py-0.5 text-[10px] font-bold text-orange-700">
+              <span className="rounded-full bg-orange-900/50 px-1.5 py-0.5 text-xs font-bold text-orange-300">
                 GRATUIT
               </span>
             </p>
@@ -223,11 +223,11 @@ export default function GrammarPage() {
       {/* Réflexes culturels */}
       <section className="space-y-2">
         <h2 className="flex items-center gap-1.5 text-sm font-extrabold uppercase tracking-wide text-stone-400">
-          <Compass size={15} className="text-teal-600" /> Réflexes culturels — US / UK
+          <Compass size={15} className="text-teal-300" /> Réflexes culturels — US / UK
         </h2>
         <Link
           to="/culture"
-          className="card flex items-center gap-3 !border-teal-200 !bg-teal-50/40 transition hover:shadow-md"
+          className="card flex items-center gap-3 !border-teal-800/60 !bg-teal-950/40 transition hover:shadow-md"
         >
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-teal-600 text-white">
             <Compass size={22} />
@@ -235,7 +235,7 @@ export default function GrammarPage() {
           <div className="min-w-0 flex-1">
             <p className="font-semibold text-stone-900">
               🧭 {CULTURE_TIPS.length} réflexes utiles{' '}
-              <span className="rounded-full bg-teal-100 px-1.5 py-0.5 text-[10px] font-bold text-teal-700">
+              <span className="rounded-full bg-teal-900/50 px-1.5 py-0.5 text-xs font-bold text-teal-300">
                 GRATUIT
               </span>
             </p>
@@ -250,11 +250,11 @@ export default function GrammarPage() {
       {/* Écrit guidé (fiche §6.2) — rubrique « Écrire en vrai » */}
       <section className="space-y-2">
         <h2 className="flex items-center gap-1.5 text-sm font-extrabold uppercase tracking-wide text-stone-400">
-          <MessageSquare size={15} className="text-emerald-600" /> Écrire en vrai
+          <MessageSquare size={15} className="text-emerald-300" /> Écrire en vrai
         </h2>
         <Link
           to="/writing"
-          className="card flex items-center gap-3 !border-emerald-200 !bg-emerald-50/50 transition hover:shadow-md"
+          className="card flex items-center gap-3 !border-emerald-800/60 !bg-emerald-950/50 transition hover:shadow-md"
         >
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white">
             <MessageSquare size={22} />
@@ -262,7 +262,7 @@ export default function GrammarPage() {
           <div className="min-w-0 flex-1">
             <p className="font-semibold text-stone-900">
               ✍️ {WRITING_TASKS.length} missions SMS · WhatsApp · e-mail —{' '}
-              <span className="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">
+              <span className="rounded-full bg-emerald-900/50 px-1.5 py-0.5 text-xs font-bold text-emerald-300">
                 GRATUIT
               </span>
             </p>
@@ -277,11 +277,11 @@ export default function GrammarPage() {
       {/* Jeu de quiz modaux */}
       <section className="space-y-2">
         <h2 className="flex items-center gap-1.5 text-sm font-extrabold uppercase tracking-wide text-stone-400">
-          <GraduationCap size={15} className="text-violet-600" /> Jeux de quiz
+          <GraduationCap size={15} className="text-violet-300" /> Jeux de quiz
         </h2>
         <Link
           to="/quiz/modaux"
-          className="card flex items-center gap-3 !border-violet-200 !bg-violet-50/50 transition hover:shadow-md"
+          className="card flex items-center gap-3 !border-violet-800/60 !bg-violet-950/50 transition hover:shadow-md"
         >
           <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-violet-600 text-white">
             <GraduationCap size={22} />
@@ -289,14 +289,14 @@ export default function GrammarPage() {
           <div className="min-w-0 flex-1">
             <p className="font-semibold text-stone-900">
               🎓 Quiz Verbes modaux —{' '}
-              <span className="rounded-full bg-violet-100 px-1.5 py-0.5 text-[10px] font-bold text-violet-700">
+              <span className="rounded-full bg-violet-900/50 px-1.5 py-0.5 text-xs font-bold text-violet-300">
                 GRATUIT
               </span>
             </p>
             <p className="text-sm text-stone-500">
               « She cans » ou « she can » ? 10 questions pour vérifier les erreurs classiques.
             </p>
-            <p className="mt-0.5 flex items-center gap-1 text-[11px] font-semibold text-violet-700">
+            <p className="mt-0.5 flex items-center gap-1 text-xs font-semibold text-violet-300">
               <Trophy size={11} /> Record : {best}/10
             </p>
           </div>
@@ -313,7 +313,7 @@ export default function GrammarPage() {
           <div className="min-w-0 flex-1">
             <p className="font-semibold text-stone-900">
               🧰 Quiz « boîte à outils » —{' '}
-              <span className="rounded-full bg-brand-100 px-1.5 py-0.5 text-[10px] font-bold text-brand-700">
+              <span className="rounded-full bg-brand-100 px-1.5 py-0.5 text-xs font-bold text-brand-700">
                 GRATUIT
               </span>
             </p>
@@ -321,7 +321,7 @@ export default function GrammarPage() {
               {TOOLBOX_SUMMARY.quizPool} questions sur les fiches de la boîte à outils : chaque
               erreur envoie la fiche en révision.
             </p>
-            <p className="mt-0.5 flex items-center gap-1 text-[11px] font-semibold text-brand-700">
+            <p className="mt-0.5 flex items-center gap-1 text-xs font-semibold text-brand-700">
               <Trophy size={11} /> Record : {tbBest}/10
             </p>
           </div>

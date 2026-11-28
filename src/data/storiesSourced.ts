@@ -743,7 +743,3 @@ export const SOURCED_STORIES: Story[] = [
     ],
   },
 ];
-
-export const SOURCED_BY_ID: Record<string, Story> = Object.fromEntries(
-  SOURCED_STORIES.map((s) => [s.id, s]),
-);

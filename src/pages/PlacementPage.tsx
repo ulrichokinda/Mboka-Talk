@@ -135,23 +135,23 @@ export default function PlacementPage() {
               </p>
               <div className="mt-2 space-y-1.5">
                 {plan.lessons.map((l) => (
-                  <Link key={l.id} to={`/lesson/${l.id}`} className="flex items-center justify-between gap-2 rounded-lg bg-white px-3 py-2 text-sm font-semibold text-stone-800">
+                  <Link key={l.id} to={`/lesson/${l.id}`} className="flex items-center justify-between gap-2 rounded-lg bg-sand-50 px-3 py-2 text-sm font-semibold text-stone-800">
                     <span className="min-w-0 truncate">📘 {l.title}</span>
                     <span className="shrink-0 text-xs text-stone-400">{l.durationMin} min</span>
                   </Link>
                 ))}
                 {plan.sound && (
-                  <Link to={`/sound/${plan.sound.id}`} className="flex items-center justify-between gap-2 rounded-lg bg-white px-3 py-2 text-sm font-semibold text-stone-800">
+                  <Link to={`/sound/${plan.sound.id}`} className="flex items-center justify-between gap-2 rounded-lg bg-sand-50 px-3 py-2 text-sm font-semibold text-stone-800">
                     <span className="min-w-0 truncate">🎧 Son : {plan.sound.title}</span>
                     <span className="shrink-0 text-xs text-stone-400">5 min</span>
                   </Link>
                 )}
-                <Link to="/listening" className="flex items-center justify-between gap-2 rounded-lg bg-white px-3 py-2 text-sm font-semibold text-stone-800">
+                <Link to="/listening" className="flex items-center justify-between gap-2 rounded-lg bg-sand-50 px-3 py-2 text-sm font-semibold text-stone-800">
                   <span className="min-w-0 truncate">🗣️ Une écoute pour commencer</span>
                   <span className="shrink-0 text-xs text-stone-400">4 min</span>
                 </Link>
               </div>
-              <p className="mt-2 text-[11px] text-stone-400">
+              <p className="mt-2 text-xs text-stone-400">
                 Rien n'est bloqué : ouvre ce que tu veux, quand tu veux.
               </p>
             </div>
@@ -173,7 +173,7 @@ export default function PlacementPage() {
         <div className="flex items-center gap-3 px-4 pb-2 pt-4">
           <div className="min-w-0 flex-1">
             <p className="text-sm font-bold text-stone-900">Test de niveau</p>
-            <p className="text-[11px] font-medium uppercase tracking-wide text-brand-700">
+            <p className="text-xs font-medium uppercase tracking-wide text-brand-700">
               Question {Math.min(index + 1, total)} / {total}
             </p>
           </div>
@@ -222,7 +222,7 @@ export default function PlacementPage() {
                       showStates && isAnswer
                         ? '!border-success-500 !bg-success-50 !text-success-700'
                         : showStates && isPicked
-                          ? '!border-red-400 !bg-red-50 !text-red-700'
+                          ? '!border-red-400 !bg-red-950/40 !text-red-300'
                           : ''
                     }`}
                   >
@@ -236,8 +236,8 @@ export default function PlacementPage() {
           </div>
 
           {picked !== null && (
-            <div className={`card ${picked === q.answer ? 'bg-success-50 !ring-success-200' : 'bg-red-50 !ring-red-200'}`}>
-              <p className={`flex items-center gap-2 font-bold ${picked === q.answer ? 'text-success-700' : 'text-red-600'}`}>
+            <div className={`card ${picked === q.answer ? 'bg-success-50 !ring-success-200' : 'bg-red-950/40 !ring-red-800/70'}`}>
+              <p className={`flex items-center gap-2 font-bold ${picked === q.answer ? 'text-success-700' : 'text-red-300'}`}>
                 {picked === q.answer ? <CheckCircle2 size={18} /> : <X size={18} />}
                 {picked === q.answer ? 'Exact !' : `La bonne réponse : « ${q.answer} »`}
               </p>

@@ -55,9 +55,28 @@ describe('SRS généralisé — types de cartes (fiche §5.5)', () => {
 });
 
 describe('grammaire progressive (fiche §5.2)', () => {
-  it('les 4 niveaux couvrent exactement les leçons du pack grammaire', () => {
+  it('les 6 niveaux couvrent exactement les leçons du pack grammaire', () => {
     const fromLevels = GRAMMAR_LEVELS.flatMap((l) => l.lessonIds).sort();
     expect(fromLevels).toEqual([...GRAMMAR_PACK.lessonIds].sort());
+  });
+
+  it('les niveaux C1 et C2 existent, dans l’ordre, avec du contenu complet', () => {
+    const ids = GRAMMAR_LEVELS.map((l) => l.id);
+    expect(ids).toEqual(['a1', 'a2', 'b1', 'b2', 'c1', 'c2']);
+    for (const id of ['c1', 'c2'] as const) {
+      const level = GRAMMAR_LEVELS.find((l) => l.id === id);
+      expect(level).toBeTruthy();
+      expect(level!.lessonIds.length).toBeGreaterThanOrEqual(2);
+      for (const lessonId of level!.lessonIds) {
+        const lesson = GRAMMAR_LESSONS.find((l) => l.id === lessonId);
+        expect(lesson?.grammarLevel).toBe(id);
+        // Un niveau C n’est pas une coquille : chaque leçon porte le format complet.
+        expect(lesson!.vocab.length).toBeGreaterThanOrEqual(6);
+        expect(lesson!.phrases.length).toBeGreaterThanOrEqual(4);
+        expect(lesson!.dialogue.length).toBeGreaterThanOrEqual(4);
+        expect(lesson!.tip?.length).toBeGreaterThan(20);
+      }
+    }
   });
 
   it('les leçons modaux sont reclassées en A2/B1 (mêmes ids, pas de doublon)', () => {

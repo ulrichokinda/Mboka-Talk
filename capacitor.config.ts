@@ -22,6 +22,25 @@ const config: CapacitorConfig = {
     // à faire dans un APK de production et élargirait la surface d'attaque.
     webContentsDebuggingEnabled: false,
   },
+  plugins: {
+    // Splash natif Android = le `splash.png` statique affiché pendant le
+    // démarrage du WebView. Il ne se cache pas tout seul : c'est le voile
+    // animé (src/components/SplashScreen.tsx) qui appelle `hide()` dès qu'il
+    // est peint. Le fondu de 250 ms fait glisser le logo statique vers le
+    // monogramme animé, puis le voile poursuit ses 2 s avant de s'effacer.
+    SplashScreen: {
+      launchAutoHide: false,
+      launchShowDuration: 0,
+      launchFadeOutDuration: 250,
+      // Même gris ardoise que le haut du dégradé du voile web : pas de flash
+      // clair entre les deux écrans.
+      backgroundColor: '#15171a',
+      androidScaleType: 'CENTER_CROP',
+      showSpinner: false,
+      splashFullScreen: false,
+      splashImmersive: false,
+    },
+  },
 };
 
 export default config;

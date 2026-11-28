@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------------------
 // Grammaire progressive par niveau (fiche projet — Priorité 5, §5.2)
-// Un parcours continu A1 → B2, façon Babbel : chaque niveau est une suite de
+// Un parcours continu A1 → C2, façon Babbel : chaque niveau est une suite de
 // leçons au format standard de l'app (objectif → vocabulaire → phrases →
 // dialogue → test auto-généré → SRS). La règle arrive TOUJOURS après l'usage :
 // le tronc commun et les modules métiers font pratiquer, ces leçons expliquent.
@@ -14,7 +14,7 @@ import type { Lesson, Pack } from '../types';
 import { MODAUX_LESSONS, MODAUX_PACK } from './modaux';
 
 export interface GrammarLevel {
-  id: 'a1' | 'a2' | 'b1' | 'b2';
+  id: 'a1' | 'a2' | 'b1' | 'b2' | 'c1' | 'c2';
   title: string;
   subtitle: string;
   lessonIds: string[];
@@ -26,6 +26,8 @@ const LEVEL_COLORS: Record<GrammarLevel['id'], string> = {
   a2: '#8b5cf6',
   b1: '#7c3aed',
   b2: '#6d28d9',
+  c1: '#5b21b6',
+  c2: '#3b0764',
 };
 
 // ---------------------------------------------------------------------------
@@ -949,6 +951,584 @@ const GRAMMAR_NEW_LESSONS: Lesson[] = [
     speakers: { a: 'Client pressé', b: 'Vous (réception)' },
     tip: 'Refuser doucement : « I’m afraid… » + « Would you mind…? » pour la solution. La longueur de la phrase EST la politesse en anglais.',
   },
+
+  // ================================ C1 ==================================
+  {
+    id: 'g-c1-inversion',
+    packId: 'pack-grammar',
+    order: 19,
+    title: 'C1 · Inversion et mise en relief',
+    durationMin: 8,
+    grammarLevel: 'c1',
+    goal: 'Mettre en avant l’information importante : inversion après un adverbe négatif, phrases clivées.',
+    rule: 'Après un adverbe négatif en tête de phrase, on inverse sujet et auxiliaire : Never have I seen… / Not only did she call, but she also paid. Relief neutre : It was X that… / What I need is…',
+    intro:
+      'À partir du C1, ce n’est plus la correction qui se joue mais la MISE EN AVANT. « I have never seen this » est correct ; « Never have I seen this » est mémorable. Ces structures servent en réunion, en négociation, à l’écrit professionnel — et elles s’entendent dans tous les discours.',
+    vocab: [
+      {
+        en: 'Not only … but also',
+        fr: 'non seulement … mais aussi',
+        example: 'Not only did she apologise, but she also refunded the client.',
+        exampleFr: 'Non seulement elle s’est excusée, mais elle a aussi remboursé le client.',
+      },
+      {
+        en: 'Never have I',
+        fr: 'jamais je n’ai',
+        example: 'Never have I seen such a crowd.',
+        exampleFr: 'Jamais je n’ai vu une telle foule.',
+      },
+      {
+        en: 'It was … that',
+        fr: 'c’est … qui (mise en relief)',
+        example: 'It was the driver who called.',
+        exampleFr: 'C’est le chauffeur qui a appelé.',
+      },
+      {
+        en: 'What I need is',
+        fr: 'ce dont j’ai besoin, c’est',
+        example: 'What I need is a clear answer.',
+        exampleFr: 'Ce dont j’ai besoin, c’est une réponse claire.',
+      },
+      {
+        en: 'Hardly had … when',
+        fr: 'à peine … que',
+        example: 'Hardly had we sat down when the phone rang.',
+        exampleFr: 'À peine nous étions-nous assis que le téléphone a sonné.',
+      },
+      {
+        en: 'Under no circumstances',
+        fr: 'en aucun cas',
+        example: 'Under no circumstances should you sign this.',
+        exampleFr: 'En aucun cas vous ne devez signer ceci.',
+      },
+    ],
+    phrases: [
+      {
+        en: 'Not only did we deliver on time, but we also cut the cost.',
+        fr: 'Non seulement nous avons livré à temps, mais nous avons aussi réduit le coût.',
+      },
+      { en: 'Never have I received such a warm welcome.', fr: 'Jamais je n’ai reçu un accueil aussi chaleureux.' },
+      {
+        en: 'It was the manager himself who approved the discount.',
+        fr: 'C’est le gérant lui-même qui a approuvé la réduction.',
+      },
+      {
+        en: 'What the client wants is a written guarantee.',
+        fr: 'Ce que le client veut, c’est une garantie écrite.',
+      },
+      {
+        en: 'Hardly had the shop opened when the first customers arrived.',
+        fr: 'À peine la boutique avait-elle ouvert que les premiers clients sont arrivés.',
+      },
+    ],
+    dialogue: [
+      {
+        who: 'A',
+        en: 'Why should we trust this supplier after the delay?',
+        fr: 'Pourquoi faire confiance à ce fournisseur après le retard ?',
+      },
+      {
+        who: 'B',
+        en: 'Not only did they refund us, but they also paid the storage fees.',
+        fr: 'Non seulement ils nous ont remboursés, mais ils ont aussi payé les frais de stockage.',
+      },
+      { who: 'A', en: 'That still cost us two weeks of sales.', fr: 'Cela nous a quand même coûté deux semaines de ventes.' },
+      {
+        who: 'B',
+        en: 'Under no circumstances should we sign without a penalty clause.',
+        fr: 'En aucun cas nous ne devons signer sans clause de pénalité.',
+      },
+      {
+        who: 'A',
+        en: 'Agreed. What I want is a guarantee in writing.',
+        fr: 'D’accord. Ce que je veux, c’est une garantie écrite.',
+      },
+    ],
+    speakers: { a: 'Vous', b: 'Directeur des achats' },
+    tip: 'L’inversion ne se déclenche QUE si l’adverbe négatif est en tête de phrase. « I have never seen » reste parfaitement correct en prose neutre — l’inversion est un effet, pas une obligation.',
+  },
+  {
+    id: 'g-c1-passive-reporting',
+    packId: 'pack-grammar',
+    order: 20,
+    title: 'C1 · Passif et reprise d’information',
+    durationMin: 8,
+    grammarLevel: 'c1',
+    goal: 'Rapporter une information sans désigner la source, comme le font les rapports et la presse.',
+    rule: 'It is said / believed / reported that + phrase (source inconnue) ; He is said to + infinitif (avec sujet) ; le passif du passif se fait avec have been : The report has been carried out.',
+    intro:
+      'Le passif n’est pas une tournure « savante » : c’est ce qui permet de parler d’un fait quand l’auteur du fait n’est pas le sujet. « It is said that the market will slow down » — personne ne ment, personne n’est accusé. C’est la langue des rapports, des contrats et des notes internes.',
+    vocab: [
+      {
+        en: 'It is said that',
+        fr: 'on dit que',
+        example: 'It is said that the market will slow down.',
+        exampleFr: 'On dit que le marché va ralentir.',
+      },
+      {
+        en: 'is believed to',
+        fr: 'est censé, on croit que',
+        example: 'He is believed to be in Abidjan.',
+        exampleFr: 'On croit qu’il est à Abidjan.',
+      },
+      {
+        en: 'is expected to',
+        fr: 'devrait, est attendu',
+        example: 'Prices are expected to rise.',
+        exampleFr: 'Les prix devraient augmenter.',
+      },
+      {
+        en: 'allegedly',
+        fr: 'prétendument',
+        example: 'The goods were allegedly damaged.',
+        exampleFr: 'Les marchandises auraient été endommagées.',
+      },
+      {
+        en: 'according to',
+        fr: 'selon',
+        example: 'According to the report, sales doubled.',
+        exampleFr: 'Selon le rapport, les ventes ont doublé.',
+      },
+      {
+        en: 'has been carried out',
+        fr: 'a été réalisé (passif au parfait)',
+        example: 'The survey has been carried out.',
+        exampleFr: 'L’enquête a été réalisée.',
+      },
+    ],
+    phrases: [
+      { en: 'It is said that the road will be closed next month.', fr: 'On dit que la route sera fermée le mois prochain.' },
+      { en: 'The supplier is believed to have left the country.', fr: 'Le fournisseur aurait quitté le pays.' },
+      {
+        en: 'According to our records, the payment has been received.',
+        fr: 'Selon nos registres, le paiement a été reçu.',
+      },
+      {
+        en: 'The client was told that the delivery would take a week.',
+        fr: 'On a dit au client que la livraison prendrait une semaine.',
+      },
+      {
+        en: 'A decision is expected to be taken by Friday.',
+        fr: 'Une décision devrait être prise d’ici vendredi.',
+      },
+    ],
+    dialogue: [
+      {
+        who: 'A',
+        en: 'What do we know about the missing shipment?',
+        fr: 'Que savons-nous de l’envoi manquant ?',
+      },
+      {
+        who: 'B',
+        en: 'It is said that it was stopped at the border.',
+        fr: 'On dit qu’il a été arrêté à la frontière.',
+      },
+      { who: 'A', en: 'Is that confirmed?', fr: 'Est-ce confirmé ?' },
+      {
+        who: 'B',
+        en: 'Not yet. According to the driver, the papers were incomplete.',
+        fr: 'Pas encore. Selon le chauffeur, les papiers étaient incomplets.',
+      },
+      {
+        who: 'A',
+        en: 'Then nothing should be promised to the client until it is verified.',
+        fr: 'Alors rien ne doit être promis au client avant vérification.',
+      },
+    ],
+    speakers: { a: 'Vous', b: 'Responsable logistique' },
+    tip: '« It is said that… » protège celui qui parle (rumeur non attribuée). « According to… » au contraire engage une source précise — ne les mélangez pas : c’est la différence entre une note prudente et une affirmation.',
+  },
+  {
+    id: 'g-c1-discourse',
+    packId: 'pack-grammar',
+    order: 21,
+    title: 'C1 · Connecteurs et argumentation',
+    durationMin: 8,
+    grammarLevel: 'c1',
+    goal: 'Enchaîner les idées avec précision : concession, condition, cause, conséquence.',
+    rule: 'Concession : although / even though / whereas. Condition restrictive : provided that / as long as / unless. Conséquence : hence / therefore. Nuance : to some extent, albeit + adjectif.',
+    intro:
+      'Ce qui distingue un C1 d’un B2, ce n’est pas le vocabulaire : c’est la charpente. « The price is high, but the quality is good » fonctionne ; « Whereas the price is high, the quality is excellent » argumente. Ces connecteurs donnent à ton propos la forme d’un raisonnement.',
+    vocab: [
+      {
+        en: 'whereas',
+        fr: 'alors que (contraste)',
+        example: 'Our prices are fixed, whereas theirs are negotiable.',
+        exampleFr: 'Nos prix sont fixes, alors que les leurs se négocient.',
+      },
+      {
+        en: 'albeit',
+        fr: 'bien que (+ adjectif, sans sujet)',
+        example: 'A useful tool, albeit an expensive one.',
+        exampleFr: 'Un outil utile, bien que coûteux.',
+      },
+      {
+        en: 'provided that',
+        fr: 'à condition que',
+        example: 'We deliver provided that payment is made first.',
+        exampleFr: 'Nous livrons à condition que le paiement soit fait d’abord.',
+      },
+      {
+        en: 'unless',
+        fr: 'à moins que',
+        example: 'We cannot start unless you confirm.',
+        exampleFr: 'Nous ne pouvons pas commencer à moins que vous confirmiez.',
+      },
+      {
+        en: 'hence',
+        fr: 'd’où, par conséquent',
+        example: 'The road is flooded; hence the delay.',
+        exampleFr: 'La route est inondée ; d’où le retard.',
+      },
+      {
+        en: 'to some extent',
+        fr: 'dans une certaine mesure',
+        example: 'I agree, to some extent.',
+        exampleFr: 'Je suis d’accord, dans une certaine mesure.',
+      },
+    ],
+    phrases: [
+      {
+        en: 'Our margin is small, whereas our volume is stable.',
+        fr: 'Notre marge est faible, alors que notre volume est stable.',
+      },
+      {
+        en: 'We can extend the deadline, provided that you pay a deposit.',
+        fr: 'Nous pouvons prolonger le délai, à condition que vous versiez un acompte.',
+      },
+      {
+        en: 'The order cannot leave unless the invoice is signed.',
+        fr: 'La commande ne peut pas partir à moins que la facture soit signée.',
+      },
+      { en: 'Demand rose sharply; hence the price increase.', fr: 'La demande a fortement augmenté ; d’où la hausse des prix.' },
+      {
+        en: 'The solution works, albeit slowly, to some extent.',
+        fr: 'La solution fonctionne, bien que lentement, dans une certaine mesure.',
+      },
+    ],
+    dialogue: [
+      {
+        who: 'A',
+        en: 'Can we lower the price for the next order?',
+        fr: 'Pouvons-nous baisser le prix pour la prochaine commande ?',
+      },
+      {
+        who: 'B',
+        en: 'Whereas we did it once, we cannot do it every month.',
+        fr: 'Alors que nous l’avons fait une fois, nous ne pouvons pas le faire chaque mois.',
+      },
+      { who: 'A', en: 'Even for a larger volume?', fr: 'Même pour un volume plus important ?' },
+      {
+        who: 'B',
+        en: 'For a larger volume, yes — provided that delivery is not urgent.',
+        fr: 'Pour un volume plus important, oui — à condition que la livraison ne soit pas urgente.',
+      },
+      {
+        who: 'A',
+        en: 'Understood. Hence the need for a written schedule.',
+        fr: 'Compris. D’où la nécessité d’un calendrier écrit.',
+      },
+    ],
+    speakers: { a: 'Client', b: 'Vous (fournisseur)' },
+    tip: '« Although » + proposition complète (« although it is expensive ») ; « albeit » + adjectif seul (« albeit expensive »). Confondre les deux est la faute la plus visible à l’écrit professionnel.',
+  },
+
+  // ================================ C2 ==================================
+  {
+    id: 'g-c2-subjunctive',
+    packId: 'pack-grammar',
+    order: 22,
+    title: 'C2 · Subjonctif et formules figées',
+    durationMin: 9,
+    grammarLevel: 'c2',
+    goal: 'Employer les formes figées du subjonctif et les inversions hypothétiques de l’anglais soutenu.',
+    rule: 'Après It is essential / vital / crucial that → base verbale nue : It is essential that he be informed. Hypothèse formelle : Were I to… / Had I known… (inversion, sans if). Formules : be that as it may, come what may, lest.',
+    intro:
+      'Le subjonctif anglais a presque disparu — sauf dans les formules qui font autorité : contrats, recommandations, discours. « It is essential that he be informed » n’est pas plus poli que « he is informed » : c’est plus institutionnel. À ce niveau, on n’apprend plus des règles, on apprend des registres.',
+    vocab: [
+      {
+        en: 'It is essential that he be',
+        fr: 'il est essentiel qu’il soit (subjonctif)',
+        example: 'It is essential that he be informed today.',
+        exampleFr: 'Il est essentiel qu’il soit informé aujourd’hui.',
+      },
+      {
+        en: 'Were I to',
+        fr: 'si je devais (hypothèse formelle)',
+        example: 'Were I to accept, I would need a guarantee.',
+        exampleFr: 'Si je devais accepter, il me faudrait une garantie.',
+      },
+      {
+        en: 'Had I known',
+        fr: 'si j’avais su',
+        example: 'Had I known, I would have waited.',
+        exampleFr: 'Si j’avais su, j’aurais attendu.',
+      },
+      {
+        en: 'be that as it may',
+        fr: 'quoi qu’il en soit',
+        example: 'Be that as it may, the deadline stands.',
+        exampleFr: 'Quoi qu’il en soit, le délai reste.',
+      },
+      {
+        en: 'lest',
+        fr: 'de peur que',
+        example: 'We act now, lest the client leave.',
+        exampleFr: 'Nous agissons maintenant, de peur que le client parte.',
+      },
+      {
+        en: 'come what may',
+        fr: 'advienne que pourra',
+        example: 'We will deliver, come what may.',
+        exampleFr: 'Nous livrerons, advienne que pourra.',
+      },
+    ],
+    phrases: [
+      {
+        en: 'It is vital that the contract be signed before Friday.',
+        fr: 'Il est vital que le contrat soit signé avant vendredi.',
+      },
+      {
+        en: 'Were I to invest, I would ask for a full audit.',
+        fr: 'Si je devais investir, je demanderais un audit complet.',
+      },
+      {
+        en: 'Had I known the price would double, I would have ordered earlier.',
+        fr: 'Si j’avais su que le prix doublerait, j’aurais commandé plus tôt.',
+      },
+      {
+        en: 'Be that as it may, we cannot extend the credit again.',
+        fr: 'Quoi qu’il en soit, nous ne pouvons pas prolonger le crédit encore.',
+      },
+      {
+        en: 'Let us settle this today, lest it become a dispute.',
+        fr: 'Réglons cela aujourd’hui, de peur que cela devienne un litige.',
+      },
+    ],
+    dialogue: [
+      {
+        who: 'A',
+        en: 'The board wants the report before the meeting.',
+        fr: 'Le conseil veut le rapport avant la réunion.',
+      },
+      {
+        who: 'B',
+        en: 'It is essential that every figure be verified first.',
+        fr: 'Il est essentiel que chaque chiffre soit vérifié d’abord.',
+      },
+      {
+        who: 'A',
+        en: 'Had we started on Monday, it would be ready.',
+        fr: 'Si nous avions commencé lundi, ce serait prêt.',
+      },
+      {
+        who: 'B',
+        en: 'Be that as it may, I will not sign unverified numbers.',
+        fr: 'Quoi qu’il en soit, je ne signerai pas des chiffres non vérifiés.',
+      },
+      {
+        who: 'A',
+        en: 'Then we ask for forty-eight hours, lest we publish an error.',
+        fr: 'Alors demandons quarante-huit heures, de peur de publier une erreur.',
+      },
+    ],
+    speakers: { a: 'Vous', b: 'Directeur financier' },
+    tip: 'Le subjonctif ne se voit qu’à la 3e personne (« that he BE »), invisible au pluriel et avec « I/you ». C’est pourquoi il faut le reconnaître à l’écrit plutôt que l’employer à l’oral — à l’oral, « needs to be » est plus naturel.',
+  },
+  {
+    id: 'g-c2-idioms',
+    packId: 'pack-grammar',
+    order: 23,
+    title: 'C2 · Idiomes et collocations du travail',
+    durationMin: 8,
+    grammarLevel: 'c2',
+    goal: 'Comprendre les expressions figurées entendues en réunion et les employer sans contresens.',
+    rule: 'Les idiomes ne se traduisent pas mot à mot : to cut corners (bâcler), at odds with (en désaccord avec), to iron out (aplanir), on the back burner (en attente), to hit the ground running (démarrer efficacement), off the top of my head (de tête).',
+    intro:
+      'En réunion, un anglophone ne dit pas « we must reduce quality to save time » : il dit « we must not cut corners ». Le sens est porté par l’image, pas par les mots. Ces six expressions reviennent constamment — et se tromper dessus coûte cher, car elles portent un jugement.',
+    vocab: [
+      {
+        en: 'cut corners',
+        fr: 'bâcler, rogner sur la qualité',
+        example: 'We cannot cut corners on safety.',
+        exampleFr: 'Nous ne pouvons pas rogner sur la sécurité.',
+      },
+      {
+        en: 'at odds with',
+        fr: 'en désaccord avec',
+        example: 'His report is at odds with the figures.',
+        exampleFr: 'Son rapport est en contradiction avec les chiffres.',
+      },
+      {
+        en: 'iron out',
+        fr: 'aplanir (un problème)',
+        example: 'We need to iron out the details.',
+        exampleFr: 'Nous devons aplanir les détails.',
+      },
+      {
+        en: 'on the back burner',
+        fr: 'en attente, en suspens',
+        example: 'The project is on the back burner.',
+        exampleFr: 'Le projet est en suspens.',
+      },
+      {
+        en: 'hit the ground running',
+        fr: 'démarrer efficacement, sans période d’adaptation',
+        example: 'She hit the ground running.',
+        exampleFr: 'Elle a démarré pied au plancher.',
+      },
+      {
+        en: 'off the top of my head',
+        fr: 'de mémoire, sans vérifier',
+        example: 'Off the top of my head, about thirty clients.',
+        exampleFr: 'De tête, une trentaine de clients.',
+      },
+    ],
+    phrases: [
+      {
+        en: 'We are behind schedule, but we will not cut corners.',
+        fr: 'Nous sommes en retard, mais nous ne bâclerons pas le travail.',
+      },
+      {
+        en: 'Their claim is at odds with what the driver told us.',
+        fr: 'Leur affirmation contredit ce que le chauffeur nous a dit.',
+      },
+      {
+        en: 'Let us iron out the payment terms before signing.',
+        fr: 'Aplanissons les conditions de paiement avant de signer.',
+      },
+      {
+        en: 'The expansion is on the back burner until the loan is approved.',
+        fr: 'L’expansion est en suspens jusqu’à l’approbation du prêt.',
+      },
+      {
+        en: 'Off the top of my head, we have twelve clients in Douala.',
+        fr: 'De tête, nous avons douze clients à Douala.',
+      },
+    ],
+    dialogue: [
+      {
+        who: 'A',
+        en: 'Can we ship by Friday?',
+        fr: 'Pouvons-nous expédier d’ici vendredi ?',
+      },
+      {
+        who: 'B',
+        en: 'Only if we cut corners on the checks — and I will not do that.',
+        fr: 'Seulement si nous rognons sur les contrôles — et je ne le ferai pas.',
+      },
+      { who: 'A', en: 'Understood. What is blocking us?', fr: 'Compris. Qu’est-ce qui nous bloque ?' },
+      {
+        who: 'B',
+        en: 'The invoice is at odds with the order. We must iron that out first.',
+        fr: 'La facture ne correspond pas à la commande. Il faut d’abord aplanir ça.',
+      },
+      {
+        who: 'A',
+        en: 'Fine. Shipping stays on the back burner until Monday.',
+        fr: 'Très bien. L’expédition reste en suspens jusqu’à lundi.',
+      },
+    ],
+    speakers: { a: 'Vous', b: 'Chef d’atelier' },
+    tip: '« Cut corners » est toujours péjoratif : on ne « coupe pas les coins » pour gagner du temps, on sacrifie la qualité. En entretien, dire « we cut corners » revient à avouer une faute professionnelle.',
+  },
+  {
+    id: 'g-c2-nuance',
+    packId: 'pack-grammar',
+    order: 24,
+    title: 'C2 · Litote, atténuation et sous-entendus',
+    durationMin: 8,
+    grammarLevel: 'c2',
+    goal: 'Décoder et produire l’atténuation anglaise : dire moins pour signifier plus.',
+    rule: 'Litote : not bad at all (très bien), no small feat (exploit). Atténuation : I could do with (j’aurais besoin de), hardly (guère), to say the least (c’est le moins qu’on puisse dire). If anything = « plutôt, si tant est ».',
+    intro:
+      'L’anglais professionnel déteste l’exagération et adore l’atténuation. « That’s not bad » peut être un compliment sincère ; « that’s interesting » peut être un refus poli. Ce niveau t’apprend à lire entre les lignes — indispensable quand on négocie avec un partenaire dont le « yes » n’en est pas toujours un.',
+    vocab: [
+      {
+        en: 'not bad at all',
+        fr: 'pas mal du tout (litote = très bien)',
+        example: 'The first draft is not bad at all.',
+        exampleFr: 'Le premier jet est plutôt bon.',
+      },
+      {
+        en: 'I could do with',
+        fr: 'j’aurais bien besoin de',
+        example: 'I could do with an extra pair of hands.',
+        exampleFr: 'J’aurais bien besoin d’une paire de bras en plus.',
+      },
+      {
+        en: 'hardly',
+        fr: 'guère, à peine',
+        example: 'It is hardly surprising that clients complain.',
+        exampleFr: 'Il n’est guère surprenant que les clients se plaignent.',
+      },
+      {
+        en: 'no small feat',
+        fr: 'un véritable exploit',
+        example: 'Delivering in two days was no small feat.',
+        exampleFr: 'Livrer en deux jours était un véritable exploit.',
+      },
+      {
+        en: 'to say the least',
+        fr: 'c’est le moins qu’on puisse dire',
+        example: 'The timing was unfortunate, to say the least.',
+        exampleFr: 'Le moment était mal choisi, c’est le moins qu’on puisse dire.',
+      },
+      {
+        en: 'if anything',
+        fr: 'plutôt, si tant est',
+        example: 'If anything, the situation has worsened.',
+        exampleFr: 'La situation s’est plutôt aggravée.',
+      },
+    ],
+    phrases: [
+      {
+        en: 'The new layout is not bad at all — clients find the counter faster.',
+        fr: 'Le nouvel agencement est plutôt bon — les clients trouvent le comptoir plus vite.',
+      },
+      {
+        en: 'We could do with a second driver during the holidays.',
+        fr: 'Nous aurions bien besoin d’un second chauffeur pendant les fêtes.',
+      },
+      {
+        en: 'It is hardly surprising that demand spikes in December.',
+        fr: 'Il n’est guère surprenant que la demande explose en décembre.',
+      },
+      {
+        en: 'Keeping the shop open during the flood was no small feat.',
+        fr: 'Garder la boutique ouverte pendant l’inondation était un véritable exploit.',
+      },
+      {
+        en: 'The reply was vague, to say the least.',
+        fr: 'La réponse était vague, c’est le moins qu’on puisse dire.',
+      },
+    ],
+    dialogue: [
+      {
+        who: 'A',
+        en: 'What did you think of their proposal?',
+        fr: 'Qu’avez-vous pensé de leur proposition ?',
+      },
+      {
+        who: 'B',
+        en: 'It is interesting, to say the least. But the price is hardly realistic.',
+        fr: 'Elle est intéressante, c’est le moins qu’on puisse dire. Mais le prix est à peine réaliste.',
+      },
+      { who: 'A', en: 'So we refuse?', fr: 'Alors nous refusons ?' },
+      {
+        who: 'B',
+        en: 'We could do with their network, if anything. Let us negotiate, not refuse.',
+        fr: 'Nous aurions plutôt besoin de leur réseau. Négocions plutôt que de refuser.',
+      },
+      {
+        who: 'A',
+        en: 'Agreed. Winning them as a partner would be no small feat.',
+        fr: 'D’accord. Les gagner comme partenaire serait un véritable exploit.',
+      },
+    ],
+    speakers: { a: 'Vous', b: 'Associé' },
+    tip: '« Interesting » employé seul, sans développement, est le refus le plus poli de l’anglais des affaires. Si ton interlocuteur n’ajoute rien, ne prends pas cela pour un accord.',
+  },
 ];
 
 // ---------------------------------------------------------------------------
@@ -960,10 +1540,10 @@ const GRAMMAR_NEW_LESSONS: Lesson[] = [
  * (même page /lesson/:id, même quiz) : capacité/obligation pratique en A2,
  * nuance (interdiction, conseil, probabilité) en B1.
  */
-export const MODAUX_A2_IDS = ['m-can', 'm-could', 'm-have-to'];
-export const MODAUX_B1_IDS = ['m-must', 'm-should', 'm-may-might'];
+const MODAUX_A2_IDS = ['m-can', 'm-could', 'm-have-to'];
+const MODAUX_B1_IDS = ['m-must', 'm-should', 'm-may-might'];
 
-/** Ordre des modaux reclassés dans le parcours (après les 14 leçons nouvelles). */
+/** Ordre des modaux reclassés dans le parcours (au milieu du parcours B1). */
 const MODAUX_ORDER: Record<string, number> = {
   'm-can': 13,
   'm-could': 14,
@@ -998,6 +1578,18 @@ export const GRAMMAR_LEVELS: GrammarLevel[] = [
     subtitle: 'Hypothèse, registres — vers l’autonomie',
     lessonIds: ['g-b2-cond-2', 'g-b2-registers'],
   },
+  {
+    id: 'c1',
+    title: 'C1 · Fluidité et argumentation',
+    subtitle: 'Mise en relief, passif de presse, connecteurs — construire un raisonnement',
+    lessonIds: ['g-c1-inversion', 'g-c1-passive-reporting', 'g-c1-discourse'],
+  },
+  {
+    id: 'c2',
+    title: 'C2 · Nuance et maîtrise',
+    subtitle: 'Subjonctif figé, idiomes, litote — comprendre ce qui n’est pas dit',
+    lessonIds: ['g-c2-subjunctive', 'g-c2-idioms', 'g-c2-nuance'],
+  },
 ];
 
 /** Toutes les leçons de grammaire (modaux reclassés + nouvelles), ordre du parcours. */
@@ -1030,7 +1622,7 @@ export const GRAMMAR_PACK: Pack = {
   ...MODAUX_PACK,
   id: 'pack-grammar',
   title: 'Grammaire progressive',
-  subtitle: 'A1 → B2 : la règle derrière ce que tu pratiques déjà',
+  subtitle: 'A1 → C2 : la règle derrière ce que tu pratiques déjà',
   section: 'grammar',
   color: '#6d28d9',
   lessonIds: GRAMMAR_LESSONS.map((l) => l.id),

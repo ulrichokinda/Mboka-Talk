@@ -108,7 +108,7 @@ export default function ProfilePage() {
             </p>
           </div>
           <span
-            className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${
+            className={`shrink-0 rounded-full px-2.5 py-1 text-xs font-bold ${
               store.hasActiveSubscription() ? 'bg-success-600 text-white' : 'bg-stone-200 text-stone-600'
             }`}
           >
@@ -152,7 +152,7 @@ export default function ProfilePage() {
             </p>
           </div>
         </div>
-        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px]">
+        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs">
           <span className="inline-flex items-center gap-1 rounded-full bg-stone-100 px-2 py-0.5 font-semibold text-stone-600">
             {account?.provider === 'firebase' ? (
               <>
@@ -231,8 +231,8 @@ export default function ProfilePage() {
                       p.status === 'success'
                         ? 'bg-success-600 text-white'
                         : p.status === 'pending'
-                          ? 'bg-amber-100 text-amber-700'
-                          : 'bg-red-100 text-red-700'
+                          ? 'bg-amber-900/50 text-amber-300'
+                          : 'bg-red-900/50 text-red-300'
                     }`}
                   >
                     {p.status === 'success' ? <CheckCircle2 size={16} /> : <Ticket size={16} />}
@@ -250,12 +250,12 @@ export default function ProfilePage() {
                       {p.amountFcfa ? formatFcfa(p.amountFcfa) : '—'}
                     </p>
                     <p
-                      className={`text-[10px] font-semibold ${
+                      className={`text-xs font-semibold ${
                         p.status === 'success'
                           ? 'text-success-700'
                           : p.status === 'pending'
-                            ? 'text-amber-600'
-                            : 'text-red-600'
+                            ? 'text-amber-300'
+                            : 'text-red-300'
                       }`}
                     >
                       {p.status === 'success'
@@ -291,7 +291,7 @@ export default function ProfilePage() {
                 setCodeMsg(null);
               }}
               placeholder="MBOKA-VOYAGE-2026"
-              className="min-w-0 flex-1 rounded-xl border-2 border-sand-200 bg-white px-3 py-2.5 text-sm font-semibold uppercase tracking-wide outline-none focus:border-brand-500"
+              className="min-w-0 flex-1 rounded-xl border-2 border-sand-200 bg-sand-50 px-3 py-2.5 text-sm font-semibold uppercase tracking-wide outline-none focus:border-brand-500"
             />
             <button type="submit" className="btn-primary">
               <KeyRound size={16} /> Activer
@@ -299,7 +299,7 @@ export default function ProfilePage() {
           </div>
           {codeMsg && (
             <p
-              className={`text-xs font-medium ${codeMsg.ok ? 'text-success-700' : 'text-red-600'}`}
+              className={`text-xs font-medium ${codeMsg.ok ? 'text-success-700' : 'text-red-300'}`}
             >
               {codeMsg.text}
             </p>
@@ -319,13 +319,13 @@ export default function ProfilePage() {
               navigate('/', { replace: true });
             })()
           }
-          className="btn-ghost w-full text-red-600"
+          className="btn-ghost w-full text-red-300"
         >
           <LogOut size={16} /> Se déconnecter
         </button>
       </div>
 
-      <p className="text-center text-[11px] text-stone-400">
+      <p className="text-center text-xs text-stone-400">
         Ta progression reste sur ton téléphone ; le compte sert à retrouver tes achats.
       </p>
     </div>

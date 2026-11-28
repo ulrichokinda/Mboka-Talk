@@ -1,0 +1,18 @@
+{
+  "$schema": "https://unpkg.com/knip@5/schema.json",
+  "entry": [
+    "scripts/*.mjs",
+    "firebase/*.ts"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx}",
+    "scripts/**/*.mjs",
+    "firebase/**/*.ts"
+  ],
+  "ignoreBinaries": [
+    "keytool"
+  ],
+  "ignoreUnresolved": [
+    "./gradlew"
+  ]
+}

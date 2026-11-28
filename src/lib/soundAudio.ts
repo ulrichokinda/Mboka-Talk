@@ -44,7 +44,7 @@ export function subscribeSoundAudio(cb: () => void): () => void {
 }
 
 /** URL d'un token, ou null si le fichier n'existe pas (repli TTS). */
-export function soundAudioUrl(focusId: string, token: string): string | null {
+function soundAudioUrl(focusId: string, token: string): string | null {
   const file = manifest?.files?.[focusId]?.[token];
   return file ? soundAudioPath(focusId, token) : null;
 }

@@ -47,7 +47,7 @@ export const PASSWORD_MIN = 6;
  * pour rendre le brute-force coûteux sans pénaliser la connexion.
  * (Le vrai stockage de secrets est délégué à Firebase — §12.1.)
  */
-export const PBKDF2_ITERATIONS = 100_000;
+const PBKDF2_ITERATIONS = 100_000;
 
 /** Mot de passe : au minimum 6 caractères (exigence de Firebase). */
 export function validatePassword(password: string): boolean {
@@ -213,7 +213,7 @@ async function verifyLegacyHash(password: string, salt: string, stored: string):
 // Service
 // ---------------------------------------------------------------------------
 
-export class AuthService {
+class AuthService {
   user: AccountUser | null = null;
   /** Firebase est-il actif (sinon : comptes locaux de démo) ? */
   readonly firebaseEnabled = isFirebaseConfigured();

@@ -16,7 +16,7 @@ const resDir = join(root, 'android', 'app', 'src', 'main', 'res');
 
 /** Couleurs de la marque (mêmes valeurs que public/manifest.webmanifest). */
 const BRAND = [157, 69, 38]; // #9d4526 — theme_color
-const BG = [252, 248, 240]; // #fcf8f0 — background_color
+const BG = [21, 23, 26]; // #15171a — background_color (thème sombre)
 
 function write(file, w, h, rgba) {
   mkdirSync(dirname(file), { recursive: true });
@@ -107,6 +107,12 @@ for (const [dir, w, h] of [
 ]) {
   write(join(resDir, `drawable-${dir}`, 'splash.png'), w, h, splash(w, h));
 }
+
+// ---- Fallback générique `drawable/splash.png` ----
+// Capacitor livre ce fichier avec son logo bleu par défaut : s'il manque, un
+// appareil sans variante de densité afficherait une marque étrangère au
+// lancement. On le génère donc aussi, aux couleurs de l'app.
+write(join(resDir, 'drawable', 'splash.png'), 480, 320, splash(480, 320));
 
 // ---- Couleur de fond de l'icône adaptative ----
 const bgColor = `#${BRAND.map((c) => c.toString(16).padStart(2, '0')).join('')}`;

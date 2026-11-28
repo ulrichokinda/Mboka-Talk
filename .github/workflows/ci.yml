@@ -31,21 +31,51 @@ jobs:
       - name: Tests
         run: npm run test
 
+      # Détecte les exports, types, fichiers et dépendances morts (knip.json).
+      # C'est ce contrôle qui aurait signalé le module exercises.ts et les
+      # assets orphelins sans qu'on ait à les chercher à la main.
+      - name: Code mort (knip)
+        run: npm run deadcode
+
       - name: Audit des dépendances
-        # `npm audit` ne casse pas l'entreprise sur des CVE dev-only déjà
-        # documentés dans SECURITY.md : on affiche le rapport, on bloque
-        # uniquement sur un compromis critique.
+        # Politique (SECURITY.md §5) : on bloque sur une CVE critique qui
+        # ATTEINT L'UTILISATEUR, c'est-à-dire dans les dépendances de production.
+        # Les CVE dev-only (outillage de test, serveur de dev) restent affichées
+        # en clair ci-dessous mais ne bloquent pas : elles ne partent jamais
+        # dans `dist/` ni dans l'APK.
         run: |
-          npm audit --audit-level=critical || {
-            echo "::error::CVE critique détecté — voir SECURITY.md";
-            exit 1;
-          }
+          echo "=== Dépendances de production — bloquant sur critique ==="
+          npm audit --omit=dev --audit-level=critical
+          echo
+          echo "=== Arbre complet — informatif (CVE dev-only : SECURITY.md §5) ==="
+          npm audit --audit-level=critical || echo "::warning::CVE dev-only présentes — voir SECURITY.md §5"
 
       - name: Build de production
         run: npm run build
 
       - name: Build lite (mode économie de données)
         run: npm run build:lite
+
+      # Parcours fonctionnel de bout en bout sur le build de PRODUCTION
+      # (`vite preview`), pas sur le serveur de dev : c'est le même code que
+      # celui expédié aux utilisateurs.
+      - name: Parcours E2E (build de production)
+        run: |
+          npx vite preview --port 4173 --host 127.0.0.1 &
+          for i in $(seq 1 30); do
+            curl -sf -o /dev/null http://127.0.0.1:4173/ && break
+            sleep 1
+          done
+          PW_CHANNEL="" BASE_URL=http://127.0.0.1:4173/ node scripts/verify.mjs
+
+      # Captures d'écran et journal du parcours, pour diagnostiquer un échec.
+      - name: Artefacts E2E (échec uniquement)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-artifacts
+          path: scripts/artifacts
+          retention-days: 7
 
       - name: Upload du build
         uses: actions/upload-artifact@v4

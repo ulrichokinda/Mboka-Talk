@@ -19,8 +19,17 @@ import sys
 
 MIN_SIZE = 1000
 
+# Le service de synthèse limite le débit : envoyer les 350 requêtes à la fois
+# renvoie des 403 « Invalid response status » en masse. On borne la concurrence
+# et on réessaie avec une attente croissante (les erreurs sont transitoires).
+MAX_CONCURRENT = int(os.environ.get("MBOKA_AUDIO_CONCURRENCY", "4"))
+RETRIES = int(os.environ.get("MBOKA_AUDIO_RETRIES", "4"))
 
-async def generate(job: dict, out_dirs: dict) -> bool:
+_sem = asyncio.Semaphore(MAX_CONCURRENT)
+
+
+async def _synthesise(job: dict, out_dirs: dict) -> bool:
+    """Une tentative. True si le fichier est présent et valide."""
     rel = job["rel"]
     root = job.get("root", "sounds")
     out_dir = out_dirs.get(root)
@@ -44,10 +53,24 @@ async def generate(job: dict, out_dirs: dict) -> bool:
         except TypeError:
             com = edge_tts.Communicate(**kwargs)
         await com.save(out)
-        return True
+        # Un fichier tronqué (0 octet) ne doit pas passer pour un succès.
+        return os.path.exists(out) and os.path.getsize(out) > MIN_SIZE
     except Exception as e:  # noqa: BLE001 — rapport et continue
         print(f"ERR {rel}: {e}", file=sys.stderr)
+        if os.path.exists(out) and os.path.getsize(out) <= MIN_SIZE:
+            os.remove(out)
         return False
+
+
+async def generate(job: dict, out_dirs: dict) -> bool:
+    async with _sem:
+        for attempt in range(RETRIES):
+            if await _synthesise(job, out_dirs):
+                return True
+            if attempt < RETRIES - 1:
+                await asyncio.sleep(2 ** attempt)  # 1 s, 2 s, 4 s…
+        return False
+
 
 async def main() -> int:
     if len(sys.argv) < 4:

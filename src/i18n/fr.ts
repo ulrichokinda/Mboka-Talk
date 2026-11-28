@@ -1,9 +1,15 @@
 // Interface française — langue de repli (fiche §8.1).
-// Les clés couvrent la navigation permanente et les libellés les plus
-// quotidiens ; le contenu pédagogique reste EN/FR.
+//
+// Ce dictionnaire ne contient QUE des clés réellement demandées par l'interface :
+// une clé qu'aucun écran n'utilise ne peut jamais s'afficher, c'est du code mort.
+// Le contenu pédagogique reste EN/FR (fiche §8.6 : traduire l'anglais à
+// apprendre n'a pas de sens pédagogique).
+//
+// Ajouter une langue = créer src/i18n/<lang>.ts avec les mêmes clés et
+// l'enregistrer dans LANGUAGES. Toute clé absente retombe sur le français.
 
 export const fr: Record<string, string> = {
-  // Navigation
+  // Navigation permanente (BottomNav)
   'nav.home': 'Accueil',
   'nav.review': 'Réviser',
   'nav.grammar': 'Grammaire',
@@ -12,43 +18,62 @@ export const fr: Record<string, string> = {
   'nav.settings': 'Réglages',
 
   // Accueil
-  'home.greeting.morning': 'Bonjour 👋',
-  'home.greeting.afternoon': 'Bon après-midi ☀️',
-  'home.greeting.evening': 'Bonsoir 🌇',
-  'home.greeting.night': 'Bonne nuit 🌙',
-  'home.tagline': 'Apprends l’anglais, même avec peu de connexion.',
-  'home.continue': 'Continuer',
-  'home.daily': 'Défi du jour',
-  'home.daily.done': '— réussi !',
-  'home.placement': '📍 Petit test de niveau (4 min)',
-  'home.placement.desc':
-    '12 questions pour te proposer le bon point de départ. Optionnel, oriente sans bloquer.',
-  'home.listening': 'Écoute progressive',
-  'home.listening.desc':
-    'Des dialogues réels à comprendre — ton oreille d’abord, la transcription si tu veux.',
-  'home.writing': 'Écrire en vrai',
-  'home.writing.desc':
-    'SMS, WhatsApp, e-mail : des messages que tu enverras vraiment, corrigés sur ton téléphone.',
-  'home.sounds': 'Sons difficiles',
-  'home.sounds.desc':
-    'ship/sheep, think/sink, le « h »… entraîne ton oreille, sans micro ni IA.',
   'home.songs': 'Apprendre par les chansons',
   'home.songs.desc':
     'Gospel, rap, RnB, chants populaires : écoute, suis les lignes clés, ralentis, puis révise le vocabulaire.',
   'songs.online': 'Vidéo : connexion requise',
-  'home.review.today': 'Révision du jour',
-  'home.review.none': 'Rien de dû — parfait !',
-  'home.referral': 'Invite un ami, débloque le pack Voyage',
-  'home.referral.desc':
-    'Un code à partager sur WhatsApp — le pack « Voyage & Entretien » offert pour vous deux.',
 
-  // Communs
-  'common.minutes': 'min',
-  'common.free': 'GRATUIT',
-  'common.next': 'Suivant',
-  'common.done': 'Terminé',
-  'common.listen': 'Écouter',
-  'common.xp': 'XP',
-  'common.day': 'jour',
-  'common.days': 'jours',
+  // Parcours de leçon (méthode Wlingua : explication → pratique immédiate)
+  'lesson.notFound': 'Leçon introuvable.',
+  'lesson.home': 'Retour à l’accueil',
+  'lesson.quit': 'Quitter la leçon',
+  'lesson.start': 'Commencer',
+  'lesson.continue': 'Continuer',
+  'lesson.back': 'Retour',
+  'lesson.check': 'Vérifier',
+  'lesson.progress': '{pct}%',
+  'lesson.block': 'Étape {part} / {total}',
+  'lesson.question': 'Question {n} / {total}',
+  'lesson.duration': '{min} min',
+  'lesson.goalLabel': 'Objectif',
+  'lesson.situationLabel': 'Mise en situation',
+  'lesson.tip': 'Astuce',
+  'lesson.rule': 'La règle',
+  'lesson.ruleTable': 'Table de conjugaison de ce temps',
+  'lesson.cardCount':
+    '💪 À la fin : {words} mots et {phrases} phrases ajoutés à ta révision personnelle.',
+  'lesson.step.goal': 'Objectif de la leçon',
+  'lesson.step.vocab': 'Vocabulaire',
+  'lesson.step.phrases': 'Phrases clés',
+  'lesson.step.dialogue': 'Mise en situation',
+  'lesson.step.practice': 'À toi de jouer',
+  'lesson.step.review': 'Révision',
+  'lesson.replay': 'Réécouter',
+  'lesson.reset': 'Effacer',
+  'lesson.input.placeholder': 'Écris en anglais…',
+  'lesson.correct': 'Bien joué !',
+  'lesson.wrong': 'Pas tout à fait.',
+  'lesson.answerIs': 'Bonne réponse : {answer}',
+  'lesson.q.choice': 'Comment dit-on « {fr} » en anglais ?',
+  'lesson.q.type': 'Écris en anglais : « {fr} »',
+  'lesson.q.blank': 'Complète la phrase : « {sentence} »',
+  'lesson.q.order': 'Remets les mots dans l’ordre — {fr}',
+  'lesson.order.placeholder': 'Touche les mots dans le bon ordre',
+  'lesson.q.listen': 'Écoute et choisis le sens de la phrase',
+  'lesson.feedback.word': '« {fr} » = « {en} ».',
+  'lesson.feedback.phrase': '« {en} » = {fr}',
+  'lesson.feedback.example': 'Exemple : « {en} » — {fr}',
+  'lesson.locked.title': 'Leçon verrouillée',
+  'lesson.locked.desc':
+    'Cette leçon fait partie du pack « {pack} ». L’abonnement mensuel ouvre tous les packs d’un coup — depuis l’onglet Packs.',
+  'lesson.locked.cta': 'S’abonner — tous les packs',
+  'lesson.preview': 'Leçon d’essai gratuite du pack « {pack} »',
+  'lesson.preview.cta': 'S’abonner',
+  'lesson.done.title': 'Leçon terminée !',
+  'lesson.done.score': '{correct}/{total} bonnes réponses',
+  'lesson.done.xp': '+{xp} XP · {cards} cartes dans ta révision personnelle',
+  'lesson.done.review': 'Réviser maintenant',
+  'lesson.done.home': 'Terminer',
+  'lesson.done.hint':
+    'Tes nouvelles cartes sont prêtes : réviser maintenant ancre mieux. Ensuite, la répétition espacée te les rappellera au bon moment.',
 };

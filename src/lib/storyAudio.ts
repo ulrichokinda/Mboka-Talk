@@ -15,23 +15,12 @@ interface StoryManifest {
 let manifest: StoryManifest | null = null;
 let loading: Promise<void> | null = null;
 let currentAudio: HTMLAudioElement | null = null;
-const listeners = new Set<() => void>();
-
-export function subscribeStoryAudio(cb: () => void): () => void {
-  listeners.add(cb);
-  return () => listeners.delete(cb);
-}
-
-function emit(): void {
-  listeners.forEach((cb) => cb());
-}
 
 export function loadStoryManifest(): Promise<void> {
   loading ??= fetch('/audio/stories/manifest.json')
     .then((r) => (r.ok ? (r.json() as Promise<StoryManifest>) : null))
     .then((m) => {
       manifest = m;
-      emit();
     })
     .catch(() => {
       manifest = null;
@@ -40,7 +29,7 @@ export function loadStoryManifest(): Promise<void> {
 }
 
 /** URL du MP3 d'un paragraphe, ou null si absent du manifest. */
-export function storyAudioUrl(storyId: string, paragraphIndex: number): string | null {
+function storyAudioUrl(storyId: string, paragraphIndex: number): string | null {
   const file = manifest?.files[storyId]?.[String(paragraphIndex)];
   return file ? `/audio/stories/${storyId}/${file}` : null;
 }

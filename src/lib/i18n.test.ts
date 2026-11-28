@@ -1,32 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { LANGUAGES, t } from './i18n';
+import { LANGUAGES, t, tp } from './i18n';
 import { fr } from '../i18n/fr';
 import { ln } from '../i18n/ln';
 
 describe('i18n — interface multilingue (fiche §8.1)', () => {
-  it('le français est la langue de repli : clé inconnue en lingala → texte français', () => {
+  it('le français est la langue de repli : clé sans dictionnaire → texte français', () => {
     // t() sans langue active : le store n'a pas uiLang → 'fr'.
     expect(t('nav.home')).toBe('Accueil');
     expect(t('nav.home', 'fr')).toBe('Accueil');
     expect(t('nav.home', 'ln')).toBe('Ekati');
+    // Langue absente du registre : repli français, jamais d'écran vide.
+    expect(t('nav.home', 'xx' as 'fr')).toBe('Accueil');
   });
 
-  it('une clé manquante en lingala retombe sur le français, jamais de clé brute', () => {
-    // Le dictionnaire lingala est volontairement partiel : toute clé absente
-    // est servie en français par le repli de t(). On le vérifie en simulant
-    // une clé qui n'existe que côté français.
-    const frOnly = 'home.review.none';
-    expect(fr[frOnly]).toBeTruthy();
-    const served = t(frOnly, 'ln');
-    expect(served === fr[frOnly] || Boolean(ln[frOnly])).toBe(true);
-    // Garde-fou final : une clé inconnue des deux dictionnaires apparaît brute
-    // (contrat assumé, verrouillé par ce test pour qu'on ne l'oublie pas).
-    expect(t('cle.inexistante', 'ln')).toBe('cle.inexistante');
-    // Aucune clé du dictionnaire français ne doit s'afficher « brute ».
-    for (const key of Object.keys(fr)) {
-      const value = t(key, 'ln');
-      expect(value).not.toBe(key);
-      expect(value.length).toBeGreaterThan(0);
+  it('aucune clé morte : le français et le lingala ont EXACTEMENT les mêmes clés', () => {
+    const frKeys = Object.keys(fr).sort();
+    const lnKeys = Object.keys(ln).sort();
+    expect(lnKeys).toEqual(frKeys);
+    // Un dictionnaire vide de sens (clé brute) est interdit : toute clé connue
+    // doit s'afficher, dans les deux langues.
+    for (const key of frKeys) {
+      expect(fr[key]?.length ?? 0, `fr:${key}`).toBeGreaterThan(0);
+      expect(ln[key]?.length ?? 0, `ln:${key}`).toBeGreaterThan(0);
     }
   });
 
@@ -39,15 +34,17 @@ describe('i18n — interface multilingue (fiche §8.1)', () => {
     }
   });
 
-  it('le lingala couvre au minimum la navigation et les cartes principales', () => {
+  it('le lingala couvre la navigation et les écrans traduits', () => {
     for (const key of [
       'nav.home',
       'nav.review',
       'nav.grammar',
       'nav.packs',
       'nav.settings',
-      'home.tagline',
-      'home.daily',
+      'home.songs',
+      'lesson.step.goal',
+      'lesson.correct',
+      'lesson.done.title',
     ]) {
       expect(ln[key], key).toBeTruthy();
     }
@@ -65,5 +62,12 @@ describe('i18n — interface multilingue (fiche §8.1)', () => {
     expect(LANGUAGES[0].code).toBe('fr');
     expect(LANGUAGES[1].code).toBe('ln');
     expect(LANGUAGES[1].countries).toContain('Congo');
+  });
+
+  it('tp() remplace les gabarits et laisse visible un paramètre manquant', () => {
+    expect(tp('lesson.block', { part: 2, total: 3 }, 'fr')).toBe('Étape 2 / 3');
+    expect(tp('lesson.block', { part: 2, total: 3 }, 'ln')).toBe('Etapa 2 kati na 3');
+    // Paramètre oublié : le gabarit reste visible (on repère la régression).
+    expect(tp('lesson.block', { part: 2 }, 'fr')).toBe('Étape 2 / {total}');
   });
 });

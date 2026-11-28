@@ -8,6 +8,9 @@ export default tseslint.config(
     ignores: [
       'dist/**',
       'dist-lite/**',
+      // Sortie de build du déploiement (bundle minifié, ignoré par Git) :
+      // elle n'est pas du code que nous maintenons.
+      'freebuff-sites-build/**',
       'node_modules/**',
       'public/**',
       'scripts/artifacts/**',

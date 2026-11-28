@@ -99,7 +99,7 @@ export default function ToolboxQuizPage() {
           </Link>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-bold text-stone-900">Quiz — Boîte à outils</p>
-            <p className="text-[11px] font-medium uppercase tracking-wide text-brand-700">
+            <p className="text-xs font-medium uppercase tracking-wide text-brand-700">
               {finished ? 'Résultats' : `Question ${index + 1} / ${questions.length}`}
             </p>
           </div>
@@ -120,7 +120,7 @@ export default function ToolboxQuizPage() {
           <div className="step-in space-y-4">
             <div className="card">
               <div className="mb-2 flex items-center gap-2">
-                <span className="chip !bg-violet-50 !text-violet-700">{q.source}</span>
+                <span className="chip !bg-violet-950/40 !text-violet-300">{q.source}</span>
                 {showQuestionAudio && <AudioButton text={q.speakText} size={30} />}
               </div>
               <h2 className="text-lg font-bold leading-snug text-stone-900">{q.prompt}</h2>
@@ -139,7 +139,7 @@ export default function ToolboxQuizPage() {
                         showStates && isAnswer
                           ? '!border-success-500 !bg-success-50 !text-success-700'
                           : showStates && isPicked
-                            ? '!border-red-400 !bg-red-50 !text-red-700'
+                            ? '!border-red-400 !bg-red-950/40 !text-red-300'
                             : ''
                       }`}
                     >
@@ -155,13 +155,13 @@ export default function ToolboxQuizPage() {
             {picked !== null && (
               <div
                 className={`card ${
-                  picked === q.answer ? 'bg-success-50 !ring-success-200' : 'bg-red-50 !ring-red-200'
+                  picked === q.answer ? 'bg-success-50 !ring-success-200' : 'bg-red-950/40 !ring-red-800/70'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
                   <p
                     className={`flex items-center gap-2 font-bold ${
-                      picked === q.answer ? 'text-success-700' : 'text-red-600'
+                      picked === q.answer ? 'text-success-700' : 'text-red-300'
                     }`}
                   >
                     {picked === q.answer ? (
@@ -201,7 +201,7 @@ export default function ToolboxQuizPage() {
               {correctCount}/{questions.length} bonnes réponses
             </h2>
             {isRecord && correctCount > 0 && (
-              <p className="flex items-center gap-1.5 text-sm font-bold text-yellow-600">
+              <p className="flex items-center gap-1.5 text-sm font-bold text-yellow-300">
                 <Sparkles size={16} /> Nouveau record personnel !
               </p>
             )}

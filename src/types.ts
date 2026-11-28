@@ -40,8 +40,8 @@ export interface Lesson {
   tip?: string;
   /** Règle en une phrase (leçons de grammaire) → carte SRS `rule:` (fiche §5.5) */
   rule?: string;
-  /** Niveau du parcours de grammaire : 'a1' | 'a2' | 'b1' | 'b2' (fiche §5.2) */
-  grammarLevel?: 'a1' | 'a2' | 'b1' | 'b2';
+  /** Niveau du parcours de grammaire : 'a1' | 'a2' | 'b1' | 'b2' | 'c1' | 'c2' (fiche §5.2) */
+  grammarLevel?: 'a1' | 'a2' | 'b1' | 'b2' | 'c1' | 'c2';
 }
 
 export interface Pack {
@@ -109,11 +109,13 @@ export interface ProgressState {
   songVideos?: Record<string, string>;
   /** Recalage manuel des lignes clés : songId -> { texte de ligne -> secondes } (§11.2) */
   songLineAt?: Record<string, Record<string, number>>;
+  /** Meilleur score du karaoké synchronisé : songId -> points (§11.3) */
+  songKaraokeBest?: Record<string, number>;
 }
 
 export type SrsBox = 0 | 1 | 2 | 3 | 4 | 5;
 
-export type SrsCardKind =
+type SrsCardKind =
   | 'vocab'
   | 'phrase'
   | 'rule'
@@ -158,6 +160,8 @@ export interface Settings {
   uiLang?: string;
   /** Vitesse de lecture des chansons, mémorisée d'une session à l'autre (fiche §11.3) */
   songSpeed?: number;
+  /** Palier de difficulté choisi par l'utilisateur pour le karaoké (§11.3) */
+  songDifficulty?: string;
   /** Mode économie de données (fiche §8.3 — audio TTS, MP3 non annoncés hors-ligne) */
   dataSaver?: boolean;
 }
@@ -165,7 +169,7 @@ export interface Settings {
 // ---- Module « Sons difficiles » (discrimination phonétique sans IA) ----
 
 /** Mot d'exemple d'un focus sonore, avec contexte métier éventuel. */
-export interface SoundWord {
+interface SoundWord {
   en: string;
   fr: string;
   /** Contexte d'usage (ex. « vendeur », « réception ») */
@@ -173,7 +177,7 @@ export interface SoundWord {
 }
 
 /** Paire minimale : deux mots qui ne diffèrent que par le son travaillé. */
-export interface SoundPair {
+interface SoundPair {
   id: string;
   a: string;
   b: string;
@@ -184,7 +188,7 @@ export interface SoundPair {
 }
 
 /** Phrase de shadowing : on écoute, puis on répète pour soi-même (sans IA). */
-export interface SoundShadowLine {
+interface SoundShadowLine {
   /** Optionnel : stable dans l'ordre du focus sinon (index) */
   id?: string;
   en: string;
@@ -215,7 +219,7 @@ export interface SoundFocus {
 // ---- Écoute progressive (fiche §6.1) : dialogues réels à comprendre ----
 
 /** Ligne d'un dialogue d'écoute : même structure que DialogueLine + rôle nommé. */
-export interface ListenLine {
+interface ListenLine {
   /** Optionnel : stable sinon par index */
   id?: string;
   who: 'A' | 'B';
@@ -287,7 +291,7 @@ export interface WritingTask {
 // ---- Conjugaison anglaise (fiche §9) : fiches de temps + exercices ----
 
 /** Une forme conjuguée affichée dans le tableau (contractions incluses d'emblée, §9.1). */
-export interface ConjugForm {
+interface ConjugForm {
   en: string;
   /** Contraction usuelle si elle existe (I am → I'm) */
   short?: string;
@@ -295,7 +299,7 @@ export interface ConjugForm {
 }
 
 /** Tableau de conjugaison : les 6 personnes (affirmatif) + négatif/question. */
-export interface ConjugTable {
+interface ConjugTable {
   forms: ConjugForm[];
   negative: { rule: string; examples: string[] };
   question: { rule: string; examples: string[] };
@@ -359,13 +363,13 @@ export interface ConjugTransform {
 // ---- Histoires courtes (fiche §10) : immersion narrative ancrée en Afrique ----
 
 /** Un paragraphe d'histoire : EN (jouable) + FR (masqué par défaut, §10.2). */
-export interface StoryParagraph {
+interface StoryParagraph {
   en: string;
   fr: string;
 }
 
 /** Mot du glossaire : surligné dans le texte, traduction au clic (§10.2). */
-export interface StoryWord {
+interface StoryWord {
   en: string;
   fr: string;
 }
@@ -416,7 +420,7 @@ export interface Story {
 // ---- Chansons (fiche §11) : apprendre l'anglais par la musique ----
 
 /** Genre musical (fiche §11) — regroupement de la liste et ambiance. */
-export type SongGenre = 'gospel' | 'rap' | 'rnb' | 'populaire';
+type SongGenre = 'gospel' | 'rap' | 'rnb' | 'populaire';
 
 /** Ligne clé d'une chanson, horodatée pour le défilement synchronisé (§11.2). */
 export interface SongLine {
@@ -566,7 +570,7 @@ export interface PlacementResult {
 // exemple complet, parce qu'un mot sans phrase ne s'apprend pas.
 
 /** Paire EN/FR minimale (phrase utile ou exemple). */
-export interface ToolPhrase {
+interface ToolPhrase {
   en: string;
   fr: string;
 }
@@ -602,7 +606,7 @@ export interface ToolGroup {
 }
 
 /** Erreur classique du francophone, corrigée côte à côte. */
-export interface BeHaveTrap {
+interface BeHaveTrap {
   /** Le sens à rendre, en français */
   fr: string;
   /** Ce que dit le francophone (faux) */

@@ -1,33 +1,61 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+// Page de leçon — parcours « méthode Wlingua » (fiche §5) :
+//
+//   objectif → petits blocs de vocabulaire, chacun SUIVI d'exercices sur les
+//   mots qu'on vient de voir → phrases (écoute, ordre, trous) → dialogue →
+//   révision finale mélangée → bilan.
+//
+// Toutes les consignes passent par tp() : elles changent de langue avec le
+// réglage d'interface (français / lingala), sans laisser une seule phrase en
+// dur. Le contenu anglais à apprendre reste en anglais, toujours accompagné de
+// sa traduction française.
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, CheckCircle2, Lock, PartyPopper, Play, X } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Lock,
+  Play,
+  RotateCcw,
+  Volume2,
+  X,
+} from 'lucide-react';
 import { LESSONS_BY_ID, PACKS_BY_ID } from '../data/lessons';
 import { conjugationOfLesson } from '../data/conjugaison';
-import { buildExercises, type Exercise } from '../lib/exercises';
+import {
+  buildLessonPath,
+  checkPractice,
+  isPractice,
+  practiceCount,
+  type LessonPathStep,
+  type PracticeStep,
+  type TeachStep,
+} from '../lib/lessonPath';
+import { tp } from '../lib/i18n';
 import { store, useMboka, XP_LESSON } from '../lib/store';
 import { speak } from '../lib/tts';
 import AudioButton from '../components/AudioButton';
+import { ArtTrophy } from '../components/Illustrations';
 import type { Lesson } from '../types';
 
-type SegmentKind = 'intro' | 'vocab' | 'phrases' | 'dialogue' | 'exercises' | 'done';
-
-/** XP gagné par bonne réponse au test de fin de leçon. */
+/** XP gagné par bonne réponse du parcours. */
 const EXERCISE_XP = 4;
 
-function segmentTitle(kind: SegmentKind): string {
-  switch (kind) {
-    case 'intro':
-      return 'Objectif de la leçon';
-    case 'vocab':
-      return 'Vocabulaire';
-    case 'phrases':
-      return 'Phrases clés';
-    case 'dialogue':
-      return 'Mise en situation';
-    case 'exercises':
-      return 'Petit test';
+function stepTitle(step: LessonPathStep): string {
+  switch (step.kind) {
+    case 'goal':
+      return tp('lesson.step.goal');
+    case 'teach':
+      return step.block === 'vocab'
+        ? tp('lesson.step.vocab')
+        : step.block === 'phrases'
+          ? tp('lesson.step.phrases')
+          : tp('lesson.step.dialogue');
     case 'done':
-      return 'Leçon terminée 🎉';
+      return tp('lesson.done.title');
+    default:
+      return step.review ? tp('lesson.step.review') : tp('lesson.step.practice');
   }
 }
 
@@ -39,9 +67,9 @@ export default function LessonPage() {
   if (!lesson) {
     return (
       <div className="p-6 text-center">
-        <p className="text-stone-500">Leçon introuvable.</p>
+        <p className="text-stone-500">{tp('lesson.notFound')}</p>
         <Link to="/" className="btn-primary mt-4">
-          Retour à l’accueil
+          {tp('lesson.home')}
         </Link>
       </div>
     );
@@ -51,52 +79,46 @@ export default function LessonPage() {
 }
 
 function LessonContent({ lesson }: { lesson: Lesson }) {
-  const segments: SegmentKind[] = useMemo(
-    () => ['intro', 'vocab', 'phrases', 'dialogue', 'exercises', 'done'] as SegmentKind[],
-    [],
-  );
+  useMboka();
+  const path = useMemo(() => buildLessonPath(lesson), [lesson]);
   const [index, setIndex] = useState(0);
-  const [exercises] = useState(() => buildExercises(lesson, 6));
-  const [exerciseIdx, setExerciseIdx] = useState(0);
-  const [answered, setAnswered] = useState<null | { correct: boolean }>(null);
   const [correctCount, setCorrectCount] = useState(0);
   /** XP affiché sur le bilan — figé à la complétion (le store ne le déduit plus). */
   const [xpEarned, setXpEarned] = useState<number | null>(null);
   const finalized = useRef(false);
 
-  const kind = segments[Math.min(index, segments.length - 1)];
+  const step = path[Math.min(index, path.length - 1)];
+  const totalQuestions = useMemo(() => practiceCount(path), [path]);
+  const questionNo = useMemo(
+    () => path.slice(0, index + 1).filter(isPractice).length,
+    [path, index],
+  );
+
   const pack = PACKS_BY_ID[lesson.packId];
   const paid = Boolean(pack.priceFcfa);
   const locked = paid && !store.isLessonUnlocked(lesson);
-  // 1re leçon d'un pack payant : essai gratuit (leçon accessible, pack encore verrouillé)
+  // 1re leçon d'un pack payant : essai gratuit (leçon accessible, pack verrouillé)
   const freePreview = paid && !store.isPackUnlocked(pack.id) && !locked;
 
-  const totalSteps = segments.length;
-  const progress = (index / (totalSteps - 1)) * 100;
+  const progress = path.length > 1 ? (index / (path.length - 1)) * 100 : 0;
+
+  const goNext = useCallback(
+    () => setIndex((i) => Math.min(i + 1, path.length - 1)),
+    [path.length],
+  );
+  const goBack = useCallback(() => setIndex((i) => Math.max(0, i - 1)), []);
 
   // À l'arrivée sur l'écran final : marque la leçon comme terminée une seule fois.
   useEffect(() => {
-    if (kind === 'done' && !finalized.current) {
-      finalized.current = true;
-      // XP (leçon + bonus exercices) uniquement à la première complétion :
-      // rejouer une leçon déjà finie n'apporte plus rien.
-      if (!store.isLessonDone(lesson.id)) {
-        const bonus = correctCount * EXERCISE_XP;
-        setXpEarned(XP_LESSON + bonus);
-        void store.completeLesson(lesson, bonus);
-      }
+    if (step.kind !== 'done' || finalized.current) return;
+    finalized.current = true;
+    if (!store.isLessonDone(lesson.id)) {
+      const bonus = correctCount * EXERCISE_XP;
+      setXpEarned(XP_LESSON + bonus);
+      void store.completeLesson(lesson, bonus);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [kind]);
-
-  // TTS auto-joué une fois sur les segments audibles (si réglage activé).
-  useEffect(() => {
-    if (!store.settings.soundEnabled || !store.settings.autoPlay) return;
-    if (kind === 'vocab' && lesson.vocab[0]) void speak(lesson.vocab[0].en);
-    else if (kind === 'phrases' && lesson.phrases[0]) void speak(lesson.phrases[0].en);
-    else if (kind === 'dialogue' && lesson.dialogue[0]) void speak(lesson.dialogue[0].en);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [kind]);
+  }, [step.kind]);
 
   if (locked) {
     return (
@@ -104,13 +126,10 @@ function LessonContent({ lesson }: { lesson: Lesson }) {
         <span className="flex h-16 w-16 items-center justify-center rounded-full bg-stone-200 text-stone-500">
           <Lock size={30} />
         </span>
-        <h1 className="text-xl font-bold text-stone-900">Leçon verrouillée</h1>
-        <p className="text-sm text-stone-500">
-          Cette leçon fait partie du pack « {pack.title} ». L’abonnement mensuel ouvre tous les
-          packs d’un coup — depuis l’onglet Packs.
-        </p>
+        <h1 className="text-xl font-bold text-stone-900">{tp('lesson.locked.title')}</h1>
+        <p className="text-sm text-stone-500">{tp('lesson.locked.desc', { pack: pack.title })}</p>
         <Link to="/packs" className="btn-primary">
-          S’abonner — tous les packs
+          {tp('lesson.locked.cta')}
         </Link>
       </div>
     );
@@ -124,17 +143,17 @@ function LessonContent({ lesson }: { lesson: Lesson }) {
           <Link
             to="/"
             className="flex h-9 w-9 items-center justify-center rounded-full bg-sand-50 text-stone-600 shadow-sm ring-1 ring-sand-200"
-            aria-label="Quitter la leçon"
+            aria-label={tp('lesson.quit')}
           >
             <ArrowLeft size={18} />
           </Link>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-bold text-stone-900">{lesson.title}</p>
-            <p className="text-[11px] font-medium uppercase tracking-wide text-brand-700">
-              {segmentTitle(kind)}
+            <p className="text-xs font-medium uppercase tracking-wide text-brand-700">
+              {stepTitle(step)}
             </p>
           </div>
-          <span className="chip">{Math.round(progress)}%</span>
+          <span className="chip">{tp('lesson.progress', { pct: Math.round(progress) })}</span>
         </div>
         <div className="h-1.5 bg-stone-200">
           <div
@@ -144,9 +163,9 @@ function LessonContent({ lesson }: { lesson: Lesson }) {
         </div>
         {freePreview && (
           <div className="flex items-center justify-between gap-2 bg-brand-600 px-4 py-2 text-xs font-semibold text-white">
-            <span>Leçon d’essai gratuite du pack « {pack.title} »</span>
+            <span>{tp('lesson.preview', { pack: pack.title })}</span>
             <Link to="/packs" className="shrink-0 underline underline-offset-2">
-              S’abonner
+              {tp('lesson.preview.cta')}
             </Link>
           </div>
         )}
@@ -154,60 +173,47 @@ function LessonContent({ lesson }: { lesson: Lesson }) {
 
       {/* Contenu */}
       <div className="flex-1 p-4 pb-8">
-        {kind === 'intro' && <IntroStep lesson={lesson} />}
-        {kind === 'vocab' && <VocabStep lesson={lesson} />}
-        {kind === 'phrases' && <PhrasesStep lesson={lesson} />}
-        {kind === 'dialogue' && <DialogueStep lesson={lesson} />}
-        {kind === 'exercises' && (
-          <ExercisesStep
-            exercises={exercises}
-            exerciseIdx={exerciseIdx}
-            answered={answered}
-            setAnswered={(a) => {
-              if (a.correct) setCorrectCount((c) => c + 1);
-              setAnswered(a);
-            }}
-            next={() => {
-              setAnswered(null);
-              setExerciseIdx((i) => i + 1);
-            }}
-            onFinish={() => setIndex(segments.length - 1)}
+        {step.kind === 'goal' && <GoalView lesson={lesson} />}
+        {step.kind === 'teach' && <TeachView step={step} lesson={lesson} />}
+        {step.kind === 'done' && (
+          <DoneView
+            lesson={lesson}
+            correctCount={correctCount}
+            total={totalQuestions}
+            xpEarned={xpEarned}
           />
         )}
-        {kind === 'done' && (
-          <DoneStep lesson={lesson} correctCount={correctCount} xpEarned={xpEarned} />
+        {isPractice(step) && (
+          <PracticeView
+            key={step.id}
+            step={step}
+            number={questionNo}
+            total={totalQuestions}
+            onAnswered={(correct) => {
+              if (correct) setCorrectCount((c) => c + 1);
+            }}
+            onNext={goNext}
+          />
         )}
 
-        {/* Bas de page */}
+        {/* Bas de page : les étapes d'explication avancent d'un bouton, les
+            questions gèrent elles-mêmes « Vérifier » puis « Continuer ». */}
         <div className="mt-6">
-          {kind !== 'exercises' && kind !== 'done' && (
+          {(step.kind === 'goal' || step.kind === 'teach') && (
             <div className="flex items-center justify-between gap-3">
-              <button
-                type="button"
-                className="btn-outline"
-                onClick={() => setIndex((i) => Math.max(0, i - 1))}
-                disabled={index === 0}
-              >
-                <ArrowLeft size={16} /> Retour
+              <button type="button" className="btn-outline" onClick={goBack} disabled={index === 0}>
+                <ArrowLeft size={16} /> {tp('lesson.back')}
               </button>
-              <button
-                type="button"
-                className="btn-primary flex-1"
-                onClick={() => setIndex((i) => i + 1)}
-              >
-                {kind === 'intro' ? 'Commencer' : 'Continuer'} <ArrowRight size={16} />
+              <button type="button" className="btn-primary flex-1" onClick={goNext}>
+                {step.kind === 'goal' ? tp('lesson.start') : tp('lesson.continue')}{' '}
+                <ArrowRight size={16} />
               </button>
             </div>
           )}
-          {kind === 'done' && (
+          {step.kind === 'done' && (
             <Link to="/" className="btn-primary w-full">
-              Terminer <ArrowRight size={16} />
+              {tp('lesson.done.home')} <ArrowRight size={16} />
             </Link>
-          )}
-          {kind === 'exercises' && (
-            <p className="pt-2 text-center text-xs text-stone-400">
-              Avance dans le test pour finir la leçon.
-            </p>
           )}
         </div>
       </div>
@@ -216,43 +222,49 @@ function LessonContent({ lesson }: { lesson: Lesson }) {
 }
 
 // ---------------------------------------------------------------------------
-// Étapes
+// Objectif
 // ---------------------------------------------------------------------------
 
-function IntroStep({ lesson }: { lesson: Lesson }) {
+function GoalView({ lesson }: { lesson: Lesson }) {
   return (
     <div className="step-in space-y-4">
       <div className="card">
         <h1 className="text-xl font-extrabold text-stone-900">{lesson.title}</h1>
         <div className="mt-2 flex flex-wrap gap-2">
-          <span className="chip">⏱ {lesson.durationMin} min</span>
-          <span className="chip">Leçon {lesson.order}</span>
+          <span className="chip">⏱ {tp('lesson.duration', { min: lesson.durationMin })}</span>
+          <span className="chip">
+            {tp('lesson.goalLabel')} · {lesson.order}
+          </span>
         </div>
       </div>
       <div className="card">
-        <p className="text-xs font-bold uppercase tracking-wide text-brand-700">Objectif</p>
+        <p className="text-xs font-bold uppercase tracking-wide text-brand-700">
+          {tp('lesson.goalLabel')}
+        </p>
         <p className="mt-1 font-semibold text-stone-900">{lesson.goal}</p>
       </div>
       <div className="card">
         <p className="text-xs font-bold uppercase tracking-wide text-stone-400">
-          Mise en situation
+          {tp('lesson.situationLabel')}
         </p>
         <p className="mt-1 text-sm leading-relaxed text-stone-700">{lesson.intro}</p>
       </div>
       {lesson.rule && (
-        <div className="card bg-violet-50/70 !ring-violet-200">
-          <p className="text-xs font-bold uppercase tracking-wide text-violet-700">
-            {lesson.grammarLevel ? `La règle · ${lesson.grammarLevel.toUpperCase()}` : 'La règle'}
+        <div className="card bg-violet-950/70 !ring-violet-800/70">
+          <p className="text-xs font-bold uppercase tracking-wide text-violet-300">
+            {lesson.grammarLevel
+              ? `${tp('lesson.rule')} · ${lesson.grammarLevel.toUpperCase()}`
+              : tp('lesson.rule')}
           </p>
-          <p className="mt-1 text-sm font-semibold leading-relaxed text-violet-900">
+          <p className="mt-1 text-sm font-semibold leading-relaxed text-violet-300">
             {lesson.rule}
           </p>
           {conjugationOfLesson(lesson.id) && (
             <Link
               to={`/conjugaison/${conjugationOfLesson(lesson.id)!.id}`}
-              className="mt-2 flex items-center justify-between rounded-xl bg-white/70 px-3 py-2 text-xs font-bold text-violet-700"
+              className="mt-2 flex items-center justify-between rounded-xl bg-sand-100 px-3 py-2 text-xs font-bold text-violet-300"
             >
-              <span>📋 Table de conjugaison de ce temps</span>
+              <span>📋 {tp('lesson.ruleTable')}</span>
               <ArrowRight size={14} />
             </Link>
           )}
@@ -260,194 +272,323 @@ function IntroStep({ lesson }: { lesson: Lesson }) {
       )}
       <div className="card bg-brand-50/70 !ring-brand-200">
         <p className="text-sm">
-          💪 À la fin : <span className="font-semibold">{lesson.vocab.length} mots</span> et{' '}
-          <span className="font-semibold">{lesson.phrases.length} phrases</span> ajoutés à ta
-          révision personnelle.
+          {tp('lesson.cardCount', {
+            words: lesson.vocab.length,
+            phrases: lesson.phrases.length,
+          })}
         </p>
       </div>
     </div>
   );
 }
 
-function VocabStep({ lesson }: { lesson: Lesson }) {
-  return (
-    <div className="step-in space-y-2.5">
-      {lesson.vocab.map((v, i) => (
-        <div key={i} className="card flex items-start gap-3 !p-3.5">
-          <span className="mt-1 text-xs font-bold text-stone-300">{i + 1}</span>
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <p className="font-bold text-stone-900">{v.en}</p>
-              <p className="text-sm text-stone-500">→ {v.fr}</p>
-            </div>
-            {v.example && (
-              <p className="mt-1 text-sm italic text-stone-600">
-                « {v.example} »{v.exampleFr ? ` — ${v.exampleFr}` : ''}
-              </p>
-            )}
-          </div>
-          <AudioButton text={v.en} />
-        </div>
-      ))}
-    </div>
-  );
-}
+// ---------------------------------------------------------------------------
+// Blocs d'explication (vocabulaire, phrases, dialogue)
+// ---------------------------------------------------------------------------
 
-function PhrasesStep({ lesson }: { lesson: Lesson }) {
+function TeachView({ step, lesson }: { step: TeachStep; lesson: Lesson }) {
   return (
     <div className="step-in space-y-2.5">
-      <p className="px-1 text-sm text-stone-500">
-        Les phrases à connaître par cœur. Écoute, répète à voix haute, puis continue.
-      </p>
-      {lesson.phrases.map((p, i) => (
-        <div key={i} className="card flex items-start gap-3 !p-3.5">
-          <div className="min-w-0 flex-1">
-            <p className="font-bold text-stone-900">{p.en}</p>
-            <p className="text-sm text-stone-500">{p.fr}</p>
+      {step.total > 1 && (
+        <p className="px-1 text-xs font-semibold uppercase tracking-wide text-stone-400">
+          {tp('lesson.block', { part: step.part, total: step.total })}
+        </p>
+      )}
+
+      {step.block === 'vocab' &&
+        (step.vocab ?? []).map((v, i) => (
+          <div key={`${v.en}-${i}`} className="card flex items-start gap-3 !p-3.5">
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="font-bold text-stone-900">{v.en}</p>
+                <p className="text-sm text-stone-500">→ {v.fr}</p>
+              </div>
+              {v.example && (
+                <p className="mt-1 text-sm italic text-stone-600">
+                  « {v.example} »{v.exampleFr ? ` — ${v.exampleFr}` : ''}
+                </p>
+              )}
+            </div>
+            <AudioButton text={v.en} />
           </div>
-          <AudioButton text={p.en} />
-        </div>
-      ))}
-      {lesson.tip && (
-        <div className="card bg-amber-50/70 !ring-amber-200">
-          <p className="text-sm">
-            <span className="font-semibold text-amber-800">Astuce : </span>
-            <span className="text-amber-900">{lesson.tip}</span>
+        ))}
+
+      {step.block === 'phrases' && (
+        <>
+          {(step.phrases ?? []).map((p, i) => (
+            <div key={`${p.en}-${i}`} className="card flex items-start gap-3 !p-3.5">
+              <div className="min-w-0 flex-1">
+                <p className="font-bold text-stone-900">{p.en}</p>
+                <p className="text-sm text-stone-500">{p.fr}</p>
+              </div>
+              <AudioButton text={p.en} />
+            </div>
+          ))}
+          {lesson.tip && (
+            <div className="card bg-amber-950/70 !ring-amber-800/70">
+              <p className="text-sm">
+                <span className="font-semibold text-amber-300">{tp('lesson.tip')} : </span>
+                <span className="text-amber-300">{lesson.tip}</span>
+              </p>
+            </div>
+          )}
+        </>
+      )}
+
+      {step.block === 'dialogue' &&
+        (step.dialogue ?? []).map((line, i) => {
+          const isA = line.who === 'A';
+          const speaker = isA ? lesson.speakers.a : lesson.speakers.b;
+          return (
+            <div key={i} className={`flex ${isA ? 'justify-end' : 'justify-start'}`}>
+              <div className={`max-w-[85%] ${isA ? 'text-right' : 'text-left'}`}>
+                <p className="mb-1 px-1 text-xs font-bold uppercase tracking-wide text-stone-400">
+                  {speaker}
+                </p>
+                <div
+                  className={`inline-flex items-start gap-2 rounded-2xl px-3.5 py-2.5 text-left ${
+                    isA
+                      ? 'rounded-br-sm bg-brand-700 text-white'
+                      : 'rounded-bl-sm bg-sand-50 text-stone-900 ring-1 ring-sand-200'
+                  }`}
+                >
+                  <div>
+                    <p className="text-sm font-semibold">{line.en}</p>
+                    <p className={`text-xs ${isA ? 'text-white/75' : 'text-stone-500'}`}>
+                      {line.fr}
+                    </p>
+                  </div>
+                  <AudioButton text={line.en} size={30} />
+                </div>
+              </div>
+            </div>
+          );
+        })}
+
+      {step.block === 'dialogue' && step.rule && (
+        <div className="card bg-violet-950/70 !ring-violet-800/70">
+          <p className="text-xs font-bold uppercase tracking-wide text-violet-300">
+            {tp('lesson.rule')}
           </p>
+          <p className="mt-1 text-sm font-semibold leading-relaxed text-violet-300">{step.rule}</p>
         </div>
       )}
     </div>
   );
 }
 
-function DialogueStep({ lesson }: { lesson: Lesson }) {
-  return (
-    <div className="step-in space-y-2.5">
-      <p className="px-1 text-sm text-stone-500">
-        Une scène réelle. Écoute chaque réplique et répète à voix haute.
-      </p>
-      {lesson.dialogue.map((line, i) => {
-        const isA = line.who === 'A';
-        const speaker = isA ? lesson.speakers.a : lesson.speakers.b;
-        return (
-          <div key={i} className={`flex ${isA ? 'justify-end' : 'justify-start'}`}>
-            <div className={`max-w-[85%] ${isA ? 'text-right' : 'text-left'}`}>
-              <p className="mb-1 px-1 text-[10px] font-bold uppercase tracking-wide text-stone-400">
-                {speaker}
-              </p>
-              <div
-                className={`inline-flex items-start gap-2 rounded-2xl px-3.5 py-2.5 text-left ${
-                  isA
-                    ? 'rounded-br-sm bg-brand-700 text-white'
-                    : 'rounded-bl-sm bg-sand-50 text-stone-900 ring-1 ring-sand-200'
-                }`}
-              >
-                <div>
-                  <p className="text-sm font-semibold">{line.en}</p>
-                  <p className={`text-xs ${isA ? 'text-white/75' : 'text-stone-500'}`}>{line.fr}</p>
-                </div>
-                <AudioButton text={line.en} size={30} />
-              </div>
-            </div>
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
 // ---------------------------------------------------------------------------
-// Test & bilan
+// Questions (5 formats)
 // ---------------------------------------------------------------------------
 
-function ExercisesStep({
-  exercises,
-  exerciseIdx,
-  answered,
-  setAnswered,
-  next,
-  onFinish,
+function PracticeView({
+  step,
+  number,
+  total,
+  onAnswered,
+  onNext,
 }: {
-  exercises: Exercise[];
-  exerciseIdx: number;
-  answered: null | { correct: boolean };
-  setAnswered: (a: { correct: boolean }) => void;
-  next: () => void;
-  onFinish: () => void;
+  step: PracticeStep;
+  number: number;
+  total: number;
+  onAnswered: (correct: boolean) => void;
+  onNext: () => void;
 }) {
-  const ex = exercises[exerciseIdx];
-  const isLast = exerciseIdx === exercises.length - 1;
+  const [text, setText] = useState('');
+  const [chosen, setChosen] = useState<number[]>([]);
+  const [picked, setPicked] = useState<string | null>(null);
+  const [checked, setChecked] = useState(false);
+  const [correct, setCorrect] = useState(false);
 
-  // TTS auto sur les questions « écoute »
+  const submit = useCallback(
+    (value: string | string[]) => {
+      if (checked) return;
+      if (typeof value === 'string') setPicked(value);
+      const ok = checkPractice(step, value);
+      setChecked(true);
+      setCorrect(ok);
+      onAnswered(ok);
+    },
+    [checked, onAnswered, step],
+  );
+
+  // Écoute : la phrase est jouée automatiquement à l'arrivée sur la question.
   useEffect(() => {
-    if (ex?.kind === 'listen' && ex.audio && store.settings.soundEnabled && !answered) {
-      const t = setTimeout(() => speak(ex.audio!), 250);
-      return () => clearTimeout(t);
-    }
-  }, [ex, exerciseIdx, answered]);
+    if (step.kind !== 'listen' || !step.audio) return;
+    if (!store.settings.soundEnabled || checked) return;
+    const timer = window.setTimeout(() => speak(step.audio!), 250);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step.id]);
 
-  if (!ex) return null;
+  const words = step.words ?? [];
+  const bank = words.map((word, i) => ({ word, i })).filter(({ i }) => !chosen.includes(i));
+  const ready = step.kind === 'order' ? chosen.length === words.length : text.trim().length > 0;
 
   return (
     <div className="step-in space-y-4">
       <div className="flex items-center justify-between">
         <p className="text-xs font-semibold uppercase tracking-wide text-stone-400">
-          Question {exerciseIdx + 1} / {exercises.length}
+          {tp('lesson.question', { n: number, total })}
         </p>
-        <div className="flex gap-1">
-          {exercises.map((_, i) => (
-            <span
-              key={i}
-              className={`h-1.5 w-6 rounded-full ${
-                i < exerciseIdx
-                  ? 'bg-brand-600'
-                  : i === exerciseIdx
-                    ? 'bg-brand-300'
-                    : 'bg-stone-200'
-              }`}
-            />
-          ))}
-        </div>
+        {step.review && (
+          <span className="rounded-full bg-violet-900/50 px-2 py-0.5 text-xs font-bold uppercase tracking-wide text-violet-300">
+            {tp('lesson.step.review')}
+          </span>
+        )}
       </div>
 
       <div className="card">
-        <div className="flex items-start justify-between gap-2">
-          <h2 className="text-lg font-bold leading-snug text-stone-900">{ex.prompt}</h2>
-          {ex.kind === 'listen' && ex.audio && <AudioButton text={ex.audio} size={40} />}
+        <div className="flex items-start justify-between gap-3">
+          <h2 className="text-lg font-bold leading-snug text-stone-900">
+            {tp(step.prompt.key, step.prompt.params)}
+          </h2>
+          {step.audio && <AudioButton text={step.audio} size={40} />}
         </div>
 
-        {answered === null ? (
+        {step.kind === 'listen' && (
+          <button
+            type="button"
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-brand-50 py-3 font-bold text-brand-800 ring-1 ring-brand-200"
+            onClick={() => speak(step.audio!, { rate: 0.85 })}
+          >
+            <Volume2 size={18} /> {tp('lesson.replay')}
+          </button>
+        )}
+
+        {/* Choix multiple / écoute / trous : un appui = une réponse */}
+        {(step.kind === 'choice' || step.kind === 'listen' || step.kind === 'blank') && (
           <div className="mt-4 grid gap-2">
-            {ex.options.map((opt) => (
-              <button
-                key={opt}
-                type="button"
-                className="btn-outline !justify-start !py-3 text-left"
-                onClick={() => setAnswered({ correct: opt === ex.answer })}
-              >
-                {opt}
-              </button>
-            ))}
+            {(step.options ?? []).map((opt) => {
+              const isAnswer = opt === step.answer;
+              const isWrongPick = checked && opt === picked && !isAnswer;
+              return (
+                <button
+                  key={opt}
+                  type="button"
+                  disabled={checked}
+                  className={`btn-outline !justify-start !py-3 text-left ${
+                    checked && isAnswer
+                      ? '!border-success-500 !bg-success-50 !text-success-700'
+                      : isWrongPick
+                        ? '!border-red-400 !bg-red-950/40 !text-red-300'
+                        : checked
+                          ? 'opacity-60'
+                          : ''
+                  }`}
+                  onClick={() => submit(opt)}
+                >
+                  {opt}
+                </button>
+              );
+            })}
           </div>
-        ) : (
+        )}
+
+        {/* Saisie libre */}
+        {step.kind === 'type' && (
+          <form
+            className="mt-4 flex gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (ready) submit(text);
+            }}
+          >
+            <input
+              autoFocus
+              value={text}
+              disabled={checked}
+              onChange={(e) => setText(e.target.value)}
+              placeholder={tp('lesson.input.placeholder')}
+              aria-label={tp('lesson.input.placeholder')}
+              className="min-w-0 flex-1 rounded-xl border border-sand-200 bg-sand-50 px-3 py-2.5 text-sm font-semibold text-stone-900 outline-none focus:border-brand-500"
+            />
+            <button type="submit" className="btn-primary" disabled={!ready || checked}>
+              {tp('lesson.check')}
+            </button>
+          </form>
+        )}
+
+        {/* Remise en ordre */}
+        {step.kind === 'order' && (
+          <div className="mt-4 space-y-3">
+            <div className="flex min-h-12 flex-wrap gap-2 rounded-xl border border-dashed border-sand-300 bg-sand-50 p-2">
+              {chosen.length === 0 && (
+                <span className="px-1 py-1 text-xs text-stone-400">
+                  {tp('lesson.order.placeholder')}
+                </span>
+              )}
+              {chosen.map((wordIndex, pos) => (
+                <button
+                  key={`${wordIndex}-${pos}`}
+                  type="button"
+                  disabled={checked}
+                  className="rounded-lg bg-brand-700 px-2.5 py-1.5 text-sm font-semibold text-white"
+                  onClick={() => setChosen((c) => c.filter((_, i) => i !== pos))}
+                >
+                  {words[wordIndex]}
+                </button>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {bank.map(({ word, i }) => (
+                <button
+                  key={`${word}-${i}`}
+                  type="button"
+                  disabled={checked}
+                  className="rounded-lg bg-sand-50 px-2.5 py-1.5 text-sm font-semibold text-stone-800 ring-1 ring-sand-200"
+                  onClick={() => setChosen((c) => [...c, i])}
+                >
+                  {word}
+                </button>
+              ))}
+            </div>
+            {!checked && (
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  className="btn-outline"
+                  onClick={() => setChosen([])}
+                  disabled={chosen.length === 0}
+                >
+                  <RotateCcw size={15} /> {tp('lesson.reset')}
+                </button>
+                <button
+                  type="button"
+                  className="btn-primary flex-1"
+                  disabled={!ready}
+                  onClick={() => submit(chosen.map((i) => words[i]))}
+                >
+                  {tp('lesson.check')}
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Retour : toujours la bonne réponse + l'explication bilingue */}
+        {checked && (
           <div
-            className={`mt-4 rounded-lg p-4 ${answered.correct ? 'bg-success-50' : 'bg-red-50'}`}
+            className={`mt-4 rounded-lg p-4 ${correct ? 'bg-success-50' : 'bg-red-950/40'}`}
           >
             <p
               className={`flex items-center gap-2 font-bold ${
-                answered.correct ? 'text-success-700' : 'text-red-600'
+                correct ? 'text-success-700' : 'text-red-300'
               }`}
             >
-              {answered.correct ? <CheckCircle2 size={18} /> : <X size={18} />}
-              {answered.correct ? 'Bien joué !' : 'Pas tout à fait.'}
+              {correct ? <CheckCircle2 size={18} /> : <X size={18} />}
+              {correct ? tp('lesson.correct') : tp('lesson.wrong')}
             </p>
-            <p className="mt-1 text-sm text-stone-700">{ex.feedback}</p>
-            <button
-              type="button"
-              className="btn-primary mt-4 w-full"
-              onClick={isLast ? onFinish : next}
-            >
-              {isLast ? 'Voir mon bilan' : 'Question suivante'} <ArrowRight size={16} />
+            {!correct && (
+              <p className="mt-1 text-sm font-semibold text-stone-800">
+                {tp('lesson.answerIs', { answer: step.answer })}
+              </p>
+            )}
+            <p className="mt-1 text-sm text-stone-700">
+              {tp(step.feedback.key, step.feedback.params)}
+            </p>
+            <button type="button" className="btn-primary mt-4 w-full" onClick={onNext}>
+              {tp('lesson.continue')} <ArrowRight size={16} />
             </button>
           </div>
         )}
@@ -456,38 +597,42 @@ function ExercisesStep({
   );
 }
 
-function DoneStep({
+// ---------------------------------------------------------------------------
+// Bilan
+// ---------------------------------------------------------------------------
+
+function DoneView({
   lesson,
   correctCount,
+  total,
   xpEarned,
 }: {
   lesson: Lesson;
   correctCount: number;
+  total: number;
   xpEarned: number | null;
 }) {
   return (
     <div className="step-in flex flex-col items-center gap-4 pt-6 text-center">
-      <span className="flex h-20 w-20 items-center justify-center rounded-full bg-success-100 text-success-700">
-        <PartyPopper size={40} />
-      </span>
-      <h2 className="text-2xl font-extrabold text-stone-900">Leçon terminée !</h2>
+      {/* Illustration de réussite : parlante même sans lire le bilan. */}
+      <ArtTrophy className="h-36 w-56 anim-pop" />
+      <h2 className="text-2xl font-extrabold text-stone-900">{tp('lesson.done.title')}</h2>
       <div className="card w-full text-left">
         <p className="text-sm font-semibold text-stone-900">
-          {lesson.title} — {correctCount}/{6} bonnes réponses
+          {lesson.title} — {tp('lesson.done.score', { correct: correctCount, total })}
         </p>
         {xpEarned !== null && (
           <p className="mt-1 text-sm text-brand-700">
-            +{xpEarned} XP · {lesson.vocab.length + lesson.phrases.length} nouvelles cartes dans ta
-            révision personnelle
+            {tp('lesson.done.xp', {
+              xp: xpEarned,
+              cards: lesson.vocab.length + lesson.phrases.length,
+            })}
           </p>
         )}
-        <p className="mt-2 text-sm text-stone-500">
-          Tes nouvelles cartes sont prêtes : réviser maintenant ancre mieux. Ensuite, la répétition
-          espacée te les rappellera au bon moment.
-        </p>
+        <p className="mt-2 text-sm text-stone-500">{tp('lesson.done.hint')}</p>
       </div>
       <Link to="/review" className="btn-outline w-full">
-        <Play size={16} /> Réviser maintenant
+        <Play size={16} /> {tp('lesson.done.review')}
       </Link>
     </div>
   );

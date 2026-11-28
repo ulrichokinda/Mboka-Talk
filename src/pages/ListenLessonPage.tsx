@@ -51,7 +51,7 @@ function QuestionCard({
                 showStates && isAnswer
                   ? '!border-success-500 !bg-success-50 !text-success-700'
                   : showStates && isPicked
-                    ? '!border-red-400 !bg-red-50 !text-red-700'
+                    ? '!border-red-400 !bg-red-950/40 !text-red-300'
                     : ''
               }`}
             >
@@ -63,7 +63,7 @@ function QuestionCard({
         })}
       </div>
       {picked !== null && (
-        <div className={`mt-3 rounded-xl p-3 text-sm ${picked === q.answer ? 'bg-success-50 text-success-700' : 'bg-red-50 text-red-600'}`}>
+        <div className={`mt-3 rounded-xl p-3 text-sm ${picked === q.answer ? 'bg-success-50 text-success-700' : 'bg-red-950/40 text-red-300'}`}>
           {picked === q.answer ? '✅ ' : '❌ '}
           {q.explain}
           <button type="button" className="btn-primary mt-3 w-full" onClick={() => onAnswered(picked === q.answer)}>
@@ -183,7 +183,7 @@ export default function ListenLessonPage() {
         </Link>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-bold text-stone-900">{exercise.title}</p>
-          <p className="text-[11px] font-medium uppercase tracking-wide text-sky-700">
+          <p className="text-xs font-medium uppercase tracking-wide text-sky-300">
             {step === 'free' && '1re écoute — sans texte'}
             {step === 'segmented' && '2e écoute — réplique par réplique'}
             {step === 'blind' && '3e écoute — aveugle'}
@@ -225,7 +225,7 @@ export default function ListenLessonPage() {
         {step === 'free' && !freeDone && (
           <>
             <div className="card flex flex-col items-center gap-3 py-6">
-              <p className="text-xs font-semibold uppercase tracking-wide text-sky-700">
+              <p className="text-xs font-semibold uppercase tracking-wide text-sky-300">
                 Écoute le dialogue en entier
               </p>
               <button
@@ -254,12 +254,12 @@ export default function ListenLessonPage() {
         {step === 'segmented' && !segDone && (
           <>
             <div className="card space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-wide text-sky-700">
+              <p className="text-xs font-semibold uppercase tracking-wide text-sky-300">
                 Réplique {Math.min(lineIndex + 1, exercise.lines.length)} / {exercise.lines.length}
               </p>
               {exercise.lines.slice(0, Math.min(lineIndex + 1, exercise.lines.length)).map((line, i) => (
                 <div key={i} className={`flex items-start gap-2 ${i < lineIndex ? 'opacity-60' : ''}`}>
-                  <span className="mt-0.5 shrink-0 rounded-full bg-sand-200 px-2 py-0.5 text-[10px] font-bold text-stone-600">
+                  <span className="mt-0.5 shrink-0 rounded-full bg-sand-200 px-2 py-0.5 text-xs font-bold text-stone-600">
                     {line.name ?? (line.who === 'A' ? 'A' : 'B')}
                   </span>
                   {i < lineIndex ? (
@@ -269,10 +269,10 @@ export default function ListenLessonPage() {
                   ) : (
                     <button
                       type="button"
-                      className="flex min-w-0 flex-1 items-center gap-2 rounded-xl bg-sky-50 p-3 text-left"
+                      className="flex min-w-0 flex-1 items-center gap-2 rounded-xl bg-sky-950/40 p-3 text-left"
                       onClick={() => playLine(lineIndex)}
                     >
-                      <Volume2 size={18} className="shrink-0 text-sky-700" />
+                      <Volume2 size={18} className="shrink-0 text-sky-300" />
                       <span className="min-w-0 text-sm font-medium text-stone-800">
                         {showTranscript ? line.en : 'Appuie pour écouter'}
                       </span>
@@ -317,7 +317,7 @@ export default function ListenLessonPage() {
         {step === 'blind' && (
           <>
             <div className="card flex flex-col items-center gap-3 py-6">
-              <p className="text-xs font-semibold uppercase tracking-wide text-sky-700">
+              <p className="text-xs font-semibold uppercase tracking-wide text-sky-300">
                 Écoute aveugle — retrouve la réplique manquante
               </p>
               <p className="text-center text-sm text-stone-500">
@@ -370,12 +370,12 @@ export default function ListenLessonPage() {
 
         {step === 'done' && (
           <div className="step-in flex flex-col items-center gap-4 pt-4 text-center">
-            <span className="flex h-20 w-20 items-center justify-center rounded-full bg-sky-100 text-sky-700">
+            <span className="flex h-20 w-20 items-center justify-center rounded-full bg-sky-900/50 text-sky-300">
               <Check size={40} />
             </span>
             <h2 className="text-2xl font-extrabold text-stone-900">Dialogue travaillé !</h2>
             <div className="card w-full text-left">
-              <p className="text-sm font-semibold text-sky-700">+10 XP</p>
+              <p className="text-sm font-semibold text-sky-300">+10 XP</p>
               <p className="mt-1 text-sm text-stone-500">
                 {stats.current.ok}/{Math.max(stats.current.total, 1)} réponses correctes.
                 {stats.current.ok / Math.max(stats.current.total, 1) >= 0.8

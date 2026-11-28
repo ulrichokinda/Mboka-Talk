@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-09-25T20:34:44.452Z",
+  "generatedAt": "2026-11-09T06:47:03.455Z",
   "voice": "en-NG-EzinneNeural",
   "files": {
     "st-a1-marche-matin": {
@@ -48,6 +48,119 @@
       "3": "p04-the-tortoise-listened-before-she-played-.mp3",
       "4": "p05-nobody-laughed-the-sound-was-not-fast-an.mp3",
       "5": "p06-the-hunter-came-back-for-his-drum-he-too.mp3"
+    },
+    "st-a1-souris-brave": {
+      "0": "p01-one-day-elephant-met-rat-and-laughed-you.mp3",
+      "1": "p02-another-day-rat-saw-lion-hiding-in-the-t.mp3",
+      "2": "p03-rat-wanted-to-save-antelope-when-lion-mo.mp3",
+      "3": "p04-lion-roared-and-jumped-in-the-air-antelo.mp3",
+      "4": "p05-forgive-me-said-elephant-i-forgive-you-s.mp3"
+    },
+    "st-a1-ane-malin": {
+      "0": "p01-a-farmer-went-to-market-and-forgot-to-fe.mp3",
+      "1": "p02-walking-he-stood-on-a-sharp-thorn-it-hur.mp3",
+      "2": "p03-i-am-hungry-i-will-eat-you-said-the-hyen.mp3",
+      "3": "p04-the-hyena-pulled-out-the-thorn-the-donke.mp3",
+      "4": "p05-the-donkey-came-home-the-farmer-was-surp.mp3"
+    },
+    "st-a1-animaux-pattes": {
+      "0": "p01-long-ago-animals-had-no-legs-only-people.mp3",
+      "1": "p02-maguru-decided-to-give-legs-to-every-ani.mp3",
+      "2": "p03-maguru-gave-legs-to-animals-and-birds-so.mp3",
+      "3": "p04-maguru-gave-millipede-all-the-remaining-.mp3",
+      "4": "p05-then-snake-came-please-give-me-legs-he-s.mp3"
+    },
+    "st-a1-singe-secheresse": {
+      "0": "p01-the-rains-did-not-come-the-land-was-very.mp3",
+      "1": "p02-she-walked-over-hills-and-valleys-she-ca.mp3",
+      "2": "p03-so-monkey-made-the-long-journey-home-the.mp3",
+      "3": "p04-i-will-take-you-there-said-monkey-they-l.mp3",
+      "4": "p05-these-new-monkeys-will-eat-all-our-fruit.mp3"
+    },
+    "st-a1-singe-crocodile": {
+      "0": "p01-ape-meets-crocodile-by-the-lake-where-do.mp3",
+      "1": "p02-can-you-swim-asks-crocodile-i-cannot-swi.mp3",
+      "2": "p03-my-uncle-is-sick-he-needs-meat-says-croc.mp3",
+      "3": "p04-i-will-give-you-my-heart-for-him-my-hear.mp3",
+      "4": "p05-crocodile-swims-back-to-land-ape-runs-to.mp3"
+    },
+    "st-a1-jackal-ingrat": {
+      "0": "p01-hungry-jackal-was-hunting-he-chased-a-mo.mp3",
+      "1": "p02-rabbit-came-and-agreed-to-help-because-j.mp3",
+      "2": "p03-rabbit-asked-for-his-reward-but-jackal-t.mp3",
+      "3": "p04-the-man-said-let-me-see-the-rock-he-aske.mp3",
+      "4": "p05-now-it-is-fair-let-us-go-home-said-the-m.mp3"
+    },
+    "st-a2-kaldi-cafe": {
+      "0": "p01-coffee-is-a-small-plant-that-makes-red-b.mp3",
+      "1": "p02-kaldi-was-a-young-shepherd-in-ethiopia-o.mp3",
+      "2": "p03-the-taste-was-very-bitter-in-his-mouth-b.mp3",
+      "3": "p04-days-later-he-carried-some-to-a-monaster.mp3",
+      "4": "p05-the-monks-boiled-the-fruit-they-threw-th.mp3"
+    },
+    "st-a2-arbre-ami": {
+      "0": "p01-pontshibobo-was-a-very-good-and-respectf.mp3",
+      "1": "p02-one-day-hippo-wanted-him-to-smoke-if-you.mp3",
+      "2": "p03-the-tree-spoke-why-are-you-crying-pontsh.mp3",
+      "3": "p04-take-my-leaves-and-branches-and-build-yo.mp3",
+      "4": "p05-the-tree-grew-sick-and-said-i-need-a-fri.mp3"
+    },
+    "st-a2-atieno-soleil": {
+      "0": "p01-in-a-lakeside-village-lived-a-young-girl.mp3",
+      "1": "p02-atieno-loved-to-watch-the-boys-play-foot.mp3",
+      "2": "p03-sad-atieno-danced-alone-with-the-sun-eac.mp3",
+      "3": "p04-cocks-did-not-crow-birds-did-not-sing-an.mp3",
+      "4": "p05-she-kicked-a-ball-into-the-cloudy-sky-th.mp3"
+    },
+    "st-a2-orphelins": {
+      "0": "p01-this-is-the-story-of-keeper-and-his-nurs.mp3",
+      "1": "p02-the-first-to-arrive-was-one-year-old-nom.mp3",
+      "2": "p03-one-day-a-helicopter-landed-inside-was-n.mp3",
+      "3": "p04-one-night-ambia-the-giraffe-arrived-she-.mp3",
+      "4": "p05-the-last-orphans-were-three-hungry-cubs-.mp3"
+    },
+    "st-a2-jus-citron": {
+      "0": "p01-here-is-a-jug-of-lemon-juice-it-is-cold-.mp3",
+      "1": "p02-we-can-measure-eight-equal-parts-on-the-.mp3",
+      "2": "p03-mark-the-parts-on-the-jug-now-pour-eight.mp3",
+      "3": "p04-for-the-juice-seven-cups-of-water-two-cu.mp3",
+      "4": "p05-mix-the-sugar-and-lemon-juice-with-two-c.mp3"
+    },
+    "st-b1-bouche-main": {
+      "0": "p01-long-ago-mouth-and-hand-were-two-friends.mp3",
+      "1": "p02-mouth-feared-he-had-lost-his-friend-s-ma.mp3",
+      "2": "p03-on-the-way-home-mouth-found-a-dog-carryi.mp3",
+      "3": "p04-later-hand-had-no-hunting-dog-of-his-own.mp3",
+      "4": "p05-one-day-helper-got-lost-in-the-forest-wh.mp3"
+    },
+    "st-b1-ernst-mangouste": {
+      "0": "p01-one-day-a-jackal-fell-sick-in-the-bush-h.mp3",
+      "1": "p02-go-away-this-place-is-for-sick-people-no.mp3",
+      "2": "p03-he-asked-a-waiting-boy-named-ernst-to-fe.mp3",
+      "3": "p04-ernst-brought-the-medicine-and-gave-it-t.mp3",
+      "4": "p05-that-night-the-family-went-hungry-becaus.mp3"
+    },
+    "st-b1-ugali-poisson": {
+      "0": "p01-long-ago-ugali-and-fish-lived-together-i.mp3",
+      "1": "p02-one-day-fish-asked-ugali-to-accompany-hi.mp3",
+      "2": "p03-now-it-is-your-turn-said-fish-ugali-answ.mp3",
+      "3": "p04-fish-persuaded-him-saying-please-try-you.mp3",
+      "4": "p05-a-man-nearby-heard-fish-complaining-and-.mp3"
+    },
+    "st-b1-flamants": {
+      "0": "p01-flamingos-are-large-birds-with-pink-red-.mp3",
+      "1": "p02-they-eat-shrimps-crabs-and-tiny-water-pl.mp3",
+      "2": "p03-many-flamingos-lived-in-africa-then-near.mp3",
+      "3": "p04-they-have-long-thin-legs-that-helped-the.mp3",
+      "4": "p05-flamingos-lived-in-large-groups-called-c.mp3"
+    },
+    "st-b1-roi-foret": {
+      "0": "p01-one-day-the-king-of-the-forest-decided-t.mp3",
+      "1": "p02-he-explained-the-rule-anyone-who-wants-t.mp3",
+      "2": "p03-elephant-threw-the-spear-first-the-magic.mp3",
+      "3": "p04-then-came-baboon-he-threw-the-spear-with.mp3",
+      "4": "p05-at-the-end-deer-shouted-it-is-my-turn-al.mp3",
+      "5": "p06-the-spear-made-a-curve-and-landed-in-the.mp3"
     }
   }
 }

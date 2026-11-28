@@ -11,7 +11,7 @@
 //   la fin de la 1re leçon.
 
 export const REFERRAL_PACK_ID = 'pack-voyage';
-export const REFERRAL_SPONSOR_DELAY_MS = 48 * 60 * 60 * 1000; // 48 h
+const REFERRAL_SPONSOR_DELAY_MS = 48 * 60 * 60 * 1000; // 48 h
 
 /** Alphabet base36 sans caractères ambigus (0/O, 1/I/L). */
 const ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';

@@ -64,7 +64,7 @@ function FragmentsMode({ task, onDone }: { task: WritingTask; onDone: () => void
 
   return (
     <div className="space-y-4">
-      <div className={`card space-y-3 ${wrongFlash ? 'ring-2 ring-red-300' : ''}`}>
+      <div className={`card space-y-3 ${wrongFlash ? 'ring-2 ring-red-800/70' : ''}`}>
         <p className="text-xs font-bold uppercase tracking-wide text-stone-400">
           Ton message (appuie sur les blocs dans l'ordre)
         </p>
@@ -86,7 +86,7 @@ function FragmentsMode({ task, onDone }: { task: WritingTask; onDone: () => void
               onClick={() => pick(f.text)}
               className={`rounded-xl px-3 py-2 text-sm font-medium transition active:scale-95 ${
                 f.ok
-                  ? 'bg-emerald-50 text-emerald-900 ring-1 ring-emerald-200'
+                  ? 'bg-emerald-950/40 text-emerald-300 ring-1 ring-emerald-800/70'
                   : 'bg-stone-100 text-stone-700 ring-1 ring-stone-200'
               }`}
             >
@@ -142,7 +142,7 @@ function GapsMode({ task, onDone }: { task: WritingTask; onDone: () => void }) {
             }}
             placeholder="…"
             aria-label="Mot manquant"
-            className="mx-1 w-28 rounded-lg border-2 border-brand-300 bg-white px-2 py-1 text-sm font-bold text-brand-800 outline-none focus:border-brand-600"
+            className="mx-1 w-28 rounded-lg border-2 border-brand-300 bg-sand-50 px-2 py-1 text-sm font-bold text-brand-800 outline-none focus:border-brand-600"
           />
           {gap.after}
         </p>
@@ -157,7 +157,7 @@ function GapsMode({ task, onDone }: { task: WritingTask; onDone: () => void }) {
           Vérifier
         </button>
         {checked && (
-          <p className={`flex items-center gap-2 text-sm font-semibold ${ok ? 'text-success-700' : 'text-red-600'}`}>
+          <p className={`flex items-center gap-2 text-sm font-semibold ${ok ? 'text-success-700' : 'text-red-300'}`}>
             {ok ? <CheckCircle2 size={16} /> : <X size={16} />}
             {ok ? 'Exact !' : `La réponse : « ${gap.answer} »`}
           </p>
@@ -228,9 +228,9 @@ function FreeMode({ task, onDone }: { task: WritingTask; onDone: () => void }) {
           }}
           rows={5}
           placeholder="Tape ton message ici…"
-          className="w-full rounded-xl border-2 border-sand-300 bg-white p-3 text-sm text-stone-800 outline-none focus:border-brand-500"
+          className="w-full rounded-xl border-2 border-sand-300 bg-sand-50 p-3 text-sm text-stone-800 outline-none focus:border-brand-500"
         />
-        <div className="flex items-center justify-between text-[11px] text-stone-400">
+        <div className="flex items-center justify-between text-xs text-stone-400">
           <span>{analysis.words} mot{analysis.words > 1 ? 's' : ''}</span>
           {task.channel === 'email' && <span>Forme conseillée : salutation → message → « Best regards »</span>}
         </div>
@@ -247,13 +247,13 @@ function FreeMode({ task, onDone }: { task: WritingTask; onDone: () => void }) {
               Ta checklist
             </p>
             {analysis.checklist.map((c) => (
-              <p key={c.key} className={`flex items-center gap-2 text-sm ${c.ok ? 'text-success-700' : 'text-red-600'}`}>
+              <p key={c.key} className={`flex items-center gap-2 text-sm ${c.ok ? 'text-success-700' : 'text-red-300'}`}>
                 {c.ok ? <CheckCircle2 size={15} className="shrink-0" /> : <X size={15} className="shrink-0" />}
                 {c.label}
               </p>
             ))}
             {analysis.traps.map((t, i) => (
-              <p key={i} className="rounded-lg bg-orange-50 p-2 text-xs text-orange-800">
+              <p key={i} className="rounded-lg bg-orange-950/40 p-2 text-xs text-orange-300">
                 ⚠️ <b>{t.fix}</b> — {t.note}
               </p>
             ))}
@@ -340,12 +340,12 @@ export default function WritingMissionPage() {
         <MissionHeader task={task} subtitle="Mission réussie" />
         <div className="flex-1 p-4">
           <div className="step-in flex flex-col items-center gap-4 pt-6 text-center">
-            <span className="flex h-20 w-20 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
+            <span className="flex h-20 w-20 items-center justify-center rounded-full bg-emerald-900/50 text-emerald-300">
               <Check size={40} />
             </span>
             <h2 className="text-2xl font-extrabold text-stone-900">Message prêt à envoyer !</h2>
             <div className="card w-full text-left">
-              <p className="text-sm font-semibold text-emerald-700">+10 XP</p>
+              <p className="text-sm font-semibold text-emerald-300">+10 XP</p>
               <p className="mt-1 text-sm text-stone-500">
                 Le message modèle rejoint ta révision : tu vas l'ancrer pour la prochaine fois.
               </p>
@@ -396,7 +396,7 @@ function MissionHeader({ task, subtitle }: { task: WritingTask; subtitle: string
         </Link>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-bold text-stone-900">{task.title}</p>
-          <p className="text-[11px] font-medium uppercase tracking-wide text-emerald-700">{subtitle}</p>
+          <p className="text-xs font-medium uppercase tracking-wide text-emerald-300">{subtitle}</p>
         </div>
       </div>
       <div className="h-1.5 bg-stone-200">

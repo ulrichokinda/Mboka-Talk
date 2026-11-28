@@ -53,7 +53,7 @@ export default function ToolboxPage() {
         onClick={() => (saved ? undefined : void save(id, en, fr))}
         disabled={saved}
         aria-label={saved ? 'Déjà dans ta révision' : 'Ajouter à ma révision'}
-        className={`ml-auto flex shrink-0 items-center gap-1 self-start rounded-full px-2 py-1 text-[10px] font-bold transition ${
+        className={`ml-auto flex shrink-0 items-center gap-1 self-start rounded-full px-2 py-1 text-xs font-bold transition ${
           saved ? 'bg-success-100 text-success-700' : 'bg-brand-50 text-brand-700 hover:bg-brand-100'
         }`}
       >
@@ -84,7 +84,7 @@ export default function ToolboxPage() {
             <p className="text-sm font-bold text-stone-900">{title}</p>
             <p className="truncate text-xs text-stone-500">{subtitle}</p>
           </div>
-          <span className="shrink-0 rounded-full bg-sand-100 px-2 py-0.5 text-[10px] font-bold text-stone-500">
+          <span className="shrink-0 rounded-full bg-sand-100 px-2 py-0.5 text-xs font-bold text-stone-500">
             {count}
           </span>
         </button>
@@ -102,7 +102,7 @@ export default function ToolboxPage() {
     example?: string;
     exampleFr?: string;
   }) => (
-    <div className="card !bg-white !p-3">
+    <div className="card !bg-sand-50 !p-3">
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <p className="font-bold text-stone-900">{en}</p>
@@ -136,8 +136,8 @@ export default function ToolboxPage() {
             <ArrowLeft size={18} />
           </Link>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-bold text-stone-900">Boîte à outils</p>
-            <p className="text-[11px] font-medium uppercase tracking-wide text-brand-700">
+            <h1 className="truncate text-sm font-bold text-stone-900">Boîte à outils</h1>
+            <p className="text-xs font-medium uppercase tracking-wide text-brand-700">
               {TOOLBOX_COUNTS.phrases + TOOLBOX_COUNTS.entries} fiches · hors-ligne
             </p>
           </div>
@@ -188,7 +188,7 @@ export default function ToolboxPage() {
                     <SaveButton id={`tb-${i}-${hit.en}`} en={hit.en} fr={hit.fr} />
                   </div>
                 </div>
-                <p className="mt-1 text-[10px] font-bold uppercase tracking-wide text-stone-300">
+                <p className="mt-1 text-xs font-bold uppercase tracking-wide text-stone-300">
                   {hit.family} · {hit.group}
                 </p>
                 {hit.example && hit.example !== hit.en && (
@@ -231,7 +231,7 @@ export default function ToolboxPage() {
                   <strong>{current.title}</strong> — {current.subtitle}
                 </span>
               </p>
-              <p className="mt-1 pl-6 text-[11px] font-semibold uppercase tracking-wide text-brand-700">
+              <p className="mt-1 pl-6 text-xs font-semibold uppercase tracking-wide text-brand-700">
                 {current.count} {current.unit}
               </p>
             </div>
@@ -239,7 +239,7 @@ export default function ToolboxPage() {
             {/* Quiz : la référence devient exercice — chaque erreur part en révision */}
             <Link
               to="/quiz/toolbox"
-              className="card flex items-center gap-3 !border-violet-200 !bg-violet-50/40 transition hover:shadow-md"
+              className="card flex items-center gap-3 !border-violet-800/60 !bg-violet-950/40 transition hover:shadow-md"
             >
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-violet-600 text-white">
                 <GraduationCap size={22} />
@@ -247,7 +247,7 @@ export default function ToolboxPage() {
               <div className="min-w-0 flex-1">
                 <p className="font-semibold text-stone-900">
                   🎓 Quiz — teste-toi{' '}
-                  <span className="rounded-full bg-violet-100 px-1.5 py-0.5 text-[10px] font-bold text-violet-700">
+                  <span className="rounded-full bg-violet-900/50 px-1.5 py-0.5 text-xs font-bold text-violet-300">
                     GRATUIT
                   </span>
                 </p>
@@ -316,7 +316,7 @@ export default function ToolboxPage() {
             {/* ---- TO BE / TO HAVE : sections + pièges du francophone ---- */}
             {family === 'behave' && (
               <>
-                <div className="card !border-orange-200 !bg-orange-50/50">
+                <div className="card !border-orange-800/60 !bg-orange-950/50">
                   <p className="text-sm text-stone-700">
                     <Star size={15} className="mr-1 inline text-orange-500" />
                     {TOOLBOX_COUNTS.beHave} exemples et{' '}
@@ -350,11 +350,11 @@ export default function ToolboxPage() {
                             Pièges du français
                           </p>
                           {s.traps.map((trap) => (
-                            <div key={trap.fr} className="card !bg-white !p-3">
+                            <div key={trap.fr} className="card !bg-sand-50 !p-3">
                               <div className="flex items-start gap-2">
                                 <div className="min-w-0 flex-1">
                                   <p className="text-sm font-bold text-stone-900">{trap.fr}</p>
-                                  <p className="mt-1 text-sm text-red-600">❌ {trap.wrong}</p>
+                                  <p className="mt-1 text-sm text-red-300">❌ {trap.wrong}</p>
                                   <p className="text-sm font-semibold text-success-700">
                                     ✅ {trap.right}
                                   </p>

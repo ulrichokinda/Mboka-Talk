@@ -34,7 +34,7 @@ import {
 export const SASPAY_CURRENCY = SUBSCRIPTION_CURRENCY;
 
 /** Base de NOTRE service de paiement (jamais l'API SasPay en direct). */
-export const PAYMENTS_API_URL = (import.meta.env.VITE_PAYMENTS_API_URL ?? '').replace(/\/+$/, '');
+const PAYMENTS_API_URL = (import.meta.env.VITE_PAYMENTS_API_URL ?? '').replace(/\/+$/, '');
 
 /** Un service de paiement est-il configuré ? (sinon : mode simulation) */
 export function paymentsConfigured(apiBase: string = PAYMENTS_API_URL): boolean {
@@ -65,7 +65,7 @@ export interface CheckoutSession {
 // ---------------------------------------------------------------------------
 
 /** Clé d'idempotence (SasPay la recommande fortement sur les routes d'argent). */
-export function newIdempotencyKey(): string {
+function newIdempotencyKey(): string {
   const c = globalThis.crypto;
   if (c?.randomUUID) return c.randomUUID();
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
