@@ -22,6 +22,18 @@ const config: CapacitorConfig = {
     // à faire dans un APK de production et élargirait la surface d'attaque.
     webContentsDebuggingEnabled: false,
   },
+  ios: {
+    // `never` : le WKWebView occupe tout l'écran, y compris sous l'encoche et la
+    // barre gestuelle. C'est ce qui rend `env(safe-area-inset-*)` utile côté CSS
+    // (index.css, BottomNav.tsx) ; avec `automatic`, iOS ajouterait SA marge et
+    // nos marges feraient doublon.
+    contentInset: 'never',
+    // Même fond ardoise que le voile de lancement : pas de flash clair au
+    // démarrage.
+    backgroundColor: '#15171a',
+    // Schéma local des assets (Capacitor le déduit de l'appId par défaut).
+    scheme: 'mbokatalk',
+  },
   plugins: {
     // Splash natif Android = le `splash.png` statique affiché pendant le
     // démarrage du WebView. Il ne se cache pas tout seul : c'est le voile

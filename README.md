@@ -222,7 +222,7 @@ npm run android:icons       # régénère mipmaps + écran de démarrage depuis 
 npm run android:run         # build + install + lancement sur l'appareil
 ```
 
-L'APK produit : `android/app/build/outputs/apk/release/app-release.apk` (~9 Mo, signé, vérifié
+L'APK produit : `android/app/build/outputs/apk/release/app-release.apk` (~15 Mo, signé, vérifié
 avec `apksigner`).
 
 **Signature.** La clé (`android/mbokatalk-release.jks`) et ses mots de passe
@@ -247,6 +247,56 @@ gérée par Play App Signing et ne jamais versionner la clé locale.
 |---|---|---|
 | Service worker | Enregistré (`autoUpdate`) | **Désactivé** — les assets sont déjà dans l'APK, un second cache doublerait le stockage et pourrait resservir du périmé |
 | Hors-ligne | Cache du navigateur | **Natif**, dès le lancement |
+
+---
+
+## 🍎 Application iOS (iPhone / iPad)
+
+Le projet Xcode est **versionné** (`ios/`) et prêt : il ne manque que la compilation, qui exige
+**macOS + Xcode**. Il est impossible de produire un `.ipa` (ou même de faire tourner le
+simulateur) sous Windows ou Linux — cette limite vient d'Apple, pas du projet. Le projet a été
+généré et synchronisé, mais **jamais compilé ici** : le premier build se fera sur un Mac.
+
+### Sur un Mac (une seule fois)
+
+```bash
+npm install
+npm run ios          # build web + cap sync ios + icône et écran de lancement iOS
+npm run ios:open     # ouvre ios/App/App.xcodeproj dans Xcode
+```
+
+Dans Xcode :
+
+1. Sélectionner le projet **App** → onglet **Signing & Capabilities**.
+2. **Team** : son identifiant Apple (un **compte gratuit suffit** pour installer sur son propre
+téléphone). Xcode crée alors un profil « Personal Team ».
+3. **Bundle Identifier** : `app.mbokatalk` est déjà pris par personne, mais si Xcode refuse,
+   mettre `app.mbokatalk.<prénom>` — il doit être unique pour ce compte.
+4. Brancher l'iPhone en USB, l'appareil apparaît en haut de la fenêtre → **Run** (▶).
+5. Sur l'iPhone : **Réglages → Général → VPN et gestion de l'appareil** → faire confiance au
+   profil du développeur. Sur iOS 16+, **Réglages → Confidentialité et sécurité → Mode
+   développeur** doit être activé.
+
+> Avec un compte gratuit, l'app installée **expire au bout de 7 jours** (il suffit de relancer
+> Run). Le compte Apple Developer à 99 $/an ne devient nécessaire que pour TestFlight, l'App
+> Store, ou plus de 3 apps installées à la fois.
+
+### Sans Mac
+
+- **Le plus simple : la PWA.** Safari → Partager → *Sur l'écran d'accueil* (voir la section
+  « Installer sur iPhone »). Aucun build, aucun compte Apple, et c'est la même app.
+- Un **Mac en location** (cloud) le temps d'un build, ou le Mac d'un proche : `git clone` +
+  `npm install` + `npm run ios` suffisent.
+
+### Ce qui est déjà réglé pour iOS
+
+| Élément | Détail |
+|---|---|
+| Icône et lancement | `npm run ios:icons` (`scripts/gen-ios-assets.mjs`) remplace les visuels Capacitor par le logo et le fond ardoise Mboka Talk — 1024 × 1024 pour l'icône, 2732 × 2732 pour l'écran de lancement |
+| Zones sûres | `contentInset: 'never'` dans `capacitor.config.ts` : le WKWebView occupe tout l'écran et `env(safe-area-inset-*)` prend le relais (encoche, barre gestuelle) |
+| Thème | `UIUserInterfaceStyle = Dark` dans `Info.plist` : barre d'état et alertes natives sombres, comme l'app |
+| Prononciation | `src/lib/tts.ts` détecte le natif et utilise le moteur TTS d'iOS au lieu de la Web Speech API |
+| Offline | Assets embarqués dans l'app, comme l'APK Android |
 | Signature applicative | — | Vérifiée par Android à chaque installation (clé de release) |
 
 Le manifeste Android durcit le WebView : `allowBackup="false"` (la progression et les reçus ne

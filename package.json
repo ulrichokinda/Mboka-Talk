@@ -26,12 +26,16 @@
     "android:apk:debug": "cap sync android && node scripts/android-gradle.mjs assembleDebug",
     "android:install": "cap sync android && node scripts/android-gradle.mjs installRelease",
     "android:run": "cap run android",
-    "android:clean": "node scripts/android-gradle.mjs clean"
+    "android:clean": "node scripts/android-gradle.mjs clean",
+    "ios": "npm run build && cap sync ios && node scripts/gen-ios-assets.mjs",
+    "ios:icons": "node scripts/gen-ios-assets.mjs",
+    "ios:open": "cap open ios"
   },
   "dependencies": {
     "@capacitor-community/text-to-speech": "^8.0.2",
     "@capacitor/android": "^8.5.2",
     "@capacitor/core": "^8.5.2",
+    "@capacitor/ios": "^8.6.3",
     "@capacitor/splash-screen": "^8.0.2",
     "firebase": "^12.19.0",
     "lucide-react": "^0.378.0",
