@@ -216,7 +216,7 @@ d'annuaire, pas de photo, pas de numéro de téléphone.
 | Onglet | Ce qu'on y fait |
 | --- | --- |
 | **Salon** | On écrit **une phrase** (140 caractères) dans un des trois salons — *Une phrase à corriger*, *Mon métier en anglais*, *Prononciation* — et un pair propose la version corrigée. Chaque salon porte une **consigne du jour**. |
-| **Défis** | Un rendez-vous hebdomadaire **par pays** : chaque exercice fait (leçon, révision, écoute, correction) rapporte 1 point, plafonné à 30 par jour. Le tableau montre la **moyenne** des participants par pays, triée par **progression** — jamais un total, jamais un classement individuel. |
+| **Concours** | Un vrai rendez-vous hebdomadaire **par pays** : **10 questions imposées**, tirées des fiches et **les mêmes pour tout le monde** cette semaine. Score immédiat sur 10, avec l'explication, et **un seul passage**. Le tableau montre la **moyenne** des scores par pays, triée par **progression** — jamais un total, jamais un classement individuel. |
 | **Cercles** | Les petits groupes de **2 à 5** apprenants reliés par un code à 6 caractères (écran historique, inchangé). |
 
 **Règles tenues par le code** (`src/lib/community.ts`, testé) :
@@ -229,10 +229,14 @@ d'annuaire, pas de photo, pas de numéro de téléphone.
 - **quotas** : 5 publications et 3 corrections par jour et par appareil ;
 - **filtre** : liens, e-mails, numéros (8 chiffres ou plus), identifiants d'autres réseaux et
   insultes évidentes sont refusés avec un message neutre ;
+- **concours hebdomadaire** : 10 items tirés du contenu existant, **déterministes** à partir du
+  lundi (`src/lib/weeklyContest.ts`) — deux téléphones voient les mêmes questions sans serveur ;
+  un seul passage, score sur 10, et seule la note est publiée (jamais le détail des réponses) ;
 - **un « merci » par personne**, un signalement masque le contenu, aucun compteur public.
 
 **Hors-ligne** : on publie, on corrige et on accepte sans réseau ; tout repart en `arrayUnion` dès
-que la connexion revient (aucun doublon possible). Sans projet Firebase configuré, l'écran le dit
+que la connexion revient (aucun doublon possible). Le concours vit entièrement sur l'appareil
+(questions, réponses, score dans la clé `weeklyContest`) : seul le score final part. Sans projet Firebase configuré, l'écran le dit
 et tout reste sur l'appareil — voir `firebase/README.md`, puis
 `firebase deploy --only firestore:rules` (les règles couvrent `communitySalons` et
 `communityChallenges`).

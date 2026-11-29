@@ -2174,10 +2174,9 @@ mode data saver (§8.3) par défaut.
 > (`src/pages/CommunityPage.tsx`) implémente la **correction collaborative** (§13.6) : trois salons,
 > une phrase courte par publication, une correction bornée à 5 mots avec raison choisie dans une
 > liste fermée, l'acceptation par l'auteur, le filtre de mots, les quotas (5 publications et
-> 3 corrections par jour), le profil pseudo + pays et la fusion hors-ligne. Les **défis
-> hebdomadaires par pays** (§13.17.11) sont livrés en même temps, calculés sur l'activité réelle
-> (`progress.activity`) et affichés en **moyenne par pays, triée par progression** — aucun
-> classement individuel.
+> 3 corrections par jour), le profil pseudo + pays et la fusion hors-ligne. Le **concours
+> hebdomadaire par pays** (§13.17.11) est livré en même temps : 10 items imposés, score immédiat
+> sur 10, affiché en **moyenne par pays, triée par progression** — aucun classement individuel.
 >
 > **Reste spécifié, non implémenté :** notes vocales (§13.5), jeux de rôle (§13.4), duos (§13.7),
 > salons par métier ouverts sur seuil, console de modération et journal (§13.8.1), Worker
@@ -2647,8 +2646,8 @@ avant d'écrire une ligne d'interface.
 ### 13.17 Fonctionnalités communautaires « uniques » — faisabilité, priorité, coût
 
 > 🟡 **État (novembre 2026) : partiellement implémenté.** Le certificat (§13.17.8) et les cercles
-> d'échange (§13.17.10), la correction entre pairs (§13.6) et les défis par pays (§13.17.11) sont
-> livrés ; les autres pistes restent spécifiées. La §13.16 ordonne les
+> d'échange (§13.17.10), la correction entre pairs (§13.6) et le concours hebdomadaire par pays
+> (§13.17.11) sont livrés ; les autres pistes restent spécifiées. La §13.16 ordonne les
 > suites *internes* (ce qui doit tenir debout). Cette sous-section chiffre sept fonctionnalités
 > **différenciantes**, celles qu'aucun concurrent international ne peut copier sans des locuteurs et
 > un terrain : dictionnaire d'argot, concours de proverbes, mentors, certificat, mini-CV métier,
@@ -3016,17 +3015,23 @@ Loandjili).
 installe une habitude sans exiger une présence quotidienne.
 
 > 🟢 **Livré (novembre 2026) — en avance sur le seuil de la §13.12, à la demande explicite du
-> porteur du projet.** Le score vient de `progress.activity` : un exercice fait (leçon, révision,
-> écoute, correction) compte un point, plafonné à **30 points par jour**, et le tableau affiche la
-> **moyenne** des participants par pays, triée par **progression** sur la semaine précédente.
-> Ce qui reste à faire pour la version complète : un jeu de 10 items imposé (aujourd'hui c'est
-> l'activité libre qui compte) et les 6 réactions prédéfinies.
+> porteur du projet.** Depuis le 29 novembre, c'est un **vrai concours** : 10 items imposés tirés
+> du contenu existant, les mêmes pour tout le monde, tirés de façon **déterministe** à partir du
+> lundi (`src/lib/weeklyContest.ts`, graine = date de la semaine). Score **immédiat sur 10**, avec
+> l'explication après chaque réponse, **un seul passage** par semaine et par appareil. Le tableau
+> affiche toujours la **moyenne** des scores par pays, triée par **progression** ; aucun classement
+> individuel, et seule la note est publiée (jamais le détail des réponses).
+> Le score d'activité (`progress.activity`) n'est plus utilisé pour le défi.
+> Restent non faits : les 6 réactions prédéfinies et le plafond côté Worker (inutile tant que
+> l'écriture Firestore n'est pas ouverte).
 
-**Mécanique.** Chaque lundi, un défi de 10 items tirés du contenu existant (phrases, pièges, sons),
-7 jours pour le faire, score **agrégé par pays** — moyenne des participants, jamais un total (sinon
-le pays le plus peuplé gagne toujours) — et classement par **progression** par rapport à la semaine
-précédente. Plafond 30 items/jour/compte. Aucun classement individuel (déjà exclu §13.14), aucun
-texte libre, 6 réactions prédéfinies.
+**Mécanique.** Chaque lundi, **10 items imposés** tirés du contenu existant (phrases, adverbes,
+prépositions, verbes, adjectifs, pièges du francophone — la banque du quiz « boîte à outils »),
+7 jours pour le faire. Score **immédiat sur 10**, un seul passage : c'est un concours, pas un
+entraînement. Score **agrégé par pays** — moyenne des participants, jamais un total (sinon le pays
+le plus peuplé gagne toujours) — et classement par **progression** par rapport à la semaine
+précédente. Aucun classement individuel (déjà exclu §13.14), aucun texte libre, 6 réactions
+prédéfinies.
 
 **Faisabilité.** Demande un champ **pays déclaré** à l'inscription (jamais déduit d'un numéro de
 téléphone) et des compteurs agrégés côté Worker. 8 j. Le contenu existe : aucun travail éditorial.
@@ -3038,8 +3043,9 @@ pays est ridicule.
 
 **Risques.** *Le pire risque de la liste en réputation* : dérive nationaliste (Congo/RDC, CIV/Sénégal)
 — parades : zéro commentaire, agrégats seuls, réactions fermées, et la formulation « défi », jamais
-« compétition » ni « classement ». *Triche* : multi-comptes → plafond quotidien, un seul pays par
-compte, détection des comptes créés le même jour sur le même appareil. *Frustration* : un petit pays
+« compétition » ni « classement ». *Triche* : multi-comptes → **un seul passage par semaine**, un
+seul pays par compte, la moyenne diluant les comptes jetables, et détection des comptes créés le
+même jour sur le même appareil. *Frustration* : un petit pays
 ne peut jamais gagner → classement par progression, et mise en avant des « meilleures progressions ».
 
 **Rétention.** La bonne cadence : hebdomadaire, avec un rendez-vous identifiable le lundi. Effet

@@ -222,7 +222,7 @@ export default function HomePage() {
         <div className="min-w-0 flex-1">
           <p className="font-semibold text-stone-900">🤝 Communauté</p>
           <p className="text-sm text-stone-500">
-            Écris une phrase, fais-la corriger, défends ton pays au défi de la semaine.
+            Écris une phrase, fais-la corriger, défends ton pays au concours de la semaine.
           </p>
         </div>
         <ArrowRight size={18} className="shrink-0 text-teal-300" />

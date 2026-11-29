@@ -30,6 +30,7 @@ import {
   Info,
   MessageSquarePlus,
   PenLine,
+  Play,
   Send,
   ShieldCheck,
   Sparkles,
@@ -37,6 +38,7 @@ import {
   Trophy,
   Users,
   WifiOff,
+  X,
 } from 'lucide-react';
 import {
   COUNTRIES,
@@ -67,11 +69,28 @@ import {
   saveCommunityState,
   salonById,
   thankPost,
-  weekScore,
-  type ChallengeEntry,
+  weekKey,
   type CommunityState,
   type CountryRow,
 } from '../lib/community';
+import {
+  answerItem,
+  attemptFor,
+  attemptScore,
+  boardWithMine,
+  challengeEntryFor,
+  contestItems,
+  daysLeft,
+  emptyContest,
+  isFinished,
+  itemVerdict,
+  loadContest,
+  newAttempt,
+  saveContest,
+  withAttempt,
+  CONTEST_SIZE,
+  type ContestState,
+} from '../lib/weeklyContest';
 import {
   fetchChallenge,
   isCommunitySyncReady,
@@ -80,7 +99,7 @@ import {
   subscribeSalon,
 } from '../lib/communitySync';
 import { isFirebaseConfigured } from '../lib/firebase';
-import { store, useMboka } from '../lib/store';
+import { useMboka } from '../lib/store';
 import CirclePage from './CirclePage';
 
 type SyncState = 'checking' | 'ready' | 'offline' | 'unconfigured';
@@ -117,6 +136,9 @@ export default function CommunityPage() {
   const [rulesOk, setRulesOk] = useState(false);
   const [board, setBoard] = useState<CountryRow[] | null>(null);
   const [boardBusy, setBoardBusy] = useState(false);
+  const [contest, setContest] = useState<ContestState | null>(null);
+  /** Question dont la correction est affichée (le temps de lire l'explication). */
+  const [reviewIndex, setReviewIndex] = useState<number | null>(null);
 
   // Miroirs pour les écouteurs et les rappels asynchrones (ils ne doivent pas
   // lire un état figé au moment où ils ont été posés).
@@ -128,7 +150,24 @@ export default function CommunityPage() {
   syncReadyRef.current = syncReady;
 
   const salon = salonById(salonId) ?? SALONS[0];
-  const score = weekScore(store.progress.activity ?? {});
+
+  // --- Concours de la semaine -------------------------------------------------
+  // Le tirage ne dépend que de la semaine : deux téléphones voient les mêmes
+  // 10 questions sans qu'un serveur ait à les distribuer.
+  const week = weekKey();
+  const items = contestItems(week);
+  const attempt = contest ? attemptFor(contest, week) : null;
+  const attemptDone = attempt ? isFinished(attempt, items) : false;
+  const contestScore = attempt ? attemptScore(attempt, items) : 0;
+  const firstUnanswered = attempt
+    ? items.findIndex((item) => attempt.answers[item.id] === undefined)
+    : -1;
+  const shownIndex = reviewIndex ?? (firstUnanswered >= 0 ? firstUnanswered : items.length - 1);
+  const shownItem = items[shownIndex];
+  const weekLabel = new Date(`${week}T12:00:00`).toLocaleDateString('fr-FR', {
+    day: 'numeric',
+    month: 'long',
+  });
 
   const apply = useCallback((next: CommunityState) => {
     hubRef.current = next;
@@ -146,6 +185,9 @@ export default function CommunityPage() {
       setHub(saved);
       setPseudo(saved.profile?.pseudo ?? '');
       setCountry(saved.profile?.country ?? 'CG');
+      const savedContest = await loadContest();
+      if (!alive) return;
+      setContest(savedContest);
       const ready = await isCommunitySyncReady();
       if (!alive) return;
       setSync(ready ? 'ready' : isFirebaseConfigured() ? 'offline' : 'unconfigured');
@@ -212,47 +254,42 @@ export default function CommunityPage() {
     };
   }, [syncReady, salonId]);
 
-  // 5. Défi : on publie ma contribution et on lit le tableau des pays.
+  // 5. Concours : le score part UNE fois, quand les 10 questions sont répondues.
+  //    Pas de score partiel dans le tableau des pays.
   useEffect(() => {
-    if (tab !== 'defis') return;
-    if (!profile) return;
-    const week = score.start;
-    const previous = previousWeekKey(week);
-    const now = new Date().toISOString();
-    const mine: ChallengeEntry = {
-      id: profile.id,
-      country: profile.country,
-      weekKey: week,
-      score: score.score,
-      at: now,
-    };
-    const mineBefore: ChallengeEntry = {
-      id: profile.id,
-      country: profile.country,
-      weekKey: previous,
-      score: score.previous,
-      at: now,
-    };
+    if (tab !== 'defis' || !profile || !attempt?.finishedAt) return;
+    if (!syncReadyRef.current) return;
+    void publishChallengeEntry(challengeEntryFor(attempt, profile, items));
+  }, [tab, profile, attempt, items]);
+
+  // 6. Tableau des pays : moyenne sur 10, triée par progression.
+  useEffect(() => {
+    if (tab !== 'defis' || !profile) return;
+    // Pendant le passage, le tableau attend : la question d'abord.
+    if (attempt && !attemptDone) return;
     let alive = true;
     setBoardBusy(true);
     void (async () => {
-      if (syncReadyRef.current) {
-        await publishChallengeEntry(mine);
-        await publishChallengeEntry(mineBefore);
-      }
-      const [current, before] = await Promise.all([fetchChallenge(week), fetchChallenge(previous)]);
+      const before = previousWeekKey(week);
+      const [current, previous] = await Promise.all([
+        fetchChallenge(week),
+        fetchChallenge(before),
+      ]);
       if (!alive) return;
-      // Ma ligne reste visible même hors connexion : sans elle, le tableau
-      // semblerait vide alors que le score est bien calculé sur l'appareil.
-      const withMine = [...current.filter((e) => e.id !== profile.id), mine];
-      const withMineBefore = [...before.filter((e) => e.id !== profile.id), mineBefore];
-      setBoard(countryBoard(withMine, withMineBefore));
+      const previousAttempt = contest ? attemptFor(contest, before) : null;
+      // Sans passage terminé, on n'affiche pas « 0/10 » à sa place : on montre
+      // seulement les scores réellement publiés.
+      const mine = attempt ? challengeEntryFor(attempt, profile, items) : null;
+      const mineBefore = previousAttempt
+        ? challengeEntryFor(previousAttempt, profile, items)
+        : null;
+      setBoard(mine ? boardWithMine(current, previous, mine, mineBefore) : countryBoard(current, previous));
       setBoardBusy(false);
     })();
     return () => {
       alive = false;
     };
-  }, [tab, profile, score.start, score.score, score.previous]);
+  }, [tab, profile, week, attemptDone, attempt, contest, items]);
 
   if (!hub) {
     return (
@@ -366,7 +403,7 @@ export default function CommunityPage() {
           </p>
           <p className="mt-1 text-xs leading-relaxed text-stone-500">
             Pas de fil infini, pas de « like », pas de message privé, pas d’annuaire. Une phrase à
-            faire corriger, des corrections bornées à 5 mots, et un défi par pays.
+            faire corriger, des corrections bornées à 5 mots, et un concours par pays.
           </p>
         </div>
       </div>
@@ -431,6 +468,26 @@ export default function CommunityPage() {
     setNotice('Contenu masqué. Un seul modérateur examine les signalements.');
   };
 
+  // --- Concours --------------------------------------------------------------
+  const startContest = () => {
+    const next = withAttempt(contest ?? emptyContest(), newAttempt(week));
+    setContest(next);
+    setReviewIndex(null);
+    setError(null);
+    void saveContest(next);
+  };
+
+  const choose = (choice: string) => {
+    if (!attempt) return;
+    const updated = answerItem(attempt, items, shownItem.id, choice);
+    const next = withAttempt(contest ?? emptyContest(), updated);
+    setContest(next);
+    // On garde la question affichée le temps de lire l'explication : le score
+    // est immédiat, mais on n'enchaîne pas sans avoir compris.
+    setReviewIndex(shownIndex);
+    void saveContest(next);
+  };
+
   // ---------------------------------------------------------------------------
   // Affichage
   // ---------------------------------------------------------------------------
@@ -480,7 +537,7 @@ export default function CommunityPage() {
 
       <div className="flex gap-1.5">
         {tabButton('salon', 'Salon', MessageSquarePlus)}
-        {tabButton('defis', 'Défis', Trophy)}
+        {tabButton('defis', 'Concours', Trophy)}
         {tabButton('cercles', 'Cercles', Users)}
       </div>
 
@@ -750,53 +807,190 @@ export default function CommunityPage() {
         <>
           <div className="card space-y-2 !p-4">
             <p className="flex items-center gap-2 text-sm font-bold text-stone-900">
-              <Trophy size={16} className="text-brand-700" /> Défi de la semaine
+              <Trophy size={16} className="text-brand-700" /> Concours de la semaine
             </p>
             <p className="text-xs leading-relaxed text-stone-500">
-              Chaque exercice compte (leçon, révision, écoute, correction). Le score de la semaine
-              est la somme de ton activité, plafonnée à 30 points par jour — impossible de tout
-              faire en une soirée.
+              Dix questions imposées, les mêmes pour tout le monde cette semaine, tirées des fiches
+              de l’appli. Tu vois ton score tout de suite, et un seul passage est possible.
             </p>
-            <div className="flex items-end justify-between gap-3 pt-1">
-              <p className="text-3xl font-extrabold text-brand-800">
-                {score.score}
-                <span className="ml-1 text-sm font-semibold text-stone-400">/ {score.target}</span>
-              </p>
-              <p className="text-[11px] text-stone-500">
-                {score.daysLeft === 0
-                  ? 'Dernier jour de la semaine'
-                  : `${score.daysLeft} jour${score.daysLeft > 1 ? 's' : ''} restant${score.daysLeft > 1 ? 's' : ''}`}
-              </p>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-stone-500">
+              <span className="flex items-center gap-1">
+                <Globe2 size={12} /> {countryName(profile.country)}
+              </span>
+              <span>·</span>
+              <span>semaine du {weekLabel}</span>
+              <span>·</span>
+              <span>
+                {daysLeft() === 0
+                  ? 'dernier jour'
+                  : `${daysLeft()} jour${daysLeft() > 1 ? 's' : ''} restant${daysLeft() > 1 ? 's' : ''}`}
+              </span>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-sand-100">
-              <div
-                className="h-full rounded-full bg-brand-600 transition-all"
-                style={{ width: `${Math.min(100, Math.round((score.score / score.target) * 100))}%` }}
-              />
-            </div>
-            <p className="flex items-center gap-1.5 text-[11px] text-stone-500">
-              <Globe2 size={12} /> {countryName(profile.country)} · semaine du{' '}
-              {new Date(`${score.start}T12:00:00`).toLocaleDateString('fr-FR', {
-                day: 'numeric',
-                month: 'long',
-              })}
-            </p>
           </div>
+
+          {!attempt && (
+            <div className="card space-y-3 !p-4">
+              <p className="text-sm font-semibold text-stone-900">Comment ça marche</p>
+              <ul className="space-y-1 text-[11px] leading-relaxed text-stone-500">
+                <li>· 10 questions à choix, tirées une fois pour la semaine.</li>
+                <li>· Score immédiat après chaque question, avec l’explication.</li>
+                <li>· Un seul passage : ta première réponse compte.</li>
+                <li>
+                  · Le score de ton pays est la moyenne des participants — aucun nom, aucun
+                  classement individuel.
+                </li>
+              </ul>
+              <button
+                type="button"
+                onClick={startContest}
+                className="btn-primary w-full !py-2.5 text-sm"
+              >
+                <Play size={16} /> Commencer les {CONTEST_SIZE} questions
+              </button>
+            </div>
+          )}
+
+          {attempt && shownItem && (reviewIndex !== null || !attemptDone) && (
+            <div className="card space-y-3 !p-4">
+              <div className="flex items-center justify-between">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-stone-400">
+                  Question {shownIndex + 1} / {CONTEST_SIZE}
+                </p>
+                <p className="text-[11px] font-bold text-brand-800">
+                  Bonnes réponses : {contestScore} / {CONTEST_SIZE}
+                </p>
+              </div>
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-sand-100">
+                <div
+                  className="h-full rounded-full bg-brand-600 transition-all"
+                  style={{ width: `${Math.round((shownIndex / CONTEST_SIZE) * 100)}%` }}
+                />
+              </div>
+              <p className="text-[10px] uppercase tracking-wide text-stone-400">
+                {shownItem.source}
+              </p>
+              <p className="text-base font-semibold leading-relaxed text-stone-900">
+                {shownItem.prompt}
+              </p>
+              <div className="space-y-2">
+                {shownItem.options.map((option) => {
+                  const given = attempt.answers[shownItem.id];
+                  const answered = given !== undefined;
+                  const isRight = option === shownItem.answer;
+                  const isGiven = given === option;
+                  return (
+                    <button
+                      key={option}
+                      type="button"
+                      disabled={answered}
+                      onClick={() => choose(option)}
+                      className={`w-full rounded-xl px-3 py-2.5 text-left text-sm font-medium ring-1 transition ${
+                        !answered
+                          ? 'bg-sand-100 text-stone-800 ring-sand-200 active:bg-sand-200'
+                          : isRight
+                            ? 'bg-emerald-700 text-white ring-emerald-500'
+                            : isGiven
+                              ? 'bg-red-900/70 text-red-100 ring-red-700'
+                              : 'bg-sand-100 text-stone-400 ring-sand-200'
+                      }`}
+                    >
+                      {option}
+                    </button>
+                  );
+                })}
+              </div>
+              {attempt.answers[shownItem.id] !== undefined && (
+                <div className="space-y-1.5">
+                  <p
+                    className={`flex items-center gap-1.5 text-xs font-bold ${
+                      itemVerdict(attempt, shownItem) === 'correct'
+                        ? 'text-emerald-300'
+                        : 'text-red-300'
+                    }`}
+                  >
+                    {itemVerdict(attempt, shownItem) === 'correct' ? (
+                      <Check size={13} />
+                    ) : (
+                      <X size={13} />
+                    )}
+                    {itemVerdict(attempt, shownItem) === 'correct'
+                      ? 'Bonne réponse'
+                      : `Réponse incorrecte — c’était « ${shownItem.answer} »`}
+                  </p>
+                  <p className="whitespace-pre-line text-[11px] leading-relaxed text-stone-500">
+                    {shownItem.explain}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setReviewIndex(null)}
+                    className="btn-outline w-full !py-2 text-xs"
+                  >
+                    {shownIndex + 1 >= CONTEST_SIZE ? 'Voir mon score' : 'Question suivante'}
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+
+          {attempt && attemptDone && reviewIndex === null && (
+            <div className="card space-y-2 !p-4">
+              <p className="flex items-center gap-2 text-sm font-bold text-stone-900">
+                <Award size={16} className="text-brand-700" /> Ton score
+              </p>
+              <p className="text-4xl font-extrabold text-brand-800">
+                {contestScore}
+                <span className="ml-1 text-base font-semibold text-stone-400">
+                  / {CONTEST_SIZE}
+                </span>
+              </p>
+              <p className="text-[11px] leading-relaxed text-stone-500">
+                Score enregistré pour {countryName(profile.country)}. Un seul passage par semaine —
+                rendez-vous lundi.
+              </p>
+              <ul className="space-y-1 pt-1">
+                {items.map((item, i) => {
+                  const ok = attempt.answers[item.id] === item.answer;
+                  return (
+                    <li
+                      key={item.id}
+                      className="flex items-start gap-1.5 text-[11px] leading-relaxed"
+                    >
+                      <span
+                        className={`mt-0.5 shrink-0 font-bold ${ok ? 'text-emerald-400' : 'text-red-400'}`}
+                      >
+                        {ok ? <Check size={12} /> : <X size={12} />}
+                      </span>
+                      <span className="min-w-0 text-stone-500">
+                        <span className="font-semibold text-stone-700">{i + 1}.</span>{' '}
+                        {item.prompt}
+                        {!ok && <span className="text-emerald-300"> → {item.answer}</span>}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
 
           <div className="card space-y-2 !p-4">
             <p className="flex items-center gap-2 text-sm font-bold text-stone-900">
               <Award size={16} className="text-brand-700" /> Les pays
             </p>
             <p className="text-[11px] leading-relaxed text-stone-500">
-              Moyenne des participants, jamais un total (sinon le pays le plus nombreux gagne
+              Moyenne des scores sur 10, jamais un total (sinon le pays le plus nombreux gagne
               toujours), et tri par progression : un petit pays peut passer devant. Aucun nom de
               personne n’apparaît ici.
             </p>
 
+            {attempt && !attemptDone && (
+              <p className="text-xs text-stone-400">
+                Termine les 10 questions : le tableau s’affiche ensuite.
+              </p>
+            )}
             {boardBusy && !board && <p className="text-xs text-stone-400">Calcul…</p>}
             {board && board.length === 0 && (
               <p className="text-xs text-stone-400">
-                Aucune contribution pour cette semaine. Fais une révision : ton pays apparaîtra.
+                Aucun score publié cette semaine. Sois le premier pour ton pays.
               </p>
             )}
             {board && board.length > 0 && (
@@ -813,7 +1007,10 @@ export default function CommunityPage() {
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-bold text-brand-800">{row.average}</span>
+                      <span className="text-sm font-bold text-brand-800">
+                        {row.average}
+                        <span className="text-[10px] font-semibold text-stone-400">/10</span>
+                      </span>
                       <span
                         className={`flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
                           row.progress > 0
@@ -839,20 +1036,20 @@ export default function CommunityPage() {
 
             {sync !== 'ready' && (
               <p className="flex items-center gap-1.5 rounded-xl bg-amber-950/40 px-2.5 py-2 text-[11px] text-amber-200">
-                <CloudOff size={12} /> Ton score est calculé ici ; les autres pays apparaîtront
-                quand la synchronisation sera active.
+                <CloudOff size={12} /> Ton score reste sur cet appareil ; les autres pays
+                apparaîtront quand la synchronisation sera active.
               </p>
             )}
           </div>
 
           <div className="card !p-3">
             <p className="flex items-center gap-1.5 text-[11px] font-semibold text-stone-600">
-              <HandHeart size={13} /> Pourquoi un défi, pas une compétition
+              <HandHeart size={13} /> Pourquoi un concours, pas une compétition
             </p>
             <p className="mt-1 text-[11px] leading-relaxed text-stone-500">
-              Un rendez-vous hebdomadaire installe l’habitude sans pression quotidienne. C’est une
-              moyenne et une progression, pas une course : personne n’est classé à titre individuel,
-              et aucun commentaire n’est possible sur un pays.
+              Dix questions, une fois par semaine : le rendez-vous est identifiable, et il tient en
+              une pause. C’est une moyenne et une progression, pas une course — personne n’est
+              classé à titre individuel, et aucun commentaire n’est possible sur un pays.
             </p>
           </div>
         </>

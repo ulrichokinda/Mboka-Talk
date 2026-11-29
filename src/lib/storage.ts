@@ -131,4 +131,6 @@ export const KEYS = {
   communityHub: 'communityHub',
   /** Contributions au défi hebdomadaire par pays (§13.17.11) */
   communityChallenge: 'communityChallenge',
+  /** Passage du concours de la semaine (10 items imposés, §13.17.11) */
+  weeklyContest: 'weeklyContest',
 } as const;

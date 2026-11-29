@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CONTEST_SIZE,
   CORRECTION_REASONS,
-  DAILY_SCORE_CAP,
   MAX_CHANGED_WORDS,
   MAX_DAILY_CORRECTIONS,
   MAX_DAILY_POSTS,
@@ -22,7 +22,6 @@ import {
   reputationOf,
   thankPost,
   weekKey,
-  weekScore,
   type ChallengeEntry,
   type CommunityPost,
   type CommunityProfile,
@@ -319,7 +318,7 @@ describe('fusion des fils', () => {
   });
 });
 
-describe('défi hebdomadaire par pays', () => {
+describe('semaine et agrégat par pays', () => {
   // Mercredi 25 novembre 2026 → semaine du lundi 23.
   const wednesday = new Date(2026, 10, 25, 12, 0);
 
@@ -327,20 +326,6 @@ describe('défi hebdomadaire par pays', () => {
     expect(weekKey(wednesday)).toBe('2026-11-23');
     expect(weekKey(new Date(2026, 10, 23, 0, 1))).toBe('2026-11-23');
     expect(weekKey(new Date(2026, 10, 22, 23, 59))).toBe('2026-11-16');
-  });
-
-  it('additionne l’activité de la semaine en plafonnant chaque jour', () => {
-    const activity = {
-      '2026-11-23': 200, // plafonné à 30
-      '2026-11-24': 5,
-      '2026-11-17': 12, // semaine précédente
-      '2026-11-10': 99, // trop ancien
-    };
-    const score = weekScore(activity, wednesday);
-    expect(score.score).toBe(DAILY_SCORE_CAP + 5);
-    expect(score.previous).toBe(12);
-    expect(score.target).toBe(100);
-    expect(score.daysLeft).toBe(4);
   });
 
   it('agrège par pays en MOYENNE, jamais en total', () => {
@@ -352,19 +337,19 @@ describe('défi hebdomadaire par pays', () => {
       at: '2026-11-25T10:00:00.000Z',
     });
     const board = countryBoard(
-      [entry('a', 'CG', 40), entry('b', 'CG', 60), entry('c', 'CD', 20)],
-      [entry('a', 'CG', 30, '2026-11-16'), entry('b', 'CG', 30, '2026-11-16'), entry('c', 'CD', 25, '2026-11-16')],
+      [entry('a', 'CG', 4), entry('b', 'CG', 6), entry('c', 'CD', 2)],
+      [entry('a', 'CG', 3, '2026-11-16'), entry('b', 'CG', 3, '2026-11-16'), entry('c', 'CD', 5, '2026-11-16')],
     );
     const congo = board.find((row) => row.country === 'CG');
     const rdc = board.find((row) => row.country === 'CD');
-    // 2 participants à 40 et 60 → 50 de moyenne (et non 100 de total).
-    expect(congo).toEqual({ country: 'CG', average: 50, participants: 2, progress: 20 });
-    expect(rdc).toEqual({ country: 'CD', average: 20, participants: 1, progress: -5 });
-    // Tri par progression : le Congo (+20) passe devant la RDC (−5).
+    // 2 participants à 4 et 6 sur 10 → 5 de moyenne (et non 10 de total).
+    expect(congo).toEqual({ country: 'CG', average: 5, participants: 2, progress: 2 });
+    expect(rdc).toEqual({ country: 'CD', average: 2, participants: 1, progress: -3 });
+    // Tri par progression : le Congo (+2) passe devant la RDC (−3).
     expect(board[0].country).toBe('CG');
   });
 
-  it('ignore un pays inconnu et plafonne une contribution aberrante', () => {
+  it('ignore un pays inconnu et plafonne au maximum du concours', () => {
     const board = countryBoard(
       [
         { id: 'x', country: 'XX', weekKey: '2026-11-23', score: 10, at: '' },
@@ -373,7 +358,7 @@ describe('défi hebdomadaire par pays', () => {
       [],
     );
     expect(board).toHaveLength(1);
-    expect(board[0].average).toBe(100);
+    expect(board[0].average).toBe(CONTEST_SIZE);
   });
 });
 

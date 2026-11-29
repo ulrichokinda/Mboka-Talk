@@ -41,11 +41,12 @@ export const MAX_HISTORY = 200;
 export const MIN_PSEUDO = 3;
 export const MAX_PSEUDO = 20;
 
-/** Objectif hebdomadaire du défi par pays, en actions d'apprentissage. */
-export const WEEK_TARGET = 100;
-
-/** Plafond quotidien retenu dans le score : empêche le farming (§13.17.11). */
-export const DAILY_SCORE_CAP = 30;
+/**
+ * Taille du concours hebdomadaire : **10 items imposés**, tirés du contenu déjà
+ * écrit (fiche §13.17.11). Le score est immédiat, sur 10 — jamais un cumul
+ * d'activité : un rendez-vous qu'on peut finir en une fois et dont on parle.
+ */
+export const CONTEST_SIZE = 10;
 
 // ---------------------------------------------------------------------------
 // Pays : liste fermée, jamais déduite d'un numéro ni d'une position GPS
@@ -647,51 +648,11 @@ export function reputationOf(posts: CommunityPost[], authorId: string): number {
 // Défi hebdomadaire par pays (fiche §13.17.11)
 // ---------------------------------------------------------------------------
 
-export interface WeekScore {
-  /** Lundi de la semaine, `YYYY-MM-DD`. */
-  start: string;
-  /** Score de la semaine en cours (plafonné par jour). */
-  score: number;
-  /** Score de la semaine précédente (pour la progression). */
-  previous: number;
-  target: number;
-  /** Jours restants avant lundi prochain. */
-  daysLeft: number;
-}
-
 function startOfWeek(now: Date): Date {
   const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const shift = (d.getDay() + 6) % 7; // lundi = 0
   d.setDate(d.getDate() - shift);
   return d;
-}
-
-function sumWeek(activity: Record<string, number>, start: Date, days: number): number {
-  let total = 0;
-  for (let i = 0; i < days; i++) {
-    const d = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
-    total += Math.min(DAILY_SCORE_CAP, activity[dayKey(d)] ?? 0);
-  }
-  return total;
-}
-
-/**
- * Score de la semaine à partir de l'activité déjà enregistrée par l'app
- * (`progress.activity`). Aucun nouvel événement à instrumenter : réviser,
- * écouter ou corriger compte pareil, et le plafond quotidien empêche de
- * « farmer » une seule journée.
- */
-export function weekScore(activity: Record<string, number>, now: Date = new Date()): WeekScore {
-  const start = startOfWeek(now);
-  const previousStart = new Date(start.getFullYear(), start.getMonth(), start.getDate() - 7);
-  const todayIndex = (now.getDay() + 6) % 7;
-  return {
-    start: dayKey(start),
-    score: sumWeek(activity, start, 7),
-    previous: sumWeek(activity, previousStart, 7),
-    target: WEEK_TARGET,
-    daysLeft: 6 - todayIndex,
-  };
 }
 
 /** Contribution publiée pour le tableau des pays (jamais un total de pays). */
@@ -713,8 +674,9 @@ export interface CountryRow {
 }
 
 /**
- * Tableau des pays : moyenne des participants, trié par PROGRESSION (pour qu'un
- * petit pays puisse gagner), puis par moyenne. Aucun classement individuel.
+ * Tableau des pays : moyenne des participants (scores sur `CONTEST_SIZE`), trié
+ * par PROGRESSION (pour qu'un petit pays puisse gagner), puis par moyenne.
+ * Aucun classement individuel.
  */
 export function countryBoard(
   current: ChallengeEntry[],
@@ -725,7 +687,7 @@ export function countryBoard(
     for (const entry of entries) {
       if (!isValidCountry(entry.country)) continue;
       const row = map.get(entry.country) ?? { total: 0, n: 0 };
-      row.total += Math.max(0, Math.min(WEEK_TARGET, entry.score));
+      row.total += Math.max(0, Math.min(CONTEST_SIZE, entry.score));
       row.n += 1;
       map.set(entry.country, row);
     }
