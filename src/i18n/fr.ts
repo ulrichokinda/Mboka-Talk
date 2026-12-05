@@ -11,6 +11,7 @@
 export const fr: Record<string, string> = {
   // Navigation permanente (BottomNav)
   'nav.home': 'Accueil',
+  'nav.path': 'Parcours',
   'nav.review': 'Réviser',
   'nav.grammar': 'Grammaire',
   'nav.stories': 'Histoires',

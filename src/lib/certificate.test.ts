@@ -3,6 +3,16 @@ import {
   CERTIFICATE_CODE_LENGTH,
   DEFAULT_CERTIFICATE_NAME,
   buildCertificate,
+  buildChapterCertificate,
+  chapterCertificateCode,
+  chapterCertificateExpiry,
+  chapterCertificateFromParams,
+  chapterCertificateParams,
+  chapterCertificateShareMessage,
+  chapterCertificateVerifyUrl,
+  chapterLevelTitle,
+  isChapterCertificateParams,
+  verifyChapterCertificate,
   certificateCode,
   certificateExpiry,
   certificateFromParams,
@@ -152,6 +162,102 @@ describe('vérification sans serveur', () => {
     const tooMany = link();
     tooMany.set('s', '40');
     expect(verifyCertificate(cert.id, tooMany).status).toBe('incomplete');
+  });
+});
+
+describe('certificat de chapitre', () => {
+  const CHAPTER = {
+    chapterId: 'c1',
+    chapterTitle: 'Premiers pas',
+    level: 'A1',
+    unitsDone: 9,
+    unitsTotal: 9,
+    date: '2026-12-05',
+    name: 'Awa Diallo',
+  };
+  const cert = buildChapterCertificate(CHAPTER);
+  const link = (c = cert) => chapterCertificateParams(c);
+
+  it('émet un code de 8 caractères dictables, déterministe', () => {
+    expect(cert.id).toHaveLength(CERTIFICATE_CODE_LENGTH);
+    expect(cert.id).toMatch(/^[2-9A-HJKMNP-Z]{8}$/);
+    expect(buildChapterCertificate(CHAPTER).id).toBe(cert.id);
+    expect(chapterCertificateCode(cert)).toBe(cert.id);
+  });
+
+  it('retient le niveau du chapitre, les unités validées et la date', () => {
+    expect(cert.level).toBe('A1');
+    expect(cert.unitsDone).toBe(9);
+    expect(cert.unitsTotal).toBe(9);
+    expect(cert.date).toBe('2026-12-05');
+    expect(cert.name).toBe('Awa Diallo');
+  });
+
+  it('change de code si le chapitre, le niveau, les unités, la date ou le nom changent', () => {
+    const base = cert.id;
+    expect(buildChapterCertificate({ ...CHAPTER, chapterId: 'c2' }).id).not.toBe(base);
+    expect(buildChapterCertificate({ ...CHAPTER, level: 'A2' }).id).not.toBe(base);
+    expect(buildChapterCertificate({ ...CHAPTER, unitsDone: 8 }).id).not.toBe(base);
+    expect(buildChapterCertificate({ ...CHAPTER, date: '2026-12-06' }).id).not.toBe(base);
+    expect(buildChapterCertificate({ ...CHAPTER, name: 'Awa D.' }).id).not.toBe(base);
+  });
+
+  it('borne les unités validées au total du chapitre', () => {
+    const overstated = buildChapterCertificate({ ...CHAPTER, unitsDone: 40 });
+    expect(overstated.unitsDone).toBe(9);
+  });
+
+  it('périme 12 mois après la validation', () => {
+    expect(chapterCertificateExpiry(cert)).toBe('2027-12-05');
+  });
+
+  it('voyage dans un lien identifiable et se reconstruit à l’identique', () => {
+    const params = link();
+    expect(isChapterCertificateParams(params)).toBe(true);
+    expect(params.get('k')).toBe('chapter');
+    expect(chapterCertificateFromParams(params).certificate).toEqual(cert);
+  });
+
+  it('accepte un lien intact et signale toute retouche', () => {
+    expect(verifyChapterCertificate(cert.id, link(), at('2026-12-10')).status).toBe('ok');
+
+    const units = link();
+    units.set('u', '8');
+    expect(verifyChapterCertificate(cert.id, units).status).toBe('mismatch');
+
+    const level = link();
+    level.set('n', 'B1');
+    expect(verifyChapterCertificate(cert.id, level).status).toBe('mismatch');
+
+    const title = link();
+    title.set('ti', 'Autre chapitre');
+    expect(verifyChapterCertificate(cert.id, title).status).toBe('mismatch');
+  });
+
+  it('signale un lien incomplet et un certificat périmé', () => {
+    expect(verifyChapterCertificate(cert.id, new URLSearchParams('k=chapter')).status).toBe(
+      'incomplete',
+    );
+    const expired = verifyChapterCertificate(cert.id, link(), at('2028-01-05'));
+    expect(expired.status).toBe('expired');
+    expect(expired.certificate?.chapterTitle).toBe('Premiers pas');
+  });
+
+  it('construit un lien et un message WhatsApp vérifiables', () => {
+    const url = chapterCertificateVerifyUrl(cert);
+    expect(url).toContain(`#/certificat/${cert.id}`);
+    expect(url).toContain('k=chapter');
+
+    const message = chapterCertificateShareMessage(cert);
+    expect(message).toContain('Premiers pas');
+    expect(message).toContain('9/9 unités');
+    expect(message).toContain(formatCertificateCode(cert.id));
+  });
+
+  it('nomme les niveaux de chapitre', () => {
+    expect(chapterLevelTitle('A1')).toBe('Débutant');
+    expect(chapterLevelTitle('A1+')).toBe('Débutant avancé');
+    expect(chapterLevelTitle('B1+')).toBe('Intermédiaire avancé');
   });
 });
 

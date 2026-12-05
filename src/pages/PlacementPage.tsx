@@ -1,7 +1,9 @@
 // Test de niveau initial (fiche §6.3) : proposé au premier lancement (écran
 // optionnel — « Passer » toujours visible). 12 questions max (~4 min) :
 // écoute (le plus discriminant) + vocabulaire utile + lecture rapide.
-// Le résultat ORIENTE, ne verrouille rien. Stocké dans progress.placement.
+// Le résultat ORIENTE et ouvre le chapitre correspondant du parcours : il ne
+// verrouille rien et reste modifiable en refaisant le test. Stocké dans
+// progress.placement.
 
 import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -10,6 +12,7 @@ import { buildPlacementTest, placementLevelLabel, scorePlacement } from '../lib/
 import { playSoundToken } from '../lib/soundAudio';
 import { speak } from '../lib/tts';
 import { LESSONS } from '../data/lessons';
+import { CHAPTERS, chapterForPlacement } from '../data/curriculum';
 import { store, useMboka } from '../lib/store';
 import type { PlacementQuestion } from '../types';
 
@@ -110,6 +113,9 @@ export default function PlacementPage() {
   // ---- Résultat ----
   if (result) {
     const plan = saved ? store.startPlan(LESSONS) : null;
+    const startChapterId = chapterForPlacement(result.level);
+    const startChapter = CHAPTERS.find((c) => c.id === startChapterId);
+    const startChapterNumber = startChapter ? CHAPTERS.indexOf(startChapter) + 1 : 1;
     return (
       <div className="mx-auto max-w-md space-y-5 p-4 pt-8">
         <div className="step-in card space-y-4 text-center">
@@ -156,9 +162,10 @@ export default function PlacementPage() {
               </p>
             </div>
           )}
-          <button type="button" className="btn-primary w-full" onClick={() => navigate('/')}>
-            C’est parti <ArrowRight size={16} />
-          </button>
+          <Link to="/parcours" className="btn-primary w-full">
+            Commencer au chapitre {startChapterNumber}
+            {startChapter ? ` · ${startChapter.title}` : ''} <ArrowRight size={16} />
+          </Link>
           <Link to="/certificat" className="btn-outline w-full">
             <Award size={16} /> Mon certificat de niveau
           </Link>

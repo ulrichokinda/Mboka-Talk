@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-11-09T06:47:03.455Z",
+  "generatedAt": "2026-12-05T12:02:31.523Z",
   "voice": "en-NG-EzinneNeural",
   "files": {
     "st-a1-marche-matin": {
@@ -48,6 +48,27 @@
       "3": "p04-the-tortoise-listened-before-she-played-.mp3",
       "4": "p05-nobody-laughed-the-sound-was-not-fast-an.mp3",
       "5": "p06-the-hunter-came-back-for-his-drum-he-too.mp3"
+    },
+    "st-a2-bus-nuit": {
+      "0": "p01-aicha-lived-in-a-small-town-three-hundre.mp3",
+      "1": "p02-she-arrived-at-the-station-at-eight-with.mp3",
+      "2": "p03-at-midnight-the-bus-stopped-the-driver-o.mp3",
+      "3": "p04-a-young-mechanic-came-with-a-lamp-he-wor.mp3",
+      "4": "p05-the-bus-arrived-at-six-she-washed-her-fa.mp3"
+    },
+    "st-a2-sac-oublie": {
+      "0": "p01-fatou-opened-her-small-shop-at-six-every.mp3",
+      "1": "p02-one-tuesday-a-customer-bought-bread-in-a.mp3",
+      "2": "p03-her-cousin-said-keep-it-nobody-saw-you-f.mp3",
+      "3": "p04-at-five-a-man-came-back-he-was-pale-and-.mp3",
+      "4": "p05-fatou-gave-him-the-bag-he-counted-the-mo.mp3"
+    },
+    "st-b1-message-felicitation": {
+      "0": "p01-on-a-thursday-evening-ibrahim-received-a.mp3",
+      "1": "p02-he-had-never-played-the-lottery-his-brot.mp3",
+      "2": "p03-at-the-mobile-money-agency-a-woman-named.mp3",
+      "3": "p04-she-showed-him-a-printed-page-behind-the.mp3",
+      "4": "p05-ibrahim-deleted-the-message-two-months-l.mp3"
     },
     "st-a1-souris-brave": {
       "0": "p01-one-day-elephant-met-rat-and-laughed-you.mp3",

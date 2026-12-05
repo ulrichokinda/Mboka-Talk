@@ -3,6 +3,7 @@ import { HashRouter, Route, Routes } from 'react-router-dom';
 import HomePage from './pages/HomePage';
 import BottomNav from './components/BottomNav';
 import RequireAuth from './components/RequireAuth';
+import SubscriptionGate from './components/SubscriptionGate';
 import SplashScreen from './components/SplashScreen';
 
 // Découpage par route : sur un téléphone d'entrée de gamme, seuls l'accueil et
@@ -36,6 +37,11 @@ const DailyPhrasePage = lazy(() => import('./pages/DailyPhrasePage'));
 const CertificatePage = lazy(() => import('./pages/CertificatePage'));
 const CertificateVerifyPage = lazy(() => import('./pages/CertificateVerifyPage'));
 const CommunityPage = lazy(() => import('./pages/CommunityPage'));
+const PathPage = lazy(() => import('./pages/PathPage'));
+const UnitPage = lazy(() => import('./pages/UnitPage'));
+const ChapterTestPage = lazy(() => import('./pages/ChapterTestPage'));
+const ChapterCertificatesPage = lazy(() => import('./pages/ChapterCertificatesPage'));
+const JobsPage = lazy(() => import('./pages/JobsPage'));
 
 /** Attente d'un écran chargé à la demande (quelques centaines de ms au pire). */
 function PageLoading() {
@@ -59,7 +65,8 @@ export default function App() {
         style={{ paddingBottom: 'calc(6rem + var(--mboka-safe-bottom))' }}
       >
         <Suspense fallback={<PageLoading />}>
-          <Routes>
+          <SubscriptionGate>
+            <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/placement" element={<PlacementPage />} />
             <Route path="/referral" element={<ReferralPage />} />
@@ -73,6 +80,11 @@ export default function App() {
             <Route path="/certificat" element={<CertificatePage />} />
             <Route path="/certificat/:id" element={<CertificateVerifyPage />} />
             <Route path="/communaute" element={<CommunityPage />} />
+            <Route path="/parcours" element={<PathPage />} />
+            <Route path="/parcours/:chapterId/test" element={<ChapterTestPage />} />
+            <Route path="/parcours/:chapterId/:unitId" element={<UnitPage />} />
+            <Route path="/certificats" element={<ChapterCertificatesPage />} />
+            <Route path="/metiers" element={<JobsPage />} />
             <Route path="/lesson/:id" element={<LessonPage />} />
             <Route path="/sound/:id" element={<SoundLessonPage />} />
             <Route path="/listening" element={<ListeningPage />} />
@@ -100,7 +112,8 @@ export default function App() {
             <Route path="/packs" element={<PacksPage />} />
             <Route path="/settings" element={<SettingsPage />} />
             <Route path="*" element={<HomePage />} />
-          </Routes>
+            </Routes>
+          </SubscriptionGate>
         </Suspense>
         <BottomNav />
       </div>

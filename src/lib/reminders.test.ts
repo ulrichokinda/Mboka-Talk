@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   MIN_ACTIVE_DAYS,
+  nextMondayTimestamp,
   nextReminderTimestamp,
   planReminder,
   recordActivityHour,
@@ -8,6 +9,8 @@ import {
   REMINDER_TEXT,
   usualHour,
   usualHourLabel,
+  WEEKLY_CONTEST_TEXT,
+  WEEKLY_REMINDER_HOUR,
 } from './reminders';
 
 // Mercredi 15 janvier 2025, 14 h 30 locales.
@@ -72,6 +75,28 @@ describe('rappel intelligent (fiche §7.1)', () => {
     const progress = { activityHour: undefined, activity: { '2025-01-15': 5 } };
     const plan = planReminder(progress, 'granted', NOON);
     expect(plan.reliable).toBe(false); // 1 jour < MIN_ACTIVE_DAYS
+  });
+
+  it('nextMondayTimestamp : lundi à 8 h, une seule annonce par semaine', () => {
+    // Mercredi 15 janvier 2025 14 h 30 → lundi 20 janvier 8 h.
+    const wed = nextMondayTimestamp(WEEKLY_REMINDER_HOUR, NOON);
+    expect(new Date(wed).getDay()).toBe(1);
+    expect(new Date(wed).getDate()).toBe(20);
+    expect(new Date(wed).getHours()).toBe(WEEKLY_REMINDER_HOUR);
+    // Lundi 20 janvier 7 h → le jour même à 8 h.
+    const before = nextMondayTimestamp(WEEKLY_REMINDER_HOUR, new Date(2025, 0, 20, 7, 0, 0));
+    expect(new Date(before).getDate()).toBe(20);
+    // Lundi 20 janvier 9 h → lundi suivant (pas de doublon).
+    const after = nextMondayTimestamp(WEEKLY_REMINDER_HOUR, new Date(2025, 0, 20, 9, 0, 0));
+    expect(new Date(after).getDate()).toBe(27);
+    // Dimanche 19 janvier → lendemain.
+    const sunday = nextMondayTimestamp(WEEKLY_REMINDER_HOUR, new Date(2025, 0, 19, 22, 0, 0));
+    expect(new Date(sunday).getDate()).toBe(20);
+  });
+
+  it('annonce du lundi : texte du concours', () => {
+    expect(WEEKLY_CONTEST_TEXT).toContain('concours');
+    expect(WEEKLY_CONTEST_TEXT).toContain('10 questions');
   });
 
   it('texte et étiquettes', () => {

@@ -123,6 +123,8 @@ export const KEYS = {
   dailyPhraseAnswers: 'dailyPhraseAnswers',
   /** Certificat de niveau émis sur l'appareil (fiche §13.17.8) */
   certificate: 'certificate',
+  /** Certificats de chapitre conservés (un par chapitre, le dernier émis) */
+  chapterCertificates: 'chapterCertificates',
   /** Cercle d'échange de 2 à 5 apprenants (fiche §13.17.10) */
   community: 'community',
   /** Messages écrits hors connexion, à renvoyer au retour du réseau (§13.17.10) */

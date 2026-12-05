@@ -22,11 +22,16 @@ donc **jamais** à `api.saspay.me` directement — il parle à **ce service**.
 Coût : ~120 lignes de code serverless. Aucun état interne nécessaire (l'app
 garde ses reçus localement, fiche §12.3).
 
+> **Le service est implémenté** : `server/worker.js` (Cloudflare Worker,
+é> zéro dépendance) + `server/wrangler.toml`. Les sections ci-dessous décrivent
+> le contrat exposé à l'app et les points de sécurité à respecter ; elles
+> servent aussi de spécification si le service est réécrit ailleurs.
+
 ## 2. Contrat exposé à l'app (ce que `VITE_PAYMENTS_API_URL` doit implémenter)
 
 ### `POST /checkout`
 
-Crée une session de paiement pour l'**abonnement mensuel** (1 799,99 FCFA/mois — tous les
+Crée une session de paiement pour l'**abonnement mensuel** (1 199 FCFA/mois — tous les
 packs, fiche §12.2).
 
 Requête :
@@ -34,13 +39,20 @@ Requête :
 ```json
 {
   "planId": "abonnement",
-  "amount": "1799.99",
+  "amount": "1199.00",
   "currency": "XOF",
   "interval": "month",
   "description": "Mboka Talk — abonnement mensuel (tous les packs)",
-  "returnUrl": "https://app.mbokatalk.app/#/profile?paid=1"
+  "returnUrl": "https://app.mbokatalk.app/#/profile?paid=1",
+  "customerEmail": "awa@example.com",
+  "customerName": "Awa Sossou"
 }
 ```
+
+`customerEmail` / `customerName` sont **exigés par SasPay** sur
+`POST /checkout-sessions/` : le service met une valeur de repli si l'app envoie
+un compte local sans e-mail (le webhook et la vérification restent la source de
+vérité).
 
 Réponse `200` (l'app accepte `checkout_url` ou `checkoutUrl`) :
 
@@ -55,10 +67,11 @@ curl -X POST https://api.saspay.me/api/v1/checkout-sessions/ \
   -H "Authorization: Bearer $SASPAY_SECRET_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "amount": "1500.00",
+    "amount": "1199.00",
     "currency": "XOF",
-    "description": "Mboka Talk — pack Voyage & Entretien",
+    "description": "Mboka Talk — abonnement mensuel (accès complet)",
     "customer_email": "client@example.com",
+    "customer_name": "Awa Sossou",
     "return_url": "https://app.mbokatalk.app/#/profile?paid=1"
   }'
 ```
@@ -100,7 +113,22 @@ function isValid(rawBody, signature, timestamp, secret) {
 }
 ```
 
-## 3. Exemple minimal (Cloudflare Worker)
+## 3. Implémentation fournie (`server/worker.js`)
+
+Le Worker livré dans ce dossier applique exactement ce contrat (table de prix
+serveur, `checkout_url`, vérification, webhook signé, CORS restreint). Les
+secrets ne sont jamais dans le dépôt :
+
+```bash
+npx wrangler deploy --config server/wrangler.toml
+npx wrangler secret put SASPAY_SECRET_KEY --config server/wrangler.toml
+npx wrangler secret put SASPAY_WEBHOOK_SECRET --config server/wrangler.toml
+```
+
+`SASPAY_API_BASE` permet de basculer sur le sandbox
+(`https://sandbox-api.saspay.me/api/v1`, clé `sk_test_...`).
+
+## 3 bis. Exemple minimal (variante courte)
 
 ```js
 export default {
@@ -114,7 +142,7 @@ export default {
     if (request.method === 'OPTIONS') return new Response(null, { headers: cors });
 
     // Table de plans côté serveur — source de vérité.
-    const PLANS = { abonnement: { amount: '1799.99', currency: 'XOF' } };
+    const PLANS = { abonnement: { amount: '1199.00', currency: 'XOF' } };
 
     if (url.pathname === '/checkout' && request.method === 'POST') {
       const body = await request.json();

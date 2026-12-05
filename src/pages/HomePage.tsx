@@ -4,16 +4,38 @@ import {
   ArrowRight,
   Award,
   CalendarCheck,
+  Check,
+  Compass,
   Flame,
+  GraduationCap,
   Layers,
+  MessageCircleQuestion,
   MessageSquare,
   PenLine,
   Play,
+  Table2,
   Target,
+  Trophy,
   Users,
+  Wrench,
+  X,
   Zap,
 } from 'lucide-react';
-import { LESSONS, PACKS } from '../data/lessons';
+import type { LucideIcon } from 'lucide-react';
+import { LESSONS, LESSONS_BY_ID, PACKS, getPackLessons } from '../data/lessons';
+import { CHAPTERS, chapterForPlacement } from '../data/curriculum';
+import {
+  chapterStats,
+  currentChapter,
+  nextUnit,
+  unitLessons,
+  unitTitle,
+  unitUnlocked,
+} from '../lib/curriculum';
+import { CONJUGATION_TENSES } from '../data/conjugaison';
+import { ALL_EXPRESSIONS } from '../data/realEnglish';
+import { CULTURE_TIPS } from '../data/culture';
+import { TOOLBOX_SUMMARY } from '../data/toolboxSummary';
 import { SONGS } from '../data/songs';
 import { SOUNDS } from '../data/sounds';
 import { LISTENING } from '../data/listening';
@@ -62,10 +84,91 @@ function Tile({
   );
 }
 
+/** Carte de référence (conjugueur, boîte à outils, anglais réel, culture, quiz). */
+function RefCard({
+  to,
+  icon: Icon,
+  label,
+  hint,
+  color,
+}: {
+  to: string;
+  icon: LucideIcon;
+  label: string;
+  hint: string;
+  color: string;
+}) {
+  return (
+    <Link to={to} className="card !p-3 transition hover:-translate-y-0.5 hover:shadow-md">
+      <span
+        className="flex h-9 w-9 items-center justify-center rounded-full text-white"
+        style={{ background: color }}
+      >
+        <Icon size={18} />
+      </span>
+      <p className="mt-2 text-sm font-bold leading-snug text-stone-900">{label}</p>
+      <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-stone-400">{hint}</p>
+    </Link>
+  );
+}
+
 export default function HomePage() {
   useMboka();
   const due = store.dueCards().length;
-  const next = store.nextLesson(LESSONS);
+  const isDone = (id: string) => store.isLessonDone(id);
+  const startChapterId = store.progress.placement
+    ? chapterForPlacement(store.progress.placement.level)
+    : undefined;
+  const pathChapter = currentChapter(
+    CHAPTERS,
+    LESSONS_BY_ID,
+    isDone,
+    (id) => store.isChapterPassed(id),
+    startChapterId,
+  );
+  const pathStats = chapterStats(pathChapter, LESSONS_BY_ID, isDone);
+  const pathUnit = nextUnit(pathChapter, LESSONS_BY_ID, isDone);
+  const pathIndex = CHAPTERS.findIndex((c) => c.id === pathChapter.id) + 1;
+
+  // « Continuer » suit le parcours : prochaine unité NON TERMINÉE du chapitre
+  // de placement (ou du chapitre courant), et non la première leçon du pack.
+  const continueLesson = pathUnit
+    ? (unitLessons(pathUnit, LESSONS_BY_ID).find((l) => !isDone(l.id)) ?? null)
+    : null;
+  const continueUnitOpen = pathUnit
+    ? unitUnlocked(
+        pathUnit,
+        pathChapter,
+        LESSONS_BY_ID,
+        (lesson) => store.isLessonUnlocked(lesson),
+        store.hasActiveSubscription(),
+      )
+    : false;
+  // Unité ouverte : on entre directement dans sa leçon à faire. Unité payante
+  // non ouverte : on ouvre sa page, qui affiche l'offre d'abonnement en contexte.
+  // Chapitre entièrement terminé : on propose son test de passage.
+  const continueTarget = pathUnit
+    ? continueUnitOpen && continueLesson
+      ? {
+          to: `/lesson/${continueLesson.id}`,
+          title: continueLesson.title,
+          goal: continueLesson.goal,
+          minutes: continueLesson.durationMin,
+        }
+      : {
+          to: `/parcours/${pathChapter.id}/${pathUnit.id}`,
+          title: unitTitle(pathUnit, LESSONS_BY_ID),
+          goal: `${pathUnit.lessonIds.length} leçon${pathUnit.lessonIds.length > 1 ? 's' : ''} de l’unité`,
+          minutes: unitLessons(pathUnit, LESSONS_BY_ID).reduce((n, l) => n + l.durationMin, 0),
+        }
+    : {
+        to: `/parcours/${pathChapter.id}/test`,
+        title: `Test du chapitre ${pathIndex}`,
+        goal: '8 questions, 7 bonnes réponses pour valider le chapitre.',
+        minutes: 4,
+      };
+  const parcoursComplete =
+    pathChapter.id === CHAPTERS[CHAPTERS.length - 1].id && pathStats.percent === 100;
   const completedCount = Object.keys(store.progress.completedLessons).length;
   const level = levelFromXp(store.progress.xp);
 
@@ -79,8 +182,19 @@ export default function HomePage() {
   const weakConnection =
     (conn?.saveData ?? false) || ['slow-2g', '2g'].includes(conn?.effectiveType ?? '');
   const proposeLite = weakConnection && !store.progress.dataSaverProposed && !store.settings.dataSaver;
-  const challenge = dailyChallenge(LESSONS, store.progress);
+  // Défi aligné sur le parcours : la prochaine leçon de l'unité en cours, et
+  // jamais une leçon verrouillée (l'ancien tirage ignorait les deux).
+  const challenge = dailyChallenge(LESSONS, store.progress, new Date(), {
+    parcoursLesson: continueLesson,
+    isUnlocked: (id) => {
+      const lesson = LESSONS_BY_ID[id];
+      return lesson ? store.isLessonUnlocked(lesson) : false;
+    },
+  });
   const doneToday = isDailyDone(store.progress);
+  // Annonce du concours à la première ouverture de la semaine (garantie, sans
+  // permission de notification) — voir lib/weeklyAnnouncement.ts.
+  const showContest = store.shouldShowWeeklyAnnouncement();
 
   return (
     <div className="stagger space-y-5 p-4 pt-6">
@@ -114,13 +228,81 @@ export default function HomePage() {
         </div>
       </header>
 
+      {/* Parcours en chapitres : porte d'entrée principale -------------- */}
+      <Link to="/parcours" className="card block !bg-brand-50/70 !ring-brand-200">
+        <div className="flex items-center justify-between gap-2">
+          <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-brand-700">
+            <Compass size={13} /> Mon parcours
+          </p>
+          <span className="chip">
+            {pathStats.done}/{pathStats.total}
+          </span>
+        </div>
+        <p className="mt-1 text-base font-extrabold text-stone-900">
+          Chapitre {pathIndex} · {pathChapter.title}
+        </p>
+        <p className="text-xs text-stone-500">
+          {pathUnit
+            ? `Prochaine unité : ${unitTitle(pathUnit, LESSONS_BY_ID)}`
+            : 'Chapitre terminé — passe le test du chapitre.'}
+        </p>
+        <div className="mt-2 flex items-center gap-2">
+          <div className="h-2 flex-1 overflow-hidden rounded-full bg-sand-200">
+            <div
+              className="h-2 rounded-full bg-brand-600 transition-all"
+              style={{ width: `${pathStats.percent}%` }}
+            />
+          </div>
+          <ArrowRight size={16} className="shrink-0 text-brand-700" />
+        </div>
+      </Link>
+
+      {/* Concours de la semaine : annonce vue une fois par semaine ----- */}
+      {showContest && (
+        <div className="card relative !border-brand-300 !bg-brand-50/70 !ring-brand-300">
+          <button
+            type="button"
+            aria-label="Marquer l'annonce comme lue"
+            onClick={() => void store.markWeeklyAnnouncementSeen()}
+            className="absolute right-2 top-2 flex h-8 w-8 items-center justify-center rounded-full text-stone-400 transition hover:bg-black/10"
+          >
+            <X size={16} />
+          </button>
+          <div className="flex items-start gap-3 pr-7">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-700 text-white">
+              <Trophy size={20} />
+            </span>
+            <div className="min-w-0">
+              <p className="text-sm font-bold text-stone-900">🏆 Nouveau concours de la semaine</p>
+              <p className="mt-0.5 text-xs leading-snug text-stone-500">
+                10 questions imposées, un score immédiat, la moyenne de ton pays. Le tirage change
+                chaque lundi — à toi de jouer.
+              </p>
+            </div>
+          </div>
+          <div className="mt-3 flex gap-2">
+            <Link
+              to="/communaute"
+              onClick={() => void store.markWeeklyAnnouncementSeen()}
+              className="btn-primary flex-1 !py-2 text-xs"
+            >
+              Jouer le concours
+            </Link>
+            <button
+              type="button"
+              onClick={() => void store.markWeeklyAnnouncementSeen()}
+              className="btn-outline flex-1 !py-2 text-xs"
+            >
+              Plus tard
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Carte « continuer » — l'action principale, mise en avant ---- */}
-      {next ? (
-        <button
-          type="button"
-          onClick={() => {
-            window.location.hash = `#/lesson/${next.id}`;
-          }}
+      {!parcoursComplete ? (
+        <Link
+          to={continueTarget.to}
           className="relative block w-full overflow-hidden rounded-3xl p-5 text-left shadow-xl shadow-black/30 ring-1 ring-sand-200/80 transition active:scale-[0.995]"
           style={{
             backgroundImage:
@@ -132,28 +314,30 @@ export default function HomePage() {
             <Play size={13} />
             Continuer
           </div>
-          <h2 className="relative text-lg font-extrabold leading-tight text-stone-900">{next.title}</h2>
-          <p className="mt-1 max-w-[80%] text-sm leading-snug text-stone-500">{next.goal}</p>
+          <h2 className="relative text-lg font-extrabold leading-tight text-stone-900">
+            {continueTarget.title}
+          </h2>
+          <p className="mt-1 max-w-[80%] text-sm leading-snug text-stone-500">
+            {continueTarget.goal}
+          </p>
           <div className="mt-3 flex items-center gap-2 text-[11px] text-stone-400">
-            <span className="rounded-full bg-black/25 px-2 py-0.5">{next.durationMin} min</span>
+            <span className="rounded-full bg-black/25 px-2 py-0.5">{continueTarget.minutes} min</span>
             <span className="rounded-full bg-black/25 px-2 py-0.5">
-              Leçon {next.order} · {PACKS.find((p) => p.id === next.packId)?.title}
+              Chapitre {pathIndex} · {pathChapter.title}
             </span>
           </div>
           <div className="mt-4 flex items-center justify-between gap-3">
             <div className="h-1.5 w-full max-w-[180px] overflow-hidden rounded-full bg-black/30">
               <div
                 className="lesson-progress h-full rounded-full bg-gradient-to-r from-brand-500 to-brand-700"
-                style={{
-                  width: `${LESSONS.length ? Math.min(100, Math.round((completedCount / LESSONS.length) * 100)) : 0}%`,
-                }}
+                style={{ width: `${pathStats.percent}%` }}
               />
             </div>
             <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-white/90 px-4 py-2 text-sm font-bold text-[#3a1f12] shadow">
               Commencer <ArrowRight size={16} />
             </span>
           </div>
-        </button>
+        </Link>
       ) : (
         <div className="card">
           <h2 className="flex items-center gap-2 text-lg font-bold text-stone-900">
@@ -277,12 +461,7 @@ export default function HomePage() {
           <Layers size={20} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="font-semibold text-stone-900">
-            Sons difficiles{' '}
-            <span className="rounded-full bg-emerald-900/50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">
-              GRATUIT
-            </span>
-          </p>
+          <p className="font-semibold text-stone-900">Sons difficiles</p>
           <p className="text-sm text-stone-500">ship/sheep, think/sink, le « h »… sans micro ni IA.</p>
           <p className="mt-0.5 text-xs font-semibold text-sky-300">
             {SOUNDS.filter((s) => store.isSoundDone(s.id)).length}/{SOUNDS.length} sons travaillés
@@ -290,6 +469,101 @@ export default function HomePage() {
         </div>
         <ArrowRight size={18} className="shrink-0 text-sky-300" />
       </Link>
+
+      {/* Packs de leçons : une carte par pack ---------------------- */}
+      <section className="space-y-2">
+        <div className="flex items-baseline justify-between">
+          <h2 className="text-sm font-bold uppercase tracking-wider text-stone-400">
+            Packs de leçons
+          </h2>
+          <Link to="/packs" className="text-xs font-semibold text-brand-800">
+            Tout voir
+          </Link>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          {PACKS.filter((p) => p.section !== 'grammar').map((pack) => {
+            const lessons = getPackLessons(pack.id);
+            const doneCount = lessons.filter((l) => store.isLessonDone(l.id)).length;
+            const allDone = doneCount === lessons.length;
+            const percent = lessons.length ? Math.round((doneCount / lessons.length) * 100) : 0;
+            return (
+              <Link
+                key={pack.id}
+                to="/packs"
+                className="card flex flex-col gap-2 !p-3 transition hover:-translate-y-0.5 hover:shadow-md"
+              >
+                <div className="flex items-center justify-between">
+                  <span
+                    className="flex h-8 w-8 items-center justify-center rounded-full text-white"
+                    style={{ background: pack.color }}
+                  >
+                    {allDone ? <Check size={15} /> : <Layers size={15} />}
+                  </span>
+                  <span className="text-[11px] font-semibold text-stone-400">
+                    {doneCount}/{lessons.length}
+                  </span>
+                </div>
+                <p className="line-clamp-2 text-sm font-bold leading-snug text-stone-900">
+                  {pack.title}
+                </p>
+                <p className="line-clamp-2 text-[11px] leading-snug text-stone-400">
+                  {pack.subtitle}
+                </p>
+                <div className="mt-auto h-1 overflow-hidden rounded-full bg-sand-200">
+                  <div
+                    className="h-full rounded-full"
+                    style={{ width: `${percent}%`, background: pack.color }}
+                  />
+                </div>
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Références & jeux : cartes sorties de la page Grammaire ---- */}
+      <section className="space-y-2">
+        <h2 className="text-sm font-bold uppercase tracking-wider text-stone-400">
+          Références &amp; jeux
+        </h2>
+        <div className="grid grid-cols-2 gap-3">
+          <RefCard
+            to="/conjugaison"
+            icon={Table2}
+            label="Conjugueur"
+            hint={`${CONJUGATION_TENSES.length} temps, tableaux et verbes irréguliers`}
+            color="#b4522b"
+          />
+          <RefCard
+            to="/toolbox"
+            icon={Wrench}
+            label="Boîte à outils"
+            hint={`${TOOLBOX_SUMMARY.phrases} phrases + ${TOOLBOX_SUMMARY.entries} mots utiles`}
+            color="#0284c7"
+          />
+          <RefCard
+            to="/real-english"
+            icon={MessageCircleQuestion}
+            label="Anglais réel — parlé"
+            hint={`${ALL_EXPRESSIONS.length} expressions que les manuels n’écrivent pas`}
+            color="#f97316"
+          />
+          <RefCard
+            to="/culture"
+            icon={Compass}
+            label="Réflexes culturels — US / UK"
+            hint={`${CULTURE_TIPS.length} réflexes : miles, dollars, formel ou pas`}
+            color="#0d9488"
+          />
+          <RefCard
+            to="/quiz/modaux"
+            icon={GraduationCap}
+            label="Jeux de quiz"
+            hint="Quiz verbes modaux et quiz boîte à outils"
+            color="#7c3aed"
+          />
+        </div>
+      </section>
 
       {/* Révision + statistiques ----------------------------------- */}
       <Link

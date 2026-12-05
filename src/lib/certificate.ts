@@ -158,13 +158,13 @@ export function certificateVerifyUrl(cert: Certificate): string {
   return `${appBaseUrl()}#/certificat/${cert.id}?${certificateParams(cert).toString()}`;
 }
 
-export function certificateExpiry(cert: Certificate): string {
+export function certificateExpiry(cert: Pick<Certificate, 'date'>): string {
   const [y, m, d] = cert.date.split('-').map(Number);
   const expiry = new Date(y, m - 1 + CERTIFICATE_VALID_MONTHS, d);
   return todayKey(expiry);
 }
 
-export function isCertificateExpired(cert: Certificate, now = new Date()): boolean {
+export function isCertificateExpired(cert: Pick<Certificate, 'date'>, now = new Date()): boolean {
   return certificateExpiry(cert) < todayKey(now);
 }
 
@@ -242,4 +242,187 @@ export function certificateMatches(cert: Certificate | null, result: PlacementRe
     cert.score === fresh.score &&
     cert.asked === fresh.asked
   );
+}
+
+// ---------------------------------------------------------------------------
+// Certificat de chapitre (parcours)
+//
+// Même mécanique que le certificat de niveau — code calculé sur l'appareil,
+// vérifiable par recalcul, aucun serveur — avec un autre périmètre : niveau du
+// chapitre, unités validées, date. Le paramètre `k=chapter` du lien permet à la
+// page de vérification de savoir quel type de certificat elle recalcule.
+// ---------------------------------------------------------------------------
+
+export const CHAPTER_CERTIFICATE_SALT = 'mboka-talk/certificat-chapitre/v1';
+
+export const CHAPTER_LEVELS = ['A1', 'A1+', 'A2', 'B1', 'B1+', 'B2', 'C1'] as const;
+export type ChapterCertificateLevel = (typeof CHAPTER_LEVELS)[number];
+
+const CHAPTER_LEVEL_TITLE: Record<ChapterCertificateLevel, string> = {
+  A1: 'Débutant',
+  'A1+': 'Débutant avancé',
+  A2: 'Élémentaire',
+  B1: 'Intermédiaire',
+  'B1+': 'Intermédiaire avancé',
+  B2: 'Avancé',
+  C1: 'Autonome',
+};
+
+export function chapterLevelTitle(level: string): string {
+  return CHAPTER_LEVEL_TITLE[level as ChapterCertificateLevel] ?? `Niveau ${level}`;
+}
+
+export interface ChapterCertificate {
+  id: string;
+  chapterId: string;
+  chapterTitle: string;
+  level: ChapterCertificateLevel;
+  unitsDone: number;
+  unitsTotal: number;
+  /** Jour de validation, AAAA-MM-JJ (heure locale) */
+  date: string;
+  name: string;
+}
+
+export interface ChapterCertificateInput {
+  chapterId: string;
+  chapterTitle: string;
+  level: string;
+  unitsDone: number;
+  unitsTotal: number;
+  /** AAAA-MM-JJ ; par défaut, aujourd'hui (jour local) */
+  date?: string;
+  name?: string;
+}
+
+function chapterPayload(cert: Omit<ChapterCertificate, 'id'>): string {
+  return [
+    CHAPTER_CERTIFICATE_SALT,
+    cert.chapterId,
+    cert.chapterTitle,
+    cert.level,
+    cert.unitsDone,
+    cert.unitsTotal,
+    cert.date,
+    cert.name,
+  ].join('|');
+}
+
+/** Code 8 caractères, deux passes FNV-1a — même alphabet que le certificat de niveau. */
+export function chapterCertificateCode(cert: Omit<ChapterCertificate, 'id'>): string {
+  const data = chapterPayload(cert);
+  return baseN(fnv1a(`a|${data}`), 4) + baseN(fnv1a(`b|${data}`, 0x01000193), 4);
+}
+
+function isChapterLevel(level: string): level is ChapterCertificateLevel {
+  return (CHAPTER_LEVELS as readonly string[]).includes(level);
+}
+
+/** Construit le certificat d'un chapitre validé (test de passage réussi). */
+export function buildChapterCertificate(input: ChapterCertificateInput): ChapterCertificate {
+  const unitsTotal = Math.max(1, Math.round(input.unitsTotal));
+  const data: Omit<ChapterCertificate, 'id'> = {
+    chapterId: input.chapterId,
+    chapterTitle: input.chapterTitle.trim(),
+    level: isChapterLevel(input.level) ? input.level : 'A1',
+    unitsDone: Math.min(Math.max(0, Math.round(input.unitsDone)), unitsTotal),
+    unitsTotal,
+    date: /^\d{4}-\d{2}-\d{2}$/.test(input.date ?? '') ? (input.date as string) : todayKey(),
+    name: certificateName(input.name ?? DEFAULT_CERTIFICATE_NAME),
+  };
+  return { ...data, id: chapterCertificateCode(data) };
+}
+
+export function chapterCertificateExpiry(cert: ChapterCertificate): string {
+  return certificateExpiry(cert);
+}
+
+export function isChapterCertificateExpired(cert: ChapterCertificate, now = new Date()): boolean {
+  return isCertificateExpired(cert, now);
+}
+
+/** Le lien porte-t-il un certificat de chapitre ? */
+export function isChapterCertificateParams(params: URLSearchParams): boolean {
+  return params.get('k') === 'chapter';
+}
+
+/** Paramètres du lien : `k=chapter`, chapitre, niveau, unités, date, nom. */
+export function chapterCertificateParams(cert: ChapterCertificate): URLSearchParams {
+  const params = new URLSearchParams();
+  params.set('k', 'chapter');
+  params.set('c', cert.chapterId);
+  params.set('ti', cert.chapterTitle);
+  params.set('n', cert.level);
+  params.set('u', String(cert.unitsDone));
+  params.set('t', String(cert.unitsTotal));
+  params.set('d', cert.date);
+  params.set('m', cert.name);
+  return params;
+}
+
+export function chapterCertificateVerifyUrl(cert: ChapterCertificate): string {
+  return `${appBaseUrl()}#/certificat/${cert.id}?${chapterCertificateParams(cert).toString()}`;
+}
+
+/** Message de partage WhatsApp (texte + lien vérifiable). */
+export function chapterCertificateShareMessage(
+  cert: ChapterCertificate,
+  verifyUrl = chapterCertificateVerifyUrl(cert),
+): string {
+  return (
+    `Chapitre validé sur Mboka Talk : « ${cert.chapterTitle} » (${cert.level}, ` +
+    `${cert.unitsDone}/${cert.unitsTotal} unités) ✅\n` +
+    `Certificat vérifiable (code ${formatCertificateCode(cert.id)}) :\n${verifyUrl}`
+  );
+}
+
+/** Reconstruit un certificat de chapitre depuis le lien de vérification. */
+export function chapterCertificateFromParams(
+  params: URLSearchParams,
+): { certificate: ChapterCertificate | null; incomplete: boolean } {
+  const chapterId = params.get('c') ?? '';
+  const chapterTitle = params.get('ti') ?? '';
+  const level = params.get('n') ?? '';
+  const date = params.get('d') ?? '';
+  const name = params.get('m') ?? '';
+  const unitsDone = Number(params.get('u'));
+  const unitsTotal = Number(params.get('t'));
+
+  const chapterOk = /^[a-z0-9-]{2,20}$/i.test(chapterId);
+  const dateOk = /^\d{4}-\d{2}-\d{2}$/.test(date);
+  const numbersOk =
+    Number.isInteger(unitsDone) &&
+    Number.isInteger(unitsTotal) &&
+    unitsTotal >= 1 &&
+    unitsTotal <= 30 &&
+    unitsDone >= 0 &&
+    unitsDone <= unitsTotal;
+
+  if (!chapterOk || !chapterTitle || !isChapterLevel(level) || !dateOk || !numbersOk || !name) {
+    return { certificate: null, incomplete: true };
+  }
+
+  const data: Omit<ChapterCertificate, 'id'> = {
+    chapterId,
+    chapterTitle,
+    level,
+    unitsDone,
+    unitsTotal,
+    date,
+    name: certificateName(name),
+  };
+  return { certificate: { ...data, id: chapterCertificateCode(data) }, incomplete: false };
+}
+
+/** Vérifie un certificat de chapitre : le code est recalculé depuis le lien. */
+export function verifyChapterCertificate(
+  id: string,
+  params: URLSearchParams,
+  now = new Date(),
+): { status: CertificateCheck; certificate: ChapterCertificate | null } {
+  const { certificate, incomplete } = chapterCertificateFromParams(params);
+  if (incomplete || !certificate) return { status: 'incomplete', certificate: null };
+  if (normalizeCertificateCode(id) !== certificate.id) return { status: 'mismatch', certificate };
+  if (isChapterCertificateExpired(certificate, now)) return { status: 'expired', certificate };
+  return { status: 'ok', certificate };
 }

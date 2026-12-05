@@ -27,7 +27,28 @@ import { applyGrace, DAILY_BONUS_XP } from './daily';
 import { applyReview, newCard, isDue } from './srs';
 import { GRAMMAR_LEVELS } from '../data/grammar';
 import { SOUNDS } from '../data/sounds';
-import { recordActivityHour, planReminder, REMINDER_TEXT } from './reminders';
+import {
+  recordActivityHour,
+  planReminder,
+  REMINDER_TEXT,
+  chapterReminderText,
+  nextMondayTimestamp,
+  WEEKLY_CONTEST_TEXT,
+} from './reminders';
+import { CHAPTERS, chapterForPlacement } from '../data/curriculum';
+import { currentChapter, progressUnits, unitDone } from './curriculum';
+import type { ChapterCertificate } from './certificate';
+import {
+  DAILY_NOTIFICATION_ID,
+  WEEKLY_NOTIFICATION_ID,
+  cancelLocalReminder,
+  nativeNotificationsAvailable,
+  notificationPermissionGranted,
+  requestNotificationPermission,
+  scheduleLocalReminder,
+} from './notifications';
+import { mondayKeyOf, shouldAnnounceWeekly } from './weeklyAnnouncement';
+import { setSpeechSpeed } from './speechRate';
 import {
   generateReferralCode,
   canEnterReferralCode,
@@ -68,6 +89,9 @@ const DEFAULT_SETTINGS: Settings = {
   autoPlay: true,
   unlockedPacks: [],
   showTranscripts: false,
+  // Rappel du lundi actif par défaut : le réglage sert à le couper.
+  weeklyReminderEnabled: true,
+  speechSpeed: 1,
 };
 
 class MbokaStore {
@@ -80,6 +104,8 @@ class MbokaStore {
   purchases: Purchase[] = [];
   /** Abonnement mensuel unique (fiche §12.2) : source de vérité du déblocage. */
   subscription: Subscription | null = null;
+  /** Certificats de chapitre conservés : un par chapitre (le dernier émis). */
+  chapterCertificates: ChapterCertificate[] = [];
   ready = false;
   private listeners = new Set<() => void>();
 
@@ -101,24 +127,29 @@ class MbokaStore {
       storage.set(KEYS.account, this.account),
       storage.set(KEYS.purchases, this.purchases),
       storage.set(KEYS.subscription, this.subscription),
+      storage.set(KEYS.chapterCertificates, this.chapterCertificates),
     ]);
   }
 
   async init(): Promise<void> {
-    const [progress, cards, settings, account, purchases, subscription] = await Promise.all([
-      storage.get<ProgressState>(KEYS.progress, DEFAULT_PROGRESS),
-      storage.get<SrsCard[]>(KEYS.srs, []),
-      storage.get<Settings>(KEYS.settings, DEFAULT_SETTINGS),
-      storage.get<AccountUser | null>(KEYS.account, null),
-      storage.get<Purchase[]>(KEYS.purchases, []),
-      storage.get<Subscription | null>(KEYS.subscription, null),
-    ]);
+    const [progress, cards, settings, account, purchases, subscription, certificates] =
+      await Promise.all([
+        storage.get<ProgressState>(KEYS.progress, DEFAULT_PROGRESS),
+        storage.get<SrsCard[]>(KEYS.srs, []),
+        storage.get<Settings>(KEYS.settings, DEFAULT_SETTINGS),
+        storage.get<AccountUser | null>(KEYS.account, null),
+        storage.get<Purchase[]>(KEYS.purchases, []),
+        storage.get<Subscription | null>(KEYS.subscription, null),
+        storage.get<ChapterCertificate[]>(KEYS.chapterCertificates, []),
+      ]);
     this.progress = { ...DEFAULT_PROGRESS, ...progress };
     this.cards = Array.isArray(cards) ? cards : [];
     this.settings = { ...DEFAULT_SETTINGS, ...settings };
+    setSpeechSpeed(this.settings.speechSpeed);
     this.account = account ?? null;
     this.purchases = Array.isArray(purchases) ? purchases : [];
     this.subscription = subscription ?? null;
+    this.chapterCertificates = Array.isArray(certificates) ? certificates : [];
     // Entitlements (fiche §12.3) : un achat confirmé débloque son pack, même
     // si les réglages ont été perdus ou l'appareil changé.
     this.applyEntitlements();
@@ -145,6 +176,8 @@ class MbokaStore {
     }
     // Rappel intelligent (fiche §7.1) : reprogrammation glissante à chaque ouverture.
     void this.scheduleReminder();
+    // Annonce du concours (lundi matin) : reprogrammée à chaque ouverture aussi.
+    void this.scheduleWeeklyReminder();
     // Récompense parrain (fiche §7.3) : heuristique locale à 48 h.
     if (sponsorRewardDue(this.progress)) {
       await this.grantSponsorReward();
@@ -834,6 +867,8 @@ class MbokaStore {
 
   async setSettings(patch: Partial<Settings>): Promise<void> {
     this.settings = { ...this.settings, ...patch };
+    // La vitesse de la voix est lue par tts.ts au moment de parler.
+    if (patch.speechSpeed !== undefined) setSpeechSpeed(patch.speechSpeed);
     await this.persist();
     this.emit();
   }
@@ -920,53 +955,116 @@ class MbokaStore {
    */
   async scheduleReminder(): Promise<void> {
     if (!this.settings.remindersEnabled) return;
-    const permission = await notificationPermission();
-    const plan = planReminder(this.progress, permission);
+    if (!(await notificationPermissionGranted())) return;
+    const plan = planReminder(this.progress, 'granted');
     if (!plan.nextAt) return;
+    await scheduleLocalReminder({
+      id: DAILY_NOTIFICATION_ID,
+      title: 'Mboka Talk',
+      body: await this.reminderBody(),
+      at: plan.nextAt,
+    });
+  }
+
+  /**
+   * Texte du rappel quotidien, contextualisé avec la position dans le parcours
+   * (« 2 unités pour finir le chapitre »). Import dynamique des leçons : évite
+   * le cycle data/lessons ↔ store au chargement du module.
+   */
+  private async reminderBody(): Promise<string> {
     try {
-      const reg = await navigator.serviceWorker?.ready;
-      if (!reg) return;
-      // Annule les triggers précédents (anti-spam : un seul rappel planifié).
-      const existing = await reg.getNotifications({ tag: 'mboka-reminder' });
-      existing.forEach((n) => n.close());
-      // TimestampTrigger : type non encore présent dans lib.dom — déclaration
-      // minimale locale (voir bas de fichier).
-      const options: Record<string, unknown> = {
-        body: REMINDER_TEXT,
-        tag: 'mboka-reminder',
-        icon: '/icons/icon-192.png',
-        badge: '/icons/icon-192.png',
-        showTrigger: new TimestampTrigger(plan.nextAt),
-      };
-      await reg.showNotification('Mboka Talk', options as NotificationOptions);
+      const { LESSONS_BY_ID } = await import('../data/lessons');
+      const isDone = (id: string) => this.isLessonDone(id);
+      const startChapterId = this.progress.placement
+        ? chapterForPlacement(this.progress.placement.level)
+        : undefined;
+      const chapter = currentChapter(
+        CHAPTERS,
+        LESSONS_BY_ID,
+        isDone,
+        (id) => this.isChapterPassed(id),
+        startChapterId,
+      );
+      const remaining = progressUnits(chapter).filter(
+        (u) => !unitDone(u, LESSONS_BY_ID, isDone),
+      ).length;
+      return chapterReminderText(chapter.title, remaining);
     } catch {
-      // Trigger non supporté (iOS PWA, vieux navigateurs) : on ignore —
-      // l'app reste 100 % utile sans notification (fiche §7.1).
+      return REMINDER_TEXT;
     }
+  }
+
+  /**
+   * Programme l'annonce du nouveau concours : chaque lundi matin.
+   * Indépendant du rappel quotidien (l'un peut vivre sans l'autre) ; silencieux
+   * sans permission, sans API de trigger, ou si le réglage est coupé.
+   */
+  async scheduleWeeklyReminder(): Promise<void> {
+    if (this.settings.weeklyReminderEnabled === false) return;
+    if (!(await notificationPermissionGranted())) return;
+    await scheduleLocalReminder({
+      id: WEEKLY_NOTIFICATION_ID,
+      title: 'Concours de la semaine',
+      body: WEEKLY_CONTEST_TEXT,
+      at: nextMondayTimestamp(),
+    });
+  }
+
+  /** L'annonce du concours doit-elle s'afficher à cette ouverture ? */
+  shouldShowWeeklyAnnouncement(now = new Date()): boolean {
+    return shouldAnnounceWeekly({
+      enabled: this.settings.weeklyReminderEnabled,
+      seenWeek: this.settings.weeklyAnnouncementSeen,
+      now,
+    });
+  }
+
+  /** Annonce vue (ou « plus tard ») : elle ne revient pas avant lundi prochain. */
+  async markWeeklyAnnouncementSeen(now = new Date()): Promise<void> {
+    const week = mondayKeyOf(now);
+    if (this.settings.weeklyAnnouncementSeen === week) return;
+    await this.setSettings({ weeklyAnnouncementSeen: week });
+  }
+
+  /**
+   * Active ou coupe le rappel du lundi (Réglages). L'activation demande la
+   * permission notifications : refusée → le réglage reste coupé.
+   */
+  async setWeeklyReminder(enabled: boolean): Promise<void> {
+    await this.setSettings({ weeklyReminderEnabled: enabled });
+    if (!enabled) {
+      await cancelLocalReminder(WEEKLY_NOTIFICATION_ID);
+      return;
+    }
+    // Sur le web (PWA), l'annonce dans l'app suffit : aucune permission à demander.
+    if (!nativeNotificationsAvailable()) return;
+    if (await requestNotificationPermission()) await this.scheduleWeeklyReminder();
   }
 
   /** Après accord de permission (écran d'incitation ou Réglages). */
   async enableReminders(): Promise<void> {
-    let permission: 'granted' | 'denied' | 'default' = 'default';
-    try {
-      permission = await Notification.requestPermission();
-    } catch {
-      /* pas d'API notifications */
+    let granted = false;
+    if (nativeNotificationsAvailable()) {
+      granted = await requestNotificationPermission();
+    } else {
+      try {
+        granted = (await Notification.requestPermission()) === 'granted';
+      } catch {
+        /* pas d'API notifications */
+      }
     }
-    await this.setSettings({ remindersEnabled: permission === 'granted', reminderPrompted: true });
-    if (permission === 'granted') await this.scheduleReminder();
+    await this.setSettings({ remindersEnabled: granted, reminderPrompted: true });
+    if (granted) {
+      await this.scheduleReminder();
+      // L'annonce du lundi profite de la permission tout juste accordée.
+      await this.scheduleWeeklyReminder();
+    }
   }
 
   /** Désactive le rappel (Réglages) et annule la notification planifiée. */
   async disableReminders(): Promise<void> {
     await this.setSettings({ remindersEnabled: false, reminderPrompted: true });
-    try {
-      const reg = await navigator.serviceWorker?.ready;
-      const existing = await reg?.getNotifications({ tag: 'mboka-reminder' });
-      existing?.forEach((n) => n.close());
-    } catch {
-      /* ignore */
-    }
+    await cancelLocalReminder(DAILY_NOTIFICATION_ID);
   }
 
   /**
@@ -1015,6 +1113,54 @@ class MbokaStore {
     return lesson.order === 1;
   }
 
+  // ---- parcours en chapitres (couche ajoutée) ----
+
+  /** Le test de passage de ce chapitre a-t-il été réussi ? */
+  isChapterPassed(chapterId: string): boolean {
+    return Boolean(this.progress.chaptersPassed?.[chapterId]);
+  }
+
+  /** Certificat émis pour ce chapitre (le dernier), ou null. */
+  chapterCertificateFor(chapterId: string): ChapterCertificate | null {
+    return this.chapterCertificates.find((c) => c.chapterId === chapterId) ?? null;
+  }
+
+  /**
+   * Conserve le certificat d'un chapitre validé : un seul par chapitre, le
+   * dernier émis. Les certificats survivent à une réinitialisation de la
+   * progression — c'est une preuve déjà partagée, pas un état de jeu.
+   */
+  async saveChapterCertificate(certificate: ChapterCertificate): Promise<void> {
+    if (
+      this.chapterCertificates.some(
+        (c) => c.chapterId === certificate.chapterId && c.id === certificate.id,
+      )
+    ) {
+      return;
+    }
+    this.chapterCertificates = [
+      certificate,
+      ...this.chapterCertificates.filter((c) => c.chapterId !== certificate.chapterId),
+    ].slice(0, 24);
+    await this.persist();
+    this.emit();
+  }
+
+  /** Enregistre la réussite du test de passage — idempotent. */
+  async markChapterPassed(chapterId: string): Promise<void> {
+    if (this.isChapterPassed(chapterId)) return;
+    this.progress = {
+      ...this.progress,
+      chaptersPassed: {
+        ...(this.progress.chaptersPassed ?? {}),
+        [chapterId]: new Date().toISOString(),
+      },
+    };
+    this.touchActivity();
+    await this.persist();
+    this.emit();
+  }
+
   dueCards(): SrsCard[] {
     const today = todayKey();
     return this.cards.filter((c) => isDue(c, today));
@@ -1033,30 +1179,6 @@ class MbokaStore {
 
 // index des packs (évite l'import circulaire avec data/lessons)
 export const LESSON_PACK_OF: Record<string, { priceFcfa?: number; index: number }> = {};
-
-/** État de la permission notifications, 'unsupported' si l'API est absente. */
-async function notificationPermission(): Promise<
-  'granted' | 'denied' | 'default' | 'unsupported'
-> {
-  try {
-    if (typeof Notification === 'undefined') return 'unsupported';
-    if (Notification.permission !== 'default') return Notification.permission;
-    // Le service worker doit exister pour délivrer un trigger (prod uniquement).
-    if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return 'unsupported';
-    return Notification.permission;
-  } catch {
-    return 'unsupported';
-  }
-}
-
-/**
- * TimestampTrigger (Notifications API, déclenchement par l'OS) — pas encore
- * dans lib.dom ; déclaration minimale. L'absence de constructeur déclenche le
- * catch de scheduleReminder : dégradation propre, sans notification.
- */
-declare class TimestampTrigger {
-  constructor(timestamp: number);
-}
 
 export const store = new MbokaStore();
 

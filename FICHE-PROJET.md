@@ -2106,7 +2106,7 @@ mode data saver (§8.3) par défaut.
 ### 12.2 Encaissement (SasPay) — contrat serveur obligatoire
 
 - **Un seul abonnement, tous les packs (octobre 2026).** L'achat pack par pack est abandonné :
-  un **abonnement unique de 1 799,99 FCFA par mois** ouvre le tronc commun et les 7 modules
+  un **abonnement unique de 1 199 FCFA par mois** ouvre le tronc commun et les 7 modules
   métiers (`src/lib/subscription.ts`). Le montant affiché côté client ne sert qu'à l'affichage —
   le service reprend sa **table de prix serveur**. L'expiration est relue **hors-ligne**
   (`subscription`, IndexedDB) : aucune vérification réseau à l'ouverture ; la durée d'un mois est
@@ -2675,7 +2675,7 @@ avant d'écrire une ligne d'interface.
     (tarif Meta du 1er octobre 2026, marché « Rest of Africa »), avec **1 000 messages service
   offerts par numéro et par mois**. Taux à revérifier au lancement : Meta ne change ses prix qu'au
   début d'un trimestre, avec un mois de préavis.
-- **1 799,99 FCFA/mois** (abonnement, annexe A) sert de référence : une fonctionnalité qui coûte
+- **1 199 FCFA/mois** (abonnement, annexe A) sert de référence : une fonctionnalité qui coûte
   plus de ~35 FCFA/utilisateur/mois mange la marge.
 
 #### 13.17.2 Profils de référence (à valider)
@@ -3156,7 +3156,7 @@ règle qui protège à la fois la qualité et le temps d'Ulrich.
 | -------------------------------------------------------------------- | -------------------- | --------------------------------------------------------------- |
 | Leçon isolée / 1re leçon d'un module                                 | Gratuit              | Vitrine et test                                                 |
 | Pack « Premiers pas » (12 leçons — tronc commun, fiche §3)           | Gratuit              | Acquisition                                                     |
-| **Abonnement mensuel (tous les packs)**                              | **1 799,99 / mois**  | **Modèle retenu en V1 (fiche §12.2) — remplace l'achat pack**   |
+| **Abonnement mensuel (tous les packs)**                              | **1 199 / mois**  | **Modèle retenu en V1 (fiche §12.2) — remplace l'achat pack**   |
 | Module « Sons difficiles » (9 sons)                                  | **Gratuit**          | Acquisition & différenciation vs Elsa Speak (zéro coût serveur) |
 | Version entreprises (hôtel, société de gardiennage, centre d'appels) | Sur devis            | Licence pour former les équipes                                 |
 

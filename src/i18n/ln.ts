@@ -7,6 +7,7 @@
 export const ln: Record<string, string> = {
   // Navigation permanente (BottomNav)
   'nav.home': 'Ekati',
+  'nav.path': 'Nzela',
   'nav.review': 'Kosolola lisusu',
   'nav.grammar': 'Mokoli',
   'nav.stories': 'Bamayemi',

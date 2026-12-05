@@ -72,7 +72,7 @@ comptes locaux existants** à la première mise à jour. Scénarios rejoués sur
 |---|---|
 | Compte créé avant la montée (empreinte `SHA-256(sel:mot de passe)` en hex) + **bon** mot de passe | Connexion réussie, `hash` réécrit sur place en `pbkdf2$100000$…` — vérifié par relecture IndexedDB |
 | Même compte + **mauvais** mot de passe | Message « E-mail ou mot de passe incorrect. », session inchangée, **empreinte legacy laissée intacte** (pas de réécriture sur échec, donc pas de dégradable vers un format falsifiable) |
-| Parcours d'abonnement | Checkout simulé → reçu `sim_abonnement_*` en `XOF` 1 799,99, `subscription.status='active'`, échéance +30 j, packs débloqués, profil « Actif jusqu'au … · 30 jours restants » |
+| Parcours d'abonnement | Checkout simulé → reçu `sim_abonnement_*` en `XOF` 1 199, `subscription.status='active'`, échéance +30 j, packs débloqués, profil « Actif jusqu'au … · 30 jours restants » |
 
 L'ancien format n'est accepté que si `/^[0-9a-f]{64}$/` correspond exactement au SHA-256 recalculé
 (avec et sans préfixe `sha256$`), et seulement quand WebCrypto est disponible — pas de fenêtre de

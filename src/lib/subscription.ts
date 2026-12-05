@@ -1,7 +1,7 @@
 // Abonnement mensuel unique (fiche §12.2, révision « un seul abonnement »).
 //
-// On est passé d'un achat pack par pack à un ABONNEMENT UNIQUE : 1 799,99 FCFA
-// par mois qui débloquent tous les packs (tronc commun + modules métiers). Le
+// On est passé d'un achat pack par pack à un ABONNEMENT UNIQUE : 1 199 FCFA
+// par mois qui débloquent toute l'appli (tronc commun, modules métiers, outils). Le
 // prix est fixé ICI, côté client, uniquement pour l'affichage : la source de
 // vérité côté serveur reste la table de prix (voir server/README.md) — jamais
 // ce module ne doit décider du montant encaissé.
@@ -12,16 +12,17 @@ import type { Subscription } from '../types';
 export const SUBSCRIPTION_PLAN_ID = 'abonnement';
 
 /** Montant affiché de l'abonnement (FCFA, mensuel). */
-export const SUBSCRIPTION_PRICE_FCFA = 1799.99;
+export const SUBSCRIPTION_PRICE_FCFA = 1199;
 export const SUBSCRIPTION_CURRENCY = 'XOF';
 export const SUBSCRIPTION_INTERVAL = 'month' as const;
 /** Durée d'un mois d'abonnement en jours (renouvellement par nouvel encaissement). */
 const SUBSCRIPTION_DURATION_DAYS = 30;
 
-/** Formatage monétaire « 1 799,99 FCFA » (espace fine insécable via Intl). */
+/** Formatage monétaire « 1 199 FCFA » (centimes affichés seulement s'il y en a). */
 export function formatFcfa(amount: number): string {
+  const hasCents = !Number.isInteger(amount);
   const n = new Intl.NumberFormat('fr-FR', {
-    minimumFractionDigits: 2,
+    minimumFractionDigits: hasCents ? 2 : 0,
     maximumFractionDigits: 2,
   }).format(amount);
   return `${n} FCFA`;
@@ -56,5 +57,5 @@ export function startSubscription(now = new Date()): Subscription {
 
 /** Libellé de description envoyé au service de paiement (facture SasPay). */
 export function subscriptionDescription(): string {
-  return `Mboka Talk — abonnement mensuel (tous les packs)`;
+  return `Mboka Talk — abonnement mensuel (accès complet)`;
 }

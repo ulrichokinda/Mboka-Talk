@@ -97,6 +97,8 @@ export interface ProgressState {
   placement?: PlacementResult;
   /** L'utilisateur a passé le test de niveau (« Passer » au 1er lancement) */
   placementSkipped?: boolean;
+  /** Chapitres validés par le test de passage : id -> date ISO */
+  chaptersPassed?: Record<string, string>;
   /** Dialogues d'écoute travaillés : id -> date ISO (fiche §6.1) */
   listensCompleted: Record<string, string>;
   /** Missions d'écrit complétées : id -> date ISO (fiche §6.2) */
@@ -156,6 +158,15 @@ export interface Settings {
   remindersEnabled?: boolean;
   /** L'incitation à activer le rappel a déjà été montrée/gérée */
   reminderPrompted?: boolean;
+  /**
+   * Rappel du lundi (annonce du nouveau concours hebdomadaire).
+   * Absent = activé : le réglage existe pour pouvoir le couper.
+   */
+  weeklyReminderEnabled?: boolean;
+  /** Semaine (lundi `YYYY-MM-DD`) dont l'annonce du concours a déjà été vue */
+  weeklyAnnouncementSeen?: string;
+  /** Vitesse de la prononciation : 0.5 (lent), 1 (normal), 2 (rapide) */
+  speechSpeed?: number;
   /** Langue de l'interface (fiche §8.1 — 'fr' par défaut) */
   uiLang?: string;
   /** Vitesse de lecture des chansons, mémorisée d'une session à l'autre (fiche §11.3) */

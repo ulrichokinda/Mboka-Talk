@@ -54,6 +54,18 @@ export type DailyChallenge =
   | { kind: 'lesson'; lesson: Lesson; label: string; replay: boolean }
   | { kind: 'sound'; focusId: string; title: string; label: string };
 
+/** Contexte facultatif : aligne le défi sur le parcours et sur l'accès réel. */
+export interface DailyOptions {
+  /**
+   * Prochaine leçon du parcours (chapitre de placement ou chapitre courant).
+   * Prioritaire sur le catalogue : le défi suit ce que l'apprenant est en
+   * train d'étudier, pas l'ordre des packs.
+   */
+  parcoursLesson?: Lesson | null;
+  /** Leçons auxquelles l'apprenant a droit (défaut : toutes). */
+  isUnlocked?: (lessonId: string) => boolean;
+}
+
 /**
  * Le défi du jour : une seule chose à faire (fiche §4.3).
  * `allLessons` = toutes les leçons (LESSONS), dans n'importe quel ordre.
@@ -65,6 +77,7 @@ export function dailyChallenge(
     soundsCompleted: Record<string, string>;
   },
   day = new Date(),
+  options: DailyOptions = {},
 ): DailyChallenge | null {
   const dow = day.getDay(); // 0 = dimanche
   const doneLessons = allLessons.filter((l) => progress.completedLessons[l.id]);
@@ -95,8 +108,16 @@ export function dailyChallenge(
     };
   }
 
-  // Lundi-vendredi : la prochaine leçon non terminée (ordre du store : packs débloqués).
-  const next = nextUnlockedLesson(allLessons, progress.completedLessons);
+  // Lundi-vendredi : la prochaine leçon DU PARCOURS (chapitre de placement ou
+  // courant) d'abord — jamais une leçon verrouillée — puis le catalogue.
+  const parcoursLesson =
+    options.parcoursLesson &&
+    !progress.completedLessons[options.parcoursLesson.id] &&
+    (!options.isUnlocked || options.isUnlocked(options.parcoursLesson.id))
+      ? options.parcoursLesson
+      : null;
+  const next =
+    parcoursLesson ?? nextUnlockedLesson(allLessons, progress.completedLessons, options.isUnlocked);
   if (next) return { kind: 'lesson', lesson: next, replay: false, label: 'Ta leçon du jour' };
   // Tout est fini (et débloqué) : consolidation.
   if (doneLessons.length > 0) {
@@ -107,10 +128,15 @@ export function dailyChallenge(
   return null;
 }
 
-/** Première leçon non terminée d'un pack gratuit/débloqué (miroir de store.nextLesson). */
+/**
+ * Première leçon non terminée accessible : tronc d'abord, puis ordre du
+ * catalogue. `isUnlocked` filtre les leçons payantes non ouvertes (sinon le
+ * défi peut proposer une leçon que l'apprenant ne peut pas ouvrir).
+ */
 function nextUnlockedLesson(
   allLessons: Lesson[],
   completed: Record<string, string>,
+  isUnlocked?: (lessonId: string) => boolean,
 ): Lesson | null {
   // Ordre de parcours : tronc (« pack-debut ») d'abord, puis packs dans l'ordre du tableau.
   const order = (packId: string): number => (packId === 'pack-debut' ? -1 : 0);
@@ -121,7 +147,7 @@ function nextUnlockedLesson(
         const pb = order(b.packId);
         return pa !== pb ? pa - pb : a.order - b.order;
       })
-      .find((l) => !completed[l.id]) ?? null
+      .find((l) => !completed[l.id] && (isUnlocked ? isUnlocked(l.id) : true)) ?? null
   );
 }
 

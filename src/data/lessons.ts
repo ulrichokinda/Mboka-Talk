@@ -9,6 +9,9 @@ import { PACK as AEROPORT_PACK, LESSONS as AEROPORT_LESSONS } from './profession
 import { PACK as VENTE_PACK, LESSONS as VENTE_LESSONS } from './professions/vente';
 import { PACK as GUIDE_PACK, LESSONS as GUIDE_LESSONS } from './professions/guide';
 import { PACK as CALLCENTER_PACK, LESSONS as CALLCENTER_LESSONS } from './professions/callcenter';
+import { PACK as VIE_PACK, LESSONS as VIE_LESSONS } from './viePratique';
+import { PACK as ARGENT_PACK, LESSONS as ARGENT_LESSONS } from './argent';
+import { PACK as QUOTIDIEN_PACK, LESSONS as QUOTIDIEN_LESSONS } from './quotidien';
 
 // ---------------------------------------------------------------------------
 // Mboka Talk — Contenu V1
@@ -22,7 +25,7 @@ export const PACKS: Pack[] = [
   {
     id: 'pack-debut',
     title: 'Premiers pas',
-    subtitle: 'Gratuit — l’essentiel du quotidien, pour commencer sans risque',
+    subtitle: 'L’essentiel du quotidien, pour commencer sans risque',
     color: '#6b8f4e',
     // Le tronc commun (fiche §3) : 6 leçons de base + 6 nouvelles (src/data/tronc.ts)
     lessonIds: [
@@ -566,6 +569,9 @@ PACKS.push(
   VENTE_PACK,
   GUIDE_PACK,
   CALLCENTER_PACK,
+  VIE_PACK,
+  ARGENT_PACK,
+  QUOTIDIEN_PACK,
 );
 LESSONS.push(...TRONC_LESSONS);
 LESSONS.push(...GRAMMAR_LESSONS);
@@ -577,6 +583,9 @@ LESSONS.push(
   ...VENTE_LESSONS,
   ...GUIDE_LESSONS,
   ...CALLCENTER_LESSONS,
+  ...VIE_LESSONS,
+  ...ARGENT_LESSONS,
+  ...QUOTIDIEN_LESSONS,
 );
 
 export const PACKS_BY_ID: Record<string, Pack> = Object.fromEntries(PACKS.map((p) => [p.id, p]));

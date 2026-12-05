@@ -1,0 +1,18 @@
+# Service de paiement Mboka Talk (API SasPay) — Cloudflare Worker.
+#
+# Déploiement :
+#   npx wrangler deploy --config server/wrangler.toml
+#
+# Puis définir les secrets (jamais dans ce fichier) :
+#   npx wrangler secret put SASPAY_SECRET_KEY --config server/wrangler.toml
+#   npx wrangler secret put SASPAY_WEBHOOK_SECRET --config server/wrangler.toml
+name = "mboka-pay"
+main = "worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+# Origine(s) autorisée(s) pour l'app web, séparées par des virgules.
+# Les origines natifs Capacitor (APK / iOS) sont toujours acceptées.
+ALLOWED_ORIGINS = "https://app.mbokatalk.app"
+# Passer en https://sandbox-api.saspay.me/api/v1 pour tester avec une clé sk_test_.
+SASPAY_API_BASE = "https://api.saspay.me/api/v1"

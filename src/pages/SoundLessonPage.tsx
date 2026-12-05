@@ -112,7 +112,6 @@ function SoundContent({ focus }: { focus: SoundFocus }) {
               {segmentTitle(kind)}
             </p>
           </div>
-          <span className="chip">Gratuit</span>
         </div>
         <div className="h-1.5 bg-stone-200">
           <div

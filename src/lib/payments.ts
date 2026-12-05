@@ -71,19 +71,34 @@ function newIdempotencyKey(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
+/** Identité transmise au service de paiement (SasPay l'exige sur le checkout). */
+export interface CustomerInfo {
+  email?: string;
+  name?: string;
+}
+
 /**
  * Corps envoyé à notre service pour créer un checkout.
  * Un SEUL abonnement mensuel (fiche §12.2) : plus d'achat pack par pack.
  * Le montant n'est envoyé qu'à titre indicatif — le service reprend la table
  * de prix côté serveur.
+ *
+ * `customer_email` et `customer_name` sont REQUIS par SasPay sur
+ * `POST /checkout-sessions/` : un compte local sans e-mail reçoit une valeur de
+ * repli côté service (voir server/worker.js).
  */
-export function buildCheckoutBody(returnUrl: string): {
+export function buildCheckoutBody(
+  returnUrl: string,
+  customer: CustomerInfo = {},
+): {
   planId: string;
   amount: string;
   currency: string;
   interval: 'month';
   description: string;
   returnUrl: string;
+  customerEmail: string;
+  customerName: string;
 } {
   return {
     planId: SUBSCRIPTION_PLAN_ID,
@@ -93,6 +108,8 @@ export function buildCheckoutBody(returnUrl: string): {
     interval: SUBSCRIPTION_INTERVAL,
     description: subscriptionDescription(),
     returnUrl,
+    customerEmail: customer.email ?? '',
+    customerName: customer.name ?? '',
   };
 }
 
@@ -172,7 +189,7 @@ class PaymentService {
   private simulated = new Map<string, PaymentStatus>();
 
   /** Crée une session de paiement pour l'abonnement mensuel. */
-  async createCheckout(): Promise<CheckoutSession> {
+  async createCheckout(customer: CustomerInfo = {}): Promise<CheckoutSession> {
     if (!this.configured) return this.simulateCheckout();
 
     const returnUrl = buildReturnUrl(window.location.href);
@@ -184,7 +201,7 @@ class PaymentService {
           'Content-Type': 'application/json',
           'Idempotency-Key': newIdempotencyKey(),
         },
-        body: JSON.stringify(buildCheckoutBody(returnUrl)),
+        body: JSON.stringify(buildCheckoutBody(returnUrl, customer)),
       });
     } catch {
       throw new PaymentError('network', 'Service de paiement injoignable. Vérifie ta connexion.');

@@ -103,6 +103,54 @@ describe('défi quotidien (fiche §4.3)', () => {
     if (c2?.kind === 'lesson') expect(c2.lesson.id).toBe('l3');
   });
 
+  it('suit le parcours : la leçon de l’unité en cours passe avant le catalogue', () => {
+    const parcours = lesson('l3', 'pro-vente', 3);
+    const c = dailyChallenge(LESSONS_TEST, { completedLessons: {}, soundsCompleted: {} }, WED, {
+      parcoursLesson: parcours,
+    });
+    expect(c?.kind).toBe('lesson');
+    if (c?.kind === 'lesson') {
+      expect(c.lesson.id).toBe('l3');
+      expect(c.replay).toBe(false);
+    }
+  });
+
+  it('ne propose jamais une leçon verrouillée', () => {
+    const c = dailyChallenge(
+      LESSONS_TEST,
+      { completedLessons: { l1: 'x' }, soundsCompleted: {} },
+      WED,
+      { isUnlocked: (id) => id !== 'l2' },
+    );
+    expect(c?.kind).toBe('lesson');
+    if (c?.kind === 'lesson') expect(c.lesson.id).toBe('l3');
+  });
+
+  it('une leçon de parcours verrouillée ne devient pas le défi', () => {
+    const c = dailyChallenge(
+      LESSONS_TEST,
+      { completedLessons: {}, soundsCompleted: {} },
+      WED,
+      {
+        parcoursLesson: lesson('l3', 'pro-vente', 3),
+        isUnlocked: (id) => id === 'l3' ? false : true,
+      },
+    );
+    expect(c?.kind).toBe('lesson');
+    if (c?.kind === 'lesson') expect(c.lesson.id).toBe('l1');
+  });
+
+  it('ignore une leçon de parcours déjà terminée', () => {
+    const c = dailyChallenge(
+      LESSONS_TEST,
+      { completedLessons: { l2: 'x' }, soundsCompleted: {} },
+      WED,
+      { parcoursLesson: lesson('l2', 'pack-debut', 2) },
+    );
+    expect(c?.kind).toBe('lesson');
+    if (c?.kind === 'lesson') expect(c.lesson.id).toBe('l1');
+  });
+
   it('samedi : une leçon terminée à rejouer (consolidation)', () => {
     const done = { l1: 'x', l2: 'x', l3: 'x' };
     const c = dailyChallenge(LESSONS_TEST, { completedLessons: done, soundsCompleted: {} }, SAT);

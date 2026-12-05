@@ -2,9 +2,33 @@ import { Link } from 'react-router-dom';
 import { CalendarCheck, Ear, Flame, RefreshCw, Target, Zap } from 'lucide-react';
 import { LESSONS } from '../data/lessons';
 import { SOUNDS } from '../data/sounds';
+import { CHAPTERS } from '../data/curriculum';
 import { levelFromXp, store, useMboka } from '../lib/store';
 import { todayKey, formatShortDate } from '../lib/dates';
 import { buildDashboard, dashboardLevelLabel } from '../lib/dashboard';
+import { learningMetrics } from '../lib/metrics';
+
+/** Ligne du bloc « santé de l'apprentissage » (mesure locale). */
+function MetricRow({
+  ok,
+  label,
+  value,
+  wide,
+}: {
+  ok: boolean;
+  label: string;
+  value: string;
+  wide?: boolean;
+}) {
+  return (
+    <div className={`rounded-xl bg-sand-100 px-3 py-2 ${wide ? 'col-span-2' : ''}`}>
+      <p className="text-[11px] font-semibold uppercase tracking-wide text-stone-400">{label}</p>
+      <p className={`mt-0.5 text-sm font-bold ${ok ? 'text-success-700' : 'text-stone-500'}`}>
+        {value}
+      </p>
+    </div>
+  );
+}
 
 export default function ProgressPage() {
   useMboka();
@@ -13,6 +37,12 @@ export default function ProgressPage() {
   const doneCount = Object.keys(p.completedLessons).length;
   const dueCount = store.dueCards().length;
   const totalCards = store.cards.length;
+  // Mesure locale (aucun envoi) : activation, rétention J7, chapitres, abonnement.
+  const metrics = learningMetrics({
+    progress: p,
+    chaptersTotal: CHAPTERS.length,
+    subscribed: store.hasActiveSubscription(),
+  });
 
   // Semaine glissante (7 derniers jours) pour la mini-calendar heatmap
   const days: string[] = [];
@@ -32,6 +62,46 @@ export default function ProgressPage() {
 
       {/* Tableau de bord (fiche §7.2) : 4 chiffres + courbe 14 j + phrase de contexte */}
       <DashboardBlock />
+
+      {/* Santé de l'apprentissage : 4 indicateurs lisibles sur l'appareil */}
+      <div className="card space-y-2">
+        <p className="text-sm font-bold text-stone-900">Santé de l’apprentissage</p>
+        <div className="grid grid-cols-2 gap-2">
+          <MetricRow
+            ok={metrics.activated}
+            label="Activation"
+            value={metrics.activated ? 'Démarré' : 'Pas encore'}
+          />
+          <MetricRow
+            ok={metrics.retainedJ7}
+            label="Rétention J7 (cohorte)"
+            value={metrics.retainedJ7 ? 'Revenu entre J+7 et J+13' : 'Pas revenu à J+7'}
+          />
+          <MetricRow
+            ok={metrics.activeLast7Days}
+            label="7 derniers jours (glissant)"
+            value={
+              metrics.activeLast7Days
+                ? `${metrics.activeDaysLast7} jour${metrics.activeDaysLast7 > 1 ? 's' : ''} actif${metrics.activeDaysLast7 > 1 ? 's' : ''}`
+                : 'Aucune activité'
+            }
+          />
+          <MetricRow
+            ok={metrics.chaptersPassed > 0}
+            label="Chapitres validés"
+            value={`${metrics.chaptersPassed}/${metrics.chaptersTotal}`}
+          />
+          <MetricRow
+            ok={metrics.subscribed}
+            label="Abonnement"
+            value={metrics.subscribed ? 'Actif' : 'Gratuit'}
+            wide
+          />
+        </div>
+        <p className="text-[11px] text-stone-400">
+          Mesures locales, calculées sur cet appareil — aucun envoi.
+        </p>
+      </div>
 
       {/* Carte niveau */}
       <div className="card">

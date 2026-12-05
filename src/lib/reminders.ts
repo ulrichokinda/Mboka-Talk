@@ -25,6 +25,43 @@ export const MIN_ACTIVE_DAYS = 5;
 export const REMINDER_TEXT =
   '🇨🇬 C’est l’heure Mboka — 5 min d’anglais avant ce soir ? Ton streak t’attend.';
 
+/**
+ * Texte du rappel quand on connaît la position dans le parcours : un objectif
+ * concret (« 2 unités pour finir le chapitre ») retient mieux qu'un rappel
+ * générique, et rappelle que le travail est presque fini.
+ */
+export function chapterReminderText(chapterTitle: string | undefined, remaining: number): string {
+  if (!chapterTitle || remaining <= 0) return REMINDER_TEXT;
+  return `🇨🇬 ${remaining} unité${remaining > 1 ? 's' : ''} pour finir « ${chapterTitle} ». 5 min maintenant ?`;
+}
+
+/** Heure du rappel hebdomadaire : lundi matin, quand le concours change. */
+export const WEEKLY_REMINDER_HOUR = 8;
+
+/** Étiquette stable de la notification hebdomadaire (annulation ciblée). */
+export const WEEKLY_REMINDER_TAG = 'mboka-weekly-reminder';
+
+/** Texte de l’annonce du lundi : le nouveau concours de la semaine. */
+export const WEEKLY_CONTEST_TEXT =
+  '🗓️ Nouveau concours de la semaine : 10 questions, un score, la moyenne de ton pays. À toi de jouer.';
+
+/**
+ * Prochain lundi à l'heure dite. Si on est lundi avant l'heure, c'est
+ * aujourd'hui ; une fois l'heure passée (ou un autre jour), c'est la semaine
+ * suivante — jamais deux annonces pour la même semaine.
+ */
+export function nextMondayTimestamp(
+  hour = WEEKLY_REMINDER_HOUR,
+  now = new Date(),
+): number {
+  const t = new Date(now);
+  t.setHours(hour, 0, 0, 0);
+  let delta = (1 - t.getDay() + 7) % 7; // 0 = lundi
+  if (delta === 0 && t.getTime() <= now.getTime()) delta = 7;
+  t.setDate(t.getDate() + delta);
+  return t.getTime();
+}
+
 /** Enregistre une action à l'heure courante (appelé par touchActivity). */
 export function recordActivityHour(
   activityHour: Record<string, number> | undefined,

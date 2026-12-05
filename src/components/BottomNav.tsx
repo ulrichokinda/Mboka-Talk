@@ -1,11 +1,12 @@
 import { NavLink } from 'react-router-dom';
-import { BookOpen, BookOpenText, Home, Layers, Repeat, Settings } from 'lucide-react';
+import { BookOpen, BookOpenText, Compass, Home, Layers, Repeat, Settings } from 'lucide-react';
 import { store, useMboka } from '../lib/store';
 import { t } from '../lib/i18n';
 
 // Libellés traduits à l'appel (fiche §8.1) — la langue peut changer en Réglages.
 const items: { to: string; labelKey: string; icon: typeof Home; badge?: boolean }[] = [
   { to: '/', labelKey: 'nav.home', icon: Home },
+  { to: '/parcours', labelKey: 'nav.path', icon: Compass },
   { to: '/review', labelKey: 'nav.review', icon: Repeat, badge: true },
   { to: '/grammar', labelKey: 'nav.grammar', icon: BookOpen },
   { to: '/stories', labelKey: 'nav.stories', icon: BookOpenText },
@@ -26,7 +27,7 @@ export default function BottomNav() {
       className="fixed inset-x-0 bottom-0 z-20 border-t border-sand-200/80 bg-sand/95 backdrop-blur-md"
       style={{ paddingBottom: 'var(--mboka-safe-bottom)' }}
     >
-      <div className="mx-auto grid max-w-md grid-cols-6">
+      <div className="mx-auto grid max-w-md grid-cols-7">
         {items.map(({ to, labelKey, icon: Icon, badge }) => {
           const showBadge = badge && due > 0;
           return (

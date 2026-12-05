@@ -297,12 +297,221 @@ const ORIGINAL_STORIES: Story[] = [
     ],
     relatedLessons: ['gu-2-sites', 'gu-3-groupe'],
   },
+
+  // ==================== Récits longs ajoutés (vie quotidienne) ====================
+  {
+    id: 'st-a2-bus-nuit',
+    title: { en: 'The Night Bus to the Exam', fr: 'Le bus de nuit de l’examen' },
+    origin: { kind: 'original', note: 'original — une nuit de voyage, racontée au passé' },
+    level: 'a2',
+    intro:
+      'Aïcha a un examen à neuf heures et un bus qui tombe en panne à minuit. Vocabulaire : voyage, panne, argent, promesse.',
+    paragraphs: [
+      {
+        en: 'Aïcha lived in a small town three hundred kilometres from Ouagadougou. She had an exam on Monday morning, and the exam could give her a scholarship. The only bus left on Sunday night.',
+        fr: 'Aïcha habitait une petite ville à trois cents kilomètres de Ouagadougou. Elle avait un examen lundi matin, et cet examen pouvait lui donner une bourse. Le seul bus partait le dimanche soir.',
+      },
+      {
+        en: 'She arrived at the station at eight with a small bag, her papers and 5,000 francs. The bus was old and full. A woman with a baby sat next to her.',
+        fr: 'Elle est arrivée à la gare à huit heures avec un petit sac, ses papiers et 5 000 francs. Le bus était vieux et plein. Une femme avec un bébé s’est assise à côté d’elle.',
+      },
+      {
+        en: 'At midnight, the bus stopped. The driver opened the engine and said nothing. People waited outside in the dark. Aïcha looked at her watch: six hours before the exam.',
+        fr: 'À minuit, le bus s’est arrêté. Le chauffeur a ouvert le moteur et n’a rien dit. Les gens attendaient dehors, dans le noir. Aïcha a regardé sa montre : six heures avant l’examen.',
+      },
+      {
+        en: 'A young mechanic came with a lamp. He worked for an hour. Then he asked for 2,000 francs from each passenger. Some people refused and shouted. Aïcha paid and said: "Thank you. I have an exam at nine."',
+        fr: 'Un jeune mécanicien est venu avec une lampe. Il a travaillé une heure. Puis il a demandé 2 000 francs à chaque passager. Certains ont refusé et ont crié. Aïcha a payé et dit : « Merci. J’ai un examen à neuf heures. »',
+      },
+      {
+        en: 'The bus arrived at six. She washed her face at the station and found a taxi. At 8:40 she sat in the exam room. She passed, and today she is a nurse. She still keeps the mechanic’s receipt in her bag.',
+        fr: 'Le bus est arrivé à six heures. Elle s’est lavé le visage à la gare et a trouvé un taxi. À 8 h 40, elle était assise dans la salle d’examen. Elle a réussi, et aujourd’hui elle est infirmière. Elle garde encore le reçu du mécanicien dans son sac.',
+      },
+    ],
+    glossary: [
+      { en: 'scholarship', fr: 'la bourse d’études' },
+      { en: 'the station', fr: 'la gare routière' },
+      { en: 'the engine', fr: 'le moteur' },
+      { en: 'a passenger', fr: 'un passager' },
+      { en: 'the mechanic', fr: 'le mécanicien' },
+      { en: 'a receipt', fr: 'un reçu' },
+    ],
+    questions: [
+      {
+        q: 'Pourquoi Aïcha prend-elle le bus de nuit ?',
+        options: ['Pour arriver à son examen', 'Pour rendre visite à sa tante', 'Pour travailler à la gare'],
+        answer: 'Pour arriver à son examen',
+        explain: '« She had an exam on Monday morning » — le seul bus partait le dimanche soir.',
+      },
+      {
+        q: 'Que se passe-t-il à minuit ?',
+        options: ['Le bus tombe en panne', 'Le bus prend du retard au départ', 'Aïcha perd son sac'],
+        answer: 'Le bus tombe en panne',
+        explain: '« At midnight, the bus stopped. The driver opened the engine. »',
+      },
+      {
+        q: 'Combien le mécanicien demande-t-il à chaque passager ?',
+        options: ['2 000 francs', '5 000 francs', 'Rien'],
+        answer: '2 000 francs',
+        explain: '« He asked for 2,000 francs from each passenger. »',
+      },
+      {
+        q: 'Que garde-t-elle encore aujourd’hui ?',
+        options: ['Le reçu du mécanicien', 'Le billet de bus', 'Sa bourse'],
+        answer: 'Le reçu du mécanicien',
+        explain: '« She still keeps the mechanic’s receipt in her bag. »',
+      },
+    ],
+    relatedLessons: ['q-3-taxi', 'g-a2-past-simple'],
+  },
+  {
+    id: 'st-a2-sac-oublie',
+    title: { en: 'The Bag Under the Counter', fr: 'Le sac sous le comptoir' },
+    origin: { kind: 'original', note: 'original — un choix de tous les jours, à la boutique' },
+    level: 'a2',
+    intro:
+      'Fatou trouve un sac plein d’argent sous son comptoir. Le garder paierait son loyer. Vocabulaire : honnêteté, quartier, hôpital.',
+    paragraphs: [
+      {
+        en: 'Fatou opened her small shop at six every morning. She sold bread, soap, sugar and phone credit. Her rent was two weeks late, and the landlord was not a patient man. Everyone in the street bought something there.',
+        fr: 'Fatou ouvrait sa petite boutique à six heures chaque matin. Elle vendait du pain, du savon, du sucre et du crédit téléphonique. Son loyer avait deux semaines de retard, et le propriétaire n’était pas un homme patient. Tout le monde dans la rue y achetait quelque chose.',
+      },
+      {
+        en: 'One Tuesday, a customer bought bread in a hurry and left. Under the counter, Fatou found a plastic bag: 40,000 francs and a hospital card.',
+        fr: 'Un mardi, un client a acheté du pain à la hâte et est parti. Sous le comptoir, Fatou a trouvé un sac en plastique : 40 000 francs et une carte d’hôpital.',
+      },
+      {
+        en: 'Her cousin said: "Keep it. Nobody saw you." Fatou put the bag in a drawer and said nothing. All afternoon, she looked at the door. At night, she could not sleep.',
+        fr: 'Sa cousine a dit : « Garde-le. Personne ne t’a vue. » Fatou a mis le sac dans un tiroir et n’a rien dit. Tout l’après-midi, elle a regardé la porte. La nuit, elle n’a pas pu dormir.',
+      },
+      {
+        en: 'At five, a man came back. He was pale and his son was with him. "My wife is at the hospital. That money is for the operation," he said.',
+        fr: 'À cinq heures, un homme est revenu. Il était pâle et son fils était avec lui. « Ma femme est à l’hôpital. Cet argent est pour l’opération, » a-t-il dit.',
+      },
+      {
+        en: 'Fatou gave him the bag. He counted the money and cried. The next month, he came back with ten neighbours from his street. "This shop is safe," he told them. Fatou never lost a customer again. Even the landlord bought his bread there after that.',
+        fr: 'Fatou lui a rendu le sac. Il a compté l’argent et a pleuré. Le mois suivant, il est revenu avec dix voisins de sa rue. « Cette boutique est sûre, » leur a-t-il dit. Fatou n’a plus jamais perdu un client. Même le propriétaire y a acheté son pain par la suite.',
+      },
+    ],
+    glossary: [
+      { en: 'the counter', fr: 'le comptoir' },
+      { en: 'the rent', fr: 'le loyer' },
+      { en: 'a drawer', fr: 'un tiroir' },
+      { en: 'pale', fr: 'pâle' },
+      { en: 'the operation', fr: 'l’opération' },
+      { en: 'safe', fr: 'sûr, sans danger' },
+    ],
+    questions: [
+      {
+        q: 'Qu’est-ce que Fatou trouve sous le comptoir ?',
+        options: ['Un sac avec de l’argent et une carte d’hôpital', 'Un téléphone', 'Un billet de loterie'],
+        answer: 'Un sac avec de l’argent et une carte d’hôpital',
+        explain: '« She found a plastic bag: 40,000 francs and a hospital card. »',
+      },
+      {
+        q: 'Que lui conseille sa cousine ?',
+        options: ['De garder l’argent', 'D’appeler la police', 'De fermer la boutique'],
+        answer: 'De garder l’argent',
+        explain: '« Keep it. Nobody saw you. »',
+      },
+      {
+        q: 'À quoi sert l’argent ?',
+        options: ['À payer une opération à l’hôpital', 'À payer l’école', 'À acheter une moto'],
+        answer: 'À payer une opération à l’hôpital',
+        explain: '« My wife is at the hospital. That money is for the operation. »',
+      },
+      {
+        q: 'Que font les voisins le mois suivant ?',
+        options: ['Ils viennent acheter chez elle', 'Ils demandent un remboursement', 'Ils ne reviennent pas'],
+        answer: 'Ils viennent acheter chez elle',
+        explain: '« He came back with ten neighbours… “This shop is safe.” »',
+      },
+    ],
+    relatedLessons: ['q-4-boutique', 'vp-5-hopital'],
+  },
+  {
+    id: 'st-b1-message-felicitation',
+    title: { en: 'The Message That Said Congratulations', fr: 'Le message qui disait félicitations' },
+    origin: { kind: 'original', note: 'original — arnaque au mobile money, racontée au présent perfect' },
+    level: 'b1',
+    intro:
+      'Un SMS annonce 500 000 francs à gagner. Il suffit d’envoyer 10 000 francs. Vocabulaire : arnaque, agent, prudence.',
+    paragraphs: [
+      {
+        en: 'On a Thursday evening, Ibrahim received a message on his phone: "Congratulations! You have won 500,000 francs. Send 10,000 francs to receive your prize." The number was not a normal number. It had too many digits.',
+        fr: 'Un jeudi soir, Ibrahim a reçu un message sur son téléphone : « Félicitations ! Vous avez gagné 500 000 francs. Envoyez 10 000 francs pour recevoir votre prix. » Le numéro n’était pas un numéro normal. Il avait trop de chiffres.',
+      },
+      {
+        en: 'He had never played the lottery. His brother had warned him about these messages, but 500,000 francs would pay his sister’s school fees for two years. He read the message again, then put on his shoes. The agency closed at eight, and it was already seven.',
+        fr: 'Il n’avait jamais joué à la loterie. Son frère l’avait mis en garde contre ces messages, mais 500 000 francs paieraient deux ans de frais de scolarité de sa sœur. Il a relu le message, puis a mis ses chaussures. L’agence fermait à huit heures, et il était déjà sept heures.',
+      },
+      {
+        en: 'At the mobile money agency, a woman named Grace listened to him and asked one question: "Who sent this message? Do you know them?" Ibrahim read the number aloud. Grace did not smile.',
+        fr: 'À l’agence de mobile money, une femme nommée Grace l’a écouté et a posé une seule question : « Qui a envoyé ce message ? Vous le connaissez ? » Ibrahim a lu le numéro à voix haute. Grace n’a pas souri.',
+      },
+      {
+        en: 'She showed him a printed page behind the counter. Three other customers had received the same message that week. One of them had sent 10,000 francs and had never received anything. "The prize does not exist," she said.',
+        fr: 'Elle lui a montré une feuille imprimée derrière le comptoir. Trois autres clients avaient reçu le même message cette semaine. L’un d’eux avait envoyé 10 000 francs et n’avait jamais rien reçu. « Le prix n’existe pas, » a-t-elle dit.',
+      },
+      {
+        en: 'Ibrahim deleted the message. Two months later, a small delivery company called him for a job. He has worked there since. He says the best money he has ever saved is the 10,000 francs he did not send.',
+        fr: 'Ibrahim a supprimé le message. Deux mois plus tard, une petite entreprise de livraison l’a appelé pour un emploi. Il y travaille depuis. Il dit que le meilleur argent qu’il ait jamais économisé, c’est les 10 000 francs qu’il n’a pas envoyés.',
+      },
+    ],
+    glossary: [
+      { en: 'the lottery', fr: 'la loterie' },
+      { en: 'the prize', fr: 'le prix, le gain' },
+      { en: 'an agency', fr: 'une agence' },
+      { en: 'school fees', fr: 'les frais de scolarité' },
+      { en: 'to delete', fr: 'supprimer' },
+      { en: 'to warn', fr: 'mettre en garde' },
+    ],
+    questions: [
+      {
+        q: 'Que demande le message pour recevoir le « prix » ?',
+        options: ['Envoyer 10 000 francs', 'Rappeler le numéro', 'Donner son adresse'],
+        answer: 'Envoyer 10 000 francs',
+        explain: '« Send 10,000 francs to receive your prize. »',
+      },
+      {
+        q: 'Pourquoi Ibrahim hésite-t-il malgré l’avertissement de son frère ?',
+        options: [
+          'L’argent paierait l’école de sa sœur',
+          'Il a déjà joué à la loterie',
+          'Il connaît le numéro',
+        ],
+        answer: 'L’argent paierait l’école de sa sœur',
+        explain: '« 500,000 francs would pay his sister’s school fees for two years. »',
+      },
+      {
+        q: 'Qu’apprend-il à l’agence ?',
+        options: [
+          'D’autres clients ont reçu le même message',
+          'Le prix est déjà payé',
+          'Le numéro est celui de la banque',
+        ],
+        answer: 'D’autres clients ont reçu le même message',
+        explain: '« Three other customers had received the same message that week. »',
+      },
+      {
+        q: 'Quel est le message de l’histoire ?',
+        options: [
+          'Se méfier des gains faciles',
+          'Il faut jouer à la loterie',
+          'Les agences ne sont pas fiables',
+        ],
+        answer: 'Se méfier des gains faciles',
+        explain: '« The prize does not exist » — et l’argent non envoyé est le mieux économisé.',
+      },
+    ],
+    relatedLessons: ['ar-3-arnaque', 'ar-2-mobile-money'],
+  },
 ];
 
 /**
- * Catalogue complet : 6 histoires originales/adaptées + 16 textes sous licence
+ * Catalogue complet : 9 histoires originales/adaptées + 16 textes sous licence
  * libre importés (African Storybook, CC BY 4.0 — attribution obligatoire).
- * 22 histoires au total : 8 A1, 7 A2, 7 B1.
+ * 25 histoires au total : 8 A1, 9 A2, 8 B1.
  */
 export const STORIES: Story[] = [...ORIGINAL_STORIES, ...SOURCED_STORIES];
 

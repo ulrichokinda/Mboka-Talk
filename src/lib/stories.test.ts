@@ -4,12 +4,12 @@ import { storyParagraphSlug } from './storyAudio';
 import { cardKindOf } from './srs';
 
 describe('histoires courtes — contenu (fiche §10.1/§10.2)', () => {
-  it('22 histoires au catalogue, au moins 6 par niveau, ids uniques', () => {
-    expect(STORIES).toHaveLength(22);
+  it('25 histoires au catalogue, au moins 6 par niveau, ids uniques', () => {
+    expect(STORIES).toHaveLength(25);
     const ids = STORIES.map((s) => s.id);
     expect(new Set(ids).size).toBe(ids.length);
-    // Répartition réelle du corpus : 8 A1 / 7 A2 / 7 B1.
-    const counts = { a1: 8, a2: 7, b1: 7 } as const;
+    // Répartition réelle du corpus : 8 A1 / 9 A2 / 8 B1 (3 récits longs ajoutés).
+    const counts = { a1: 8, a2: 9, b1: 8 } as const;
     for (const level of ['a1', 'a2', 'b1'] as const) {
       const found = STORIES.filter((s) => s.level === level);
       expect(found.length, level).toBe(counts[level]);

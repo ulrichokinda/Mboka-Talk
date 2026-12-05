@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Bell,
+  CalendarDays,
   ChevronRight,
   Eye,
+  Gauge,
   Info,
   Volume2,
   PlayCircle,
@@ -14,7 +16,10 @@ import {
 } from 'lucide-react';
 import { store, useMboka } from '../lib/store';
 import { auth } from '../lib/auth';
-import { planReminder, usualHourLabel } from '../lib/reminders';
+import { planReminder, usualHourLabel, WEEKLY_REMINDER_HOUR } from '../lib/reminders';
+import { SPEECH_SPEEDS, normalizeSpeechSpeed, speedLabel } from '../lib/speechRate';
+import { nativeNotificationsAvailable } from '../lib/notifications';
+import { speak } from '../lib/tts';
 import { LANGUAGES } from '../lib/i18n';
 
 /** Ligne réglage : libellé + description + interrupteur accessible. */
@@ -75,6 +80,9 @@ export default function SettingsPage() {
     }
   }, []);
   const plan = planReminder(store.progress, permission);
+  // Sur Android, les rappels passent par le plugin natif (AlarmManager) : ils
+  // fonctionnent même quand l'API Notification du WebView refusé/absent.
+  const native = nativeNotificationsAvailable();
 
   return (
     <div className="space-y-4 p-4 pt-6">
@@ -171,6 +179,50 @@ export default function SettingsPage() {
           onChange={(v) => void store.setSettings({ autoPlay: v })}
           desc="Déclenche l'audio dès qu'une étape s'affiche, sans appuyer sur « écouter »."
         />
+        {/* Vitesse de la prononciation : 0,5× / 1× / 2×, appliquée partout */}
+        <div className="py-3">
+          <div className="flex items-start gap-3">
+            <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-700">
+              <Gauge size={18} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-semibold text-stone-900">Vitesse de la voix</p>
+              <p className="text-xs text-stone-500">
+                Ralentis pour saisir les sons, accélère quand tu révises. S'applique à toute la
+                prononciation de l'app.
+              </p>
+              <div className="mt-2 flex flex-wrap items-center gap-2">
+                {SPEECH_SPEEDS.map((speed) => {
+                  const active = normalizeSpeechSpeed(s.speechSpeed) === speed;
+                  return (
+                    <button
+                      key={speed}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => void store.setSettings({ speechSpeed: speed })}
+                      className={`rounded-xl border px-3 py-1.5 text-sm font-bold transition ${
+                        active
+                          ? 'border-brand-600 bg-brand-50 text-brand-800'
+                          : 'border-sand-200 bg-sand-100 text-stone-600 hover:border-brand-300'
+                      }`}
+                    >
+                      {speedLabel(speed)}
+                    </button>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={() => speak("Hello! Let's practise English together.")}
+                  aria-label="Écouter un exemple à cette vitesse"
+                  title="Écouter un exemple"
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-100 text-brand-800 transition hover:bg-brand-200 active:scale-90"
+                >
+                  <Volume2 size={15} />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
         <ToggleRow
           icon={Eye}
           label="Transcriptions des écoutes"
@@ -178,11 +230,11 @@ export default function SettingsPage() {
           onChange={(v) => void store.setSettings({ showTranscripts: v })}
           desc="Affiche le texte EN/FR des dialogues d'écoute. Caché par défaut : ton oreille d'abord."
         />
-        {permission !== 'unsupported' && (
+        {(permission !== 'unsupported' || native) && (
           <ToggleRow
             icon={Bell}
             label="Rappel quotidien intelligent"
-            value={Boolean(s.remindersEnabled) && permission === 'granted'}
+            value={Boolean(s.remindersEnabled) && (native || permission === 'granted')}
             onChange={(v) => (v ? void store.enableReminders() : void store.disableReminders())}
             desc={
               plan.reliable && plan.hour !== null
@@ -191,6 +243,17 @@ export default function SettingsPage() {
             }
           />
         )}
+        <ToggleRow
+          icon={CalendarDays}
+          label="Annonce du concours le lundi"
+          value={s.weeklyReminderEnabled !== false}
+          onChange={(v) => void store.setWeeklyReminder(v)}
+          desc={
+            native
+              ? `Notification chaque lundi à ${WEEKLY_REMINDER_HOUR} h, et annonce à la première ouverture de la semaine.`
+              : "Annonce à la première ouverture de la semaine (et notification le lundi dans l'app Android)."
+          }
+        />
       </div>
 
       {/* Mode économie de données (fiche §8.3) */}

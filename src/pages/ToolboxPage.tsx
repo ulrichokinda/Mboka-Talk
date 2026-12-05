@@ -246,10 +246,7 @@ export default function ToolboxPage() {
               </span>
               <div className="min-w-0 flex-1">
                 <p className="font-semibold text-stone-900">
-                  🎓 Quiz — teste-toi{' '}
-                  <span className="rounded-full bg-violet-900/50 px-1.5 py-0.5 text-xs font-bold text-violet-300">
-                    GRATUIT
-                  </span>
+                  🎓 Quiz — teste-toi
                 </p>
                 <p className="text-sm text-stone-500">
                   10 questions tirées des fiches : chaque erreur envoie la fiche en révision.

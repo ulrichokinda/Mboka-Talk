@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
   Check,
@@ -7,6 +7,7 @@ import {
   ChevronRight,
   Crown,
   Ear,
+  Gift,
   Loader2,
   Lock,
   LockOpen,
@@ -27,45 +28,65 @@ export default function PacksPage() {
   useMboka();
   const [checkout, setCheckout] = useState<Pack | null>(null);
 
+  const lessonPacks = PACKS.filter((p) => p.section !== 'grammar');
+  const freePacks = lessonPacks.filter((p) => !p.priceFcfa);
+  const paidPacks = lessonPacks.filter((p) => Boolean(p.priceFcfa));
+
   return (
     <div className="space-y-5 p-4 pt-6">
       <div>
-        <h1 className="text-2xl font-extrabold text-stone-900">Packs de leçons</h1>
+        <h1 className="text-2xl font-extrabold text-stone-900">Leçons</h1>
         <p className="text-sm text-stone-500">
-          Un seul abonnement mensuel débloque tous les packs — modules métiers et tronc commun.
-          La 1re leçon de chaque pack reste gratuite pour essayer.
+          Les leçons de base et la prononciation sont gratuites, pour toujours. L’abonnement mensuel
+          ouvre les modules payants : voyage, métiers, grammaire, outils et jeux.
         </p>
       </div>
 
-      {PACKS.filter((p) => p.section !== 'grammar').map((pack, i, visiblePacks) => {
-        // Séparateur entre le contenu général et les modules métiers.
-        const showSection = pack.profession && (i === 0 || !visiblePacks[i - 1]?.profession);
-        const section = showSection ? (
-          <div key="section-jobs" className="pt-2">
-            <h2 className="text-sm font-extrabold uppercase tracking-wide text-stone-400">
-              Modules métiers — Afrique francophone
-            </h2>
-            <p className="text-xs text-stone-400">
-              L’anglais de ton travail : 7 métiers, chaque module = 5-6 leçons de 6-8 minutes.
-            </p>
-          </div>
-        ) : null;
-        return (
-          <div key={pack.id} className="space-y-5">
-            {section}
+      {/* 1. GRATUIT — les leçons de base et les sons, sans compte ni paiement */}
+      <section className="space-y-4">
+        <SectionHeading
+          icon={<Gift size={15} className="text-success-700" />}
+          title="Gratuit — les bases"
+          hint="Sans compte, sans paiement : le quotidien (santé, urgence, mobile money…) et les 9 sons difficiles."
+          tone="free"
+        />
+        {freePacks.map((pack) => (
+          <PackCard key={pack.id} pack={pack} onBuy={() => setCheckout(pack)} />
+        ))}
+        {/* Module « Sons difficiles » : gratuit, zéro IA vocale */}
+        <SoundSection />
+      </section>
+
+      {/* 2. PAYANT — tout le reste, débloqué par l’abonnement mensuel */}
+      <section className="space-y-4">
+        <SectionHeading
+          icon={<Crown size={15} className="text-brand-700" />}
+          title="Payant — avec l’abonnement"
+          hint={`${formatFcfa(SUBSCRIPTION_PRICE_FCFA)} par mois : voyager, travailler, aller plus loin.`}
+          tone="paid"
+        />
+        {paidPacks.map((pack, i) => (
+          <div key={pack.id} className="space-y-4">
+            {pack.profession && !paidPacks[i - 1]?.profession && (
+              <div className="pt-1">
+                <h3 className="text-sm font-extrabold uppercase tracking-wide text-stone-400">
+                  Modules métiers — Afrique francophone
+                </h3>
+                <p className="text-xs text-stone-400">
+                  L’anglais de ton travail : 7 métiers, chaque module = 5-6 leçons de 6-8 minutes.
+                </p>
+              </div>
+            )}
             <PackCard pack={pack} onBuy={() => setCheckout(pack)} />
           </div>
-        );
-      })}
-
-      {/* Module « Sons difficiles » : gratuit, zéro IA vocale */}
-      <SoundSection />
+        ))}
+      </section>
 
       <div className="card bg-brand-50/60 !ring-brand-200">
         <p className="text-sm text-brand-900">
           <Crown size={16} className="mr-1 inline text-brand-700" />
           <span className="font-semibold">Abonnement unique :</span>{' '}
-          {formatFcfa(SUBSCRIPTION_PRICE_FCFA)} par mois, tous les packs, sans engagement (résiliable
+          {formatFcfa(SUBSCRIPTION_PRICE_FCFA)} par mois, toute l’appli, sans engagement (résiliable
           depuis ton profil). Paiement mobile money sécurisé (SasPay) — Orange Money, MTN MoMo, Wave,
           Airtel Money.
         </p>
@@ -79,6 +100,9 @@ export default function PacksPage() {
 function PackCard({ pack, onBuy }: { pack: Pack; onBuy: () => void }) {
   const lessons = getPackLessons(pack.id);
   const doneCount = lessons.filter((l) => store.isLessonDone(l.id)).length;
+  // Source unique de vérité : un pack gratuit est toujours ouvert, un pack
+  // payant s’ouvre avec l’abonnement (ou un code d’accès).
+  const free = !pack.priceFcfa;
   const unlocked = store.isPackUnlocked(pack.id);
   const allDone = doneCount === lessons.length;
   const hasEmergency = Boolean(pack.emergency?.length);
@@ -107,16 +131,11 @@ function PackCard({ pack, onBuy }: { pack: Pack; onBuy: () => void }) {
           <span className="rounded-full bg-white/20 px-2.5 py-1">
             {doneCount}/{lessons.length} leçons
           </span>
-          {pack.priceFcfa ? (
-            <span className="rounded-full bg-white/20 px-2.5 py-1">Inclus dans l’abonnement</span>
-          ) : (
-            <span className="rounded-full bg-white/25 px-2.5 py-1">Gratuit</span>
-          )}
+          <span className="rounded-full bg-white/20 px-2.5 py-1">
+            {free ? 'Gratuit — pour commencer' : 'Inclus dans l’abonnement'}
+          </span>
           {pack.profession && (
             <span className="rounded-full bg-white/25 px-2.5 py-1">🧰 Module métier</span>
-          )}
-          {pack.priceFcfa && (
-            <span className="rounded-full bg-white/25 px-2.5 py-1">1re leçon gratuite</span>
           )}
         </div>
       </div>
@@ -125,8 +144,8 @@ function PackCard({ pack, onBuy }: { pack: Pack; onBuy: () => void }) {
       <div className="divide-y divide-stone-100">
         {lessons.map((lesson) => {
           const done = store.isLessonDone(lesson.id);
-          // Pack gratuit/débloqué → toutes les leçons ; sinon uniquement la 1re (essai gratuit).
-          const canOpen = unlocked || lesson.order === 1;
+          // Abonné ou pack débloqué → toutes les leçons ; sinon la ligne ouvre l’abonnement.
+          const canOpen = unlocked;
           if (canOpen) {
             return (
               <Link
@@ -145,11 +164,6 @@ function PackCard({ pack, onBuy }: { pack: Pack; onBuy: () => void }) {
                   <p className="truncate text-sm font-semibold text-stone-900">{lesson.title}</p>
                   <p className="text-xs text-stone-400">{lesson.durationMin} min</p>
                 </div>
-                {!unlocked && lesson.order === 1 && (
-                  <span className="rounded-full bg-brand-100 px-2 py-0.5 text-xs font-bold text-brand-700">
-                    Essai gratuit
-                  </span>
-                )}
                 <ChevronRight size={18} className="shrink-0 text-stone-300" />
               </Link>
             );
@@ -209,12 +223,16 @@ function PackCard({ pack, onBuy }: { pack: Pack; onBuy: () => void }) {
         {unlocked ? (
           <p className="flex items-center gap-1.5 text-xs text-stone-500">
             <ChevronLeft size={14} className="text-stone-400" />
-            {allDone ? 'Pack terminé — bravo !' : 'Touche une leçon pour commencer.'}
+            {free
+              ? 'Gratuit, sans inscription — touche une leçon pour commencer.'
+              : allDone
+                ? 'Pack terminé — bravo !'
+                : 'Touche une leçon pour commencer.'}
           </p>
         ) : (
           <div className="space-y-1.5">
             <p className="text-xs text-stone-400">
-              Essaie la 1re leçon gratuitement, puis prends l’abonnement pour ouvrir tous les packs.
+              Toute l’appli est incluse dans l’abonnement — sans engagement.
             </p>
             <button type="button" onClick={onBuy} className="btn-primary w-full">
               <LockOpen size={16} /> S’abonner — {formatFcfa(SUBSCRIPTION_PRICE_FCFA)}/mois
@@ -222,6 +240,32 @@ function PackCard({ pack, onBuy }: { pack: Pack; onBuy: () => void }) {
           </div>
         )}
       </div>
+    </div>
+  );
+}
+
+/** Bandeau de section (gratuit / payant) de la page Leçons. */
+function SectionHeading({
+  icon,
+  title,
+  hint,
+  tone,
+}: {
+  icon: ReactNode;
+  title: string;
+  hint: string;
+  tone: 'free' | 'paid';
+}) {
+  return (
+    <div
+      className={`rounded-2xl px-4 py-3 ring-1 ${
+        tone === 'free' ? 'bg-sand-100 ring-stone-200' : 'bg-brand-50/70 ring-brand-200'
+      }`}
+    >
+      <h2 className="flex items-center gap-1.5 text-sm font-extrabold uppercase tracking-wide text-stone-700">
+        {icon} {title}
+      </h2>
+      <p className="mt-0.5 text-xs text-stone-500">{hint}</p>
     </div>
   );
 }
@@ -247,7 +291,7 @@ function SoundSection() {
           <div className="flex items-center justify-between">
             <div>
               <h3 className="text-lg font-extrabold">🎧 9 sons à entraîner</h3>
-              <p className="mt-0.5 text-sm text-white/85">Gratuit · 5 min par son · sans IA</p>
+              <p className="mt-0.5 text-sm text-white/85">5 min par son · sans IA</p>
             </div>
             <span className="rounded-full bg-white/20 px-2.5 py-1 text-xs font-semibold">
               {doneCount}/{SOUNDS.length} faits
@@ -301,6 +345,7 @@ function CheckoutModal({ pack, onClose }: { pack: Pack; onClose: () => void }) {
   const [simulated, setSimulated] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [sessionId, setSessionId] = useState<string | null>(null);
   const firstLesson = getPackLessons(pack.id)[0];
 
   async function finish(id: string): Promise<void> {
@@ -314,17 +359,57 @@ function CheckoutModal({ pack, onClose }: { pack: Pack; onClose: () => void }) {
     }
   }
 
+  // Le paiement se fait sur une page externe (navigateur système dans l’APK) :
+  // tant que l’écran d’attente est ouvert, on revérifie le statut réel côté
+  // service — jamais de confiance à un délai (fiche §12.2).
+  useEffect(() => {
+    if (stage !== 'waiting' || !sessionId || simulated) return;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let attempts = 0;
+    const check = async (): Promise<void> => {
+      const status = await payments.verify(sessionId);
+      if (cancelled) return;
+      if (status !== 'pending') {
+        await store.addPurchase(buildPurchase({ id: sessionId, status }));
+        if (cancelled) return;
+        if (status === 'success') {
+          setStage('paid');
+        } else {
+          setError('Le paiement a été refusé ou annulé. Tu peux réessayer.');
+          setStage('error');
+        }
+        return;
+      }
+      attempts += 1;
+      // ~5 minutes d’attente (l’utilisateur valide sur son téléphone).
+      if (attempts < 60) timer = setTimeout(() => void check(), 5000);
+    };
+    timer = setTimeout(() => void check(), 4000);
+    return () => {
+      cancelled = true;
+      if (timer) clearTimeout(timer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stage, sessionId, simulated]);
+
   async function startPayment(): Promise<void> {
     setBusy(true);
     setError(null);
     try {
-      const session = await payments.createCheckout();
+      const session = await payments.createCheckout({
+        email: store.account?.email,
+        name: store.account?.displayName || store.account?.email || store.account?.phone,
+      });
       setSimulated(session.simulated);
+      setSessionId(session.id);
       setStage('waiting');
       if (session.simulated) {
         await finish(session.id);
       } else {
-        if (session.checkoutUrl) window.open(session.checkoutUrl, '_blank', 'noopener');
+        // `_system` : navigateur système dans l’APK Capacitor (le WebView ne
+        // peut pas afficher la page hébergée SasPay), nouvel onglet sur le web.
+        if (session.checkoutUrl) window.open(session.checkoutUrl, '_system');
         // On mémorise un reçu « en attente » pour pouvoir vérifier au retour.
         await store.addPurchase(buildPurchase({ id: session.id, status: 'pending' }));
       }
@@ -385,8 +470,8 @@ function CheckoutModal({ pack, onClose }: { pack: Pack; onClose: () => void }) {
                 <span className="ml-1 text-xs">/ mois · tous les packs, sans engagement</span>
               </p>
               <p className="mt-1 text-xs text-brand-700/80">
-                Débloque d’un coup les {PACKS.filter((x) => x.priceFcfa).length} packs payants,
-                dont « {pack.title} », et tous les modules métiers.
+                Ouvre toute l’appli : les {PACKS.filter((x) => x.section !== 'grammar').length} packs
+                de leçons, dont « {pack.title} », la grammaire, les outils et les jeux.
               </p>
             </div>
             {error && (
@@ -423,7 +508,7 @@ function CheckoutModal({ pack, onClose }: { pack: Pack; onClose: () => void }) {
             <p className="text-sm text-stone-500">
               {simulated
                 ? 'Simulation du paiement en cours (aucun débit).'
-                : 'Une page de paiement s’est ouverte : choisis ton opérateur et valide. Reviens ensuite ici.'}
+                : 'Une page de paiement s’est ouverte : choisis ton opérateur (Orange Money, MTN MoMo, Wave, Airtel Money…), valide sur ton téléphone, puis reviens ici. Le statut se vérifie automatiquement.'}
             </p>
             {!simulated && (
               <button type="button" onClick={onClose} className="btn-outline w-full">
