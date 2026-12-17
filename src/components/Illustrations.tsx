@@ -105,29 +105,6 @@ export function ArtWriting({ className = '' }: ArtProps) {
   );
 }
 
-/** Chansons : micro et notes. */
-export function ArtSongs({ className = '' }: ArtProps) {
-  return (
-    <svg viewBox="0 0 200 120" className={className} role="img" aria-label="Microphone et notes de musique">
-      <rect x="86" y="18" width="30" height="52" rx="15" fill={clay} />
-      <path d="M88 30h26M88 42h26M88 54h26" stroke="#8c3f22" strokeWidth="2" opacity="0.45" />
-      <path d="M70 56a31 31 0 0 0 62 0" fill="none" stroke={cream} strokeWidth="5" strokeLinecap="round" />
-      <rect x="96" y="86" width="10" height="14" rx="5" fill={cream} />
-      <rect x="84" y="100" width="34" height="6" rx="3" fill={cream} />
-      <g className="anim-float" fill={gold}>
-        <circle cx="46" cy="52" r="7" />
-        <rect x="51" y="26" width="4" height="27" rx="2" />
-        <circle cx="150" cy="42" r="6" />
-        <rect x="154" y="20" width="3.5" height="23" rx="1.75" />
-      </g>
-      <g className="anim-sway" fill="#7fb6d4">
-        <circle cx="158" cy="82" r="5" />
-        <rect x="162" y="62" width="3" height="21" rx="1.5" />
-      </g>
-    </svg>
-  );
-}
-
 /** Histoire : livre ouvert et étoiles. */
 export function ArtStory({ className = '' }: ArtProps) {
   return (

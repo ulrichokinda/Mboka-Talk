@@ -1,7 +1,4 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { applyReview, newCard } from './srs';
-import { todayKey } from './dates';
-import { SONG_BY_ID } from '../data/songs';
 // Effet de bord nécessaire : `data/lessons` remplit LESSON_PACK_OF (table des
 // prix par pack) — sans lui, `isPackUnlocked` considère tout pack comme gratuit.
 import '../data/lessons';
@@ -33,10 +30,7 @@ Object.defineProperty(globalThis, 'indexedDB', {
   writable: true,
 });
 
-const { store, XP_SONG } = await import('./store');
-
-const SONG = SONG_BY_ID['sg-way-maker'];
-const ANCHOR_ID = 'song:sg-way-maker';
+const { store } = await import('./store');
 
 const freshProgress = (): ProgressState => ({
   xp: 0,
@@ -71,72 +65,46 @@ const purchase = (over: Partial<Purchase> = {}): Purchase => ({
   ...over,
 });
 
-describe("store — renforcement SRS à l'échec d'un quiz de chanson (§11.4)", () => {
-  it("un échec crée la carte d'ancrage song:<id>, due le jour même", async () => {
-    expect(store.cards).toHaveLength(0);
-    await store.reinforceSong(SONG);
-    const card = store.cards.find((c) => c.id === ANCHOR_ID);
-    expect(card).toBeTruthy();
-    expect(card?.kind).toBe('expression');
-    expect(card?.en).toContain('Way Maker');
-    expect(card?.box).toBe(0);
-    expect(card?.dueAt).toBe(todayKey());
-  });
+describe('store — nettoyage des anciennes données du module chansons', () => {
+  it('init retire les cartes « song: » et les champs chansons enregistrés', async () => {
+    localStorage.setItem(
+      'mboka:srs',
+      JSON.stringify([
+        {
+          id: 'song:sg-way-maker',
+          kind: 'expression',
+          lessonId: 'sg-way-maker',
+          en: 'Way Maker — Sinach',
+          fr: 'Réécoute et chante « Way Maker »',
+          box: 0,
+          dueAt: '2026-01-01',
+          reviews: 0,
+          lapses: 0,
+        },
+        {
+          id: 'vocab:l1:0',
+          kind: 'vocab',
+          lessonId: 'l1',
+          en: 'hello',
+          fr: 'bonjour',
+          box: 0,
+          dueAt: '2026-01-01',
+          reviews: 0,
+          lapses: 0,
+        },
+      ]),
+    );
+    localStorage.setItem(
+      'mboka:progress',
+      JSON.stringify({ ...freshProgress(), xp: 10, songsCompleted: { 'sg-way-maker': '2026-01-01' } }),
+    );
+    localStorage.setItem('mboka:settings', JSON.stringify({ ...store.settings, songSpeed: 0.75 }));
 
-  it('un échec repasse une carte déjà acquise en boîte 0 (lapses +1, contenu intact)', async () => {
-    const base = newCard(ANCHOR_ID, {
-      en: 'Way Maker — Sinach',
-      fr: 'Réécoute et chante « Way Maker »',
-      lessonId: SONG.id,
-    });
-    const acquired = applyReview(applyReview(base, 'ok'), 'ok'); // boîte 2
-    store.cards = [acquired];
-    await store.reinforceSong(SONG);
-    expect(store.cards).toHaveLength(1);
-    const updated = store.cards[0];
-    expect(updated.box).toBe(0);
-    expect(updated.lapses).toBe(1);
-    expect(updated.reviews).toBe(3);
-    expect(updated.en).toBe(acquired.en);
-    expect(updated.fr).toBe(acquired.fr);
-  });
+    await store.init();
 
-  it('compléter la chanson crée la même carte d\'ancrage (une seule fois, sans échec)', async () => {
-    await store.reinforceSong(SONG);
-    await store.completeSong(SONG);
-    expect(store.cards.filter((c) => c.id === ANCHOR_ID)).toHaveLength(1);
-    expect(store.progress.songsCompleted?.[SONG.id]).toBeTruthy();
-    expect(store.progress.xp).toBe(XP_SONG);
-  });
-
-  it('un échec ne rapporte aucun XP et ne touche pas au streak', async () => {
-    await store.reinforceSong(SONG);
-    expect(store.progress.xp).toBe(0);
-    expect(store.progress.lastActiveDay).toBe('');
-  });
-});
-
-describe('store — recalage manuel des lignes clés (§11.2)', () => {
-  it('mémorise un recollage par texte de ligne, sans écraser les autres chansons', async () => {
-    await store.setSongLineAt(SONG.id, 'I worship You, I worship You', 66);
-    await store.setSongLineAt(SONG.id, 'Way maker, miracle worker', 112);
-    await store.setSongLineAt('sg-peru', 'Peru, Peru', 40);
-    expect(store.progress.songLineAt?.[SONG.id]?.['I worship You, I worship You']).toBe(66);
-    expect(store.progress.songLineAt?.[SONG.id]?.['Way maker, miracle worker']).toBe(112);
-    expect(store.progress.songLineAt?.['sg-peru']?.['Peru, Peru']).toBe(40);
-  });
-
-  it('clearSongLineAt supprime les recollages de la chanson seulement', async () => {
-    await store.setSongLineAt(SONG.id, 'I worship You, I worship You', 66);
-    await store.setSongLineAt('sg-peru', 'Peru, Peru', 40);
-    await store.clearSongLineAt(SONG.id);
-    expect(store.progress.songLineAt?.[SONG.id]).toBeUndefined();
-    expect(store.progress.songLineAt?.['sg-peru']?.['Peru, Peru']).toBe(40);
-  });
-
-  it('clearSongLineAt est sans effet si aucun recollage', async () => {
-    await store.clearSongLineAt(SONG.id);
-    expect(store.progress.songLineAt).toBeUndefined();
+    expect(store.cards.map((c) => c.id)).toEqual(['vocab:l1:0']);
+    expect((store.progress as unknown as Record<string, unknown>).songsCompleted).toBeUndefined();
+    expect((store.settings as unknown as Record<string, unknown>).songSpeed).toBeUndefined();
   });
 });
 

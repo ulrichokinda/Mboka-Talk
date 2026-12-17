@@ -14,12 +14,6 @@ export const ln: Record<string, string> = {
   'nav.packs': 'Bipacki',
   'nav.settings': 'Bobongisi',
 
-  // Accueil
-  'home.songs': 'Koyekola na nzembo',
-  'home.songs.desc':
-    'Gospel, rap, RnB, nzembo ya bato : yoka, landa makomi ya nzembo, kitisa mbala, mpe botali maloba.',
-  'songs.online': 'Vidéo : internet esengeli',
-
   // Parcours ya matéya (méthode Wlingua : malimbolo → masano ya mbala moko)
   'lesson.notFound': 'Matéya emonani te.',
   'lesson.home': 'Kozonga na ekati',

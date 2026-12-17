@@ -32,7 +32,7 @@ const FREE_PATHS = [
 const BENEFITS = [
   'Les packs Voyage & Entretien et les 7 modules métiers',
   'Grammaire A1 → C2, conjugueur et boîte à outils',
-  'Écoute, écrit, histoires, chansons et certificat',
+  'Écoute, écrit, histoires et certificat',
   'Quiz, concours de la semaine et communauté',
   '100 % hors-ligne : tout reste sur ton téléphone',
 ];

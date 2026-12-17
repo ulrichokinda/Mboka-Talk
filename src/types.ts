@@ -105,14 +105,6 @@ export interface ProgressState {
   writingCompleted: Record<string, string>;
   /** Histoires lues : id -> date ISO (fiche §10) */
   storiesCompleted?: Record<string, string>;
-  /** Chansons travaillées : id -> date ISO (fiche §11) */
-  songsCompleted?: Record<string, string>;
-  /** Vidéo associée à une chanson : songId -> id YouTube, mémorisé hors-ligne (fiche §11.1) */
-  songVideos?: Record<string, string>;
-  /** Recalage manuel des lignes clés : songId -> { texte de ligne -> secondes } (§11.2) */
-  songLineAt?: Record<string, Record<string, number>>;
-  /** Meilleur score du karaoké synchronisé : songId -> points (§11.3) */
-  songKaraokeBest?: Record<string, number>;
 }
 
 export type SrsBox = 0 | 1 | 2 | 3 | 4 | 5;
@@ -169,10 +161,6 @@ export interface Settings {
   speechSpeed?: number;
   /** Langue de l'interface (fiche §8.1 — 'fr' par défaut) */
   uiLang?: string;
-  /** Vitesse de lecture des chansons, mémorisée d'une session à l'autre (fiche §11.3) */
-  songSpeed?: number;
-  /** Palier de difficulté choisi par l'utilisateur pour le karaoké (§11.3) */
-  songDifficulty?: string;
   /** Mode économie de données (fiche §8.3 — audio TTS, MP3 non annoncés hors-ligne) */
   dataSaver?: boolean;
 }
@@ -426,64 +414,6 @@ export interface Story {
   questions: StoryQuestion[];
   /** Leçons/packs qui préparent le vocabulaire (renvoi croisé §10.5) */
   relatedLessons?: string[];
-}
-
-// ---- Chansons (fiche §11) : apprendre l'anglais par la musique ----
-
-/** Genre musical (fiche §11) — regroupement de la liste et ambiance. */
-type SongGenre = 'gospel' | 'rap' | 'rnb' | 'populaire';
-
-/** Ligne clé d'une chanson, horodatée pour le défilement synchronisé (§11.2). */
-export interface SongLine {
-  /** Instant de la vidéo, en secondes */
-  at: number;
-  en: string;
-  fr: string;
-}
-
-/**
- * Une chanson enseignée : citation courte attribuée, jamais de paroles intégrales
- * (§11.2 point 3 — aucune reproduction de texte protégé).
- */
-export interface Song {
-  id: string;
-  title: string;
-  artist: string;
-  genre: SongGenre;
-  level: 'a1' | 'a2' | 'b1';
-  /** Pays / scène musicale : contexte culturel affiché sur la fiche */
-  scene: string;
-  /** Une phrase FR : ce qu'on apprend avec cette chanson */
-  intro: string;
-  /** Requête de recherche YouTube Data v3 (« titre artiste ») — §11.1 */
-  youtubeQuery: string;
-  /** id YouTube embarqué et vérifié, si on en fournit un (facultatif) */
-  videoId?: string;
-  /** Droits : citation courte attribuée en V1 (§11.2 point 3) */
-  rights: { kind: 'citation' | 'original'; note: string };
-  /** Lignes clés synchronisées (3-6) */
-  lines: SongLine[];
-  /** Expressions à retenir, ajoutables à la révision en un geste */
-  glossary: StoryWord[];
-  questions: StoryQuestion[];
-  /** Transformations corrigées localement (forme écrite correcte, §11.4) */
-  transforms?: SongTransform[];
-  /** Leçons qui préparent le vocabulaire (renvoi croisé §11.6) */
-  relatedLessons?: string[];
-}
-
-/**
- * Transformation (§11.4) : remettre une expression entendue en contexte utile,
- * corrigée localement par normalisation (même mécanique que §6.2 / §9.3).
- */
-export interface SongTransform {
-  /** Consigne affichée (« Mets à la forme négative ») */
-  task: string;
-  prompt: string;
-  answer: string;
-  /** Variantes acceptées (contractions…), séparées par | */
-  alt?: string;
-  explain: string;
 }
 
 // ---- Comptes & paiements (fiche §12) ----

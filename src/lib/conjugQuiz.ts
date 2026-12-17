@@ -4,7 +4,7 @@
 // casse, à la ponctuation et aux apostrophes typographiques), comme le
 // correcteur d'écrit (§6.2). Les échecs alimentent le SRS existant (§5.5).
 
-import type { ConjugQuizItem, ConjugTransform, SongTransform } from '../types';
+import type { ConjugQuizItem, ConjugTransform } from '../types';
 import { CONJUGATION_QUIZ, CONJUGATION_TRANSFORMS } from '../data/conjugaison';
 
 export interface ConjugQuestion {
@@ -94,13 +94,8 @@ export function buildConjugSession(opts?: {
 
 /**
  * Vérifie la réponse d'une transformation (normalisée, alternatives acceptées).
- * Accepte les questions de conjugaison comme celles des chansons (§11.4) —
- * la même normalisation §6.2 sert les deux modules.
  */
-export function checkTransform(
-  question: ConjugQuestion | SongTransform,
-  input: string,
-): boolean {
+export function checkTransform(question: ConjugQuestion, input: string): boolean {
   const given = normalizeConjug(input);
   if (!given) return false;
   if (given === normalizeConjug(question.answer)) return true;

@@ -55,9 +55,7 @@ import {
   sponsorRewardDue,
   REFERRAL_PACK_ID,
 } from './referrals';
-import type { Song, Story } from '../types';
-import { SONG_BY_ID } from '../data/songs';
-import { songCardId } from './songs';
+import type { Story } from '../types';
 
 export const XP_LESSON = 15;
 export const XP_SOUND = 15;
@@ -65,7 +63,6 @@ const XP_LISTEN = 10;
 const XP_WRITE = 10;
 const XP_PLACEMENT = 15;
 const XP_STORY = 12;
-export const XP_SONG = 12;
 const XP_OK = 5;
 const XP_AGAIN = 2;
 const XP_FAIL = 1;
@@ -79,8 +76,6 @@ const DEFAULT_PROGRESS: ProgressState = {
   listensCompleted: {},
   writingCompleted: {},
   storiesCompleted: {},
-  songsCompleted: {},
-  songVideos: {},
   activity: {},
 };
 
@@ -143,8 +138,24 @@ class MbokaStore {
         storage.get<ChapterCertificate[]>(KEYS.chapterCertificates, []),
       ]);
     this.progress = { ...DEFAULT_PROGRESS, ...progress };
-    this.cards = Array.isArray(cards) ? cards : [];
+    // Nettoyage des anciennes cartes du module chansons (préfixe « song: »).
+    const rawCards = Array.isArray(cards) ? cards : [];
+    this.cards = rawCards.filter((c) => !c.id.startsWith('song:'));
     this.settings = { ...DEFAULT_SETTINGS, ...settings };
+    let cleanedLegacy = this.cards.length !== rawCards.length;
+    for (const key of ['songsCompleted', 'songVideos', 'songLineAt', 'songKaraokeBest']) {
+      if (key in this.progress) {
+        delete (this.progress as unknown as Record<string, unknown>)[key];
+        cleanedLegacy = true;
+      }
+    }
+    for (const key of ['songSpeed', 'songDifficulty']) {
+      if (key in this.settings) {
+        delete (this.settings as unknown as Record<string, unknown>)[key];
+        cleanedLegacy = true;
+      }
+    }
+    if (cleanedLegacy) await this.persist();
     setSpeechSpeed(this.settings.speechSpeed);
     this.account = account ?? null;
     this.purchases = Array.isArray(purchases) ? purchases : [];
@@ -457,126 +468,6 @@ class MbokaStore {
     const id = `story:${storyId}:kw:${en}`;
     if (this.cards.some((c) => c.id === id)) return;
     this.cards = [...this.cards, newCard(id, { en, fr, lessonId: storyId })];
-    await this.persist();
-    this.emit();
-  }
-
-  // ---- chansons (fiche §11) ----
-
-  isSongDone(songId: string): boolean {
-    return Boolean(this.progress.songsCompleted?.[songId]);
-  }
-
-  /** Vidéo associée : association manuelle mémorisée, sinon id embarqué (§11.1). */
-  songVideoId(songId: string): string | null {
-    return this.progress.songVideos?.[songId] ?? SONG_BY_ID[songId]?.videoId ?? null;
-  }
-
-  /** Mémorise une association vidéo (id/url collée par l'utilisateur, §11.1). */
-  async linkSongVideo(songId: string, videoId: string): Promise<void> {
-    this.progress = {
-      ...this.progress,
-      songVideos: { ...(this.progress.songVideos ?? {}), [songId]: videoId },
-    };
-    await this.persist();
-    this.emit();
-  }
-
-  /** Marque une chanson comme travaillée : XP +12 (une fois) + carte d'ancrage. */
-  async completeSong(song: Song): Promise<void> {
-    if (!this.progress.songsCompleted?.[song.id]) {
-      this.touchActivity();
-      this.progress = {
-        ...this.progress,
-        xp: this.progress.xp + XP_SONG,
-        songsCompleted: {
-          ...(this.progress.songsCompleted ?? {}),
-          [song.id]: new Date().toISOString(),
-        },
-      };
-    }
-    if (!this.cards.some((c) => c.id === songCardId(song.id))) {
-      this.cards = [...this.cards, this.songAnchorCard(song)];
-    }
-    await this.persist();
-    this.emit();
-  }
-
-  /** Carte SRS d'ancrage d'une chanson (`song:<id>`, §11.4). */
-  private songAnchorCard(song: Song): SrsCard {
-    return newCard(songCardId(song.id), {
-      en: `${song.title} — ${song.artist}`,
-      fr: `Réécoute et chante « ${song.title} » (${song.lines.length} lignes clés)`,
-      lessonId: song.id,
-    });
-  }
-
-  /**
-   * Échec au quiz d'une chanson (§11.4, miroir du conjugueur §9.3) : la carte
-   * d'ancrage `song:<id>` est créée si absente, sinon repassée en boîte 0 —
-   * la chanson redevient à réviser. Pas d'XP : un échec ne rapporte rien.
-   */
-  async reinforceSong(song: Song): Promise<void> {
-    const id = songCardId(song.id);
-    const existing = this.cards.find((c) => c.id === id);
-    if (existing) {
-      this.cards = this.cards.map((c) => (c.id === id ? applyReview(c, 'fail') : c));
-    } else {
-      this.cards = [...this.cards, this.songAnchorCard(song)];
-    }
-    await this.persist();
-    this.emit();
-  }
-
-  /** Recale une ligne clé (§11.2) : override mémorisé hors-ligne, par texte de ligne. */
-  async setSongLineAt(songId: string, lineEn: string, at: number): Promise<void> {
-    this.progress = {
-      ...this.progress,
-      songLineAt: {
-        ...(this.progress.songLineAt ?? {}),
-        [songId]: { ...(this.progress.songLineAt?.[songId] ?? {}), [lineEn]: at },
-      },
-    };
-    await this.persist();
-    this.emit();
-  }
-
-  /** Supprime les recollages manuels d'une chanson (retour aux horodatages d'origine). */
-  async clearSongLineAt(songId: string): Promise<void> {
-    if (!this.progress.songLineAt?.[songId]) return;
-    const rest = { ...(this.progress.songLineAt ?? {}) };
-    delete rest[songId];
-    this.progress = { ...this.progress, songLineAt: rest };
-    await this.persist();
-    this.emit();
-  }
-
-  /**
-   * Meilleur score du karaoké synchronisé (§11.3) : mémorisé par chanson, comme
-   * le record du quiz boîte à outils. Retourne true si c'est un nouveau record.
-   */
-  async recordSongKaraokeScore(songId: string, score: number): Promise<boolean> {
-    const best = this.progress.songKaraokeBest?.[songId] ?? 0;
-    if (score <= best) return false;
-    this.progress = {
-      ...this.progress,
-      songKaraokeBest: { ...(this.progress.songKaraokeBest ?? {}), [songId]: score },
-    };
-    await this.persist();
-    this.emit();
-    return true;
-  }
-
-  /** Meilleur score karaoké d'une chanson (0 si jamais jouée). */
-  songKaraokeBest(songId: string): number {
-    return this.progress.songKaraokeBest?.[songId] ?? 0;
-  }
-
-  /** Ajoute une expression d'une chanson à la révision (`song:<id>:kw:`, §11.4). */
-  async addSongKeyword(songId: string, en: string, fr: string): Promise<void> {
-    const id = `song:${songId}:kw:${en}`;
-    if (this.cards.some((c) => c.id === id)) return;
-    this.cards = [...this.cards, newCard(id, { en, fr, lessonId: songId })];
     await this.persist();
     this.emit();
   }

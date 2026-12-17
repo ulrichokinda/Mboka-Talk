@@ -35,7 +35,6 @@ Aucune ne justifie de bloquer la mise en production ; chacune est documentée av
 | - | ------- | ------- | ---------- |
 | C1 | `hashPassword` faisait un **SHA-256 unique** sur sel+mot de passe : une copie de l'IndexedDB se brute-force hors ligne (GPU) en quelques jours. | **Élevée** | **PBKDF2-SHA256, 100 000 itérations**, sortie 256 bits, format versionné `pbkdf2$100000$<hex>` pour permettre une montée future sans casse ([auth.ts](src/lib/auth.ts)). Repli `sha256$…` puis non cryptographique si WebCrypto est absent — documenté comme mode démo. |
 | C2 | Aucun **en-tête de sécurité** : ni CSP, ni HSTS, ni `nosniff`, ni `X-Frame-Options`. | **Élevée** | [deploy/security-headers.conf](deploy/security-headers.conf) : CSP complète (nginx + Caddy + Netlify), HSTS, `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, `COOP`/`CORP`. **Non mis en meta** car `frame-ancestors`/HSTS y sont ignorés par les navigateurs. |
-| C3 | La CSP raisonnable (`script-src 'self'`) **aurait cassé le module chansons** : le lecteur injecte `https://www.youtube.com/iframe_api` (detecté pendant la revue). | Bloquant fonctionnellement | Origine YouTube ajoutée à `script-src` **et** `connect-src`, `frame-src` garde `youtube.com` + `youtube-nocookie.com`. Commentaire dans la config. |
 | C4 | 18 CVE dans l'arbre de dépendances. | Moyenne | `npm audit fix` (sans `--force`) : **3 corrigées**, aucune rupture de contrat public. Les 15 restantes : §4 et §5. |
 | C5 | Aucune vérification automatique avant publication. | Moyenne | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) : `npm ci`, typecheck, lint, tests, `knip` (code mort), `npm audit --omit=dev --audit-level=critical` (bloque sur une critique **livrée** ; l'arbre complet reste affiché en informatif), build complet, build lite, puis le **parcours E2E Playwright sur le build de production**. |
 
@@ -47,8 +46,7 @@ Cherché dans `src/` et `index.html` :
 
 - `dangerouslySetInnerHTML`, `innerHTML`, `eval(`, `new Function(`, `document.write(` → **0**
 - Stockage d'un mot de passe en clair → **0** (haché PBKDF2)
-- `target="_blank"` sans protection → **1 occurence, déjà `rel="noreferrer"`** (implique `noopener`)
-  — [SongsPage.tsx:384](src/pages/SongsPage.tsx#L384)
+- `target="_blank"` sans protection → **0**
 - `http://` en dur dans le code source → **0** (seuls des tests citent `localhost`)
 - `console.log`/`debug` → **0** (pas de fuite de données en console)
 - Secrets en dépôt : `.env` est **ignoré**, seul `.env.example` (vide) est suivi — `git ls-files` vérifié
@@ -56,8 +54,6 @@ Cherché dans `src/` et `index.html` :
 - Open redirect : les destinations sont des littéraux statiques ou `location.state.from` fixé par
   notre propre composant `RequireAuth` — jamais une URL saisie. `buildReturnUrl` ne reconstruit
   qu'à partir de `window.location.href` → `#/profile?paid=1`
-- URL YouTube (`parseYouTubeId`) : `iframe.src` assigné via l'API YouTube sur une origine fixée,
-  pas d'interpolation utilisateur dans un attribut évitable
 
 **Hors applicatif :** `noscript` absent — non critique (PWA) ; `X-XSS-Protection` non défini —
 obsolète et déconseillé par OWASP depuis 2019 (un en-tête actif peut introduire des failles).

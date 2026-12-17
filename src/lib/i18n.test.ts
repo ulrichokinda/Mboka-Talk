@@ -41,7 +41,6 @@ describe('i18n — interface multilingue (fiche §8.1)', () => {
       'nav.grammar',
       'nav.packs',
       'nav.settings',
-      'home.songs',
       'lesson.step.goal',
       'lesson.correct',
       'lesson.done.title',

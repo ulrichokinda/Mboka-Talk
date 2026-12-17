@@ -28,7 +28,6 @@ const PlacementPage = lazy(() => import('./pages/PlacementPage'));
 const ReferralPage = lazy(() => import('./pages/ReferralPage'));
 const ConjugationPage = lazy(() => import('./pages/ConjugationPage'));
 const StoriesPage = lazy(() => import('./pages/StoriesPage'));
-const SongsPage = lazy(() => import('./pages/SongsPage'));
 const AuthPage = lazy(() => import('./pages/AuthPage'));
 const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const ToolboxPage = lazy(() => import('./pages/ToolboxPage'));
@@ -74,8 +73,6 @@ export default function App() {
             <Route path="/conjugaison/:id" element={<ConjugationPage />} />
             <Route path="/stories" element={<StoriesPage />} />
             <Route path="/stories/:id" element={<StoriesPage />} />
-            <Route path="/songs" element={<SongsPage />} />
-            <Route path="/songs/:id" element={<SongsPage />} />
             <Route path="/phrase-du-jour" element={<DailyPhrasePage />} />
             <Route path="/certificat" element={<CertificatePage />} />
             <Route path="/certificat/:id" element={<CertificateVerifyPage />} />

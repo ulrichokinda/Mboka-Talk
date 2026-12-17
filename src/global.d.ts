@@ -1,11 +1,9 @@
 // Constantes injectées au build (vite.config.ts → define).
 declare const __LITE_BUILD__: boolean;
 
-// Variables d'environnement Vite (fiche §11.1 et §12) — préfixe VITE_ requis
+// Variables d'environnement Vite (fiche §12) — préfixe VITE_ requis
 // pour être exposées au navigateur. Renseignées dans .env (voir .env.example).
 interface ImportMetaEnv {
-  /** Clé YouTube Data API v3 (facultative, §11.1) */
-  readonly VITE_YOUTUBE_API_KEY?: string;
   /** Configuration Firebase Auth (§12.1) — absente = comptes locaux de démo */
   readonly VITE_FIREBASE_API_KEY?: string;
   readonly VITE_FIREBASE_AUTH_DOMAIN?: string;

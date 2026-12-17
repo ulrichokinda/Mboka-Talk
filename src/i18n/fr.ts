@@ -18,12 +18,6 @@ export const fr: Record<string, string> = {
   'nav.packs': 'Packs',
   'nav.settings': 'Réglages',
 
-  // Accueil
-  'home.songs': 'Apprendre par les chansons',
-  'home.songs.desc':
-    'Gospel, rap, RnB, chants populaires : écoute, suis les lignes clés, ralentis, puis révise le vocabulaire.',
-  'songs.online': 'Vidéo : connexion requise',
-
   // Parcours de leçon (méthode Wlingua : explication → pratique immédiate)
   'lesson.notFound': 'Leçon introuvable.',
   'lesson.home': 'Retour à l’accueil',

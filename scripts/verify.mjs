@@ -54,7 +54,6 @@ async function readKV(key) {
   );
 }
 const readProgress = () => readKV('progress');
-const readSettings = () => readKV('settings');
 
 // ---------------------------------------------------------------------------
 // Parcours de leçon « méthode Wlingua » : explication → pratique immédiate.
@@ -111,52 +110,6 @@ async function completeLesson() {
     await answerLessonQuestion();
   }
   throw new Error('Parcours de leçon non terminé (boucle)');
-}
-
-/**
- * Joue tout le karaoké d'une chanson (toutes les lignes, en mode hors-ligne/TTS).
- * La 1re session répond mal exprès puis RETIENT la correction affichée : c'est
- * ainsi qu'on peut, en rejouant, prouver que les points et le record se gagnent.
- */
-async function playKaraoke({ answers = null, learn = false } = {}) {
-  const learned = [];
-  for (let guard = 0; guard < 60; guard++) {
-    if ((await page.getByRole('button', { name: 'Terminer' }).count()) > 0) return learned;
-    const inputs = page.locator(
-      'input[placeholder="Mot manquant…"], input[placeholder="Mot anglais…"]',
-    );
-    const n = await inputs.count();
-    if (n > 0) {
-      const first = learned.length === 0;
-      for (let i = 0; i < n; i++) {
-        const value = first && answers ? (answers[i] ?? 'zz') : 'zz';
-        await inputs.nth(i).fill(value);
-      }
-      await page.getByRole('button', { name: 'Vérifier' }).first().click();
-      if (first && learn) {
-        // La correction « La réponse : mot · mot » révèle les mots à retrouver.
-        const line = page.getByText(/La réponse :/);
-        if ((await line.count()) > 0) {
-          const text = (await line.first().innerText()).replace(/^.*La réponse\s*:\s*/, '');
-          learned.push(...text.split('·').map((w) => w.trim()).filter(Boolean));
-        }
-      }
-    }
-    const next = page.getByRole('button', { name: /La chanson continue|Voir mon score/ });
-    if ((await next.count()) > 0) {
-      await next.first().click();
-      await page.waitForTimeout(150);
-      continue;
-    }
-    const manual = page.getByRole('button', { name: 'Suivant' });
-    if ((await manual.count()) > 0) {
-      await manual.first().click();
-      await page.waitForTimeout(150);
-      continue;
-    }
-    await page.waitForTimeout(150);
-  }
-  throw new Error('Karaoké non terminé (boucle)');
 }
 
 await page.goto(BASE);
@@ -586,71 +539,6 @@ for (const t of ['Miles', 'Dollars', 'Formel']) {
   else fail(`réflexe culturel « ${t} » absent`);
 }
 await page.screenshot({ path: `${OUT}/12-culture.png` });
-
-// --- 13. Chansons : karaoké synchronisé (fiche §11.2/§11.3) ---
-console.log('\n13. Chansons : karaoké synchronisé (LingoClip / Sounter)');
-await page.goto(BASE + '#/songs');
-await page.waitForSelector('text=Apprendre par les chansons', { timeout: 8000 });
-ok('liste des chansons affichée');
-await page.locator('a[href*="#/songs/"]').first().click();
-await page.waitForSelector('text=Lancer le karaoké synchronisé', { timeout: 8000 });
-ok('fiche chanson ouverte (lignes clés, expressions, vidéo)');
-await clickButton('Lancer le karaoké synchronisé');
-await page.waitForSelector('text=Ma difficulté', { timeout: 8000 });
-ok('écran de démarrage du karaoké : la difficulté est au choix');
-for (const level of ['Débutant', 'Intermédiaire', 'Avancé', 'Expert']) {
-  const n = await page.getByRole('button', { name: level, exact: true }).count();
-  if (n > 0) ok(`palier « ${level} » proposé`);
-  else fail(`palier « ${level} » absent`);
-}
-await clickButton('Avancé');
-await clickButton('Lancer le karaoké');
-await page.waitForSelector('text=à retrouver', { timeout: 8000 });
-const blanks = await page
-  .locator('input[placeholder="Mot manquant…"], input[placeholder="Mot anglais…"]')
-  .count();
-if (blanks === 3) ok('palier Avancé : 3 mots masqués à retrouver');
-else fail('nombre de mots masqués inattendu', `${blanks}`);
-const band = await page.getByText(/Karaoké ·/).count();
-if (band > 0) ok('bande de paroles synchronisée affichée avec le score');
-else fail('bande de paroles absente');
-await page.screenshot({ path: `${OUT}/13-karaoke.png` });
-// 1re session : tout est faux → 0 point, et un mot masqué ne doit PAS être lisible.
-const maskedInBand = await page.getByText('____').count();
-if (maskedInBand >= 3) ok('mots masqués réellement cachés dans la bande de paroles');
-else fail('les mots masqués restent lisibles dans la bande', `${maskedInBand}`);
-const answers = await playKaraoke({ learn: true });
-if (answers.length === 3) ok(`correction affichée et retenue (${answers.join(' · ')})`);
-else fail('correction de la 1re ligne non lisible', `${answers.length}`);
-await page.getByText(/points/).first().waitFor({ state: 'visible', timeout: 8000 });
-ok('score final du karaoké affiché');
-const zeroScore = await page.getByText('0 points').count();
-if (zeroScore > 0) ok('session ratée : 0 point (aucun record volé)');
-const noRecord = await page.getByText(/Nouveau record personnel/).count();
-if (noRecord === 0) ok('pas de record annoncé pour une session à 0 point');
-else fail('record annoncé à tort pour 0 point');
-
-// 2e session : on rejoue et on retrouve la 1re ligne → les points et le record arrivent.
-await clickButton('Rejouer');
-await playKaraoke({ answers });
-await page.getByText(/\d+ points/).first().waitFor({ state: 'visible', timeout: 8000 });
-const scored = await page.getByText(/[1-9]\d* points/).count();
-if (scored > 0) ok('rejouer avec les bons mots rapporte des points');
-else fail('aucun point gagné malgré les bons mots');
-const newRecord = await page.getByText(/Nouveau record personnel/).count();
-if (newRecord > 0) ok('meilleur score personnel annoncé');
-else fail('record personnel non affiché');
-await page.screenshot({ path: `${OUT}/13b-karaoke-score.png` });
-const settings = await readSettings();
-if (settings && settings.songDifficulty === 'avance') ok('difficulté choisie mémorisée (réglage)');
-else fail('difficulté non mémorisée', JSON.stringify(settings?.songDifficulty));
-await page.getByRole('button', { name: 'Terminer' }).first().click();
-await page.waitForSelector('text=Compréhension ·', { timeout: 8000 });
-ok('enchaînement sur le travail du vocabulaire de la chanson');
-const progKaraoke = await readProgress();
-const bestKey = Object.keys(progKaraoke?.songKaraokeBest ?? {})[0];
-if (bestKey) ok(`meilleur score karaoké persisté (${bestKey} : ${progKaraoke.songKaraokeBest[bestKey]} pts)`);
-else fail('meilleur score karaoké non persisté', JSON.stringify(progKaraoke?.songKaraokeBest));
 
 console.log('\n=== Résumé ===');
 if (errors.length === 0) {

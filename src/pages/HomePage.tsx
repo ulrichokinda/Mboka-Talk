@@ -36,13 +36,12 @@ import { CONJUGATION_TENSES } from '../data/conjugaison';
 import { ALL_EXPRESSIONS } from '../data/realEnglish';
 import { CULTURE_TIPS } from '../data/culture';
 import { TOOLBOX_SUMMARY } from '../data/toolboxSummary';
-import { SONGS } from '../data/songs';
 import { SOUNDS } from '../data/sounds';
 import { LISTENING } from '../data/listening';
 import { WRITING_TASKS } from '../data/writing';
 import { dailyChallenge, isDailyDone } from '../lib/daily';
 import { levelFromXp, store, useMboka } from '../lib/store';
-import { ArtListening, ArtReview, ArtSongs, ArtStory, ArtWriting } from '../components/Illustrations';
+import { ArtListening, ArtReview, ArtStory, ArtWriting } from '../components/Illustrations';
 
 function greeting(): string {
   const h = new Date().getHours();
@@ -441,13 +440,6 @@ export default function HomePage() {
             label="Histoires"
             hint="Des récits courts avec leur audio."
             progress="Lire & écouter"
-          />
-          <Tile
-            to="/songs"
-            art={<ArtSongs />}
-            label="Chansons"
-            hint="Apprendre en chantant."
-            progress={`${SONGS.filter((s) => store.isSongDone(s.id)).length}/${SONGS.length} travaillées`}
           />
         </div>
       </section>
