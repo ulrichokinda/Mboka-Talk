@@ -18,6 +18,8 @@ const CARD_KIND_BY_PREFIX = {
   'phrase:': 'phrase',
   'rule:': 'rule',
   'sound:': 'sound',
+  // Mots/paires ratés dans une fiche « Sons difficiles » (révision espacée)
+  'sounditem:': 'sound',
   'real:': 'expression',
   'listen:': 'listen',
   'write:': 'write',

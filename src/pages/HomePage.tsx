@@ -6,11 +6,13 @@ import {
   CalendarCheck,
   Check,
   Compass,
+  Ear,
   Flame,
   GraduationCap,
   Layers,
   MessageCircleQuestion,
   MessageSquare,
+  Mic,
   PenLine,
   Play,
   Table2,
@@ -40,6 +42,7 @@ import { SOUNDS } from '../data/sounds';
 import { LISTENING } from '../data/listening';
 import { WRITING_TASKS } from '../data/writing';
 import { dailyChallenge, isDailyDone } from '../lib/daily';
+import { CONVERSATIONS } from '../data/conversations';
 import { levelFromXp, store, useMboka } from '../lib/store';
 import { ArtListening, ArtReview, ArtStory, ArtWriting } from '../components/Illustrations';
 
@@ -227,6 +230,28 @@ export default function HomePage() {
         </div>
       </header>
 
+      {/* Première victoire en 2 minutes : sans compte, sans attendre ----- */}
+      {completedCount === 0 && !store.isConversationDone('s1') && (
+        <Link
+          to="/conversations/s1"
+          className="relative block overflow-hidden rounded-3xl bg-brand-700 p-4 text-white shadow-lg shadow-brand-700/25 transition active:scale-[0.995]"
+        >
+          <p className="text-[11px] font-bold uppercase tracking-wider text-brand-100">
+            🎯 Ta première victoire · 2 min · gratuit
+          </p>
+          <p className="mt-1 text-base font-extrabold leading-snug">
+            Dis 3 phrases en anglais tout de suite
+          </p>
+          <p className="mt-1 text-xs leading-snug text-brand-100">
+            Une conversation « Se présenter » : tu choisis quoi dire, tu écoutes, tu répètes. Sans
+            compte.
+          </p>
+          <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-1.5 text-xs font-bold text-brand-800">
+            Essayer maintenant <ArrowRight size={14} />
+          </span>
+        </Link>
+      )}
+
       {/* Parcours en chapitres : porte d'entrée principale -------------- */}
       <Link to="/parcours" className="card block !bg-brand-50/70 !ring-brand-200">
         <div className="flex items-center justify-between gap-2">
@@ -377,6 +402,27 @@ export default function HomePage() {
         </Link>
       )}
 
+      {/* Parler : conversations guidées (choisir, écouter, répéter) ------ */}
+      <Link
+        to="/conversations"
+        className="card flex items-center gap-3 !p-4 transition hover:-translate-y-0.5"
+      >
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand-700 text-white">
+          <Mic size={20} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="font-semibold text-stone-900">🗣️ Parler — conversations guidées</p>
+          <p className="text-sm text-stone-500">
+            Au marché, à la douane, en entretien : choisis ta réponse et répète à voix haute.
+          </p>
+          <p className="mt-0.5 text-xs font-semibold text-brand-800">
+            {CONVERSATIONS.filter((c) => store.isConversationDone(c.id)).length}/{CONVERSATIONS.length}{' '}
+            conversations terminées
+          </p>
+        </div>
+        <ArrowRight size={18} className="shrink-0 text-brand-800" />
+      </Link>
+
       {/* Phrase du jour : production écrite quotidienne (fiche §13.16) -- */}
       <Link
         to="/phrase-du-jour"
@@ -446,17 +492,19 @@ export default function HomePage() {
 
       {/* Sons difficiles ------------------------------------------- */}
       <Link
-        to="/packs"
+        to="/sounds"
         className="card flex items-center gap-3 !p-4 transition hover:-translate-y-0.5 hover:!ring-sky-700/70"
       >
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sky-600/90 text-white">
-          <Layers size={20} />
+          <Ear size={20} />
         </span>
         <div className="min-w-0 flex-1">
           <p className="font-semibold text-stone-900">Sons difficiles</p>
-          <p className="text-sm text-stone-500">ship/sheep, think/sink, le « h »… sans micro ni IA.</p>
+          <p className="text-sm text-stone-500">
+            Accent britannique : paires, QCM d’écoute, shadowing — sans IA, hors-ligne.
+          </p>
           <p className="mt-0.5 text-xs font-semibold text-sky-300">
-            {SOUNDS.filter((s) => store.isSoundDone(s.id)).length}/{SOUNDS.length} sons travaillés
+            {SOUNDS.filter((s) => store.isSoundDone(s.id)).length}/{SOUNDS.length} fiches maîtrisées
           </p>
         </div>
         <ArrowRight size={18} className="shrink-0 text-sky-300" />
@@ -473,7 +521,7 @@ export default function HomePage() {
           </Link>
         </div>
         <div className="grid grid-cols-2 gap-3">
-          {PACKS.filter((p) => p.section !== 'grammar').map((pack) => {
+          {PACKS.filter((p) => p.section !== 'grammar' && p.section !== 'parcours').map((pack) => {
             const lessons = getPackLessons(pack.id);
             const doneCount = lessons.filter((l) => store.isLessonDone(l.id)).length;
             const allDone = doneCount === lessons.length;

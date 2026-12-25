@@ -28,7 +28,7 @@ export default function PacksPage() {
   useMboka();
   const [checkout, setCheckout] = useState<Pack | null>(null);
 
-  const lessonPacks = PACKS.filter((p) => p.section !== 'grammar');
+  const lessonPacks = PACKS.filter((p) => p.section !== 'grammar' && p.section !== 'parcours');
   const freePacks = lessonPacks.filter((p) => !p.priceFcfa);
   const paidPacks = lessonPacks.filter((p) => Boolean(p.priceFcfa));
 
@@ -47,7 +47,7 @@ export default function PacksPage() {
         <SectionHeading
           icon={<Gift size={15} className="text-success-700" />}
           title="Gratuit — les bases"
-          hint="Sans compte, sans paiement : le quotidien (santé, urgence, mobile money…) et les 9 sons difficiles."
+          hint="Sans compte, sans paiement : le quotidien (santé, urgence, mobile money…) et les 21 fiches Sons difficiles."
           tone="free"
         />
         {freePacks.map((pack) => (
@@ -270,7 +270,7 @@ function SectionHeading({
   );
 }
 
-/** Module « Sons difficiles » : gratuit, accessibles dès le début. */
+/** Module « Sons difficiles » : gratuit, accessible dès le début (écran /sounds). */
 function SoundSection() {
   const doneCount = SOUNDS.filter((s) => store.isSoundDone(s.id)).length;
 
@@ -281,49 +281,29 @@ function SoundSection() {
           <Ear size={15} className="text-brand-600" /> Sons difficiles — prononciation
         </h2>
         <p className="text-xs text-stone-400">
-          Les sons qui trahissent le francophone, travaillés à l’oreille : paires à écouter, quiz de
-          discrimination, shadowing. Sans micro ni IA — 100 % hors-ligne.
+          Accent britannique : paires à écouter (lent / normal), QCM, shadowing et mini-test.
+          Audio préenregistré, sans IA — 100 % hors-ligne.
         </p>
       </div>
 
-      <div className="card overflow-hidden !p-0">
+      <Link to="/sounds" className="card overflow-hidden !p-0 transition hover:-translate-y-0.5">
         <div className="bg-gradient-to-r from-brand-700 to-brand-500 p-4 text-white">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <div>
-              <h3 className="text-lg font-extrabold">🎧 9 sons à entraîner</h3>
-              <p className="mt-0.5 text-sm text-white/85">5 min par son · sans IA</p>
+              <h3 className="text-lg font-extrabold">🎧 21 fiches Sons difficiles</h3>
+              <p className="mt-0.5 text-sm text-white/85">
+                Voyelles · consonnes · terminaisons
+              </p>
             </div>
-            <span className="rounded-full bg-white/20 px-2.5 py-1 text-xs font-semibold">
-              {doneCount}/{SOUNDS.length} faits
+            <span className="shrink-0 rounded-full bg-white/20 px-2.5 py-1 text-xs font-semibold">
+              {doneCount}/{SOUNDS.length} maîtrisées
             </span>
           </div>
         </div>
-        <div className="divide-y divide-stone-100">
-          {SOUNDS.map((sound) => {
-            const done = store.isSoundDone(sound.id);
-            return (
-              <Link
-                key={sound.id}
-                to={`/sound/${sound.id}`}
-                className="flex items-center gap-3 px-4 py-3 transition hover:bg-sand-100"
-              >
-                <span
-                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                    done ? 'bg-success-600 text-white' : 'bg-stone-100 text-stone-500'
-                  }`}
-                >
-                  {done ? <Check size={16} /> : <Ear size={15} />}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold text-stone-900">{sound.title}</p>
-                  <p className="text-xs text-stone-400">{sound.ipa}</p>
-                </div>
-                <ChevronRight size={18} className="shrink-0 text-stone-300" />
-              </Link>
-            );
-          })}
+        <div className="flex items-center justify-between px-4 py-3 text-sm font-semibold text-brand-800">
+          Ouvrir les fiches Sons difficiles <ChevronRight size={18} className="text-stone-300" />
         </div>
-      </div>
+      </Link>
     </section>
   );
 }
@@ -390,7 +370,6 @@ function CheckoutModal({ pack, onClose }: { pack: Pack; onClose: () => void }) {
       cancelled = true;
       if (timer) clearTimeout(timer);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stage, sessionId, simulated]);
 
   async function startPayment(): Promise<void> {
@@ -470,7 +449,7 @@ function CheckoutModal({ pack, onClose }: { pack: Pack; onClose: () => void }) {
                 <span className="ml-1 text-xs">/ mois · tous les packs, sans engagement</span>
               </p>
               <p className="mt-1 text-xs text-brand-700/80">
-                Ouvre toute l’appli : les {PACKS.filter((x) => x.section !== 'grammar').length} packs
+                Ouvre toute l’appli : les {PACKS.filter((x) => x.section !== 'grammar' && x.section !== 'parcours').length} packs
                 de leçons, dont « {pack.title} », la grammaire, les outils et les jeux.
               </p>
             </div>

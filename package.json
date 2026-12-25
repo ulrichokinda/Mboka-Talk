@@ -19,6 +19,7 @@
     "e2e": "node scripts/verify.mjs",
     "icons": "node scripts/gen-icons.mjs",
     "audio": "node scripts/gen-audio.mjs",
+    "audio:sons": "node scripts/gen-sound-fiches-audio.mjs",
     "android:sync": "npm run build && cap sync android",
     "android:icons": "node scripts/gen-android-icons.mjs",
     "android:keystore": "node scripts/gen-android-keystore.mjs",

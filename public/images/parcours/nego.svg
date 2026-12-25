@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 290" role="img" aria-label="Deux personnes se serrent la main autour d'un contrat et d'une calculatrice">
+  <rect width="480" height="290" fill="#f3e2c7"/>
+  <rect x="0" y="215" width="480" height="75" fill="#c98d55"/>
+  <rect x="120" y="170" width="240" height="24" rx="9" fill="#a2703c"/>
+  <rect x="140" y="194" width="16" height="64" fill="#7b5227"/><rect x="324" y="194" width="16" height="64" fill="#7b5227"/>
+  <rect x="200" y="130" width="80" height="46" rx="5" fill="#fff8ea" stroke="#8a5a2b" stroke-width="3"/>
+  <path d="M214 144 H264 M214 154 H252" stroke="#b07a45" stroke-width="4" stroke-linecap="round"/>
+  <rect x="288" y="128" width="36" height="46" rx="6" fill="#2f3a45"/>
+  <rect x="294" y="134" width="24" height="10" rx="2" fill="#9fb8a0"/>
+  <g fill="#d9d4c7"><circle cx="298" cy="154" r="4"/><circle cx="308" cy="154" r="4"/><circle cx="318" cy="154" r="4"/><circle cx="298" cy="166" r="4"/><circle cx="308" cy="166" r="4"/><circle cx="318" cy="166" r="4"/></g>
+  <g><circle cx="110" cy="110" r="32" fill="#6f4126"/><path d="M58 162 Q110 130 162 162 L172 220 L48 220 Z" fill="#2f6f8f"/>
+    <path d="M160 164 Q196 170 226 158" stroke="#6f4126" stroke-width="16" stroke-linecap="round" fill="none"/>
+  </g>
+  <g><circle cx="370" cy="110" r="32" fill="#5b3720"/><path d="M318 162 Q370 130 422 162 L432 220 L308 220 Z" fill="#a83e6a"/>
+    <path d="M320 164 Q284 170 254 158" stroke="#5b3720" stroke-width="16" stroke-linecap="round" fill="none"/>
+  </g>
+  <rect x="222" y="138" width="38" height="30" rx="12" fill="#d9a25a"/>
+</svg>

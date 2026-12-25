@@ -19,7 +19,7 @@ const hasWebSpeech = (): boolean =>
   typeof window !== 'undefined' && 'speechSynthesis' in window;
 
 /** Débit de base, avant la vitesse choisie dans les réglages (un peu posé). */
-export const BASE_RATE = 0.98;
+const BASE_RATE = 0.98;
 
 /** Longueur maximale d'un énoncé : au-delà, la fin des mots se perd. */
 const MAX_CHUNK = 180;

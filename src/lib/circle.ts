@@ -12,8 +12,7 @@
 
 import { KEYS, storage } from './storage';
 
-/** Un cercle est un petit groupe : deux personnes au minimum, cinq au maximum. */
-export const MIN_MEMBERS = 2;
+/** Un cercle est un petit groupe : cinq personnes au maximum. */
 export const MAX_MEMBERS = 5;
 
 /** Longueur maximale d'un message (au-delà, ce n'est plus un échange, c'est un texte). */
@@ -22,8 +21,8 @@ export const MAX_MESSAGE = 300;
 /** Historique conservé sur l'appareil : les plus anciens messages sortent. */
 export const MAX_HISTORY = 200;
 
-export const MAX_CIRCLE_NAME = 30;
-export const MAX_MEMBER_NAME = 24;
+const MAX_CIRCLE_NAME = 30;
+const MAX_MEMBER_NAME = 24;
 
 /**
  * Alphabet du code, sans caractères ambigus : ni 0/O, ni 1/I/L. Le code se
@@ -273,7 +272,7 @@ export function messageTimeLabel(iso: string, now: Date = new Date()): string {
 // Persistance locale
 // ---------------------------------------------------------------------------
 
-export function emptyCommunity(): CommunityState {
+function emptyCommunity(): CommunityState {
   return { myName: '', myId: '', circle: null };
 }
 

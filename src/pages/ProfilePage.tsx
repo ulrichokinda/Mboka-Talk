@@ -37,7 +37,7 @@ export default function ProfilePage() {
   const [restoreMsg, setRestoreMsg] = useState<string | null>(null);
 
   const account = store.account;
-  const paidPacks = PACKS.filter((p) => p.priceFcfa);
+  const paidPacks = PACKS.filter((p) => p.priceFcfa && p.section !== 'parcours');
 
   // Retour du checkout hébergé : on vérifie les paiements en attente (jamais de
   // confiance à un délai — fiche §12.2 point 4).

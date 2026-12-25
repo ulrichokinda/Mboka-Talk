@@ -318,6 +318,14 @@ function TeachView({ step, lesson }: { step: TeachStep; lesson: Lesson }) {
           {(step.phrases ?? []).map((p, i) => (
             <div key={`${p.en}-${i}`} className="card flex items-start gap-3 !p-3.5">
               <div className="min-w-0 flex-1">
+                {p.image && (
+                  <img
+                    src={p.image}
+                    alt={p.imageAlt ?? p.en}
+                    loading="lazy"
+                    className="mb-2.5 w-full rounded-xl object-cover ring-1 ring-sand-200"
+                  />
+                )}
                 <p className="font-bold text-stone-900">{p.en}</p>
                 <p className="text-sm text-stone-500">{p.fr}</p>
               </div>

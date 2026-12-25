@@ -38,8 +38,8 @@ export const MAX_CHANGED_WORDS = 5;
 export const MAX_HISTORY = 200;
 
 /** Longueur du pseudo : 3 à 20 caractères (§13.9). */
-export const MIN_PSEUDO = 3;
-export const MAX_PSEUDO = 20;
+const MIN_PSEUDO = 3;
+const MAX_PSEUDO = 20;
 
 /**
  * Taille du concours hebdomadaire : **10 items imposés**, tirés du contenu déjà
@@ -77,7 +77,7 @@ export function countryName(code: string): string {
   return COUNTRIES.find((c) => c.code === code)?.name ?? 'Pays non précisé';
 }
 
-export function isValidCountry(code: string): boolean {
+function isValidCountry(code: string): boolean {
   return COUNTRIES.some((c) => c.code === code);
 }
 
@@ -168,7 +168,7 @@ export const CORRECTION_REASONS = [
 
 export type CorrectionReason = (typeof CORRECTION_REASONS)[number]['id'];
 
-export function isValidReason(id: string): id is CorrectionReason {
+function isValidReason(id: string): id is CorrectionReason {
   return CORRECTION_REASONS.some((r) => r.id === id);
 }
 
@@ -232,7 +232,7 @@ export function checkText(text: string): TextFault | null {
 }
 
 /** Message affiché quand un texte est refusé — neutre, jamais un extrait du dictionnaire. */
-export function faultMessage(fault: TextFault): string {
+function faultMessage(fault: TextFault): string {
   switch (fault) {
     case 'url':
       return 'Les liens ne sont pas acceptés ici : écris ta phrase en mots.';
@@ -254,7 +254,7 @@ export function faultMessage(fault: TextFault): string {
 const RESERVED_PSEUDOS = ['admin', 'moderateur', 'modo', 'mboka', 'support', 'officiel'];
 
 /** Espaces compactés, longueur bornée. */
-export function cleanPseudo(input: string): string {
+function cleanPseudo(input: string): string {
   return input.replace(/\s+/g, ' ').trim().slice(0, MAX_PSEUDO);
 }
 
@@ -305,7 +305,7 @@ export interface CommunityProfile {
   rulesVersion: number;
 }
 
-export const RULES_VERSION = 1;
+const RULES_VERSION = 1;
 
 // ---------------------------------------------------------------------------
 // Publications
@@ -342,12 +342,12 @@ export function emptyCommunity(): CommunityState {
   return { profile: null, posts: [], reported: [] };
 }
 
-export function sanitizePost(text: string): string {
+function sanitizePost(text: string): string {
   return text.replace(/\s+/g, ' ').trim().slice(0, MAX_POST_TEXT);
 }
 
 /** Jour `YYYY-MM-DD` en heure locale (jamais UTC : « aujourd'hui » doit être local). */
-export function dayKey(now: Date = new Date()): string {
+function dayKey(now: Date = new Date()): string {
   const y = now.getFullYear();
   const m = `${now.getMonth() + 1}`.padStart(2, '0');
   const d = `${now.getDate()}`.padStart(2, '0');

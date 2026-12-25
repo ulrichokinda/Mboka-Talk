@@ -9,7 +9,8 @@ import { useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Award, CheckCircle2, Headphones, Sparkles, Volume2, X } from 'lucide-react';
 import { buildPlacementTest, placementLevelLabel, scorePlacement } from '../lib/placement';
-import { playSoundToken } from '../lib/soundAudio';
+import { playSoundAudio } from '../lib/soundAudio';
+import { SOUNDS_BY_ID } from '../data/sounds';
 import { speak } from '../lib/tts';
 import { LESSONS } from '../data/lessons';
 import { CHAPTERS, chapterForPlacement } from '../data/curriculum';
@@ -67,8 +68,13 @@ export default function PlacementPage() {
 
   const playAudio = () => {
     if (!q?.audio) return;
-    if (q.audioFocus) {
-      playSoundToken(q.audioFocus, q.audio);
+    // Audio préenregistré de la fiche son si le mot y figure, sinon voix du téléphone.
+    const fiche = q.audioFocus ? SOUNDS_BY_ID[q.audioFocus] : undefined;
+    const word = fiche?.words.find((w) => w.en === q.audio);
+    const pair = fiche?.pairs.find((p) => p.a === q.audio || p.b === q.audio);
+    const path = word?.audio ?? (pair ? (pair.a === q.audio ? pair.audioA : pair.audioB) : undefined);
+    if (path) {
+      playSoundAudio(path, q.audio);
     } else {
       speak(q.audio, { rate: 0.85 });
     }

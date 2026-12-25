@@ -20,49 +20,6 @@ const gold = '#f2c14e';
 
 type ArtProps = { className?: string };
 
-/** Marché : deux personnes se saluent — « se présenter, demander un prix ». */
-export function ArtMarket({ className = '' }: ArtProps) {
-  return (
-    <svg viewBox="0 0 200 120" className={className} role="img" aria-label="Deux personnes discutent au marché">
-      <ellipse cx="100" cy="106" rx="86" ry="8" fill="#000" opacity="0.18" />
-      {/* étal */}
-      <rect x="104" y="62" width="74" height="8" rx="4" fill={clayDeep} />
-      <rect x="110" y="70" width="62" height="30" rx="4" fill={sand} />
-      <path d="M104 62 L178 62 L170 46 L112 46 Z" fill={clay} />
-      <path d="M120 46 L128 62 M138 46 L142 62 M156 46 L156 62" stroke="#8c3f22" strokeWidth="3" opacity="0.5" />
-      <circle cx="124" cy="56" r="4" fill={leaf} />
-      <circle cx="150" cy="54" r="5" fill={gold} />
-      <circle cx="168" cy="56" r="4" fill={clayDeep} />
-      {/* vendeuse */}
-      <g className="anim-float-slow">
-        <circle cx="86" cy="46" r="13" fill={clay} />
-        <path d="M73 44a13 13 0 0 1 26 0c0-9-5-14-13-14s-13 5-13 14Z" fill="#3a241a" />
-        <circle cx="82" cy="46" r="1.8" fill="#2a1a13" />
-        <circle cx="91" cy="46" r="1.8" fill="#2a1a13" />
-        <path d="M83 52q4 3 8 0" stroke="#2a1a13" strokeWidth="1.8" fill="none" strokeLinecap="round" />
-        <path d="M70 78c0-12 7-18 16-18s16 6 16 18Z" fill={sky} />
-      </g>
-      {/* cliente */}
-      <g className="anim-float">
-        <circle cx="34" cy="52" r="12" fill="#c98a63" />
-        <circle cx="30" cy="52" r="1.7" fill="#2a1a13" />
-        <circle cx="38" cy="52" r="1.7" fill="#2a1a13" />
-        <path d="M30 58q4 3 8 0" stroke="#2a1a13" strokeWidth="1.7" fill="none" strokeLinecap="round" />
-        <path d="M20 82c0-11 6-17 14-17s14 6 14 17Z" fill={leaf} />
-        <rect x="26" y="68" width="16" height="7" rx="3.5" fill={cream} opacity="0.9" />
-      </g>
-      {/* bulle de dialogue */}
-      <g className="anim-float">
-        <rect x="52" y="14" width="60" height="26" rx="13" fill={cream} />
-        <path d="M62 40l-6 8 14-2Z" fill={cream} />
-        <text x="82" y="32" textAnchor="middle" fontSize="12" fontWeight="700" fill="#5b341f">
-          Hello!
-        </text>
-      </g>
-    </svg>
-  );
-}
-
 /** Écoute : casque et ondes sonores. */
 export function ArtListening({ className = '' }: ArtProps) {
   return (
@@ -118,26 +75,6 @@ export function ArtStory({ className = '' }: ArtProps) {
       </g>
       <circle cx="42" cy="20" r="3.5" fill={sky} className="anim-float-slow" />
       <circle cx="60" cy="12" r="2.5" fill={clay} className="anim-float" />
-    </svg>
-  );
-}
-
-/** Parcours : chemin en escalier jusqu'au drapeau. */
-export function ArtPath({ className = '' }: ArtProps) {
-  return (
-    <svg viewBox="0 0 200 120" className={className} role="img" aria-label="Chemin qui monte vers un drapeau">
-      <circle cx="160" cy="26" r="12" fill={gold} className="anim-halo" />
-      <path d="M16 106h168" stroke="#3a3f47" strokeWidth="3" strokeLinecap="round" />
-      <g stroke={clay} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" fill="none">
-        <path d="M28 98v-12h26V74h26V56h26V38h28" />
-      </g>
-      <g className="anim-float">
-        <rect x="146" y="14" width="3" height="26" rx="1.5" fill={cream} />
-        <path d="M149 16l20 6-20 6Z" fill={clayDeep} />
-      </g>
-      <circle cx="41" cy="102" r="4" fill={cream} />
-      <circle cx="80" cy="80" r="4" fill={leaf} />
-      <circle cx="106" cy="62" r="4" fill={sky} />
     </svg>
   );
 }

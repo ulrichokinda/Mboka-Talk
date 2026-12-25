@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   canEnterReferralCode,
+  duelMessage,
   generateReferralCode,
   isValidReferralCode,
   normalizeReferralCode,
@@ -69,6 +70,16 @@ describe('parrainage WhatsApp (fiche §7.3)', () => {
     expect(sponsorRewardDue({})).toBe(false);
     // Date invalide → pas de récompense.
     expect(sponsorRewardDue({ referralSharedAt: 'not-a-date' })).toBe(false);
+  });
+
+  it('duelMessage : le score, le défi et le lien de l’appli', () => {
+    const msg = duelMessage(8, 10, 'https://mboka.example');
+    expect(msg).toContain('8/10');
+    expect(msg).toContain('concours');
+    expect(msg).toContain('https://mboka.example');
+    // Score borné même si une donnée aberrante arrive.
+    expect(duelMessage(99, 10, 'x')).toContain('10/10');
+    expect(duelMessage(-3, 10, 'x')).toContain('0/10');
   });
 
   it('le pack de récompense est celui du catalogue (Voyage & Entretien)', () => {

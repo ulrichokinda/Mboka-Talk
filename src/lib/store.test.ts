@@ -223,3 +223,51 @@ describe('store — abonnement mensuel & achats (§12)', () => {
     expect(store.isSignedIn()).toBe(false);
   });
 });
+
+describe('store — fiches Sons difficiles', () => {
+  it('un exercice terminé passe la fiche en cours et compte comme activité du jour', async () => {
+    expect(store.soundFicheProgress('o-court')).toBeUndefined();
+    await store.recordSoundExercise('o-court', { kind: 'qcm', score: 4 });
+    const p = store.soundFicheProgress('o-court');
+    expect(p?.status).toBe('in-progress');
+    expect(p?.bestQcm).toBe(4);
+    expect(store.progress.streak).toBe(1);
+    expect(Object.values(store.progress.activity)[0]).toBe(1);
+  });
+
+  it('le mini-test réussi maîtrise la fiche, donne +15 XP une seule fois et crée la carte SRS', async () => {
+    await store.recordSoundExercise('o-court', { kind: 'pairs' });
+    const first = await store.masterSoundFiche('o-court', 5, { en: 'job / jab', fr: 'son o court' });
+    expect(first).toBe(true);
+    expect(store.progress.xp).toBe(15);
+    expect(store.isSoundDone('o-court')).toBe(true);
+    expect(store.soundFicheProgress('o-court')?.status).toBe('mastered');
+    expect(store.soundFicheProgress('o-court')?.bestTest).toBe(5);
+    expect(store.cards.some((c) => c.id === 'sound:o-court' && c.kind === 'sound')).toBe(true);
+
+    const again = await store.masterSoundFiche('o-court', 4, { en: 'job / jab', fr: 'son o court' });
+    expect(again).toBe(false);
+    expect(store.progress.xp).toBe(15);
+    expect(store.soundFicheProgress('o-court')?.bestTest).toBe(5);
+    expect(store.soundFicheProgress('o-court')?.attempts).toBe(2);
+    expect(store.cards.filter((c) => c.id === 'sound:o-court')).toHaveLength(1);
+  });
+
+  it('les mots/paires ratés rejoignent la révision espacée (sans doublon)', async () => {
+    const id = 'sounditem:o-court:o-court-q1';
+    const n1 = await store.addSoundReviewItems('o-court', [
+      { id: 'o-court-q1', word: 'job', fr: 'emploi' },
+      { id: 'o-court-q2', word: 'bus', fr: 'bus' },
+    ]);
+    expect(n1).toBe(2);
+    const card = store.cards.find((c) => c.id === id);
+    expect(card?.kind).toBe('sound');
+    expect(card?.en).toBe('job');
+    expect(store.dueCards().some((c) => c.id === id)).toBe(true);
+    const n2 = await store.addSoundReviewItems('o-court', [
+      { id: 'o-court-q1', word: 'job', fr: 'emploi' },
+    ]);
+    expect(n2).toBe(0);
+    expect(store.cards.filter((c) => c.id === id)).toHaveLength(1);
+  });
+});

@@ -1,50 +1,67 @@
-import { useEffect, useReducer, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Volume2 } from 'lucide-react';
-import { loadSoundManifest, playSoundToken, subscribeSoundAudio } from '../lib/soundAudio';
+import { playSoundAudio, stopSoundAudio } from '../lib/soundAudio';
 
 interface Props {
-  focusId: string;
-  token: string;
+  /** Chemin public du MP3 (ex. audio/sounds-fiches/o-court/son_..._gb.mp3) */
+  path?: string;
+  /** Texte lu (repli TTS + accessibilité) */
+  text: string;
   size?: number;
-  className?: string;
-  /** label du bouton (ex. le mot) si on veut un gros bouton texte */
+  /** Texte affiché dans le bouton à la place de l'icône (ex. « Lent ») */
   label?: string;
+  /** Style : principal (fond marque) ou secondaire */
+  tone?: 'brand' | 'plain' | 'soft';
+  className?: string;
 }
 
-/**
- * Bouton « écouter » du module Sons difficiles : joue le fichier audio
- * préenregistré (offline) ou la synthèse vocale en repli.
- */
+/** Bouton « écouter » du module Sons difficiles (fichier préenregistré, repli TTS). */
 export default function SoundAudioButton({
-  focusId,
-  token,
+  path,
+  text,
   size = 36,
-  className = '',
   label,
+  tone = 'brand',
+  className = '',
 }: Props) {
   const [playing, setPlaying] = useState(false);
-  const [, rerender] = useReducer((x: number) => x + 1, 0);
+  const mounted = useRef(true);
 
   useEffect(() => {
-    const unsub = subscribeSoundAudio(rerender);
-    void loadSoundManifest();
-    return unsub;
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      stopSoundAudio();
+    };
   }, []);
 
   const play = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (playing) return;
+    if (playing) {
+      stopSoundAudio();
+      setPlaying(false);
+      return;
+    }
     setPlaying(true);
-    const ok = playSoundToken(focusId, token, {
-      onEnd: () => setPlaying(false),
+    const ok = playSoundAudio(path, text, {
+      onEnd: () => {
+        if (mounted.current) setPlaying(false);
+      },
     });
     if (!ok) setPlaying(false);
   };
 
+  const toneClass =
+    tone === 'plain'
+      ? 'bg-sand-100 text-stone-700 hover:bg-sand-200 ring-1 ring-sand-200'
+      : tone === 'soft'
+        ? 'bg-brand-50 text-brand-800 hover:bg-brand-100 ring-1 ring-brand-100'
+        : 'bg-brand-700 text-white hover:bg-brand-800';
+
   const icon = playing ? (
     <span className="relative flex h-2.5 w-2.5">
-      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sand-50 opacity-75" />
-      <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-sand-50" />
+      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-current opacity-60" />
+      <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-current" />
     </span>
   ) : (
     <Volume2 size={16} />
@@ -54,13 +71,14 @@ export default function SoundAudioButton({
     <button
       type="button"
       onClick={play}
-      aria-label={`Écouter ${token}`}
-      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition active:scale-90 ${
-        playing ? 'bg-brand-700 text-white' : 'bg-brand-100 text-brand-800 hover:bg-brand-200'
+      aria-label={playing ? `Arrêter ${text}` : `Écouter ${text}`}
+      className={`flex shrink-0 items-center justify-center gap-1 rounded-full text-xs font-bold transition active:scale-90 ${toneClass} ${
+        label ? 'min-h-9 px-3' : ''
       } ${className}`}
-      style={{ width: size, height: size }}
+      style={label ? undefined : { width: size, height: size }}
     >
-      {label ? <span className="text-xs font-bold">{label}</span> : icon}
+      {icon}
+      {label && <span>{label}</span>}
     </button>
   );
 }

@@ -12,8 +12,3 @@ export function tokenSlug(token: string): string {
     .replace(/^-+|-+$/g, '');
   return slug || 'token';
 }
-
-/** Chemin public (relatif à la racine du site) de l'audio d'un token. */
-export function soundAudioPath(focusId: string, token: string): string {
-  return `audio/sounds/${focusId}/${tokenSlug(token)}.mp3`;
-}

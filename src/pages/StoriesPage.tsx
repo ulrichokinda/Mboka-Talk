@@ -178,13 +178,22 @@ function StoryList() {
                   unlocked ? 'hover:shadow-md' : 'pointer-events-none opacity-60'
                 }`}
               >
-                <span
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
-                    done ? 'bg-success-600 text-white' : 'bg-brand-50 text-brand-700'
-                  }`}
-                >
-                  {unlocked ? <BookOpen size={20} /> : <Lock size={18} />}
-                </span>
+                {story.image ? (
+                  <img
+                    src={story.image}
+                    alt={story.imageAlt ?? story.title.fr}
+                    loading="lazy"
+                    className="h-16 w-24 shrink-0 rounded-xl object-cover ring-1 ring-sand-200"
+                  />
+                ) : (
+                  <span
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
+                      done ? 'bg-success-600 text-white' : 'bg-brand-50 text-brand-700'
+                    }`}
+                  >
+                    {unlocked ? <BookOpen size={20} /> : <Lock size={18} />}
+                  </span>
+                )}
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold text-stone-900">
                     {story.title.fr}{' '}
@@ -310,6 +319,14 @@ function StoryReader({ story }: { story: Story }) {
           {story.origin.note} · {story.level.toUpperCase()} · {story.paragraphs.length} paragraphes
         </p>
       </div>
+
+      {story.image && (
+        <img
+          src={story.image}
+          alt={story.imageAlt ?? story.title.fr}
+          className="w-full rounded-2xl object-cover ring-1 ring-sand-200"
+        />
+      )}
 
       {/* Paragraphe courant */}
       <div className="card space-y-3">

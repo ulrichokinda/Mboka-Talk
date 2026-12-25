@@ -9,7 +9,7 @@ import { CHAPTERS, type CurriculumChapter, type CurriculumUnit } from '../data/c
 import type { Lesson } from '../types';
 
 /** Seuil de déblocage du chapitre suivant (et de réussite du test). */
-export const CHAPTER_UNLOCK_RATIO = 0.8;
+const CHAPTER_UNLOCK_RATIO = 0.8;
 
 export interface ChapterStats {
   done: number;
@@ -72,7 +72,7 @@ export function nextUnit(
  * Index du chapitre de départ suggéré par le test de niveau, ou -1 quand il
  * n'y en a pas (test passé / ignoré, ou chapitre inconnu).
  */
-export function startChapterIndex(
+function startChapterIndex(
   startChapterId: string | undefined,
   chapters: CurriculumChapter[] = CHAPTERS,
 ): number {
@@ -172,7 +172,7 @@ export interface ChapterQuestion {
   lessonId: string;
 }
 
-export const CHAPTER_TEST_SIZE = 8;
+const CHAPTER_TEST_SIZE = 8;
 
 function hashString(input: string): number {
   let hash = 0x811c9dc5;

@@ -89,6 +89,25 @@ export default function UnitPage() {
         </p>
       </div>
 
+      {!isReviewUnit(unit) && unit.image && (
+        <div className="card overflow-hidden !p-0">
+          <img
+            src={unit.image}
+            alt={unitTitle(unit, LESSONS_BY_ID)}
+            className="h-40 w-full object-cover"
+          />
+          {unit.example && (
+            <div className="p-3">
+              <p className="text-[11px] font-bold uppercase tracking-wide text-stone-400">
+                Exemple du quotidien
+              </p>
+              <p className="text-sm font-semibold text-stone-900">{unit.example.en}</p>
+              <p className="text-xs text-stone-500">{unit.example.fr}</p>
+            </div>
+          )}
+        </div>
+      )}
+
       {!unlocked ? (
         <div className="card space-y-3 text-center">
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-stone-100 text-stone-500">

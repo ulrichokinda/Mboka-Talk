@@ -26,28 +26,23 @@ import {
   type ChallengeEntry,
   type CountryRow,
 } from './community';
-import { buildToolboxQuiz, type ToolboxQuizQuestion } from './toolboxQuiz';
+import { buildContestItems, type ContestItem, type ContestLevel } from './contestQuiz';
+import { normalizeText } from './lessonPath';
 import { KEYS, storage } from './storage';
 
 export { CONTEST_SIZE };
-
-/** Une question du concours : prompt, options, bonne réponse, micro-cours. */
-export interface ContestItem {
-  /** Identifiant stable dans la semaine (clé de fiche). */
-  id: string;
-  /** D'où vient la question (« Adverbes · Fréquence »). */
-  source: string;
-  prompt: string;
-  options: string[];
-  answer: string;
-  explain: string;
-  /** Texte anglais à écouter, quand il existe. */
-  speakText?: string;
-}
+export type { ContestItem, ContestLevel };
 
 /** Mon passage : les réponses données, question par question. */
 export interface ContestAttempt {
   weekKey: string;
+  /**
+   * Niveau utilisé pour tirer les questions, enregistré au démarrage du
+   * passage. Il ne change plus ensuite : monter de niveau en cours de semaine
+   * ne change ni les questions ni le score de ce passage.
+   * Absent seulement dans les anciens passages enregistrés avant ce champ.
+   */
+  level?: ContestLevel;
   /** itemId → réponse choisie. */
   answers: Record<string, string>;
   startedAt: string;
@@ -88,32 +83,35 @@ export function seededRng(seed: string): () => number {
   };
 }
 
-function toItem(question: ToolboxQuizQuestion): ContestItem {
-  return {
-    id: question.cardId,
-    source: question.source,
-    prompt: question.prompt,
-    options: question.options,
-    answer: question.answer,
-    explain: question.explain,
-    speakText: question.speakText,
-  };
-}
-
-// Le tirage parcourt toutes les fiches : on le garde en mémoire par semaine,
-// sinon chaque rendu de l'écran recalculerait la banque entière.
+// Le tirage est gardé en mémoire par (semaine, niveau) : sinon chaque rendu de
+// l'écran recalculerait la banque entière.
 const cache = new Map<string, ContestItem[]>();
 
 /**
- * Les 10 items imposés d'une semaine. `week` est le lundi (`YYYY-MM-DD`, voir
- * `weekKey`) : la semaine par défaut est la semaine en cours.
+ * Les 10 items imposés d'une semaine pour un niveau donné. `week` est le lundi
+ * (`YYYY-MM-DD`, voir `weekKey`) ; `level` est le niveau de l'apprenant (A1 par
+ * défaut). Même semaine + même niveau = mêmes questions pour tout le monde.
  */
-export function contestItems(week: string = weekKey()): ContestItem[] {
-  const hit = cache.get(week);
+export function contestItems(
+  week: string = weekKey(),
+  level: ContestLevel = 'a1',
+): ContestItem[] {
+  const key = `${week}:${level}`;
+  const hit = cache.get(key);
   if (hit) return hit;
-  const items = buildToolboxQuiz(CONTEST_SIZE, seededRng(week)).map(toItem);
-  cache.set(week, items);
+  const items = buildContestItems(level, seededRng(key));
+  cache.set(key, items);
   return items;
+}
+
+/**
+ * Vérifie une réponse : exacte pour un QCM, insensible à la casse et à la
+ * ponctuation pour une phrase reconstruite (comme la remise en ordre des leçons).
+ */
+function isCorrectAnswer(item: ContestItem, given: string | undefined): boolean {
+  if (given === undefined) return false;
+  if (item.kind === 'build') return normalizeText(given) === normalizeText(item.answer);
+  return given === item.answer;
 }
 
 /** Identifiant du concours : la semaine, tout simplement. */
@@ -134,14 +132,31 @@ export function emptyContest(): ContestState {
   return { attempts: {} };
 }
 
-export function newAttempt(week: string = weekKey(), now: Date = new Date()): ContestAttempt {
-  return { weekKey: week, answers: {}, startedAt: now.toISOString() };
+export function newAttempt(
+  week: string = weekKey(),
+  now: Date = new Date(),
+  level: ContestLevel = 'a1',
+): ContestAttempt {
+  return { weekKey: week, level, answers: {}, startedAt: now.toISOString() };
+}
+
+/**
+ * Les 10 questions d'un passage : celles du niveau enregistré à son démarrage
+ * (et de sa semaine). Si le passage est ancien et n'a pas de niveau, on retombe
+ * sur `fallbackLevel`.
+ */
+export function itemsForAttempt(
+  attempt: ContestAttempt | null,
+  week: string,
+  fallbackLevel: ContestLevel = 'a1',
+): ContestItem[] {
+  return contestItems(attempt?.weekKey ?? week, attempt?.level ?? fallbackLevel);
 }
 
 /** Nombre de bonnes réponses déjà données. */
 export function attemptScore(attempt: ContestAttempt, items: ContestItem[]): number {
   return items.reduce(
-    (total, item) => (attempt.answers[item.id] === item.answer ? total + 1 : total),
+    (total, item) => (isCorrectAnswer(item, attempt.answers[item.id]) ? total + 1 : total),
     0,
   );
 }
@@ -184,7 +199,7 @@ export function itemVerdict(
 ): 'unanswered' | 'correct' | 'wrong' {
   const given = attempt.answers[item.id];
   if (given === undefined) return 'unanswered';
-  return given === item.answer ? 'correct' : 'wrong';
+  return isCorrectAnswer(item, given) ? 'correct' : 'wrong';
 }
 
 /** Contribution à publier : le score sur 10, jamais un détail des réponses. */

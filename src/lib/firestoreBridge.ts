@@ -13,7 +13,7 @@
 
 import { firebaseEmulator, loadFirebaseApp, loadFirebaseAuth } from './firebase';
 
-export type FirestoreModule = typeof import('firebase/firestore');
+type FirestoreModule = typeof import('firebase/firestore');
 
 export interface FirestoreHandle {
   fs: FirestoreModule;
@@ -87,9 +87,4 @@ export async function loadFirestore(): Promise<FirestoreHandle | null> {
   const resolved = await handle;
   if (!resolved) handle = null;
   return resolved;
-}
-
-/** Le nuage est-il utilisable sur cet appareil, maintenant ? */
-export async function isFirestoreReady(): Promise<boolean> {
-  return (await loadFirestore()) !== null;
 }

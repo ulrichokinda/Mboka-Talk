@@ -1,19 +1,20 @@
-// Générateur audio : module « Sons difficiles » + écoutes progressives (fiche §6.1).
+// Générateur audio : écoutes progressives + histoires courtes.
+// (Les « Sons difficiles » ont leur propre générateur : npm run audio:sons,
+//  voix britannique Kokoro-82M, données src/data/sounds-fiches.json.)
 //
 // Usage : npm run audio
 //
-// 1. Importe SOUNDS (src/data/sounds.ts) et LISTENING (src/data/listening.ts)
-//    (Node >= 23 : type stripping natif).
-// 2. Construit la liste des tokens audio (paires, mots, shadowing + répliques
-//    des dialogues), un fichier par token :
-//      - public/audio/sounds/<focusId>/<slug>.mp3
+// 1. Importe LISTENING (src/data/listening.ts) et STORIES (src/data/stories.ts).
+// 2. Construit la liste des tokens audio (répliques des dialogues + paragraphes
+//    des histoires), un fichier par token :
 //      - public/audio/listening/<dialogueId>/<slug>.mp3
-// 3. Délègue la synthèse à scripts/gen-audio-edge.py (edge-tts, voix anglaise
-//    neurale, MP3 24 kHz — zéro coût serveur, tout est local).
+//      - public/audio/stories/<storyId>/<slug>.mp3
+// 3. Délègue la synthèse à scripts/gen-audio-edge.py (edge-tts, voix africaines
+//    pour les dialogues, MP3 24 kHz — zéro coût serveur, tout est local).
 // 4. Écrit les manifest.json (token -> fichier) que l'app charge pour jouer
 //    l'audio (avec repli synthèse vocale si absent).
 //
-// Ajouter un son ou un dialogue = ajouter une entrée dans les données puis
+// Ajouter un dialogue ou une histoire = ajouter une entrée dans les données puis
 // relancer `npm run audio` (les fichiers existants ne sont pas regénérés)
 // et `npm run build` (précache PWA).
 
@@ -28,8 +29,6 @@ const SOUNDS_DIR = join(ROOT, 'public', 'audio', 'sounds');
 const LISTENING_DIR = join(ROOT, 'public', 'audio', 'listening');
 const STORIES_DIR = join(ROOT, 'public', 'audio', 'stories');
 
-const VOICE = process.env.MBOKA_AUDIO_VOICE ?? 'en-US-AriaNeural';
-
 // Voix africaines pour les dialogues d'écoute (fiche §8.2) : les scènes réelles
 // (aéroport, réclamation, centre d'appels) sont jouées par des voix du continent
 // — l'accent que l'utilisateur entendra vraiment. Alternance A/B entre deux voix
@@ -38,7 +37,6 @@ const VOICE = process.env.MBOKA_AUDIO_VOICE ?? 'en-US-AriaNeural';
 const LISTEN_VOICE_A = process.env.MBOKA_LISTEN_VOICE_A ?? 'en-NG-EzinneNeural';
 const LISTEN_VOICE_B = process.env.MBOKA_LISTEN_VOICE_B ?? 'en-NG-AbeoNeural';
 
-const { SOUNDS } = await import(pathToFileURL(join(ROOT, 'src', 'data', 'sounds.ts')).href);
 const { LISTENING } = await import(pathToFileURL(join(ROOT, 'src', 'data', 'listening.ts')).href);
 const { STORIES } = await import(pathToFileURL(join(ROOT, 'src', 'data', 'stories.ts')).href);
 const { tokenSlug } = await import(pathToFileURL(join(ROOT, 'src', 'lib', 'audioTokens.ts')).href);
@@ -46,36 +44,6 @@ const { tokenSlug } = await import(pathToFileURL(join(ROOT, 'src', 'lib', 'audio
 // ---- collecte des tokens ------------------------------------------------
 
 const jobs = []; // [{ text, voice, rate, rel }]
-const files = {}; // focusId -> token -> nom de fichier
-
-for (const focus of SOUNDS) {
-  const perFocus = {};
-  const added = new Set(); // tokens déjà inclus dans ce focus
-  const usedSlugs = new Set();
-
-  const add = (token, rate) => {
-    const t = token.trim();
-    if (added.has(t)) return;
-    added.add(t);
-    let slug = tokenSlug(t);
-    let n = 2;
-    while (usedSlugs.has(slug)) {
-      slug = `${tokenSlug(t)}-${n++}`;
-    }
-    usedSlugs.add(slug);
-    perFocus[t] = `${slug}.mp3`;
-    jobs.push({ text: t, voice: VOICE, rate, rel: `${focus.id}/${slug}.mp3`, root: 'sounds' });
-  };
-
-  for (const p of focus.pairs) {
-    add(p.a, '+0%');
-    add(p.b, '+0%');
-  }
-  for (const w of focus.words) add(w.en, '+0%');
-  // Shadowing : légèrement ralenti pour la répétition
-  for (const s of focus.shadowing) add(s.en, '-15%');
-  files[focus.id] = perFocus;
-}
 
 // ---- tokens du module « Écoute progressive » (fiche §6.1) -----------------
 // Une réplique par fichier, légèrement ralentie (-10 %) pour la compréhension.
@@ -127,12 +95,11 @@ for (const story of STORIES) {
 
 const total = jobs.length;
 console.log(
-  `Tokens audio : ${total} — ${SOUNDS.length} sons + ${LISTENING.length} dialogues + ${STORIES.length} histoires.`,
+  `Tokens audio : ${total} — ${LISTENING.length} dialogues + ${STORIES.length} histoires.`,
 );
 
 // ---- synthèse ------------------------------------------------------------
 
-mkdirSync(SOUNDS_DIR, { recursive: true });
 mkdirSync(LISTENING_DIR, { recursive: true });
 mkdirSync(STORIES_DIR, { recursive: true });
 const jobsFile = join(ROOT, '.freebuff', 'audio-jobs.json');
@@ -156,31 +123,6 @@ if (py.status !== 0) {
 }
 
 // ---- manifest : uniquement les fichiers réellement présents ---------------
-
-const missing = [];
-for (const [focusId, perFocus] of Object.entries(files)) {
-  for (const [token, file] of Object.entries(perFocus)) {
-    if (!existsSync(join(SOUNDS_DIR, focusId, file))) {
-      missing.push(`sounds/${focusId}/${file} (${token})`);
-      delete files[focusId][token];
-    }
-  }
-}
-
-writeFileSync(
-  join(SOUNDS_DIR, 'manifest.json'),
-  JSON.stringify(
-    {
-      version: 1,
-      generatedAt: new Date().toISOString(),
-      voice: VOICE,
-      files,
-    },
-    null,
-    2,
-  ),
-  'utf8',
-);
 
 // Manifest des écoutes : les répliques sont stockées à plat (rel = <id>/<slug>),
 // on ne garde que celles réellement présentes (repli TTS sinon).
@@ -208,11 +150,6 @@ writeFileSync(
   'utf8',
 );
 
-if (missing.length > 0) {
-  console.error(`\n${missing.length} token(s) de sons sans fichier audio (repli TTS) :`);
-  for (const m of missing) console.error(`  - ${m}`);
-  process.exit(1);
-}
 if (listenMissing.length > 0) {
   console.error(`\n${listenMissing.length} réplique(s) d'écoute sans fichier (repli TTS) :`);
   for (const m of listenMissing.slice(0, 20)) console.error(`  - ${m}`);
@@ -252,18 +189,6 @@ if (storyMissing.length > 0) {
 
 // ---- bilan poids ----------------------------------------------------------
 
-let totalBytes = 0;
-for (const [focusId, perFocus] of Object.entries(files)) {
-  let bytes = 0;
-  for (const file of Object.values(perFocus)) {
-    bytes += statSync(join(SOUNDS_DIR, focusId, file)).size;
-  }
-  totalBytes += bytes;
-  const n = Object.keys(perFocus).length;
-  console.log(
-    `  sons ${focusId.padEnd(14)} ${String(n).padStart(3)} fichiers  ${(bytes / 1024).toFixed(0)} Ko`,
-  );
-}
 let listenBytes = 0;
 let listenCount = 0;
 for (const [dialogueId, perDialogue] of Object.entries(listenFiles)) {
@@ -291,8 +216,7 @@ for (const [storyId, perStory] of Object.entries(storyFiles)) {
   );
 }
 console.log(
-  `Total audio : ${((totalBytes + listenBytes + storyBytes) / 1024 / 1024).toFixed(2)} Mo (sons + écoutes + histoires) — précaché hors-ligne par le service worker.`,
+  `Total audio : ${((listenBytes + storyBytes) / 1024 / 1024).toFixed(2)} Mo (écoutes + histoires) — précaché hors-ligne par le service worker.`,
 );
 console.log(`Répliques d'écoute : ${listenCount} fichiers. Paragraphes d'histoires : ${storyCount} fichiers.`);
-console.log(`Voix : ${VOICE} (definir MBOKA_AUDIO_VOICE pour changer).`);
-console.log('Manifests : public/audio/sounds/manifest.json + public/audio/listening/manifest.json');
+console.log('Manifests : public/audio/listening/manifest.json + public/audio/stories/manifest.json');

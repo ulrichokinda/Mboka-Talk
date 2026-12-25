@@ -12,6 +12,7 @@ import { PACK as CALLCENTER_PACK, LESSONS as CALLCENTER_LESSONS } from './profes
 import { PACK as VIE_PACK, LESSONS as VIE_LESSONS } from './viePratique';
 import { PACK as ARGENT_PACK, LESSONS as ARGENT_LESSONS } from './argent';
 import { PACK as QUOTIDIEN_PACK, LESSONS as QUOTIDIEN_LESSONS } from './quotidien';
+import { PACK_PARCOURS_FREE, PACK_PARCOURS_PLUS, PARCOURS_PLUS_LESSONS } from './parcoursPlus';
 
 // ---------------------------------------------------------------------------
 // Mboka Talk — Contenu V1
@@ -572,6 +573,8 @@ PACKS.push(
   VIE_PACK,
   ARGENT_PACK,
   QUOTIDIEN_PACK,
+  PACK_PARCOURS_FREE,
+  PACK_PARCOURS_PLUS,
 );
 LESSONS.push(...TRONC_LESSONS);
 LESSONS.push(...GRAMMAR_LESSONS);
@@ -586,6 +589,7 @@ LESSONS.push(
   ...VIE_LESSONS,
   ...ARGENT_LESSONS,
   ...QUOTIDIEN_LESSONS,
+  ...PARCOURS_PLUS_LESSONS,
 );
 
 export const PACKS_BY_ID: Record<string, Pack> = Object.fromEntries(PACKS.map((p) => [p.id, p]));

@@ -87,7 +87,12 @@ const GRAMMAR_NEW_LESSONS: Lesson[] = [
       { en: 'a / an', fr: 'un, une', example: 'She’s an agent.', exampleFr: 'C’est une agente.' },
     ],
     phrases: [
-      { en: 'I’m a taxi driver.', fr: 'Je suis chauffeur de taxi.' },
+      {
+        en: 'I’m a taxi driver.',
+        fr: 'Je suis chauffeur de taxi.',
+        image: '/images/grammar/be-taxi.svg',
+        imageAlt: 'Un chauffeur de taxi devant sa voiture jaune',
+      },
       { en: 'She’s not here today.', fr: 'Elle n’est pas là aujourd’hui.' },
       { en: 'We’re open at six.', fr: 'Nous sommes ouverts à six heures.' },
       { en: 'Are you the manager?', fr: 'Êtes-vous le gérant ?' },
@@ -322,6 +327,8 @@ const GRAMMAR_NEW_LESSONS: Lesson[] = [
       {
         en: 'We went to the market last Sunday.',
         fr: 'Nous sommes allés au marché dimanche dernier.',
+        image: '/images/grammar/past-market.svg',
+        imageAlt: 'Une famille au marché le dimanche',
       },
       { en: 'Did you see the client?', fr: 'Avez-vous vu le client ?' },
       { en: 'I didn’t have time.', fr: 'Je n’ai pas eu le temps.' },
@@ -567,6 +574,8 @@ const GRAMMAR_NEW_LESSONS: Lesson[] = [
       {
         en: 'I have worked in sales for three years.',
         fr: 'Je travaille dans la vente depuis trois ans.',
+        image: '/images/grammar/present-perfect-shop.svg',
+        imageAlt: 'Une vendeuse dans une boutique de tissus',
       },
       {
         en: 'Have you ever worked with foreigners?',
@@ -1388,6 +1397,8 @@ const GRAMMAR_NEW_LESSONS: Lesson[] = [
       {
         en: 'We are behind schedule, but we will not cut corners.',
         fr: 'Nous sommes en retard, mais nous ne bâclerons pas le travail.',
+        image: '/images/grammar/idioms-quality.svg',
+        imageAlt: 'Une équipe d’atelier qui contrôle la qualité',
       },
       {
         en: 'Their claim is at odds with what the driver told us.',

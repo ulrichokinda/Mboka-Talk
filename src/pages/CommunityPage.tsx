@@ -31,6 +31,7 @@ import {
   MessageSquarePlus,
   PenLine,
   Play,
+  RotateCcw,
   Send,
   ShieldCheck,
   Sparkles,
@@ -79,18 +80,22 @@ import {
   attemptScore,
   boardWithMine,
   challengeEntryFor,
-  contestItems,
   daysLeft,
   emptyContest,
   isFinished,
   itemVerdict,
+  itemsForAttempt,
   loadContest,
   newAttempt,
   saveContest,
   withAttempt,
   CONTEST_SIZE,
+  type ContestLevel,
   type ContestState,
 } from '../lib/weeklyContest';
+import { contestLevelLabel } from '../lib/contestQuiz';
+import { APP_SHARE_URL, duelMessage, whatsappShareUrl } from '../lib/referrals';
+import { learnerLevel } from '../lib/learnerLevel';
 import {
   fetchChallenge,
   isCommunitySyncReady,
@@ -120,7 +125,7 @@ function shortTime(iso: string): string {
 export default function CommunityPage() {
   // Abonnement au store : le score du défi doit suivre l'activité réelle
   // (une leçon terminée dans un autre onglet change le score de la semaine).
-  useMboka();
+  const store = useMboka();
   const [hub, setHub] = useState<CommunityState | null>(null);
   const [tab, setTab] = useState<Tab>('salon');
   const [salonId, setSalonId] = useState(SALONS[0].id);
@@ -139,6 +144,8 @@ export default function CommunityPage() {
   const [contest, setContest] = useState<ContestState | null>(null);
   /** Question dont la correction est affichée (le temps de lire l'explication). */
   const [reviewIndex, setReviewIndex] = useState<number | null>(null);
+  /** Mots choisis pour construire la phrase en cours (indices des mots). */
+  const [built, setBuilt] = useState<number[]>([]);
 
   // Miroirs pour les écouteurs et les rappels asynchrones (ils ne doivent pas
   // lire un état figé au moment où ils ont été posés).
@@ -152,11 +159,16 @@ export default function CommunityPage() {
   const salon = salonById(salonId) ?? SALONS[0];
 
   // --- Concours de la semaine -------------------------------------------------
-  // Le tirage ne dépend que de la semaine : deux téléphones voient les mêmes
-  // 10 questions sans qu'un serveur ait à les distribuer.
+  // Le tirage dépend de la semaine ET du niveau de l'apprenant (placement +
+  // avancement du parcours et de la grammaire) : deux téléphones du même niveau
+  // voient les mêmes 10 questions sans qu'un serveur ait à les distribuer.
   const week = weekKey();
-  const items = contestItems(week);
+  const currentLevel: ContestLevel = learnerLevel(store.progress);
   const attempt = contest ? attemptFor(contest, week) : null;
+  // Niveau figé au démarrage du passage : s'il monte en cours de semaine,
+  // les questions et le score du passage en cours ne changent pas.
+  const level: ContestLevel = attempt?.level ?? currentLevel;
+  const items = itemsForAttempt(attempt, week, currentLevel);
   const attemptDone = attempt ? isFinished(attempt, items) : false;
   const contestScore = attempt ? attemptScore(attempt, items) : 0;
   const firstUnanswered = attempt
@@ -164,6 +176,11 @@ export default function CommunityPage() {
     : -1;
   const shownIndex = reviewIndex ?? (firstUnanswered >= 0 ? firstUnanswered : items.length - 1);
   const shownItem = items[shownIndex];
+
+  // Nouvelle question → la zone de construction repart vide.
+  useEffect(() => {
+    setBuilt([]);
+  }, [shownItem?.id]);
   const weekLabel = new Date(`${week}T12:00:00`).toLocaleDateString('fr-FR', {
     day: 'numeric',
     month: 'long',
@@ -281,7 +298,7 @@ export default function CommunityPage() {
       // seulement les scores réellement publiés.
       const mine = attempt ? challengeEntryFor(attempt, profile, items) : null;
       const mineBefore = previousAttempt
-        ? challengeEntryFor(previousAttempt, profile, items)
+        ? challengeEntryFor(previousAttempt, profile, itemsForAttempt(previousAttempt, before, currentLevel))
         : null;
       setBoard(mine ? boardWithMine(current, previous, mine, mineBefore) : countryBoard(current, previous));
       setBoardBusy(false);
@@ -289,7 +306,7 @@ export default function CommunityPage() {
     return () => {
       alive = false;
     };
-  }, [tab, profile, week, attemptDone, attempt, contest, items]);
+  }, [tab, profile, week, attemptDone, attempt, contest, items, currentLevel]);
 
   if (!hub) {
     return (
@@ -470,7 +487,10 @@ export default function CommunityPage() {
 
   // --- Concours --------------------------------------------------------------
   const startContest = () => {
-    const next = withAttempt(contest ?? emptyContest(), newAttempt(week));
+    const next = withAttempt(
+      contest ?? emptyContest(),
+      newAttempt(week, new Date(), learnerLevel(store.progress)),
+    );
     setContest(next);
     setReviewIndex(null);
     setError(null);
@@ -810,8 +830,9 @@ export default function CommunityPage() {
               <Trophy size={16} className="text-brand-700" /> Concours de la semaine
             </p>
             <p className="text-xs leading-relaxed text-stone-500">
-              Dix questions imposées, les mêmes pour tout le monde cette semaine, tirées des fiches
-              de l’appli. Tu vois ton score tout de suite, et un seul passage est possible.
+              Dix questions adaptées à ton niveau ({contestLevelLabel(level)}) : comprendre, puis
+              construire des phrases, de la plus simple à la plus difficile. Tu vois ton score
+              tout de suite, et un seul passage est possible.
             </p>
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-stone-500">
               <span className="flex items-center gap-1">
@@ -832,8 +853,14 @@ export default function CommunityPage() {
             <div className="card space-y-3 !p-4">
               <p className="text-sm font-semibold text-stone-900">Comment ça marche</p>
               <ul className="space-y-1 text-[11px] leading-relaxed text-stone-500">
-                <li>· 10 questions à choix, tirées une fois pour la semaine.</li>
+                <li>
+                  · 10 questions adaptées à ton niveau ({contestLevelLabel(level)}), posées de la
+                  plus facile à la plus difficile : QCM, puis phrases à reconstruire.
+                </li>
                 <li>· Score immédiat après chaque question, avec l’explication.</li>
+                <li>
+                  · Les apprenants du même niveau ont les mêmes questions cette semaine.
+                </li>
                 <li>· Un seul passage : ta première réponse compte.</li>
                 <li>
                   · Le score de ton pays est la moyenne des participants — aucun nom, aucun
@@ -872,33 +899,100 @@ export default function CommunityPage() {
               <p className="text-base font-semibold leading-relaxed text-stone-900">
                 {shownItem.prompt}
               </p>
-              <div className="space-y-2">
-                {shownItem.options.map((option) => {
-                  const given = attempt.answers[shownItem.id];
-                  const answered = given !== undefined;
-                  const isRight = option === shownItem.answer;
-                  const isGiven = given === option;
-                  return (
-                    <button
-                      key={option}
-                      type="button"
-                      disabled={answered}
-                      onClick={() => choose(option)}
-                      className={`w-full rounded-xl px-3 py-2.5 text-left text-sm font-medium ring-1 transition ${
-                        !answered
-                          ? 'bg-sand-100 text-stone-800 ring-sand-200 active:bg-sand-200'
-                          : isRight
-                            ? 'bg-emerald-700 text-white ring-emerald-500'
-                            : isGiven
-                              ? 'bg-red-900/70 text-red-100 ring-red-700'
-                              : 'bg-sand-100 text-stone-400 ring-sand-200'
-                      }`}
-                    >
-                      {option}
-                    </button>
-                  );
-                })}
-              </div>
+              {shownItem.kind === 'build' && shownItem.words ? (
+                <div className="space-y-3">
+                  <div className="flex min-h-12 flex-wrap gap-2 rounded-xl border border-dashed border-sand-300 bg-sand-50 p-2">
+                    {built.length === 0 && (
+                      <span className="px-1 py-1 text-xs text-stone-400">
+                        Touche les mots dans le bon ordre.
+                      </span>
+                    )}
+                    {built.map((wordIndex, pos) => (
+                      <button
+                        key={`${wordIndex}-${pos}`}
+                        type="button"
+                        disabled={attempt.answers[shownItem.id] !== undefined}
+                        onClick={() => setBuilt((b) => b.filter((_, i) => i !== pos))}
+                        className="rounded-lg bg-brand-700 px-2.5 py-1.5 text-sm font-semibold text-white"
+                      >
+                        {shownItem.words![wordIndex]}
+                      </button>
+                    ))}
+                  </div>
+                  {attempt.answers[shownItem.id] === undefined && (
+                    <>
+                      <div className="flex flex-wrap gap-2">
+                        {shownItem.words.map((word, i) => {
+                          const used = built.includes(i);
+                          return (
+                            <button
+                              key={`${word}-${i}`}
+                              type="button"
+                              disabled={used}
+                              onClick={() => setBuilt((b) => [...b, i])}
+                              className={`rounded-lg px-2.5 py-1.5 text-sm font-semibold ring-1 transition ${
+                                used
+                                  ? 'bg-sand-100 text-stone-300 ring-sand-200'
+                                  : 'bg-sand-50 text-stone-800 ring-sand-200 active:bg-sand-200'
+                              }`}
+                            >
+                              {word}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          className="btn-outline !py-2 text-xs"
+                          disabled={built.length === 0}
+                          onClick={() => setBuilt([])}
+                        >
+                          <RotateCcw size={14} /> Effacer
+                        </button>
+                        <button
+                          type="button"
+                          className="btn-primary flex-1 !py-2 text-xs"
+                          disabled={built.length !== shownItem.words.length}
+                          onClick={() =>
+                            choose(built.map((i) => shownItem.words![i]).join(' '))
+                          }
+                        >
+                          Valider
+                        </button>
+                      </div>
+                    </>
+                  )}
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {(shownItem.options ?? []).map((option) => {
+                    const given = attempt.answers[shownItem.id];
+                    const answered = given !== undefined;
+                    const isRight = option === shownItem.answer;
+                    const isGiven = given === option;
+                    return (
+                      <button
+                        key={option}
+                        type="button"
+                        disabled={answered}
+                        onClick={() => choose(option)}
+                        className={`w-full rounded-xl px-3 py-2.5 text-left text-sm font-medium ring-1 transition ${
+                          !answered
+                            ? 'bg-sand-100 text-stone-800 ring-sand-200 active:bg-sand-200'
+                            : isRight
+                              ? 'bg-emerald-700 text-white ring-emerald-500'
+                              : isGiven
+                                ? 'bg-red-900/70 text-red-100 ring-red-700'
+                                : 'bg-sand-100 text-stone-400 ring-sand-200'
+                        }`}
+                      >
+                        {option}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
               {attempt.answers[shownItem.id] !== undefined && (
                 <div className="space-y-1.5">
                   <p
@@ -946,6 +1040,23 @@ export default function CommunityPage() {
               <p className="text-[11px] leading-relaxed text-stone-500">
                 Score enregistré pour {countryName(profile.country)}. Un seul passage par semaine —
                 rendez-vous lundi.
+              </p>
+              <button
+                type="button"
+                onClick={() =>
+                  window.open(
+                    whatsappShareUrl(duelMessage(contestScore, CONTEST_SIZE, APP_SHARE_URL)),
+                    '_blank',
+                    'noopener',
+                  )
+                }
+                className="btn-primary w-full !py-2.5 text-xs"
+              >
+                <Send size={14} /> Défier un ami sur WhatsApp
+              </button>
+              <p className="text-[11px] leading-snug text-stone-400">
+                Ton ami reçoit ton score et le lien : il refait le concours de la semaine et essaie
+                de te battre.
               </p>
               <ul className="space-y-1 pt-1">
                 {items.map((item, i) => {

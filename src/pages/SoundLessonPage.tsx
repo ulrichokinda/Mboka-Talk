@@ -1,44 +1,48 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
   AudioLines,
-  Check,
   CheckCircle2,
+  ChevronRight,
   Ear,
+  Flame,
   Mic,
   PartyPopper,
   Repeat,
+  Sparkles,
   X,
 } from 'lucide-react';
-import { SOUNDS_BY_ID } from '../data/sounds';
-import { PACKS_BY_ID } from '../data/lessons';
-import { buildSoundQuiz, type SoundQuizQuestion } from '../lib/soundQuiz';
-import { playSoundToken } from '../lib/soundAudio';
+import { SOUNDS_BY_ID, accentLabel } from '../data/sounds';
+import { CHAPTERS, CHAPTERS_BY_ID } from '../data/curriculum';
+import {
+  FICHE_STATUS_LABEL,
+  ficheStatus,
+  isFichePassed,
+  scoreMessage,
+  shuffledOptions,
+} from '../lib/soundFiches';
+import { playSoundAudio, stopSoundAudio } from '../lib/soundAudio';
 import { store, useMboka, XP_SOUND } from '../lib/store';
 import SoundAudioButton from '../components/SoundAudioButton';
-import type { SoundFocus } from '../types';
+import ShadowingRecorder from '../components/ShadowingRecorder';
+import type { SoundFocus, SoundPair, SoundQcmQuestion } from '../types';
 
-type SegmentKind = 'intro' | 'listen' | 'quiz' | 'words' | 'shadow' | 'done';
+type Step = 'decouvrir' | 'paires' | 'qcm' | 'shadowing' | 'test' | 'done';
 
-function segmentTitle(kind: SegmentKind): string {
-  switch (kind) {
-    case 'intro':
-      return 'Découverte';
-    case 'listen':
-      return 'Écoute la paire';
-    case 'quiz':
-      return 'Discrimination';
-    case 'words':
-      return 'Mots d’exemple';
-    case 'shadow':
-      return 'Shadowing';
-    case 'done':
-      return 'Son travaillé 🎉';
-  }
-}
+const STEPS: Step[] = ['decouvrir', 'paires', 'qcm', 'shadowing', 'test', 'done'];
 
+const STEP_TITLE: Record<Step, string> = {
+  decouvrir: 'La fiche',
+  paires: 'Paires à écouter',
+  qcm: 'QCM d’écoute',
+  shadowing: 'Shadowing',
+  test: 'Mini-test',
+  done: 'Bilan',
+};
+
+/** Écran fiche d'un son : découverte, paires, QCM, shadowing, mini-test. */
 export default function SoundLessonPage() {
   const { id } = useParams<{ id: string }>();
   useMboka();
@@ -47,75 +51,141 @@ export default function SoundLessonPage() {
   if (!focus) {
     return (
       <div className="p-6 text-center">
-        <p className="text-stone-500">Son introuvable.</p>
-        <Link to="/packs" className="btn-primary mt-4">
-          Retour aux packs
+        <p className="text-stone-500">Cette fiche son n’est pas encore disponible.</p>
+        <Link to="/sounds" className="btn-primary mt-4">
+          Toutes les fiches
         </Link>
       </div>
     );
   }
 
-  return <SoundContent key={focus.id} focus={focus} />;
+  return <FicheContent key={focus.id} focus={focus} />;
 }
 
-function SoundContent({ focus }: { focus: SoundFocus }) {
-  const segments = useMemo(
-    () => ['intro', 'listen', 'quiz', 'words', 'shadow', 'done'] as SegmentKind[],
-    [],
-  );
-  const [index, setIndex] = useState(0);
-  const [quiz] = useState(() => buildSoundQuiz(focus, 5));
-  const [quizIdx, setQuizIdx] = useState(0);
-  const [answered, setAnswered] = useState<null | { correct: boolean }>(null);
-  const [correctCount, setCorrectCount] = useState(0);
-  /** lignes de shadowing cochées (auto-évaluation, sans IA) */
-  const [shadowChecked, setShadowChecked] = useState<Set<string>>(new Set());
+function FicheContent({ focus }: { focus: SoundFocus }) {
+  const [step, setStep] = useState<Step>('decouvrir');
+  const [testResult, setTestResult] = useState<{ score: number; passed: boolean } | null>(null);
+  const [testAttempt, setTestAttempt] = useState(0);
   const [xpEarned, setXpEarned] = useState<number | null>(null);
-  const finalized = useRef(false);
+  const status = ficheStatus(store.progress, focus.id);
+  const stepIndex = STEPS.indexOf(step);
+  const progress = (stepIndex / (STEPS.length - 1)) * 100;
+  const chapter = CHAPTERS_BY_ID[focus.chapitre];
+  const chapterNumber = CHAPTERS.findIndex((c) => c.id === focus.chapitre) + 1;
+  const dueReview = store
+    .dueCards()
+    .filter((c) => c.id.startsWith(`sounditem:${focus.id}:`)).length;
 
-  const kind = segments[Math.min(index, segments.length - 1)];
-  const totalSteps = segments.length;
-  const progress = (index / (totalSteps - 1)) * 100;
-
-  // À l'arrivée sur le bilan : enregistre le son comme travaillé (XP une seule fois).
+  // Coupe l'audio quand on quitte la fiche ou change d'étape.
   useEffect(() => {
-    if (kind === 'done' && !finalized.current) {
-      finalized.current = true;
-      if (!store.isSoundDone(focus.id)) {
-        setXpEarned(XP_SOUND);
-      }
-      // Carte SRS « son » (fiche §5.5) : passe le focus en révision long terme
-      // (créée aussi si le focus était déjà fait, pour les anciens utilisateurs).
-      void store.completeSound(focus.id, {
+    return () => stopSoundAudio();
+  }, [step]);
+
+  async function startExercises(): Promise<void> {
+    await store.recordSoundExercise(focus.id, { kind: 'pairs' });
+    setStep('paires');
+  }
+
+  async function finishPairs(): Promise<void> {
+    await store.recordSoundExercise(focus.id, { kind: 'pairs' });
+    setStep('qcm');
+  }
+
+  async function addWrongToReview(wrong: SoundQcmQuestion[]): Promise<void> {
+    if (wrong.length === 0) return;
+    await store.addSoundReviewItems(
+      focus.id,
+      wrong.map((q) => ({
+        id: q.id,
+        word: q.answer,
+        fr: `${q.explication} (son : ${focus.title})`,
+      })),
+    );
+  }
+
+  async function finishQcm(result: { score: number; wrong: SoundQcmQuestion[] }): Promise<void> {
+    await addWrongToReview(result.wrong);
+    await store.recordSoundExercise(focus.id, { kind: 'qcm', score: result.score });
+    setStep('shadowing');
+  }
+
+  async function finishShadowing(): Promise<void> {
+    await store.recordSoundExercise(focus.id, { kind: 'shadowing' });
+    setStep('test');
+  }
+
+  async function finishTest(result: { score: number; wrong: SoundQcmQuestion[] }): Promise<void> {
+    await addWrongToReview(result.wrong);
+    const passed = isFichePassed(result.score, focus.test.length);
+    if (passed) {
+      const first = !store.isSoundDone(focus.id);
+      await store.masterSoundFiche(focus.id, result.score, {
         en: focus.pairs.map((p) => `${p.a} / ${p.b}`).join(', '),
-        fr: `Sons difficiles — ${focus.title} : refais la discrimination à l'oreille.`,
+        fr: `Sons difficiles — ${focus.title} : refais la discrimination à l’oreille.`,
       });
+      if (first) setXpEarned(XP_SOUND);
+    } else {
+      await store.recordSoundExercise(focus.id, { kind: 'test', score: result.score });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [kind]);
+    setTestResult({ score: result.score, passed });
+  }
+
+  function retryTest(): void {
+    setTestResult(null);
+    setTestAttempt((n) => n + 1);
+  }
+
+  const back = () => {
+    if (stepIndex === 0 || step === 'done') return;
+    setStep(STEPS[stepIndex - 1]);
+    if (step === 'test') setTestResult(null);
+  };
 
   return (
     <div className="flex min-h-dvh flex-col">
       {/* Barre supérieure */}
       <div className="sticky top-0 z-10 bg-sand/95 backdrop-blur">
         <div className="flex items-center gap-3 px-4 pb-2 pt-4">
-          <Link
-            to="/packs"
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-sand-50 text-stone-600 shadow-sm ring-1 ring-sand-200"
-            aria-label="Quitter le module sons"
-          >
-            <ArrowLeft size={18} />
-          </Link>
+          {stepIndex === 0 ? (
+            <Link
+              to="/sounds"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sand-50 text-stone-600 shadow-sm ring-1 ring-sand-200"
+              aria-label="Retour aux sons difficiles"
+            >
+              <ArrowLeft size={18} />
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={back}
+              disabled={step === 'done'}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-sand-50 text-stone-600 shadow-sm ring-1 ring-sand-200 disabled:opacity-40"
+              aria-label="Étape précédente"
+            >
+              <ArrowLeft size={18} />
+            </button>
+          )}
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-bold text-stone-900">{focus.title}</p>
             <p className="text-xs font-medium uppercase tracking-wide text-brand-700">
-              {segmentTitle(kind)}
+              {STEP_TITLE[step]}
             </p>
           </div>
+          <span
+            className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${
+              status === 'mastered'
+                ? 'bg-success-600/15 text-success-700'
+                : status === 'doing'
+                  ? 'bg-amber-100 text-amber-800'
+                  : 'bg-stone-100 text-stone-500'
+            }`}
+          >
+            {FICHE_STATUS_LABEL[status]}
+          </span>
         </div>
         <div className="h-1.5 bg-stone-200">
           <div
-            className="lesson-progress h-full rounded-r bg-brand-600"
+            className="lesson-progress h-full rounded-r bg-brand-600 transition-all"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -123,263 +193,372 @@ function SoundContent({ focus }: { focus: SoundFocus }) {
 
       {/* Contenu */}
       <div className="flex-1 p-4 pb-8">
-        {kind === 'intro' && <IntroStep focus={focus} />}
-        {kind === 'listen' && <ListenStep focus={focus} />}
-        {kind === 'quiz' && (
-          <QuizStep
+        {step === 'decouvrir' && (
+          <DiscoverStep
             focus={focus}
-            questions={quiz}
-            idx={quizIdx}
-            answered={answered}
-            setAnswered={(a) => {
-              if (a.correct) setCorrectCount((c) => c + 1);
-              setAnswered(a);
-            }}
-            next={() => {
-              setAnswered(null);
-              setQuizIdx((i) => i + 1);
-            }}
-            // Après le quiz : mots d'exemple (index 3), puis shadowing, puis bilan
-            onFinish={() => setIndex(3)}
+            chapterNumber={chapterNumber}
+            chapterTitle={chapter?.title}
+            statusLabel={FICHE_STATUS_LABEL[status]}
+            dueReview={dueReview}
+            onStart={() => void startExercises()}
           />
-        )}
-        {kind === 'words' && <WordsStep focus={focus} />}
-        {kind === 'shadow' && (
-          <ShadowStep
-            focus={focus}
-            checked={shadowChecked}
-            toggle={(id) =>
-              setShadowChecked((prev) => {
-                const next = new Set(prev);
-                if (next.has(id)) next.delete(id);
-                else next.add(id);
-                return next;
-              })
-            }
-          />
-        )}
-        {kind === 'done' && (
-          <DoneStep focus={focus} correctCount={correctCount} xpEarned={xpEarned} />
         )}
 
-        {/* Bas de page */}
-        <div className="mt-6">
-          {kind !== 'quiz' && kind !== 'done' && (
-            <div className="flex items-center justify-between gap-3">
-              <button
-                type="button"
-                className="btn-outline"
-                onClick={() => setIndex((i) => Math.max(0, i - 1))}
-                disabled={index === 0}
-              >
-                <ArrowLeft size={16} /> Retour
-              </button>
-              {kind === 'shadow' && shadowChecked.size < focus.shadowing.length ? (
-                <p className="flex-1 text-right text-xs text-stone-400">
-                  Coche chaque phrase après l’avoir répétée ({shadowChecked.size}/
-                  {focus.shadowing.length})
-                </p>
-              ) : (
-                <button
-                  type="button"
-                  className="btn-primary flex-1"
-                  onClick={() => setIndex((i) => i + 1)}
-                >
-                  {kind === 'intro' ? 'Commencer' : 'Continuer'} <ArrowRight size={16} />
-                </button>
-              )}
-            </div>
-          )}
-          {kind === 'quiz' && (
-            <p className="pt-2 text-center text-xs text-stone-400">
-              Écoute et choisis le mot entendu. Sans micro, sans IA : juste ton oreille.
-            </p>
-          )}
-          {kind === 'done' && (
-            <Link to="/packs" className="btn-primary w-full">
-              Un autre son <ArrowRight size={16} />
-            </Link>
-          )}
-        </div>
+        {step === 'paires' && (
+          <PairsStep focus={focus} onNext={() => void finishPairs()} onBack={back} />
+        )}
+
+        {step === 'qcm' && (
+          <QuizRunner
+            key={`qcm-${focus.id}`}
+            focusId={focus.id}
+            title="QCM d’écoute — 5 questions"
+            questions={focus.qcm}
+            onComplete={(r) => void finishQcm(r)}
+          />
+        )}
+
+        {step === 'shadowing' && (
+          <ShadowingStep focus={focus} onNext={() => void finishShadowing()} onBack={back} />
+        )}
+
+        {step === 'test' && (
+          <TestStep
+            key={`test-${focus.id}-${testAttempt}`}
+            focus={focus}
+            result={testResult}
+            onComplete={(r) => void finishTest(r)}
+            onRetry={retryTest}
+            onReviewPairs={() => {
+              setTestResult(null);
+              setStep('paires');
+            }}
+            onDone={() => setStep('done')}
+            onBack={back}
+          />
+        )}
+
+        {step === 'done' && (
+          <DoneStep
+            focus={focus}
+            score={testResult?.score ?? 0}
+            total={focus.test.length}
+            xpEarned={xpEarned}
+          />
+        )}
       </div>
     </div>
   );
 }
 
 // ---------------------------------------------------------------------------
-// Étapes
+// 1. Découverte : astuce, erreur, mots d'exemple
 // ---------------------------------------------------------------------------
 
-function difficultyDots(d: 1 | 2 | 3) {
-  return [1, 2, 3].map((i) => (
-    <span
-      key={i}
-      className={`h-1.5 w-4 rounded-full ${i <= d ? 'bg-brand-600' : 'bg-stone-200'}`}
-    />
-  ));
-}
-
-function IntroStep({ focus }: { focus: SoundFocus }) {
+function DiscoverStep({
+  focus,
+  chapterNumber,
+  chapterTitle,
+  statusLabel,
+  dueReview,
+  onStart,
+}: {
+  focus: SoundFocus;
+  chapterNumber: number;
+  chapterTitle?: string;
+  statusLabel: string;
+  dueReview: number;
+  onStart: () => void;
+}) {
+  const needed = Math.ceil(focus.test.length * 0.8);
   return (
     <div className="step-in space-y-4">
       <div className="card">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <h1 className="text-xl font-extrabold text-stone-900">{focus.title}</h1>
-            <p className="mt-0.5 text-sm font-semibold text-brand-700">{focus.ipa}</p>
-          </div>
-          <span className="flex items-center gap-1">{difficultyDots(focus.difficulty)}</span>
+        <p className="text-[11px] font-bold uppercase tracking-wide text-brand-700">
+          {accentLabel(focus.accent)} · Niveau {focus.level}
+        </p>
+        <h1 className="mt-0.5 text-xl font-extrabold leading-snug text-stone-900">
+          {focus.title}
+        </h1>
+        <p className="mt-0.5 text-sm font-semibold text-brand-700">{focus.ipa}</p>
+        <div className="mt-2 flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
+          <span className="rounded-full bg-brand-50 px-2.5 py-1 text-brand-800">
+            Chapitre {chapterNumber}
+            {chapterTitle ? ` · ${chapterTitle}` : ''}
+          </span>
+          <span className="rounded-full bg-stone-100 px-2.5 py-1 text-stone-600">
+            {statusLabel}
+          </span>
+          <span className="rounded-full bg-stone-100 px-2.5 py-1 text-stone-600">
+            {focus.pairs.length} paires · {focus.words.length} mots · {focus.shadowing.length}{' '}
+            phrases
+          </span>
         </div>
       </div>
-      <div className="card">
-        <p className="text-xs font-bold uppercase tracking-wide text-brand-700">
-          Pourquoi c’est dur
+
+      <div className="card !bg-amber-50 !ring-amber-200">
+        <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-amber-800">
+          <Sparkles size={14} /> Astuce de bouche
         </p>
-        <p className="mt-1 text-sm leading-relaxed text-stone-700">{focus.why}</p>
+        <p className="mt-1 text-sm leading-relaxed text-stone-800">{focus.tip}</p>
       </div>
-      <div className="card bg-amber-950/70 !ring-amber-800/70">
-        <p className="text-sm">
-          <span className="font-semibold text-amber-300">Astuce : </span>
-          <span className="text-amber-300">{focus.tip}</span>
+
+      <div className="card !bg-red-50 !ring-red-200">
+        <p className="text-xs font-bold uppercase tracking-wide text-red-700">
+          Erreur typique du francophone
         </p>
+        <p className="mt-1 text-sm leading-relaxed text-stone-800">{focus.erreur}</p>
       </div>
-      {focus.jobs.length > 0 && (
-        <div className="card bg-brand-50/60 !ring-brand-200">
-          <p className="text-xs font-bold uppercase tracking-wide text-brand-700">
-            Utile dans tes modules métiers
-          </p>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {focus.jobs.map((packId) => {
-              const pack = PACKS_BY_ID[packId];
-              if (!pack) return null;
-              return (
-                <Link
-                  key={packId}
-                  to="/packs"
-                  className="rounded-full bg-sand-50 px-2.5 py-1 text-xs font-semibold text-stone-700 ring-1 ring-sand-200"
-                >
-                  🧰 {pack.title}
-                </Link>
-              );
-            })}
+
+      {dueReview > 0 && (
+        <Link
+          to="/review"
+          className="card flex items-center gap-3 !bg-orange-50 !ring-orange-200 !p-3.5"
+        >
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-orange-500 text-white">
+            <Flame size={17} />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-bold text-stone-900">
+              {dueReview} mot{dueReview > 1 ? 's' : ''} de cette fiche à revoir
+            </p>
+            <p className="text-xs text-stone-500">Ils reviennent automatiquement en révision.</p>
           </div>
-        </div>
+          <ChevronRight size={18} className="shrink-0 text-orange-500" />
+        </Link>
       )}
-      <div className="card bg-brand-50/70 !ring-brand-200">
-        <p className="flex items-center gap-2 text-sm">
-          <Ear size={16} className="shrink-0 text-brand-700" />
+
+      <div className="space-y-2">
+        <p className="px-1 text-xs font-bold uppercase tracking-wide text-stone-500">
+          Mots d’exemple — écoute et répète
+        </p>
+        {focus.words.map((w, i) => (
+          <div key={`${w.en}-${i}`} className="card flex items-center gap-3 !p-3.5">
+            <span className="text-xs font-bold text-stone-300">{i + 1}</span>
+            <div className="min-w-0 flex-1">
+              <p className="font-bold text-stone-900">{w.en}</p>
+              <p className="text-sm text-stone-500">{w.fr}</p>
+              {w.job && (
+                <span className="mt-0.5 inline-block rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-semibold text-brand-700">
+                  {w.job}
+                </span>
+              )}
+            </div>
+            <SoundAudioButton path={w.audio} text={w.en} />
+          </div>
+        ))}
+      </div>
+
+      <div className="card !bg-brand-50/70 !ring-brand-200">
+        <p className="flex items-start gap-2 text-xs leading-snug text-stone-600">
+          <Ear size={15} className="mt-0.5 shrink-0 text-brand-700" />
           <span>
-            Écoute, compare, puis répète : <span className="font-semibold">+15 XP</span> à la fin.
+            Parcours de la fiche : paires à écouter (lent / normal) → QCM d’écoute → shadowing
+            avec ta voix → mini-test de {focus.test.length} questions ({needed} bonnes réponses pour
+            valider). <span className="font-semibold">+{XP_SOUND} XP</span> à la première
+            validation.
+            Chaque exercice terminé compte pour ton streak.
           </span>
         </p>
       </div>
+
+      <button type="button" onClick={onStart} className="btn-primary w-full">
+        Commencer les exercices <ArrowRight size={16} />
+      </button>
     </div>
   );
 }
 
-function ListenStep({ focus }: { focus: SoundFocus }) {
+// ---------------------------------------------------------------------------
+// 2. Paires : écoute alternée, lent / normal, répétition
+// ---------------------------------------------------------------------------
+
+/** Joue une suite de sons l'un après l'autre (A → B, lent, ou répétition). */
+function playSequence(steps: { path?: string; text: string }[]): void {
+  const run = (i: number) => {
+    if (i >= steps.length) return;
+    playSoundAudio(steps[i].path, steps[i].text, { onEnd: () => run(i + 1) });
+  };
+  run(0);
+}
+
+function PairsStep({
+  focus,
+  onNext,
+  onBack,
+}: {
+  focus: SoundFocus;
+  onNext: () => void;
+  onBack: () => void;
+}) {
   return (
     <div className="step-in space-y-3">
       <p className="px-1 text-sm text-stone-500">
-        Écoute les deux mots de chaque paire, en alternance. Le son change{' '}
-        <span className="font-semibold text-stone-700">à la fin du mot</span> — entraîne ton
-        oreille.
+        Écoute chaque paire en alternance. <span className="font-semibold text-stone-700">Lent</span>{' '}
+        ralentit les deux mots, <span className="font-semibold text-stone-700">Répéter</span> les
+        enchaîne deux fois. Ferme les yeux et écoute la différence.
       </p>
       {focus.pairs.map((pair) => (
-        <div key={pair.id} className="card !p-4">
-          <div className="flex items-center justify-between gap-3">
-            <button
-              type="button"
-              className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-brand-50 py-3 text-sm font-bold text-stone-900 ring-1 ring-brand-100 transition active:scale-95"
-              onClick={() => {
-                void playSoundToken(focus.id, pair.a, {
-                  onEnd: () => {
-                    void playSoundToken(focus.id, pair.b);
-                  },
-                });
-              }}
-            >
-              <AudioLines size={16} className="text-brand-700" /> A · {pair.a}
-            </button>
-            <button
-              type="button"
-              className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-sand-100 py-3 text-sm font-bold text-stone-900 ring-1 ring-sand-200 transition active:scale-95"
-              onClick={() => {
-                void playSoundToken(focus.id, pair.b, {
-                  onEnd: () => {
-                    void playSoundToken(focus.id, pair.a);
-                  },
-                });
-              }}
-            >
-              <AudioLines size={16} className="text-stone-500" /> B · {pair.b}
-            </button>
-          </div>
-          <div className="mt-3 flex items-start justify-between gap-2">
-            <div className="min-w-0">
-              <p className="text-sm text-stone-700">{pair.note}</p>
-              {pair.job && <p className="mt-0.5 text-xs text-stone-400">{pair.job}</p>}
-            </div>
-            <div className="flex shrink-0 gap-1.5">
-              <SoundAudioButton focusId={focus.id} token={pair.a} size={34} />
-              <SoundAudioButton focusId={focus.id} token={pair.b} size={34} />
-            </div>
-          </div>
-        </div>
+        <PairCard key={pair.id} pair={pair} />
       ))}
-      <p className="px-1 pt-1 text-center text-xs text-stone-400">
-        Astuce : ferme les yeux et écoute la paire plusieurs fois avant de passer au test.
-      </p>
+      <div className="flex items-center justify-between gap-3 pt-2">
+        <button type="button" className="btn-outline" onClick={onBack}>
+          <ArrowLeft size={16} /> Retour
+        </button>
+        <button type="button" className="btn-primary flex-1" onClick={onNext}>
+          Continuer vers le QCM <ArrowRight size={16} />
+        </button>
+      </div>
     </div>
   );
 }
 
-function QuizStep({
-  focus,
-  questions,
-  idx,
-  answered,
-  setAnswered,
-  next,
-  onFinish,
-}: {
-  focus: SoundFocus;
-  questions: SoundQuizQuestion[];
-  idx: number;
-  answered: null | { correct: boolean };
-  setAnswered: (a: { correct: boolean }) => void;
-  next: () => void;
-  onFinish: () => void;
-}) {
-  const q = questions[idx];
-  const isLast = idx === questions.length - 1;
+function PairCard({ pair }: { pair: SoundPair }) {
+  const normal = [
+    { path: pair.audioA, text: pair.a },
+    { path: pair.audioB, text: pair.b },
+  ];
+  const lent = [
+    { path: pair.audioALent ?? pair.audioA, text: pair.a },
+    { path: pair.audioBLent ?? pair.audioB, text: pair.b },
+  ];
+  return (
+    <div className="card !p-4">
+      <div className="flex items-center gap-2">
+        <SoundAudioButton
+          path={pair.audioA}
+          text={pair.a}
+          label={`A · ${pair.a}`}
+          tone="soft"
+          className="flex-1 !justify-center !py-2.5"
+        />
+        <SoundAudioButton
+          path={pair.audioB}
+          text={pair.b}
+          label={`B · ${pair.b}`}
+          tone="plain"
+          className="flex-1 !justify-center !py-2.5"
+        />
+      </div>
+      <div className="mt-2 flex flex-wrap gap-2">
+        <button
+          type="button"
+          onClick={() => playSequence(normal)}
+          className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-brand-700 py-2.5 text-xs font-bold text-white transition active:scale-95"
+        >
+          <AudioLines size={15} /> Écouter A → B
+        </button>
+        <button
+          type="button"
+          onClick={() => playSequence(lent)}
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-sand-100 px-3 py-2.5 text-xs font-bold text-stone-700 ring-1 ring-sand-200 transition active:scale-95"
+        >
+          🐢 Lent
+        </button>
+        <button
+          type="button"
+          onClick={() => playSequence([...normal, ...normal])}
+          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-sand-100 px-3 py-2.5 text-xs font-bold text-stone-700 ring-1 ring-sand-200 transition active:scale-95"
+          aria-label={`Répéter la paire ${pair.a} / ${pair.b}`}
+        >
+          <Repeat size={14} /> Répéter
+        </button>
+      </div>
+      <p className="mt-2 text-sm text-stone-700">{pair.note}</p>
+      {pair.job && <p className="mt-0.5 text-xs text-stone-400">{pair.job}</p>}
+    </div>
+  );
+}
 
-  // Lecture automatique de la question d'écoute (si réglage activé)
-  useEffect(() => {
-    if (!q) return;
-    if (!store.settings.soundEnabled || !store.settings.autoPlay) return;
-    if (answered === null) {
-      const t = setTimeout(() => {
-        void playSoundToken(focus.id, q.audio);
-      }, 300);
-      return () => clearTimeout(t);
-    }
+// ---------------------------------------------------------------------------
+// 3. QCM d'écoute + mini-test (même moteur, 5 questions)
+// ---------------------------------------------------------------------------
+
+function QuizRunner({
+  focusId,
+  title,
+  questions,
+  onComplete,
+}: {
+  focusId: string;
+  title: string;
+  questions: SoundQcmQuestion[];
+  onComplete: (r: { score: number; wrong: SoundQcmQuestion[] }) => void;
+}) {
+  const [idx, setIdx] = useState(0);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [score, setScore] = useState(0);
+  const [wrong, setWrong] = useState<SoundQcmQuestion[]>([]);
+  const [finished, setFinished] = useState(false);
+  const q = questions[idx];
+  const options = useMemo(
+    () => (q ? shuffledOptions(q) : []),
+    // Les options sont retirées à chaque nouvelle question.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [q, idx, answered]);
+    [q?.id],
+  );
+
+  // Lecture automatique de l'audio (si activé dans les réglages).
+  useEffect(() => {
+    if (!q || selected !== null) return;
+    if (!store.settings.soundEnabled || !store.settings.autoPlay) return;
+    const t = setTimeout(() => playSoundAudio(q.audio, q.answer), 300);
+    return () => clearTimeout(t);
+  }, [q, selected]);
 
   if (!q) return null;
+
+  if (finished) {
+    return (
+      <div className="step-in space-y-4">
+        <div className="card text-center">
+          <p className="text-xs font-bold uppercase tracking-wide text-stone-400">{title}</p>
+          <p className="mt-2 text-4xl font-extrabold text-stone-900">
+            {score}
+            <span className="text-lg font-semibold text-stone-400">/{questions.length}</span>
+          </p>
+          <p className="mt-1 text-sm font-semibold text-brand-700">
+            {scoreMessage(score, questions.length)}
+          </p>
+        </div>
+        {wrong.length > 0 && (
+          <div className="card !bg-orange-50 !ring-orange-200">
+            <p className="text-xs font-bold uppercase tracking-wide text-orange-700">
+              Ajoutés à tes révisions
+            </p>
+            <ul className="mt-2 space-y-2">
+              {wrong.map((w) => (
+                <li key={w.id} className="text-sm text-stone-700">
+                  <span className="font-bold text-stone-900">{w.answer}</span> — {w.explication}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <button
+          type="button"
+          className="btn-primary w-full"
+          onClick={() => onComplete({ score, wrong })}
+        >
+          Continuer <ArrowRight size={16} />
+        </button>
+      </div>
+    );
+  }
+
+  const isLast = idx === questions.length - 1;
 
   return (
     <div className="step-in space-y-4">
       <div className="flex items-center justify-between">
         <p className="text-xs font-semibold uppercase tracking-wide text-stone-400">
-          Question {idx + 1} / {questions.length}
+          {title} · question {idx + 1} / {questions.length}
         </p>
-        <div className="flex gap-1">
+        <div className="flex gap-1" aria-hidden="true">
           {questions.map((_, i) => (
             <span
               key={i}
-              className={`h-1.5 w-6 rounded-full ${
+              className={`h-1.5 w-5 rounded-full ${
                 i < idx ? 'bg-brand-600' : i === idx ? 'bg-brand-300' : 'bg-stone-200'
               }`}
             />
@@ -390,17 +569,21 @@ function QuizStep({
       <div className="card">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-lg font-bold leading-snug text-stone-900">Qu’as-tu entendu ?</h2>
-          <SoundAudioButton focusId={focus.id} token={q.audio} size={44} />
+          <SoundAudioButton path={q.audio} text={q.answer} size={44} />
         </div>
 
-        {answered === null ? (
+        {selected === null ? (
           <div className="mt-4 grid grid-cols-2 gap-2">
-            {q.options.map((opt) => (
+            {options.map((opt) => (
               <button
                 key={opt}
                 type="button"
                 className="btn-outline !justify-center !py-4 text-base font-bold"
-                onClick={() => setAnswered({ correct: opt === q.answer })}
+                onClick={() => {
+                  setSelected(opt);
+                  if (opt === q.answer) setScore((s) => s + 1);
+                  else setWrong((w) => [...w, q]);
+                }}
               >
                 {opt}
               </button>
@@ -408,108 +591,102 @@ function QuizStep({
           </div>
         ) : (
           <div
-            className={`mt-4 rounded-lg p-4 ${answered.correct ? 'bg-success-50' : 'bg-red-950/40'}`}
+            className={`mt-4 rounded-xl p-4 ${
+              selected === q.answer
+                ? 'bg-success-50 ring-1 ring-success-200'
+                : 'bg-red-50 ring-1 ring-red-200'
+            }`}
           >
             <p
               className={`flex items-center gap-2 font-bold ${
-                answered.correct ? 'text-success-700' : 'text-red-300'
+                selected === q.answer ? 'text-success-700' : 'text-red-700'
               }`}
             >
-              {answered.correct ? <CheckCircle2 size={18} /> : <X size={18} />}
-              {answered.correct ? 'Bien joué !' : 'C’était : ' + q.answer}
+              {selected === q.answer ? <CheckCircle2 size={18} /> : <X size={18} />}
+              {selected === q.answer ? 'Bien joué !' : `C’était : ${q.answer}`}
             </p>
-            <p className="mt-1 text-sm text-stone-700">{q.note}</p>
-            {q.job && <p className="mt-1 text-xs text-stone-400">{q.job}</p>}
+            <p className="mt-1 text-sm text-stone-700">{q.explication}</p>
+            {q.metier && <p className="mt-1 text-xs text-stone-400">{q.metier}</p>}
             <div className="mt-3 flex items-center gap-2">
               <button
                 type="button"
-                className="btn-outline flex-1"
-                onClick={() => {
-                  void playSoundToken(focus.id, q.audio);
-                }}
+                className="btn-outline flex-1 !py-2.5 text-xs"
+                onClick={() => playSoundAudio(q.audio, q.answer)}
               >
-                <AudioLines size={16} /> Réécouter
+                <AudioLines size={15} /> Réécouter
               </button>
               <button
                 type="button"
-                className="btn-primary flex-1"
-                onClick={isLast ? onFinish : next}
+                className="btn-primary flex-1 !py-2.5 text-xs"
+                onClick={() => {
+                  if (isLast) {
+                    setFinished(true);
+                  } else {
+                    setSelected(null);
+                    setIdx((i) => i + 1);
+                  }
+                }}
               >
-                {isLast ? 'Voir mon bilan' : 'Question suivante'} <ArrowRight size={16} />
+                {isLast ? 'Voir mon score' : 'Question suivante'} <ArrowRight size={15} />
               </button>
             </div>
           </div>
         )}
       </div>
-    </div>
-  );
-}
 
-function WordsStep({ focus }: { focus: SoundFocus }) {
-  return (
-    <div className="step-in space-y-2.5">
-      <p className="px-1 text-sm text-stone-500">
-        Des mots où ce son revient souvent, dans le contexte du travail. Écoute puis répète.
+      <p className="text-center text-xs text-stone-400">
+        Fiche {focusId} — écoute sans micro, sans IA : juste ton oreille.
       </p>
-      <div className="grid gap-2.5">
-        {focus.words.map((w, i) => (
-          <div key={i} className="card flex items-center gap-3 !p-3.5">
-            <span className="text-xs font-bold text-stone-300">{i + 1}</span>
-            <div className="min-w-0 flex-1">
-              <p className="font-bold text-stone-900">{w.en}</p>
-              <p className="text-sm text-stone-500">{w.fr}</p>
-              {w.job && (
-                <span className="mt-0.5 inline-block rounded-full bg-stone-100 px-2 py-0.5 text-xs font-semibold text-stone-500">
-                  {w.job}
-                </span>
-              )}
-            </div>
-            <SoundAudioButton focusId={focus.id} token={w.en} />
-          </div>
-        ))}
-      </div>
     </div>
   );
 }
 
-function ShadowStep({
+// ---------------------------------------------------------------------------
+// 4. Shadowing : écouter, répéter, s'enregistrer en local (sans IA)
+// ---------------------------------------------------------------------------
+
+function ShadowingStep({
   focus,
-  checked,
-  toggle,
+  onNext,
+  onBack,
 }: {
   focus: SoundFocus;
-  checked: Set<string>;
-  toggle: (id: string) => void;
+  onNext: () => void;
+  onBack: () => void;
 }) {
-  const total = focus.shadowing.length;
-  const done = checked.size;
+  const [checked, setChecked] = useState<Set<string>>(new Set());
+  const toggle = (lineId: string) =>
+    setChecked((prev) => {
+      const next = new Set(prev);
+      if (next.has(lineId)) next.delete(lineId);
+      else next.add(lineId);
+      return next;
+    });
+
   return (
-    <div className="step-in space-y-2.5">
-      <div className="card bg-sky-950/70 !ring-sky-800/70">
-        <p className="flex items-center gap-2 text-sm">
-          <Mic size={16} className="shrink-0 text-sky-300" />
+    <div className="step-in space-y-3">
+      <div className="card !bg-sky-50 !ring-sky-200">
+        <p className="flex items-start gap-2 text-sm text-sky-900">
+          <Mic size={17} className="mt-0.5 shrink-0 text-sky-700" />
           <span>
-            <span className="font-semibold">Shadowing :</span> écoute la phrase, puis répète-la{' '}
-            <span className="font-semibold">à voix haute pour toi-même</span>. Aucune analyse vocale
-            : c’est toi qui valides.
+            <span className="font-bold">Shadowing :</span> écoute la phrase (lent puis normal),
+            répète-la à voix haute, puis compare avec ta propre voix. Aucune analyse automatique :
+            c’est toi qui juges.
           </span>
         </p>
       </div>
+
       {focus.shadowing.map((line, i) => {
-        const lineId = line.id ?? `${focus.id}-sh-${i}`;
+        const lineId = line.id ?? `${focus.id}-s${i + 1}`;
         const isChecked = checked.has(lineId);
         return (
-          <div
-            key={lineId}
-            className={`card !p-3.5 transition ${isChecked ? 'ring-brand-300' : ''}`}
-          >
-            <div className="flex items-start gap-3">
-              <SoundAudioButton focusId={focus.id} token={line.en} size={38} />
+          <div key={lineId} className={`card !p-3.5 ${isChecked ? '!ring-brand-300' : ''}`}>
+            <div className="flex items-start gap-2">
               <div className="min-w-0 flex-1">
                 <p className="font-semibold leading-snug text-stone-900">{line.en}</p>
                 <p className="text-sm text-stone-500">{line.fr}</p>
                 {line.job && (
-                  <span className="mt-1 inline-block rounded-full bg-sky-900/50 px-2 py-0.5 text-xs font-semibold text-sky-300">
+                  <span className="mt-1 inline-block rounded-full bg-sky-100 px-2 py-0.5 text-[11px] font-semibold text-sky-800">
                     {line.job}
                   </span>
                 )}
@@ -523,27 +700,145 @@ function ShadowStep({
                   isChecked ? 'bg-success-600 text-white' : 'bg-stone-100 text-stone-400'
                 }`}
               >
-                <Check size={18} />
+                <CheckCircle2 size={18} />
               </button>
             </div>
+            <div className="mt-2 flex flex-wrap gap-2">
+              <SoundAudioButton
+                path={line.audio}
+                text={line.en}
+                label="Écouter"
+                tone="brand"
+              />
+              <SoundAudioButton
+                path={line.audioLent ?? line.audio}
+                text={line.en}
+                label="Lent"
+                tone="plain"
+              />
+            </div>
+            <ShadowingRecorder ficheId={focus.id} lineId={lineId} text={line.en} />
           </div>
         );
       })}
+
       <p className="px-1 text-center text-xs text-stone-400">
-        {done}/{total} phrase{done > 1 ? 's' : ''} répétée{done > 1 ? 's' : ''} — coche après chaque
-        répétition.
+        {checked.size}/{focus.shadowing.length} phrase{checked.size > 1 ? 's' : ''} répétée
+        {checked.size > 1 ? 's' : ''} — coche après chaque répétition (facultatif).
       </p>
+
+      <div className="flex items-center justify-between gap-3">
+        <button type="button" className="btn-outline" onClick={onBack}>
+          <ArrowLeft size={16} /> Retour
+        </button>
+        <button type="button" className="btn-primary flex-1" onClick={onNext}>
+          Passer au mini-test <ArrowRight size={16} />
+        </button>
+      </div>
     </div>
   );
 }
 
+// ---------------------------------------------------------------------------
+// 5. Mini-test de fin de fiche (5 questions) → validation de la fiche
+// ---------------------------------------------------------------------------
+
+function TestStep({
+  focus,
+  result,
+  onComplete,
+  onRetry,
+  onReviewPairs,
+  onDone,
+  onBack,
+}: {
+  focus: SoundFocus;
+  result: { score: number; passed: boolean } | null;
+  onComplete: (r: { score: number; wrong: SoundQcmQuestion[] }) => void;
+  onRetry: () => void;
+  onReviewPairs: () => void;
+  onDone: () => void;
+  onBack: () => void;
+}) {
+  const needed = Math.ceil(focus.test.length * 0.8);
+  if (result) {
+    return (
+      <div className="step-in space-y-4">
+        <div className="card text-center">
+          <p className="text-xs font-bold uppercase tracking-wide text-stone-400">
+            Mini-test — {focus.test.length} questions
+          </p>
+          <p className="mt-2 text-4xl font-extrabold text-stone-900">
+            {result.score}
+            <span className="text-lg font-semibold text-stone-400">/{focus.test.length}</span>
+          </p>
+          <p
+            className={`mt-1 text-sm font-bold ${
+              result.passed ? 'text-success-700' : 'text-amber-700'
+            }`}
+          >
+            {result.passed
+              ? 'Fiche validée ! Elle est maintenant maîtrisée.'
+              : `Il faut ${needed} bonnes réponses sur ${focus.test.length} pour valider la fiche.`}
+          </p>
+          <p className="mt-2 text-sm text-stone-500">{scoreMessage(result.score, focus.test.length)}</p>
+        </div>
+        {result.passed ? (
+          <button type="button" className="btn-primary w-full" onClick={onDone}>
+            Voir mon bilan <ArrowRight size={16} />
+          </button>
+        ) : (
+          <div className="space-y-2">
+            <p className="rounded-xl bg-orange-50 px-3 py-2 text-xs font-medium text-orange-800 ring-1 ring-orange-200">
+              Tes erreurs sont ajoutées à la révision espacée. Réécoute les paires, puis retente le
+              mini-test : la fiche reste « en cours » tant qu’elle n’est pas validée.
+            </p>
+            <button type="button" className="btn-primary w-full" onClick={onRetry}>
+              Refaire le mini-test <Repeat size={16} />
+            </button>
+            <button type="button" className="btn-outline w-full" onClick={onReviewPairs}>
+              Réécouter les paires
+            </button>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-3">
+      <div className="card !bg-brand-50/70 !ring-brand-200 !p-3.5">
+        <p className="text-xs font-semibold text-stone-600">
+          Mini-test de fin de fiche : {focus.test.length} questions d’écoute. {needed} bonnes
+          réponses valident la fiche et la passent en « maîtrisée ».
+        </p>
+      </div>
+      <QuizRunner
+        focusId={focus.id}
+        title="Mini-test"
+        questions={focus.test}
+        onComplete={onComplete}
+      />
+      <button type="button" className="btn-outline w-full" onClick={onBack}>
+        <ArrowLeft size={16} /> Retour au shadowing
+      </button>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// 6. Bilan
+// ---------------------------------------------------------------------------
+
 function DoneStep({
   focus,
-  correctCount,
+  score,
+  total,
   xpEarned,
 }: {
   focus: SoundFocus;
-  correctCount: number;
+  score: number;
+  total: number;
   xpEarned: number | null;
 }) {
   return (
@@ -551,29 +846,33 @@ function DoneStep({
       <span className="flex h-20 w-20 items-center justify-center rounded-full bg-success-100 text-success-700">
         <PartyPopper size={40} />
       </span>
-      <h2 className="text-2xl font-extrabold text-stone-900">Son travaillé !</h2>
+      <h2 className="text-2xl font-extrabold text-stone-900">Fiche maîtrisée !</h2>
       <div className="card w-full text-left">
-        <p className="text-sm font-semibold text-stone-900">
-          {focus.title} — {correctCount}/5 bonnes réponses à l’écoute
+        <p className="text-sm font-semibold text-stone-900">{focus.title}</p>
+        <p className="mt-1 text-sm text-stone-600">
+          Mini-test : {score}/{total} bonnes réponses
         </p>
         {xpEarned !== null ? (
-          <p className="mt-1 text-sm text-brand-700">+{xpEarned} XP gagnés</p>
+          <p className="mt-1 text-sm font-bold text-brand-700">+{xpEarned} XP gagnés</p>
         ) : (
           <p className="mt-1 text-sm text-stone-400">
-            Déjà travaillé — bravo pour l’entraînement !
+            Fiche déjà maîtrisée — bravo pour l’entraînement !
           </p>
         )}
         <p className="mt-2 text-sm text-stone-500">
-          La discrimination s’améliore avec la répétition : reviens sur ce son dans quelques jours
-          et réécoute les paires avant une journée de travail.
+          Les mots et paires ratés reviennent dans tes révisions. Reviens sur cette fiche dans
+          quelques jours pour garder l’oreille.
+        </p>
+        <p className="mt-1 flex items-center gap-1 text-xs font-semibold text-orange-600">
+          <Flame size={12} /> Activité du jour comptée pour ton streak.
         </p>
       </div>
       <div className="flex w-full flex-col gap-2">
-        <Link to="/packs" className="btn-outline w-full">
-          <Repeat size={16} /> Choisir un autre son
-        </Link>
         <Link to="/review" className="btn-primary w-full">
           <Ear size={16} /> Réviser maintenant
+        </Link>
+        <Link to="/sounds" className="btn-outline w-full">
+          <ArrowLeft size={16} /> Toutes les fiches
         </Link>
       </div>
     </div>

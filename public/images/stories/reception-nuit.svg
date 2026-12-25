@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="Aminata à la réception de l'hôtel tard le soir">
+  <rect width="960" height="540" fill="#2d241f"/>
+  <rect x="0" y="0" width="960" height="360" fill="#3a2e27"/>
+  <!-- warm lamp glow -->
+  <circle cx="480" cy="120" r="230" fill="#f6c96a" opacity=".16"/>
+  <rect x="400" y="60" width="160" height="16" rx="6" fill="#7b5227"/>
+  <path d="M440 76 L520 76 L505 120 L455 120 Z" fill="#f6d98a"/>
+  <!-- key rack -->
+  <g>
+    <rect x="700" y="120" width="200" height="150" rx="10" fill="#5c4532"/>
+    <g fill="#f6d98a">
+      <rect x="725" y="145" width="26" height="14" rx="4"/><rect x="780" y="145" width="26" height="14" rx="4"/><rect x="835" y="145" width="26" height="14" rx="4"/>
+      <rect x="725" y="190" width="26" height="14" rx="4"/><rect x="780" y="190" width="26" height="14" rx="4"/><rect x="835" y="190" width="26" height="14" rx="4"/>
+      <rect x="725" y="235" width="26" height="14" rx="4"/><rect x="780" y="235" width="26" height="14" rx="4"/><rect x="835" y="235" width="26" height="14" rx="4"/>
+    </g>
+  </g>
+  <!-- window with night sky -->
+  <g>
+    <rect x="60" y="110" width="200" height="170" rx="10" fill="#1c2740"/>
+    <circle cx="120" cy="155" r="18" fill="#f6e7b0"/>
+    <g fill="#f6e7b0"><circle cx="180" cy="140" r="3"/><circle cx="215" cy="175" r="3"/><circle cx="150" cy="205" r="3"/><circle cx="90" cy="230" r="3"/></g>
+    <rect x="50" y="280" width="220" height="14" rx="6" fill="#7b5227"/>
+  </g>
+  <!-- reception desk -->
+  <rect x="240" y="340" width="600" height="150" rx="14" fill="#8a5a36"/>
+  <rect x="240" y="326" width="600" height="28" rx="10" fill="#a2703c"/>
+  <!-- bell & book -->
+  <g><rect x="690" y="300" width="70" height="26" rx="6" fill="#f6d98a"/><circle cx="725" cy="296" r="12" fill="#d9b25c"/><rect x="300" y="304" width="110" height="22" rx="6" fill="#e9d6b8"/></g>
+  <!-- Aminata -->
+  <g>
+    <circle cx="480" cy="230" r="42" fill="#6f4126"/>
+    <path d="M432 232 Q480 178 528 232" stroke="#2b2b2b" stroke-width="16" stroke-linecap="round" fill="none"/>
+    <path d="M420 286 Q480 246 540 286 L552 360 L408 360 Z" fill="#2f8f7a"/>
+    <path d="M540 310 Q590 322 610 330" stroke="#6f4126" stroke-width="16" stroke-linecap="round" fill="none"/>
+  </g>
+  <!-- suitcase waiting -->
+  <g>
+    <rect x="120" y="390" width="86" height="100" rx="12" fill="#c25a3a"/>
+    <rect x="148" y="366" width="30" height="28" rx="8" fill="none" stroke="#7b5227" stroke-width="8"/>
+    <rect x="132" y="420" width="62" height="10" rx="4" fill="#8f3f28"/>
+  </g>
+</svg>

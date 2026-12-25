@@ -1,0 +1,3608 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-25T09:29:03.079Z",
+  "accent": "en-GB",
+  "voix": "bf_emma",
+  "moteur": "Kokoro-82M",
+  "licence": "Apache-2.0",
+  "fichiers": {
+    "audio/sounds-fiches/o-court/son_o-court_job_gb.mp3": {
+      "octets": 3000,
+      "texte": "job",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "o-court"
+    },
+    "audio/sounds-fiches/o-court/son_o-court_boss_gb.mp3": {
+      "octets": 3000,
+      "texte": "boss",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "o-court"
+    },
+    "audio/sounds-fiches/o-court/son_o-court_stop_gb.mp3": {
+      "octets": 2760,
+      "texte": "stop",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "o-court"
+    },
+    "audio/sounds-fiches/o-court/son_o-court_shop_gb.mp3": {
+      "octets": 2640,
+      "texte": "shop",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "o-court"
+    },
+    "audio/sounds-fiches/o-court/son_o-court_watch_gb.mp3": {
+      "octets": 3120,
+      "texte": "watch",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "o-court"
+    },
+    "audio/sounds-fiches/o-court/son_o-court_jab_gb.mp3": {
+      "octets": 3120,
+      "texte": "jab",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "o-court"
+    },
+    "audio/sounds-fiches/o-court/son_o-court_job_lent_gb.mp3": {
+      "octets": 3960,
+      "texte": "job",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "o-court"
+    },
+    "audio/sounds-fiches/o-court/son_o-court_jab_lent_gb.mp3": {
+      "octets": 4080,
+      "texte": "jab",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "o-court"
+    },
+    "audio/sounds-fiches/o-court/son_o-court_bus_gb.mp3": {
+      "octets": 3000,
+      "texte": "bus",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "o-court"
+    },
+    "audio/sounds-fiches/o-court/son_o-court_boss_lent_gb.mp3": {
+      "octets": 3840,
+      "texte": "boss",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "o-court"
+    },
+    "audio/sounds-fiches/o-court/son_o-court_bus_lent_gb.mp3": {
+      "octets": 3840,
+      "texte": "bus",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "o-court"
+    },
+    "audio/sounds-fiches/o-court/son_o-court_step_gb.mp3": {
+      "octets": 3120,
+      "texte": "step",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "o-court"
+    },
+    "audio/sounds-fiches/o-court/son_o-court_stop_lent_gb.mp3": {
+      "octets": 3840,
+      "texte": "stop",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "o-court"
+    },
+    "audio/sounds-fiches/o-court/son_o-court_step_lent_gb.mp3": {
+      "octets": 4080,
+      "texte": "step",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "o-court"
+    },
+    "audio/sounds-fiches/o-court/son_o-court_ship_gb.mp3": {
+      "octets": 2640,
+      "texte": "ship",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "o-court"
+    },
+    "audio/sounds-fiches/o-court/son_o-court_shop_lent_gb.mp3": {
+      "octets": 3480,
+      "texte": "shop",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "o-court"
+    },
+    "audio/sounds-fiches/o-court/son_o-court_ship_lent_gb.mp3": {
+      "octets": 3360,
+      "texte": "ship",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "o-court"
+    },
+    "audio/sounds-fiches/o-court/son_o-court_phrase-1_gb.mp3": {
+      "octets": 8880,
+      "texte": "I have a good job at the shop.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "o-court"
+    },
+    "audio/sounds-fiches/o-court/son_o-court_phrase-1_lent_gb.mp3": {
+      "octets": 11520,
+      "texte": "I have a good job at the shop.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "o-court"
+    },
+    "audio/sounds-fiches/o-court/son_o-court_phrase-2_gb.mp3": {
+      "octets": 10080,
+      "texte": "Stop the bus near the shop, please.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "o-court"
+    },
+    "audio/sounds-fiches/o-court/son_o-court_phrase-2_lent_gb.mp3": {
+      "octets": 13200,
+      "texte": "Stop the bus near the shop, please.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "o-court"
+    },
+    "audio/sounds-fiches/o-court/son_o-court_phrase-3_gb.mp3": {
+      "octets": 7920,
+      "texte": "My boss is in the shop.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "o-court"
+    },
+    "audio/sounds-fiches/o-court/son_o-court_phrase-3_lent_gb.mp3": {
+      "octets": 10320,
+      "texte": "My boss is in the shop.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "o-court"
+    },
+    "audio/sounds-fiches/h-aspire/son_h-aspire_house_gb.mp3": {
+      "octets": 3240,
+      "texte": "house",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "h-aspire"
+    },
+    "audio/sounds-fiches/h-aspire/son_h-aspire_happy_gb.mp3": {
+      "octets": 3360,
+      "texte": "happy",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "h-aspire"
+    },
+    "audio/sounds-fiches/h-aspire/son_h-aspire_hello_gb.mp3": {
+      "octets": 3480,
+      "texte": "hello",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "h-aspire"
+    },
+    "audio/sounds-fiches/h-aspire/son_h-aspire_hotel_gb.mp3": {
+      "octets": 4080,
+      "texte": "hotel",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "h-aspire"
+    },
+    "audio/sounds-fiches/h-aspire/son_h-aspire_hurry_gb.mp3": {
+      "octets": 3120,
+      "texte": "hurry",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "h-aspire"
+    },
+    "audio/sounds-fiches/h-aspire/son_h-aspire_eat_gb.mp3": {
+      "octets": 3000,
+      "texte": "eat",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "h-aspire"
+    },
+    "audio/sounds-fiches/h-aspire/son_h-aspire_heat_gb.mp3": {
+      "octets": 3240,
+      "texte": "heat",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "h-aspire"
+    },
+    "audio/sounds-fiches/h-aspire/son_h-aspire_eat_lent_gb.mp3": {
+      "octets": 3720,
+      "texte": "eat",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "h-aspire"
+    },
+    "audio/sounds-fiches/h-aspire/son_h-aspire_heat_lent_gb.mp3": {
+      "octets": 3960,
+      "texte": "heat",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "h-aspire"
+    },
+    "audio/sounds-fiches/h-aspire/son_h-aspire_old_gb.mp3": {
+      "octets": 3240,
+      "texte": "old",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "h-aspire"
+    },
+    "audio/sounds-fiches/h-aspire/son_h-aspire_hold_gb.mp3": {
+      "octets": 3480,
+      "texte": "hold",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "h-aspire"
+    },
+    "audio/sounds-fiches/h-aspire/son_h-aspire_old_lent_gb.mp3": {
+      "octets": 3960,
+      "texte": "old",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "h-aspire"
+    },
+    "audio/sounds-fiches/h-aspire/son_h-aspire_hold_lent_gb.mp3": {
+      "octets": 4200,
+      "texte": "hold",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "h-aspire"
+    },
+    "audio/sounds-fiches/h-aspire/son_h-aspire_ill_gb.mp3": {
+      "octets": 2880,
+      "texte": "ill",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "h-aspire"
+    },
+    "audio/sounds-fiches/h-aspire/son_h-aspire_hill_gb.mp3": {
+      "octets": 3120,
+      "texte": "hill",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "h-aspire"
+    },
+    "audio/sounds-fiches/h-aspire/son_h-aspire_ill_lent_gb.mp3": {
+      "octets": 3480,
+      "texte": "ill",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "h-aspire"
+    },
+    "audio/sounds-fiches/h-aspire/son_h-aspire_hill_lent_gb.mp3": {
+      "octets": 3600,
+      "texte": "hill",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "h-aspire"
+    },
+    "audio/sounds-fiches/h-aspire/son_h-aspire_air_gb.mp3": {
+      "octets": 3000,
+      "texte": "air",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "h-aspire"
+    },
+    "audio/sounds-fiches/h-aspire/son_h-aspire_hair_gb.mp3": {
+      "octets": 3120,
+      "texte": "hair",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "h-aspire"
+    },
+    "audio/sounds-fiches/h-aspire/son_h-aspire_air_lent_gb.mp3": {
+      "octets": 3600,
+      "texte": "air",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "h-aspire"
+    },
+    "audio/sounds-fiches/h-aspire/son_h-aspire_hair_lent_gb.mp3": {
+      "octets": 3840,
+      "texte": "hair",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "h-aspire"
+    },
+    "audio/sounds-fiches/h-aspire/son_h-aspire_phrase-1_gb.mp3": {
+      "octets": 9480,
+      "texte": "Hello, welcome to our hotel.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "h-aspire"
+    },
+    "audio/sounds-fiches/h-aspire/son_h-aspire_phrase-1_lent_gb.mp3": {
+      "octets": 12840,
+      "texte": "Hello, welcome to our hotel.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "h-aspire"
+    },
+    "audio/sounds-fiches/h-aspire/son_h-aspire_phrase-2_gb.mp3": {
+      "octets": 7560,
+      "texte": "Hold the door, please.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "h-aspire"
+    },
+    "audio/sounds-fiches/h-aspire/son_h-aspire_phrase-2_lent_gb.mp3": {
+      "octets": 9960,
+      "texte": "Hold the door, please.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "h-aspire"
+    },
+    "audio/sounds-fiches/h-aspire/son_h-aspire_phrase-3_gb.mp3": {
+      "octets": 7560,
+      "texte": "Hurry, the bus is here!",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "h-aspire"
+    },
+    "audio/sounds-fiches/h-aspire/son_h-aspire_phrase-3_lent_gb.mp3": {
+      "octets": 10080,
+      "texte": "Hurry, the bus is here!",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "h-aspire"
+    },
+    "audio/sounds-fiches/th-sourd/son_th-sourd_think_gb.mp3": {
+      "octets": 3120,
+      "texte": "think",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "th-sourd"
+    },
+    "audio/sounds-fiches/th-sourd/son_th-sourd_three_gb.mp3": {
+      "octets": 3120,
+      "texte": "three",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "th-sourd"
+    },
+    "audio/sounds-fiches/th-sourd/son_th-sourd_thanks_gb.mp3": {
+      "octets": 3240,
+      "texte": "thanks",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "th-sourd"
+    },
+    "audio/sounds-fiches/th-sourd/son_th-sourd_month_gb.mp3": {
+      "octets": 3120,
+      "texte": "month",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "th-sourd"
+    },
+    "audio/sounds-fiches/th-sourd/son_th-sourd_bath_gb.mp3": {
+      "octets": 2640,
+      "texte": "bath",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "th-sourd"
+    },
+    "audio/sounds-fiches/th-sourd/son_th-sourd_sink_gb.mp3": {
+      "octets": 3000,
+      "texte": "sink",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "th-sourd"
+    },
+    "audio/sounds-fiches/th-sourd/son_th-sourd_think_lent_gb.mp3": {
+      "octets": 4080,
+      "texte": "think",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "th-sourd"
+    },
+    "audio/sounds-fiches/th-sourd/son_th-sourd_sink_lent_gb.mp3": {
+      "octets": 3840,
+      "texte": "sink",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "th-sourd"
+    },
+    "audio/sounds-fiches/th-sourd/son_th-sourd_tree_gb.mp3": {
+      "octets": 3120,
+      "texte": "tree",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "th-sourd"
+    },
+    "audio/sounds-fiches/th-sourd/son_th-sourd_three_lent_gb.mp3": {
+      "octets": 4080,
+      "texte": "three",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "th-sourd"
+    },
+    "audio/sounds-fiches/th-sourd/son_th-sourd_tree_lent_gb.mp3": {
+      "octets": 3720,
+      "texte": "tree",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "th-sourd"
+    },
+    "audio/sounds-fiches/th-sourd/son_th-sourd_thank_gb.mp3": {
+      "octets": 3120,
+      "texte": "thank",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "th-sourd"
+    },
+    "audio/sounds-fiches/th-sourd/son_th-sourd_sank_gb.mp3": {
+      "octets": 3120,
+      "texte": "sank",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "th-sourd"
+    },
+    "audio/sounds-fiches/th-sourd/son_th-sourd_thank_lent_gb.mp3": {
+      "octets": 3960,
+      "texte": "thank",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "th-sourd"
+    },
+    "audio/sounds-fiches/th-sourd/son_th-sourd_sank_lent_gb.mp3": {
+      "octets": 3960,
+      "texte": "sank",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "th-sourd"
+    },
+    "audio/sounds-fiches/th-sourd/son_th-sourd_thin_gb.mp3": {
+      "octets": 3000,
+      "texte": "thin",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "th-sourd"
+    },
+    "audio/sounds-fiches/th-sourd/son_th-sourd_tin_gb.mp3": {
+      "octets": 3120,
+      "texte": "tin",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "th-sourd"
+    },
+    "audio/sounds-fiches/th-sourd/son_th-sourd_thin_lent_gb.mp3": {
+      "octets": 3600,
+      "texte": "thin",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "th-sourd"
+    },
+    "audio/sounds-fiches/th-sourd/son_th-sourd_tin_lent_gb.mp3": {
+      "octets": 3720,
+      "texte": "tin",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "th-sourd"
+    },
+    "audio/sounds-fiches/th-sourd/son_th-sourd_phrase-1_gb.mp3": {
+      "octets": 9840,
+      "texte": "I think it’s three thousand francs.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "th-sourd"
+    },
+    "audio/sounds-fiches/th-sourd/son_th-sourd_phrase-1_lent_gb.mp3": {
+      "octets": 13320,
+      "texte": "I think it’s three thousand francs.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "th-sourd"
+    },
+    "audio/sounds-fiches/th-sourd/son_th-sourd_phrase-2_gb.mp3": {
+      "octets": 7200,
+      "texte": "Thank you for your help.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "th-sourd"
+    },
+    "audio/sounds-fiches/th-sourd/son_th-sourd_phrase-2_lent_gb.mp3": {
+      "octets": 9960,
+      "texte": "Thank you for your help.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "th-sourd"
+    },
+    "audio/sounds-fiches/th-sourd/son_th-sourd_phrase-3_gb.mp3": {
+      "octets": 9840,
+      "texte": "The meeting is on the third of the month.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "th-sourd"
+    },
+    "audio/sounds-fiches/th-sourd/son_th-sourd_phrase-3_lent_gb.mp3": {
+      "octets": 13800,
+      "texte": "The meeting is on the third of the month.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "th-sourd"
+    },
+    "audio/sounds-fiches/th-sonne/son_th-sonne_this_gb.mp3": {
+      "octets": 3000,
+      "texte": "this",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "th-sonne"
+    },
+    "audio/sounds-fiches/th-sonne/son_th-sonne_that_gb.mp3": {
+      "octets": 2880,
+      "texte": "that",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "th-sonne"
+    },
+    "audio/sounds-fiches/th-sonne/son_th-sonne_the_gb.mp3": {
+      "octets": 2040,
+      "texte": "the",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "th-sonne"
+    },
+    "audio/sounds-fiches/th-sonne/son_th-sonne_mother_gb.mp3": {
+      "octets": 2880,
+      "texte": "mother",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "th-sonne"
+    },
+    "audio/sounds-fiches/th-sonne/son_th-sonne_brother_gb.mp3": {
+      "octets": 3240,
+      "texte": "brother",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "th-sonne"
+    },
+    "audio/sounds-fiches/th-sonne/son_th-sonne_they_gb.mp3": {
+      "octets": 2640,
+      "texte": "they",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "th-sonne"
+    },
+    "audio/sounds-fiches/th-sonne/son_th-sonne_day_gb.mp3": {
+      "octets": 3120,
+      "texte": "day",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "th-sonne"
+    },
+    "audio/sounds-fiches/th-sonne/son_th-sonne_they_lent_gb.mp3": {
+      "octets": 3360,
+      "texte": "they",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "th-sonne"
+    },
+    "audio/sounds-fiches/th-sonne/son_th-sonne_day_lent_gb.mp3": {
+      "octets": 3600,
+      "texte": "day",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "th-sonne"
+    },
+    "audio/sounds-fiches/th-sonne/son_th-sonne_then_gb.mp3": {
+      "octets": 3120,
+      "texte": "then",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "th-sonne"
+    },
+    "audio/sounds-fiches/th-sonne/son_th-sonne_den_gb.mp3": {
+      "octets": 3000,
+      "texte": "den",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "th-sonne"
+    },
+    "audio/sounds-fiches/th-sonne/son_th-sonne_then_lent_gb.mp3": {
+      "octets": 3600,
+      "texte": "then",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "th-sonne"
+    },
+    "audio/sounds-fiches/th-sonne/son_th-sonne_den_lent_gb.mp3": {
+      "octets": 3720,
+      "texte": "den",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "th-sonne"
+    },
+    "audio/sounds-fiches/th-sonne/son_th-sonne_those_gb.mp3": {
+      "octets": 3360,
+      "texte": "those",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "th-sonne"
+    },
+    "audio/sounds-fiches/th-sonne/son_th-sonne_doze_gb.mp3": {
+      "octets": 3360,
+      "texte": "doze",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "th-sonne"
+    },
+    "audio/sounds-fiches/th-sonne/son_th-sonne_those_lent_gb.mp3": {
+      "octets": 4200,
+      "texte": "those",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "th-sonne"
+    },
+    "audio/sounds-fiches/th-sonne/son_th-sonne_doze_lent_gb.mp3": {
+      "octets": 4320,
+      "texte": "doze",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "th-sonne"
+    },
+    "audio/sounds-fiches/th-sonne/son_th-sonne_breathe_gb.mp3": {
+      "octets": 3600,
+      "texte": "breathe",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "th-sonne"
+    },
+    "audio/sounds-fiches/th-sonne/son_th-sonne_breeze_gb.mp3": {
+      "octets": 3600,
+      "texte": "breeze",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "th-sonne"
+    },
+    "audio/sounds-fiches/th-sonne/son_th-sonne_breathe_lent_gb.mp3": {
+      "octets": 4680,
+      "texte": "breathe",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "th-sonne"
+    },
+    "audio/sounds-fiches/th-sonne/son_th-sonne_breeze_lent_gb.mp3": {
+      "octets": 4440,
+      "texte": "breeze",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "th-sonne"
+    },
+    "audio/sounds-fiches/th-sonne/son_th-sonne_phrase-1_gb.mp3": {
+      "octets": 6960,
+      "texte": "This is my brother.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "th-sonne"
+    },
+    "audio/sounds-fiches/th-sonne/son_th-sonne_phrase-1_lent_gb.mp3": {
+      "octets": 9600,
+      "texte": "This is my brother.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "th-sonne"
+    },
+    "audio/sounds-fiches/th-sonne/son_th-sonne_phrase-2_gb.mp3": {
+      "octets": 6840,
+      "texte": "That is the price.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "th-sonne"
+    },
+    "audio/sounds-fiches/th-sonne/son_th-sonne_phrase-2_lent_gb.mp3": {
+      "octets": 9360,
+      "texte": "That is the price.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "th-sonne"
+    },
+    "audio/sounds-fiches/th-sonne/son_th-sonne_phrase-3_gb.mp3": {
+      "octets": 6960,
+      "texte": "They are at the hotel.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "th-sonne"
+    },
+    "audio/sounds-fiches/th-sonne/son_th-sonne_phrase-3_lent_gb.mp3": {
+      "octets": 9840,
+      "texte": "They are at the hotel.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "th-sonne"
+    },
+    "audio/sounds-fiches/ship-sheep/son_ship-sheep_ship_gb.mp3": {
+      "octets": 2640,
+      "texte": "ship",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "ship-sheep"
+    },
+    "audio/sounds-fiches/ship-sheep/son_ship-sheep_sheep_gb.mp3": {
+      "octets": 2880,
+      "texte": "sheep",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "ship-sheep"
+    },
+    "audio/sounds-fiches/ship-sheep/son_ship-sheep_seat_gb.mp3": {
+      "octets": 3240,
+      "texte": "seat",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "ship-sheep"
+    },
+    "audio/sounds-fiches/ship-sheep/son_ship-sheep_cheap_gb.mp3": {
+      "octets": 3120,
+      "texte": "cheap",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "ship-sheep"
+    },
+    "audio/sounds-fiches/ship-sheep/son_ship-sheep_leave_gb.mp3": {
+      "octets": 3000,
+      "texte": "leave",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "ship-sheep"
+    },
+    "audio/sounds-fiches/ship-sheep/son_ship-sheep_ship_lent_gb.mp3": {
+      "octets": 3360,
+      "texte": "ship",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "ship-sheep"
+    },
+    "audio/sounds-fiches/ship-sheep/son_ship-sheep_sheep_lent_gb.mp3": {
+      "octets": 3840,
+      "texte": "sheep",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "ship-sheep"
+    },
+    "audio/sounds-fiches/ship-sheep/son_ship-sheep_bit_gb.mp3": {
+      "octets": 2640,
+      "texte": "bit",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "ship-sheep"
+    },
+    "audio/sounds-fiches/ship-sheep/son_ship-sheep_beat_gb.mp3": {
+      "octets": 3000,
+      "texte": "beat",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "ship-sheep"
+    },
+    "audio/sounds-fiches/ship-sheep/son_ship-sheep_bit_lent_gb.mp3": {
+      "octets": 3480,
+      "texte": "bit",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "ship-sheep"
+    },
+    "audio/sounds-fiches/ship-sheep/son_ship-sheep_beat_lent_gb.mp3": {
+      "octets": 4080,
+      "texte": "beat",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "ship-sheep"
+    },
+    "audio/sounds-fiches/ship-sheep/son_ship-sheep_chip_gb.mp3": {
+      "octets": 2760,
+      "texte": "chip",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "ship-sheep"
+    },
+    "audio/sounds-fiches/ship-sheep/son_ship-sheep_chip_lent_gb.mp3": {
+      "octets": 3360,
+      "texte": "chip",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "ship-sheep"
+    },
+    "audio/sounds-fiches/ship-sheep/son_ship-sheep_cheap_lent_gb.mp3": {
+      "octets": 3840,
+      "texte": "cheap",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "ship-sheep"
+    },
+    "audio/sounds-fiches/ship-sheep/son_ship-sheep_live_gb.mp3": {
+      "octets": 3120,
+      "texte": "live",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "ship-sheep"
+    },
+    "audio/sounds-fiches/ship-sheep/son_ship-sheep_live_lent_gb.mp3": {
+      "octets": 3960,
+      "texte": "live",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "ship-sheep"
+    },
+    "audio/sounds-fiches/ship-sheep/son_ship-sheep_leave_lent_gb.mp3": {
+      "octets": 3840,
+      "texte": "leave",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "ship-sheep"
+    },
+    "audio/sounds-fiches/ship-sheep/son_ship-sheep_phrase-1_gb.mp3": {
+      "octets": 9600,
+      "texte": "Is it cheap? Yes, it’s very cheap.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "ship-sheep"
+    },
+    "audio/sounds-fiches/ship-sheep/son_ship-sheep_phrase-1_lent_gb.mp3": {
+      "octets": 13800,
+      "texte": "Is it cheap? Yes, it’s very cheap.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "ship-sheep"
+    },
+    "audio/sounds-fiches/ship-sheep/son_ship-sheep_phrase-2_gb.mp3": {
+      "octets": 8280,
+      "texte": "Please sit in your seat.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "ship-sheep"
+    },
+    "audio/sounds-fiches/ship-sheep/son_ship-sheep_phrase-2_lent_gb.mp3": {
+      "octets": 10560,
+      "texte": "Please sit in your seat.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "ship-sheep"
+    },
+    "audio/sounds-fiches/ship-sheep/son_ship-sheep_phrase-3_gb.mp3": {
+      "octets": 6480,
+      "texte": "We leave at six.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "ship-sheep"
+    },
+    "audio/sounds-fiches/ship-sheep/son_ship-sheep_phrase-3_lent_gb.mp3": {
+      "octets": 8760,
+      "texte": "We leave at six.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "ship-sheep"
+    },
+    "audio/sounds-fiches/full-fool/son_full-fool_full_gb.mp3": {
+      "octets": 3000,
+      "texte": "full",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "full-fool"
+    },
+    "audio/sounds-fiches/full-fool/son_full-fool_fool_gb.mp3": {
+      "octets": 3120,
+      "texte": "fool",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "full-fool"
+    },
+    "audio/sounds-fiches/full-fool/son_full-fool_book_gb.mp3": {
+      "octets": 2520,
+      "texte": "book",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "full-fool"
+    },
+    "audio/sounds-fiches/full-fool/son_full-fool_pool_gb.mp3": {
+      "octets": 3120,
+      "texte": "pool",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "full-fool"
+    },
+    "audio/sounds-fiches/full-fool/son_full-fool_food_gb.mp3": {
+      "octets": 3360,
+      "texte": "food",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "full-fool"
+    },
+    "audio/sounds-fiches/full-fool/son_full-fool_full_lent_gb.mp3": {
+      "octets": 3720,
+      "texte": "full",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "full-fool"
+    },
+    "audio/sounds-fiches/full-fool/son_full-fool_fool_lent_gb.mp3": {
+      "octets": 3960,
+      "texte": "fool",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "full-fool"
+    },
+    "audio/sounds-fiches/full-fool/son_full-fool_pull_gb.mp3": {
+      "octets": 2760,
+      "texte": "pull",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "full-fool"
+    },
+    "audio/sounds-fiches/full-fool/son_full-fool_pull_lent_gb.mp3": {
+      "octets": 3840,
+      "texte": "pull",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "full-fool"
+    },
+    "audio/sounds-fiches/full-fool/son_full-fool_pool_lent_gb.mp3": {
+      "octets": 3960,
+      "texte": "pool",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "full-fool"
+    },
+    "audio/sounds-fiches/full-fool/son_full-fool_foot_gb.mp3": {
+      "octets": 2880,
+      "texte": "foot",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "full-fool"
+    },
+    "audio/sounds-fiches/full-fool/son_full-fool_foot_lent_gb.mp3": {
+      "octets": 3720,
+      "texte": "foot",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "full-fool"
+    },
+    "audio/sounds-fiches/full-fool/son_full-fool_food_lent_gb.mp3": {
+      "octets": 4080,
+      "texte": "food",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "full-fool"
+    },
+    "audio/sounds-fiches/full-fool/son_full-fool_look_gb.mp3": {
+      "octets": 2880,
+      "texte": "look",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "full-fool"
+    },
+    "audio/sounds-fiches/full-fool/son_full-fool_luke_gb.mp3": {
+      "octets": 3120,
+      "texte": "Luke",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "full-fool"
+    },
+    "audio/sounds-fiches/full-fool/son_full-fool_look_lent_gb.mp3": {
+      "octets": 3720,
+      "texte": "look",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "full-fool"
+    },
+    "audio/sounds-fiches/full-fool/son_full-fool_luke_lent_gb.mp3": {
+      "octets": 4080,
+      "texte": "Luke",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "full-fool"
+    },
+    "audio/sounds-fiches/full-fool/son_full-fool_phrase-1_gb.mp3": {
+      "octets": 9840,
+      "texte": "I’m sorry, we’re fully booked tonight.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "full-fool"
+    },
+    "audio/sounds-fiches/full-fool/son_full-fool_phrase-1_lent_gb.mp3": {
+      "octets": 13680,
+      "texte": "I’m sorry, we’re fully booked tonight.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "full-fool"
+    },
+    "audio/sounds-fiches/full-fool/son_full-fool_phrase-2_gb.mp3": {
+      "octets": 8880,
+      "texte": "Look at the pool, it’s beautiful.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "full-fool"
+    },
+    "audio/sounds-fiches/full-fool/son_full-fool_phrase-2_lent_gb.mp3": {
+      "octets": 12240,
+      "texte": "Look at the pool, it’s beautiful.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "full-fool"
+    },
+    "audio/sounds-fiches/full-fool/son_full-fool_phrase-3_gb.mp3": {
+      "octets": 8640,
+      "texte": "The food is very good here.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "full-fool"
+    },
+    "audio/sounds-fiches/full-fool/son_full-fool_phrase-3_lent_gb.mp3": {
+      "octets": 12120,
+      "texte": "The food is very good here.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "full-fool"
+    },
+    "audio/sounds-fiches/r-britannique/son_r-britannique_red_gb.mp3": {
+      "octets": 3240,
+      "texte": "red",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "r-britannique"
+    },
+    "audio/sounds-fiches/r-britannique/son_r-britannique_right_gb.mp3": {
+      "octets": 3120,
+      "texte": "right",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "r-britannique"
+    },
+    "audio/sounds-fiches/r-britannique/son_r-britannique_road_gb.mp3": {
+      "octets": 3240,
+      "texte": "road",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "r-britannique"
+    },
+    "audio/sounds-fiches/r-britannique/son_r-britannique_teacher_gb.mp3": {
+      "octets": 3840,
+      "texte": "teacher",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "r-britannique"
+    },
+    "audio/sounds-fiches/r-britannique/son_r-britannique_work_gb.mp3": {
+      "octets": 2880,
+      "texte": "work",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "r-britannique"
+    },
+    "audio/sounds-fiches/r-britannique/son_r-britannique_light_gb.mp3": {
+      "octets": 3240,
+      "texte": "light",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "r-britannique"
+    },
+    "audio/sounds-fiches/r-britannique/son_r-britannique_right_lent_gb.mp3": {
+      "octets": 3840,
+      "texte": "right",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "r-britannique"
+    },
+    "audio/sounds-fiches/r-britannique/son_r-britannique_light_lent_gb.mp3": {
+      "octets": 4080,
+      "texte": "light",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "r-britannique"
+    },
+    "audio/sounds-fiches/r-britannique/son_r-britannique_led_gb.mp3": {
+      "octets": 3120,
+      "texte": "led",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "r-britannique"
+    },
+    "audio/sounds-fiches/r-britannique/son_r-britannique_red_lent_gb.mp3": {
+      "octets": 3720,
+      "texte": "red",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "r-britannique"
+    },
+    "audio/sounds-fiches/r-britannique/son_r-britannique_led_lent_gb.mp3": {
+      "octets": 3600,
+      "texte": "led",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "r-britannique"
+    },
+    "audio/sounds-fiches/r-britannique/son_r-britannique_load_gb.mp3": {
+      "octets": 3360,
+      "texte": "load",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "r-britannique"
+    },
+    "audio/sounds-fiches/r-britannique/son_r-britannique_road_lent_gb.mp3": {
+      "octets": 3960,
+      "texte": "road",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "r-britannique"
+    },
+    "audio/sounds-fiches/r-britannique/son_r-britannique_load_lent_gb.mp3": {
+      "octets": 4080,
+      "texte": "load",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "r-britannique"
+    },
+    "audio/sounds-fiches/r-britannique/son_r-britannique_arrive_gb.mp3": {
+      "octets": 3840,
+      "texte": "arrive",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "r-britannique"
+    },
+    "audio/sounds-fiches/r-britannique/son_r-britannique_alive_gb.mp3": {
+      "octets": 3480,
+      "texte": "alive",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "r-britannique"
+    },
+    "audio/sounds-fiches/r-britannique/son_r-britannique_arrive_lent_gb.mp3": {
+      "octets": 4800,
+      "texte": "arrive",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "r-britannique"
+    },
+    "audio/sounds-fiches/r-britannique/son_r-britannique_alive_lent_gb.mp3": {
+      "octets": 4560,
+      "texte": "alive",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "r-britannique"
+    },
+    "audio/sounds-fiches/r-britannique/son_r-britannique_phrase-1_gb.mp3": {
+      "octets": 8880,
+      "texte": "Turn right at the traffic lights.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "r-britannique"
+    },
+    "audio/sounds-fiches/r-britannique/son_r-britannique_phrase-1_lent_gb.mp3": {
+      "octets": 12120,
+      "texte": "Turn right at the traffic lights.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "r-britannique"
+    },
+    "audio/sounds-fiches/r-britannique/son_r-britannique_phrase-2_gb.mp3": {
+      "octets": 9240,
+      "texte": "I’m the driver. Please get in.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "r-britannique"
+    },
+    "audio/sounds-fiches/r-britannique/son_r-britannique_phrase-2_lent_gb.mp3": {
+      "octets": 12600,
+      "texte": "I’m the driver. Please get in.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "r-britannique"
+    },
+    "audio/sounds-fiches/r-britannique/son_r-britannique_phrase-3_gb.mp3": {
+      "octets": 9480,
+      "texte": "My teacher works near the road.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "r-britannique"
+    },
+    "audio/sounds-fiches/r-britannique/son_r-britannique_phrase-3_lent_gb.mp3": {
+      "octets": 13320,
+      "texte": "My teacher works near the road.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "r-britannique"
+    },
+    "audio/sounds-fiches/uh-u/son_uh-u_but_gb.mp3": {
+      "octets": 2880,
+      "texte": "but",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "uh-u"
+    },
+    "audio/sounds-fiches/uh-u/son_uh-u_up_gb.mp3": {
+      "octets": 2400,
+      "texte": "up",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "uh-u"
+    },
+    "audio/sounds-fiches/uh-u/son_uh-u_bus_gb.mp3": {
+      "octets": 3000,
+      "texte": "bus",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "uh-u"
+    },
+    "audio/sounds-fiches/uh-u/son_uh-u_cup_gb.mp3": {
+      "octets": 2640,
+      "texte": "cup",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "uh-u"
+    },
+    "audio/sounds-fiches/uh-u/son_uh-u_money_gb.mp3": {
+      "octets": 3360,
+      "texte": "money",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "uh-u"
+    },
+    "audio/sounds-fiches/uh-u/son_uh-u_boot_gb.mp3": {
+      "octets": 3000,
+      "texte": "boot",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "uh-u"
+    },
+    "audio/sounds-fiches/uh-u/son_uh-u_but_lent_gb.mp3": {
+      "octets": 3840,
+      "texte": "but",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "uh-u"
+    },
+    "audio/sounds-fiches/uh-u/son_uh-u_boot_lent_gb.mp3": {
+      "octets": 4080,
+      "texte": "boot",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "uh-u"
+    },
+    "audio/sounds-fiches/uh-u/son_uh-u_cap_gb.mp3": {
+      "octets": 2760,
+      "texte": "cap",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "uh-u"
+    },
+    "audio/sounds-fiches/uh-u/son_uh-u_cup_lent_gb.mp3": {
+      "octets": 3480,
+      "texte": "cup",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "uh-u"
+    },
+    "audio/sounds-fiches/uh-u/son_uh-u_cap_lent_gb.mp3": {
+      "octets": 3600,
+      "texte": "cap",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "uh-u"
+    },
+    "audio/sounds-fiches/uh-u/son_uh-u_boss_gb.mp3": {
+      "octets": 3000,
+      "texte": "boss",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "uh-u"
+    },
+    "audio/sounds-fiches/uh-u/son_uh-u_bus_lent_gb.mp3": {
+      "octets": 3840,
+      "texte": "bus",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "uh-u"
+    },
+    "audio/sounds-fiches/uh-u/son_uh-u_boss_lent_gb.mp3": {
+      "octets": 3840,
+      "texte": "boss",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "uh-u"
+    },
+    "audio/sounds-fiches/uh-u/son_uh-u_cut_gb.mp3": {
+      "octets": 3000,
+      "texte": "cut",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "uh-u"
+    },
+    "audio/sounds-fiches/uh-u/son_uh-u_cat_gb.mp3": {
+      "octets": 2760,
+      "texte": "cat",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "uh-u"
+    },
+    "audio/sounds-fiches/uh-u/son_uh-u_cut_lent_gb.mp3": {
+      "octets": 3720,
+      "texte": "cut",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "uh-u"
+    },
+    "audio/sounds-fiches/uh-u/son_uh-u_cat_lent_gb.mp3": {
+      "octets": 3480,
+      "texte": "cat",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "uh-u"
+    },
+    "audio/sounds-fiches/uh-u/son_uh-u_phrase-1_gb.mp3": {
+      "octets": 6960,
+      "texte": "But the bus is full.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "uh-u"
+    },
+    "audio/sounds-fiches/uh-u/son_uh-u_phrase-1_lent_gb.mp3": {
+      "octets": 9360,
+      "texte": "But the bus is full.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "uh-u"
+    },
+    "audio/sounds-fiches/uh-u/son_uh-u_phrase-2_gb.mp3": {
+      "octets": 9600,
+      "texte": "Can I have a cup of tea, please?",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "uh-u"
+    },
+    "audio/sounds-fiches/uh-u/son_uh-u_phrase-2_lent_gb.mp3": {
+      "octets": 12960,
+      "texte": "Can I have a cup of tea, please?",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "uh-u"
+    },
+    "audio/sounds-fiches/uh-u/son_uh-u_phrase-3_gb.mp3": {
+      "octets": 7920,
+      "texte": "The money is in the bag.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "uh-u"
+    },
+    "audio/sounds-fiches/uh-u/son_uh-u_phrase-3_lent_gb.mp3": {
+      "octets": 10560,
+      "texte": "The money is in the bag.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "uh-u"
+    },
+    "audio/sounds-fiches/ae-uh/son_ae-uh_cat_gb.mp3": {
+      "octets": 2760,
+      "texte": "cat",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "ae-uh"
+    },
+    "audio/sounds-fiches/ae-uh/son_ae-uh_cut_gb.mp3": {
+      "octets": 3000,
+      "texte": "cut",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "ae-uh"
+    },
+    "audio/sounds-fiches/ae-uh/son_ae-uh_bad_gb.mp3": {
+      "octets": 3000,
+      "texte": "bad",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "ae-uh"
+    },
+    "audio/sounds-fiches/ae-uh/son_ae-uh_bag_gb.mp3": {
+      "octets": 3000,
+      "texte": "bag",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "ae-uh"
+    },
+    "audio/sounds-fiches/ae-uh/son_ae-uh_cash_gb.mp3": {
+      "octets": 3360,
+      "texte": "cash",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "ae-uh"
+    },
+    "audio/sounds-fiches/ae-uh/son_ae-uh_cat_lent_gb.mp3": {
+      "octets": 3480,
+      "texte": "cat",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "ae-uh"
+    },
+    "audio/sounds-fiches/ae-uh/son_ae-uh_cut_lent_gb.mp3": {
+      "octets": 3720,
+      "texte": "cut",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "ae-uh"
+    },
+    "audio/sounds-fiches/ae-uh/son_ae-uh_bud_gb.mp3": {
+      "octets": 3000,
+      "texte": "bud",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "ae-uh"
+    },
+    "audio/sounds-fiches/ae-uh/son_ae-uh_bad_lent_gb.mp3": {
+      "octets": 3960,
+      "texte": "bad",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "ae-uh"
+    },
+    "audio/sounds-fiches/ae-uh/son_ae-uh_bud_lent_gb.mp3": {
+      "octets": 3840,
+      "texte": "bud",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "ae-uh"
+    },
+    "audio/sounds-fiches/ae-uh/son_ae-uh_bat_gb.mp3": {
+      "octets": 2640,
+      "texte": "bat",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "ae-uh"
+    },
+    "audio/sounds-fiches/ae-uh/son_ae-uh_but_gb.mp3": {
+      "octets": 2880,
+      "texte": "but",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "ae-uh"
+    },
+    "audio/sounds-fiches/ae-uh/son_ae-uh_bat_lent_gb.mp3": {
+      "octets": 3840,
+      "texte": "bat",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "ae-uh"
+    },
+    "audio/sounds-fiches/ae-uh/son_ae-uh_but_lent_gb.mp3": {
+      "octets": 3840,
+      "texte": "but",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "ae-uh"
+    },
+    "audio/sounds-fiches/ae-uh/son_ae-uh_fan_gb.mp3": {
+      "octets": 3000,
+      "texte": "fan",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "ae-uh"
+    },
+    "audio/sounds-fiches/ae-uh/son_ae-uh_fun_gb.mp3": {
+      "octets": 3000,
+      "texte": "fun",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "ae-uh"
+    },
+    "audio/sounds-fiches/ae-uh/son_ae-uh_fan_lent_gb.mp3": {
+      "octets": 3600,
+      "texte": "fan",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "ae-uh"
+    },
+    "audio/sounds-fiches/ae-uh/son_ae-uh_fun_lent_gb.mp3": {
+      "octets": 3480,
+      "texte": "fun",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "ae-uh"
+    },
+    "audio/sounds-fiches/ae-uh/son_ae-uh_phrase-1_gb.mp3": {
+      "octets": 8880,
+      "texte": "That man has a black bag.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "ae-uh"
+    },
+    "audio/sounds-fiches/ae-uh/son_ae-uh_phrase-1_lent_gb.mp3": {
+      "octets": 11880,
+      "texte": "That man has a black bag.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "ae-uh"
+    },
+    "audio/sounds-fiches/ae-uh/son_ae-uh_phrase-2_gb.mp3": {
+      "octets": 8400,
+      "texte": "Don’t cut the price too much.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "ae-uh"
+    },
+    "audio/sounds-fiches/ae-uh/son_ae-uh_phrase-2_lent_gb.mp3": {
+      "octets": 12120,
+      "texte": "Don’t cut the price too much.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "ae-uh"
+    },
+    "audio/sounds-fiches/ae-uh/son_ae-uh_phrase-3_gb.mp3": {
+      "octets": 7320,
+      "texte": "Can I pay in cash?",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "ae-uh"
+    },
+    "audio/sounds-fiches/ae-uh/son_ae-uh_phrase-3_lent_gb.mp3": {
+      "octets": 9960,
+      "texte": "Can I pay in cash?",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "ae-uh"
+    },
+    "audio/sounds-fiches/ed/son_ed_worked_gb.mp3": {
+      "octets": 3360,
+      "texte": "worked",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "ed"
+    },
+    "audio/sounds-fiches/ed/son_ed_played_gb.mp3": {
+      "octets": 3480,
+      "texte": "played",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "ed"
+    },
+    "audio/sounds-fiches/ed/son_ed_wanted_gb.mp3": {
+      "octets": 3840,
+      "texte": "wanted",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "ed"
+    },
+    "audio/sounds-fiches/ed/son_ed_stopped_gb.mp3": {
+      "octets": 3360,
+      "texte": "stopped",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "ed"
+    },
+    "audio/sounds-fiches/ed/son_ed_needed_gb.mp3": {
+      "octets": 3840,
+      "texte": "needed",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "ed"
+    },
+    "audio/sounds-fiches/ed/son_ed_walk_gb.mp3": {
+      "octets": 3120,
+      "texte": "walk",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "ed"
+    },
+    "audio/sounds-fiches/ed/son_ed_walked_gb.mp3": {
+      "octets": 3360,
+      "texte": "walked",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "ed"
+    },
+    "audio/sounds-fiches/ed/son_ed_walk_lent_gb.mp3": {
+      "octets": 4080,
+      "texte": "walk",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "ed"
+    },
+    "audio/sounds-fiches/ed/son_ed_walked_lent_gb.mp3": {
+      "octets": 4440,
+      "texte": "walked",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "ed"
+    },
+    "audio/sounds-fiches/ed/son_ed_play_gb.mp3": {
+      "octets": 2880,
+      "texte": "play",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "ed"
+    },
+    "audio/sounds-fiches/ed/son_ed_play_lent_gb.mp3": {
+      "octets": 3960,
+      "texte": "play",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "ed"
+    },
+    "audio/sounds-fiches/ed/son_ed_played_lent_gb.mp3": {
+      "octets": 4200,
+      "texte": "played",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "ed"
+    },
+    "audio/sounds-fiches/ed/son_ed_want_gb.mp3": {
+      "octets": 3120,
+      "texte": "want",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "ed"
+    },
+    "audio/sounds-fiches/ed/son_ed_want_lent_gb.mp3": {
+      "octets": 3960,
+      "texte": "want",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "ed"
+    },
+    "audio/sounds-fiches/ed/son_ed_wanted_lent_gb.mp3": {
+      "octets": 4920,
+      "texte": "wanted",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "ed"
+    },
+    "audio/sounds-fiches/ed/son_ed_stop_gb.mp3": {
+      "octets": 2760,
+      "texte": "stop",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "ed"
+    },
+    "audio/sounds-fiches/ed/son_ed_stop_lent_gb.mp3": {
+      "octets": 3840,
+      "texte": "stop",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "ed"
+    },
+    "audio/sounds-fiches/ed/son_ed_stopped_lent_gb.mp3": {
+      "octets": 4440,
+      "texte": "stopped",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "ed"
+    },
+    "audio/sounds-fiches/ed/son_ed_need_gb.mp3": {
+      "octets": 3360,
+      "texte": "need",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "ed"
+    },
+    "audio/sounds-fiches/ed/son_ed_need_lent_gb.mp3": {
+      "octets": 4200,
+      "texte": "need",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "ed"
+    },
+    "audio/sounds-fiches/ed/son_ed_needed_lent_gb.mp3": {
+      "octets": 4800,
+      "texte": "needed",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "ed"
+    },
+    "audio/sounds-fiches/ed/son_ed_phrase-1_gb.mp3": {
+      "octets": 10080,
+      "texte": "I worked at the hotel for two years.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "ed"
+    },
+    "audio/sounds-fiches/ed/son_ed_phrase-1_lent_gb.mp3": {
+      "octets": 13800,
+      "texte": "I worked at the hotel for two years.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "ed"
+    },
+    "audio/sounds-fiches/ed/son_ed_phrase-2_gb.mp3": {
+      "octets": 8400,
+      "texte": "He stopped the car at the gate.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "ed"
+    },
+    "audio/sounds-fiches/ed/son_ed_phrase-2_lent_gb.mp3": {
+      "octets": 11400,
+      "texte": "He stopped the car at the gate.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "ed"
+    },
+    "audio/sounds-fiches/ed/son_ed_phrase-3_gb.mp3": {
+      "octets": 9120,
+      "texte": "We wanted a room with two beds.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "ed"
+    },
+    "audio/sounds-fiches/ed/son_ed_phrase-3_lent_gb.mp3": {
+      "octets": 12240,
+      "texte": "We wanted a room with two beds.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "ed"
+    },
+    "audio/sounds-fiches/bath-class/son_bath-class_bath_gb.mp3": {
+      "octets": 2640,
+      "texte": "bath",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "bath-class"
+    },
+    "audio/sounds-fiches/bath-class/son_bath-class_class_gb.mp3": {
+      "octets": 3240,
+      "texte": "class",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "bath-class"
+    },
+    "audio/sounds-fiches/bath-class/son_bath-class_ask_gb.mp3": {
+      "octets": 3120,
+      "texte": "ask",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "bath-class"
+    },
+    "audio/sounds-fiches/bath-class/son_bath-class_can-t_gb.mp3": {
+      "octets": 3360,
+      "texte": "can’t",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "bath-class"
+    },
+    "audio/sounds-fiches/bath-class/son_bath-class_passport_gb.mp3": {
+      "octets": 4080,
+      "texte": "passport",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "bath-class"
+    },
+    "audio/sounds-fiches/bath-class/son_bath-class_bat_gb.mp3": {
+      "octets": 2640,
+      "texte": "bat",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "bath-class"
+    },
+    "audio/sounds-fiches/bath-class/son_bath-class_bath_lent_gb.mp3": {
+      "octets": 3720,
+      "texte": "bath",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "bath-class"
+    },
+    "audio/sounds-fiches/bath-class/son_bath-class_bat_lent_gb.mp3": {
+      "octets": 3840,
+      "texte": "bat",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "bath-class"
+    },
+    "audio/sounds-fiches/bath-class/son_bath-class_cart_gb.mp3": {
+      "octets": 3120,
+      "texte": "cart",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "bath-class"
+    },
+    "audio/sounds-fiches/bath-class/son_bath-class_cat_gb.mp3": {
+      "octets": 2760,
+      "texte": "cat",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "bath-class"
+    },
+    "audio/sounds-fiches/bath-class/son_bath-class_cart_lent_gb.mp3": {
+      "octets": 4080,
+      "texte": "cart",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "bath-class"
+    },
+    "audio/sounds-fiches/bath-class/son_bath-class_cat_lent_gb.mp3": {
+      "octets": 3480,
+      "texte": "cat",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "bath-class"
+    },
+    "audio/sounds-fiches/bath-class/son_bath-class_heart_gb.mp3": {
+      "octets": 3120,
+      "texte": "heart",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "bath-class"
+    },
+    "audio/sounds-fiches/bath-class/son_bath-class_hat_gb.mp3": {
+      "octets": 3000,
+      "texte": "hat",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "bath-class"
+    },
+    "audio/sounds-fiches/bath-class/son_bath-class_heart_lent_gb.mp3": {
+      "octets": 4080,
+      "texte": "heart",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "bath-class"
+    },
+    "audio/sounds-fiches/bath-class/son_bath-class_hat_lent_gb.mp3": {
+      "octets": 3840,
+      "texte": "hat",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "bath-class"
+    },
+    "audio/sounds-fiches/bath-class/son_bath-class_part_gb.mp3": {
+      "octets": 3120,
+      "texte": "part",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "bath-class"
+    },
+    "audio/sounds-fiches/bath-class/son_bath-class_pat_gb.mp3": {
+      "octets": 2640,
+      "texte": "pat",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "bath-class"
+    },
+    "audio/sounds-fiches/bath-class/son_bath-class_part_lent_gb.mp3": {
+      "octets": 4080,
+      "texte": "part",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "bath-class"
+    },
+    "audio/sounds-fiches/bath-class/son_bath-class_pat_lent_gb.mp3": {
+      "octets": 3480,
+      "texte": "pat",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "bath-class"
+    },
+    "audio/sounds-fiches/bath-class/son_bath-class_phrase-1_gb.mp3": {
+      "octets": 9240,
+      "texte": "The bathroom is next to the class.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "bath-class"
+    },
+    "audio/sounds-fiches/bath-class/son_bath-class_phrase-1_lent_gb.mp3": {
+      "octets": 12720,
+      "texte": "The bathroom is next to the class.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "bath-class"
+    },
+    "audio/sounds-fiches/bath-class/son_bath-class_phrase-2_gb.mp3": {
+      "octets": 9720,
+      "texte": "Can I see your passport, please?",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "bath-class"
+    },
+    "audio/sounds-fiches/bath-class/son_bath-class_phrase-2_lent_gb.mp3": {
+      "octets": 13440,
+      "texte": "Can I see your passport, please?",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "bath-class"
+    },
+    "audio/sounds-fiches/bath-class/son_bath-class_phrase-3_gb.mp3": {
+      "octets": 9120,
+      "texte": "I can’t ask the driver now.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "bath-class"
+    },
+    "audio/sounds-fiches/bath-class/son_bath-class_phrase-3_lent_gb.mp3": {
+      "octets": 12360,
+      "texte": "I can’t ask the driver now.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "bath-class"
+    },
+    "audio/sounds-fiches/s-es/son_s-es_cats_gb.mp3": {
+      "octets": 3000,
+      "texte": "cats",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "s-es"
+    },
+    "audio/sounds-fiches/s-es/son_s-es_dogs_gb.mp3": {
+      "octets": 3360,
+      "texte": "dogs",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "s-es"
+    },
+    "audio/sounds-fiches/s-es/son_s-es_watches_gb.mp3": {
+      "octets": 4080,
+      "texte": "watches",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "s-es"
+    },
+    "audio/sounds-fiches/s-es/son_s-es_buses_gb.mp3": {
+      "octets": 3600,
+      "texte": "buses",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "s-es"
+    },
+    "audio/sounds-fiches/s-es/son_s-es_books_gb.mp3": {
+      "octets": 3000,
+      "texte": "books",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "s-es"
+    },
+    "audio/sounds-fiches/s-es/son_s-es_cat_gb.mp3": {
+      "octets": 2760,
+      "texte": "cat",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "s-es"
+    },
+    "audio/sounds-fiches/s-es/son_s-es_cat_lent_gb.mp3": {
+      "octets": 3480,
+      "texte": "cat",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "s-es"
+    },
+    "audio/sounds-fiches/s-es/son_s-es_cats_lent_gb.mp3": {
+      "octets": 3960,
+      "texte": "cats",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "s-es"
+    },
+    "audio/sounds-fiches/s-es/son_s-es_dog_gb.mp3": {
+      "octets": 3240,
+      "texte": "dog",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "s-es"
+    },
+    "audio/sounds-fiches/s-es/son_s-es_dog_lent_gb.mp3": {
+      "octets": 3840,
+      "texte": "dog",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "s-es"
+    },
+    "audio/sounds-fiches/s-es/son_s-es_dogs_lent_gb.mp3": {
+      "octets": 4080,
+      "texte": "dogs",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "s-es"
+    },
+    "audio/sounds-fiches/s-es/son_s-es_watch_gb.mp3": {
+      "octets": 3120,
+      "texte": "watch",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "s-es"
+    },
+    "audio/sounds-fiches/s-es/son_s-es_watch_lent_gb.mp3": {
+      "octets": 4080,
+      "texte": "watch",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "s-es"
+    },
+    "audio/sounds-fiches/s-es/son_s-es_watches_lent_gb.mp3": {
+      "octets": 4920,
+      "texte": "watches",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "s-es"
+    },
+    "audio/sounds-fiches/s-es/son_s-es_book_gb.mp3": {
+      "octets": 2520,
+      "texte": "book",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "s-es"
+    },
+    "audio/sounds-fiches/s-es/son_s-es_book_lent_gb.mp3": {
+      "octets": 3360,
+      "texte": "book",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "s-es"
+    },
+    "audio/sounds-fiches/s-es/son_s-es_books_lent_gb.mp3": {
+      "octets": 3960,
+      "texte": "books",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "s-es"
+    },
+    "audio/sounds-fiches/s-es/son_s-es_bus_gb.mp3": {
+      "octets": 3000,
+      "texte": "bus",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "s-es"
+    },
+    "audio/sounds-fiches/s-es/son_s-es_bus_lent_gb.mp3": {
+      "octets": 3840,
+      "texte": "bus",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "s-es"
+    },
+    "audio/sounds-fiches/s-es/son_s-es_buses_lent_gb.mp3": {
+      "octets": 4560,
+      "texte": "buses",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "s-es"
+    },
+    "audio/sounds-fiches/s-es/son_s-es_phrase-1_gb.mp3": {
+      "octets": 8880,
+      "texte": "The buses stop at the market.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "s-es"
+    },
+    "audio/sounds-fiches/s-es/son_s-es_phrase-1_lent_gb.mp3": {
+      "octets": 12720,
+      "texte": "The buses stop at the market.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "s-es"
+    },
+    "audio/sounds-fiches/s-es/son_s-es_phrase-2_gb.mp3": {
+      "octets": 8280,
+      "texte": "The watches are on the table.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "s-es"
+    },
+    "audio/sounds-fiches/s-es/son_s-es_phrase-2_lent_gb.mp3": {
+      "octets": 11640,
+      "texte": "The watches are on the table.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "s-es"
+    },
+    "audio/sounds-fiches/s-es/son_s-es_phrase-3_gb.mp3": {
+      "octets": 8160,
+      "texte": "Two dogs are at the gate.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "s-es"
+    },
+    "audio/sounds-fiches/s-es/son_s-es_phrase-3_lent_gb.mp3": {
+      "octets": 10680,
+      "texte": "Two dogs are at the gate.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "s-es"
+    },
+    "audio/sounds-fiches/t-clair/son_t-clair_water_gb.mp3": {
+      "octets": 3720,
+      "texte": "water",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "t-clair"
+    },
+    "audio/sounds-fiches/t-clair/son_t-clair_better_gb.mp3": {
+      "octets": 3240,
+      "texte": "better",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "t-clair"
+    },
+    "audio/sounds-fiches/t-clair/son_t-clair_city_gb.mp3": {
+      "octets": 3120,
+      "texte": "city",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "t-clair"
+    },
+    "audio/sounds-fiches/t-clair/son_t-clair_letter_gb.mp3": {
+      "octets": 3480,
+      "texte": "letter",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "t-clair"
+    },
+    "audio/sounds-fiches/t-clair/son_t-clair_hotel_gb.mp3": {
+      "octets": 4080,
+      "texte": "hotel",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "t-clair"
+    },
+    "audio/sounds-fiches/t-clair/son_t-clair_writer_gb.mp3": {
+      "octets": 3720,
+      "texte": "writer",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "t-clair"
+    },
+    "audio/sounds-fiches/t-clair/son_t-clair_rider_gb.mp3": {
+      "octets": 3480,
+      "texte": "rider",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "t-clair"
+    },
+    "audio/sounds-fiches/t-clair/son_t-clair_writer_lent_gb.mp3": {
+      "octets": 4560,
+      "texte": "writer",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "t-clair"
+    },
+    "audio/sounds-fiches/t-clair/son_t-clair_rider_lent_gb.mp3": {
+      "octets": 4200,
+      "texte": "rider",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "t-clair"
+    },
+    "audio/sounds-fiches/t-clair/son_t-clair_latter_gb.mp3": {
+      "octets": 3600,
+      "texte": "latter",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "t-clair"
+    },
+    "audio/sounds-fiches/t-clair/son_t-clair_ladder_gb.mp3": {
+      "octets": 3240,
+      "texte": "ladder",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "t-clair"
+    },
+    "audio/sounds-fiches/t-clair/son_t-clair_latter_lent_gb.mp3": {
+      "octets": 4320,
+      "texte": "latter",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "t-clair"
+    },
+    "audio/sounds-fiches/t-clair/son_t-clair_ladder_lent_gb.mp3": {
+      "octets": 4080,
+      "texte": "ladder",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "t-clair"
+    },
+    "audio/sounds-fiches/t-clair/son_t-clair_petal_gb.mp3": {
+      "octets": 3480,
+      "texte": "petal",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "t-clair"
+    },
+    "audio/sounds-fiches/t-clair/son_t-clair_pedal_gb.mp3": {
+      "octets": 3120,
+      "texte": "pedal",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "t-clair"
+    },
+    "audio/sounds-fiches/t-clair/son_t-clair_petal_lent_gb.mp3": {
+      "octets": 4320,
+      "texte": "petal",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "t-clair"
+    },
+    "audio/sounds-fiches/t-clair/son_t-clair_pedal_lent_gb.mp3": {
+      "octets": 4080,
+      "texte": "pedal",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "t-clair"
+    },
+    "audio/sounds-fiches/t-clair/son_t-clair_metal_gb.mp3": {
+      "octets": 3720,
+      "texte": "metal",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "t-clair"
+    },
+    "audio/sounds-fiches/t-clair/son_t-clair_medal_gb.mp3": {
+      "octets": 3360,
+      "texte": "medal",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "t-clair"
+    },
+    "audio/sounds-fiches/t-clair/son_t-clair_metal_lent_gb.mp3": {
+      "octets": 4320,
+      "texte": "metal",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "t-clair"
+    },
+    "audio/sounds-fiches/t-clair/son_t-clair_medal_lent_gb.mp3": {
+      "octets": 4080,
+      "texte": "medal",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "t-clair"
+    },
+    "audio/sounds-fiches/t-clair/son_t-clair_phrase-1_gb.mp3": {
+      "octets": 8880,
+      "texte": "A bottle of water, please.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "t-clair"
+    },
+    "audio/sounds-fiches/t-clair/son_t-clair_phrase-1_lent_gb.mp3": {
+      "octets": 12240,
+      "texte": "A bottle of water, please.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "t-clair"
+    },
+    "audio/sounds-fiches/t-clair/son_t-clair_phrase-2_gb.mp3": {
+      "octets": 8640,
+      "texte": "Take me to the city centre.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "t-clair"
+    },
+    "audio/sounds-fiches/t-clair/son_t-clair_phrase-2_lent_gb.mp3": {
+      "octets": 12000,
+      "texte": "Take me to the city centre.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "t-clair"
+    },
+    "audio/sounds-fiches/t-clair/son_t-clair_phrase-3_gb.mp3": {
+      "octets": 8280,
+      "texte": "It’s better to wait a minute.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "t-clair"
+    },
+    "audio/sounds-fiches/t-clair/son_t-clair_phrase-3_lent_gb.mp3": {
+      "octets": 11400,
+      "texte": "It’s better to wait a minute.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "t-clair"
+    },
+    "audio/sounds-fiches/j-ch/son_j-ch_job_gb.mp3": {
+      "octets": 3000,
+      "texte": "job",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "j-ch"
+    },
+    "audio/sounds-fiches/j-ch/son_j-ch_shop_gb.mp3": {
+      "octets": 2640,
+      "texte": "shop",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "j-ch"
+    },
+    "audio/sounds-fiches/j-ch/son_j-ch_cheap_gb.mp3": {
+      "octets": 3120,
+      "texte": "cheap",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "j-ch"
+    },
+    "audio/sounds-fiches/j-ch/son_j-ch_jeep_gb.mp3": {
+      "octets": 3240,
+      "texte": "jeep",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "j-ch"
+    },
+    "audio/sounds-fiches/j-ch/son_j-ch_change_gb.mp3": {
+      "octets": 3840,
+      "texte": "change",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "j-ch"
+    },
+    "audio/sounds-fiches/j-ch/son_j-ch_job_lent_gb.mp3": {
+      "octets": 3960,
+      "texte": "job",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "j-ch"
+    },
+    "audio/sounds-fiches/j-ch/son_j-ch_shop_lent_gb.mp3": {
+      "octets": 3480,
+      "texte": "shop",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "j-ch"
+    },
+    "audio/sounds-fiches/j-ch/son_j-ch_cheap_lent_gb.mp3": {
+      "octets": 3840,
+      "texte": "cheap",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "j-ch"
+    },
+    "audio/sounds-fiches/j-ch/son_j-ch_jeep_lent_gb.mp3": {
+      "octets": 4200,
+      "texte": "jeep",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "j-ch"
+    },
+    "audio/sounds-fiches/j-ch/son_j-ch_chin_gb.mp3": {
+      "octets": 2760,
+      "texte": "chin",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "j-ch"
+    },
+    "audio/sounds-fiches/j-ch/son_j-ch_gin_gb.mp3": {
+      "octets": 3120,
+      "texte": "gin",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "j-ch"
+    },
+    "audio/sounds-fiches/j-ch/son_j-ch_chin_lent_gb.mp3": {
+      "octets": 3360,
+      "texte": "chin",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "j-ch"
+    },
+    "audio/sounds-fiches/j-ch/son_j-ch_gin_lent_gb.mp3": {
+      "octets": 3840,
+      "texte": "gin",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "j-ch"
+    },
+    "audio/sounds-fiches/j-ch/son_j-ch_rich_gb.mp3": {
+      "octets": 3120,
+      "texte": "rich",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "j-ch"
+    },
+    "audio/sounds-fiches/j-ch/son_j-ch_ridge_gb.mp3": {
+      "octets": 3480,
+      "texte": "ridge",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "j-ch"
+    },
+    "audio/sounds-fiches/j-ch/son_j-ch_rich_lent_gb.mp3": {
+      "octets": 4200,
+      "texte": "rich",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "j-ch"
+    },
+    "audio/sounds-fiches/j-ch/son_j-ch_ridge_lent_gb.mp3": {
+      "octets": 4080,
+      "texte": "ridge",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "j-ch"
+    },
+    "audio/sounds-fiches/j-ch/son_j-ch_phrase-1_gb.mp3": {
+      "octets": 8880,
+      "texte": "I have a good job at the shop.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "j-ch"
+    },
+    "audio/sounds-fiches/j-ch/son_j-ch_phrase-1_lent_gb.mp3": {
+      "octets": 11520,
+      "texte": "I have a good job at the shop.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "j-ch"
+    },
+    "audio/sounds-fiches/j-ch/son_j-ch_phrase-2_gb.mp3": {
+      "octets": 9240,
+      "texte": "The cheap jeans are in the shop.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "j-ch"
+    },
+    "audio/sounds-fiches/j-ch/son_j-ch_phrase-2_lent_gb.mp3": {
+      "octets": 12360,
+      "texte": "The cheap jeans are in the shop.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "j-ch"
+    },
+    "audio/sounds-fiches/j-ch/son_j-ch_phrase-3_gb.mp3": {
+      "octets": 9840,
+      "texte": "Can I change this watch, please?",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "j-ch"
+    },
+    "audio/sounds-fiches/j-ch/son_j-ch_phrase-3_lent_gb.mp3": {
+      "octets": 13680,
+      "texte": "Can I change this watch, please?",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "j-ch"
+    },
+    "audio/sounds-fiches/v-b/son_v-b_very_gb.mp3": {
+      "octets": 3240,
+      "texte": "very",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "v-b"
+    },
+    "audio/sounds-fiches/v-b/son_v-b_berry_gb.mp3": {
+      "octets": 3120,
+      "texte": "berry",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "v-b"
+    },
+    "audio/sounds-fiches/v-b/son_v-b_van_gb.mp3": {
+      "octets": 3120,
+      "texte": "van",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "v-b"
+    },
+    "audio/sounds-fiches/v-b/son_v-b_ban_gb.mp3": {
+      "octets": 2880,
+      "texte": "ban",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "v-b"
+    },
+    "audio/sounds-fiches/v-b/son_v-b_vest_gb.mp3": {
+      "octets": 3360,
+      "texte": "vest",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "v-b"
+    },
+    "audio/sounds-fiches/v-b/son_v-b_very_lent_gb.mp3": {
+      "octets": 3840,
+      "texte": "very",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "v-b"
+    },
+    "audio/sounds-fiches/v-b/son_v-b_berry_lent_gb.mp3": {
+      "octets": 4080,
+      "texte": "berry",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "v-b"
+    },
+    "audio/sounds-fiches/v-b/son_v-b_van_lent_gb.mp3": {
+      "octets": 3600,
+      "texte": "van",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "v-b"
+    },
+    "audio/sounds-fiches/v-b/son_v-b_ban_lent_gb.mp3": {
+      "octets": 3840,
+      "texte": "ban",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "v-b"
+    },
+    "audio/sounds-fiches/v-b/son_v-b_best_gb.mp3": {
+      "octets": 3240,
+      "texte": "best",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "v-b"
+    },
+    "audio/sounds-fiches/v-b/son_v-b_vest_lent_gb.mp3": {
+      "octets": 4080,
+      "texte": "vest",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "v-b"
+    },
+    "audio/sounds-fiches/v-b/son_v-b_best_lent_gb.mp3": {
+      "octets": 4200,
+      "texte": "best",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "v-b"
+    },
+    "audio/sounds-fiches/v-b/son_v-b_vote_gb.mp3": {
+      "octets": 3240,
+      "texte": "vote",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "v-b"
+    },
+    "audio/sounds-fiches/v-b/son_v-b_boat_gb.mp3": {
+      "octets": 3120,
+      "texte": "boat",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "v-b"
+    },
+    "audio/sounds-fiches/v-b/son_v-b_vote_lent_gb.mp3": {
+      "octets": 4080,
+      "texte": "vote",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "v-b"
+    },
+    "audio/sounds-fiches/v-b/son_v-b_boat_lent_gb.mp3": {
+      "octets": 3960,
+      "texte": "boat",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "v-b"
+    },
+    "audio/sounds-fiches/v-b/son_v-b_phrase-1_gb.mp3": {
+      "octets": 9480,
+      "texte": "Very good, thank you very much.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "v-b"
+    },
+    "audio/sounds-fiches/v-b/son_v-b_phrase-1_lent_gb.mp3": {
+      "octets": 12720,
+      "texte": "Very good, thank you very much.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "v-b"
+    },
+    "audio/sounds-fiches/v-b/son_v-b_phrase-2_gb.mp3": {
+      "octets": 8520,
+      "texte": "The blue van is very big.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "v-b"
+    },
+    "audio/sounds-fiches/v-b/son_v-b_phrase-2_lent_gb.mp3": {
+      "octets": 12600,
+      "texte": "The blue van is very big.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "v-b"
+    },
+    "audio/sounds-fiches/v-b/son_v-b_phrase-3_gb.mp3": {
+      "octets": 8880,
+      "texte": "I’ve booked a table for five.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "v-b"
+    },
+    "audio/sounds-fiches/v-b/son_v-b_phrase-3_lent_gb.mp3": {
+      "octets": 12240,
+      "texte": "I’ve booked a table for five.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "v-b"
+    },
+    "audio/sounds-fiches/ing/son_ing_working_gb.mp3": {
+      "octets": 3960,
+      "texte": "working",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "ing"
+    },
+    "audio/sounds-fiches/ing/son_ing_driving_gb.mp3": {
+      "octets": 3840,
+      "texte": "driving",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "ing"
+    },
+    "audio/sounds-fiches/ing/son_ing_cooking_gb.mp3": {
+      "octets": 3720,
+      "texte": "cooking",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "ing"
+    },
+    "audio/sounds-fiches/ing/son_ing_waiting_gb.mp3": {
+      "octets": 3960,
+      "texte": "waiting",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "ing"
+    },
+    "audio/sounds-fiches/ing/son_ing_meeting_gb.mp3": {
+      "octets": 4080,
+      "texte": "meeting",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "ing"
+    },
+    "audio/sounds-fiches/ing/son_ing_work_gb.mp3": {
+      "octets": 2880,
+      "texte": "work",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "ing"
+    },
+    "audio/sounds-fiches/ing/son_ing_work_lent_gb.mp3": {
+      "octets": 3960,
+      "texte": "work",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "ing"
+    },
+    "audio/sounds-fiches/ing/son_ing_working_lent_gb.mp3": {
+      "octets": 4800,
+      "texte": "working",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "ing"
+    },
+    "audio/sounds-fiches/ing/son_ing_drive_gb.mp3": {
+      "octets": 3480,
+      "texte": "drive",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "ing"
+    },
+    "audio/sounds-fiches/ing/son_ing_drive_lent_gb.mp3": {
+      "octets": 4080,
+      "texte": "drive",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "ing"
+    },
+    "audio/sounds-fiches/ing/son_ing_driving_lent_gb.mp3": {
+      "octets": 4800,
+      "texte": "driving",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "ing"
+    },
+    "audio/sounds-fiches/ing/son_ing_cook_gb.mp3": {
+      "octets": 2760,
+      "texte": "cook",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "ing"
+    },
+    "audio/sounds-fiches/ing/son_ing_cook_lent_gb.mp3": {
+      "octets": 3600,
+      "texte": "cook",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "ing"
+    },
+    "audio/sounds-fiches/ing/son_ing_cooking_lent_gb.mp3": {
+      "octets": 4440,
+      "texte": "cooking",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "ing"
+    },
+    "audio/sounds-fiches/ing/son_ing_wait_gb.mp3": {
+      "octets": 3120,
+      "texte": "wait",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "ing"
+    },
+    "audio/sounds-fiches/ing/son_ing_wait_lent_gb.mp3": {
+      "octets": 3960,
+      "texte": "wait",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "ing"
+    },
+    "audio/sounds-fiches/ing/son_ing_waiting_lent_gb.mp3": {
+      "octets": 5040,
+      "texte": "waiting",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "ing"
+    },
+    "audio/sounds-fiches/ing/son_ing_phrase-1_gb.mp3": {
+      "octets": 9840,
+      "texte": "I’m working at the hotel this week.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "ing"
+    },
+    "audio/sounds-fiches/ing/son_ing_phrase-1_lent_gb.mp3": {
+      "octets": 13440,
+      "texte": "I’m working at the hotel this week.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "ing"
+    },
+    "audio/sounds-fiches/ing/son_ing_phrase-2_gb.mp3": {
+      "octets": 7920,
+      "texte": "She’s waiting for the bus.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "ing"
+    },
+    "audio/sounds-fiches/ing/son_ing_phrase-2_lent_gb.mp3": {
+      "octets": 10800,
+      "texte": "She’s waiting for the bus.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "ing"
+    },
+    "audio/sounds-fiches/ing/son_ing_phrase-3_gb.mp3": {
+      "octets": 9000,
+      "texte": "Thanks for coming, good night!",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "ing"
+    },
+    "audio/sounds-fiches/ing/son_ing_phrase-3_lent_gb.mp3": {
+      "octets": 11880,
+      "texte": "Thanks for coming, good night!",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "ing"
+    },
+    "audio/sounds-fiches/s-final-z/son_s-final-z_goes_gb.mp3": {
+      "octets": 3480,
+      "texte": "goes",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "s-final-z"
+    },
+    "audio/sounds-fiches/s-final-z/son_s-final-z_comes_gb.mp3": {
+      "octets": 3120,
+      "texte": "comes",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "s-final-z"
+    },
+    "audio/sounds-fiches/s-final-z/son_s-final-z_lives_gb.mp3": {
+      "octets": 3720,
+      "texte": "lives",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "s-final-z"
+    },
+    "audio/sounds-fiches/s-final-z/son_s-final-z_reads_gb.mp3": {
+      "octets": 3720,
+      "texte": "reads",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "s-final-z"
+    },
+    "audio/sounds-fiches/s-final-z/son_s-final-z_plays_gb.mp3": {
+      "octets": 3360,
+      "texte": "plays",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "s-final-z"
+    },
+    "audio/sounds-fiches/s-final-z/son_s-final-z_go_gb.mp3": {
+      "octets": 3120,
+      "texte": "go",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "s-final-z"
+    },
+    "audio/sounds-fiches/s-final-z/son_s-final-z_go_lent_gb.mp3": {
+      "octets": 3840,
+      "texte": "go",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "s-final-z"
+    },
+    "audio/sounds-fiches/s-final-z/son_s-final-z_goes_lent_gb.mp3": {
+      "octets": 4440,
+      "texte": "goes",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "s-final-z"
+    },
+    "audio/sounds-fiches/s-final-z/son_s-final-z_come_gb.mp3": {
+      "octets": 2880,
+      "texte": "come",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "s-final-z"
+    },
+    "audio/sounds-fiches/s-final-z/son_s-final-z_come_lent_gb.mp3": {
+      "octets": 3720,
+      "texte": "come",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "s-final-z"
+    },
+    "audio/sounds-fiches/s-final-z/son_s-final-z_comes_lent_gb.mp3": {
+      "octets": 4200,
+      "texte": "comes",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "s-final-z"
+    },
+    "audio/sounds-fiches/s-final-z/son_s-final-z_live_gb.mp3": {
+      "octets": 3120,
+      "texte": "live",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "s-final-z"
+    },
+    "audio/sounds-fiches/s-final-z/son_s-final-z_live_lent_gb.mp3": {
+      "octets": 3960,
+      "texte": "live",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "s-final-z"
+    },
+    "audio/sounds-fiches/s-final-z/son_s-final-z_lives_lent_gb.mp3": {
+      "octets": 4680,
+      "texte": "lives",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "s-final-z"
+    },
+    "audio/sounds-fiches/s-final-z/son_s-final-z_read_gb.mp3": {
+      "octets": 2880,
+      "texte": "read",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "s-final-z"
+    },
+    "audio/sounds-fiches/s-final-z/son_s-final-z_read_lent_gb.mp3": {
+      "octets": 3720,
+      "texte": "read",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "s-final-z"
+    },
+    "audio/sounds-fiches/s-final-z/son_s-final-z_reads_lent_gb.mp3": {
+      "octets": 4440,
+      "texte": "reads",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "s-final-z"
+    },
+    "audio/sounds-fiches/s-final-z/son_s-final-z_phrase-1_gb.mp3": {
+      "octets": 8760,
+      "texte": "She goes to work by bus.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "s-final-z"
+    },
+    "audio/sounds-fiches/s-final-z/son_s-final-z_phrase-1_lent_gb.mp3": {
+      "octets": 11880,
+      "texte": "She goes to work by bus.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "s-final-z"
+    },
+    "audio/sounds-fiches/s-final-z/son_s-final-z_phrase-2_gb.mp3": {
+      "octets": 9720,
+      "texte": "He reads the news every morning.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "s-final-z"
+    },
+    "audio/sounds-fiches/s-final-z/son_s-final-z_phrase-2_lent_gb.mp3": {
+      "octets": 13440,
+      "texte": "He reads the news every morning.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "s-final-z"
+    },
+    "audio/sounds-fiches/s-final-z/son_s-final-z_phrase-3_gb.mp3": {
+      "octets": 9840,
+      "texte": "My brother lives near the market.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "s-final-z"
+    },
+    "audio/sounds-fiches/s-final-z/son_s-final-z_phrase-3_lent_gb.mp3": {
+      "octets": 13440,
+      "texte": "My brother lives near the market.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "s-final-z"
+    },
+    "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_know_gb.mp3": {
+      "octets": 3000,
+      "texte": "know",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "lettres-muettes"
+    },
+    "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_listen_gb.mp3": {
+      "octets": 3600,
+      "texte": "listen",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "lettres-muettes"
+    },
+    "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_hour_gb.mp3": {
+      "octets": 3120,
+      "texte": "hour",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "lettres-muettes"
+    },
+    "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_write_gb.mp3": {
+      "octets": 3120,
+      "texte": "write",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "lettres-muettes"
+    },
+    "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_island_gb.mp3": {
+      "octets": 3960,
+      "texte": "island",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "lettres-muettes"
+    },
+    "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_list_gb.mp3": {
+      "octets": 3240,
+      "texte": "list",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "lettres-muettes"
+    },
+    "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_listen_lent_gb.mp3": {
+      "octets": 4440,
+      "texte": "listen",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "lettres-muettes"
+    },
+    "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_list_lent_gb.mp3": {
+      "octets": 4080,
+      "texte": "list",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "lettres-muettes"
+    },
+    "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_iceland_gb.mp3": {
+      "octets": 4080,
+      "texte": "Iceland",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "lettres-muettes"
+    },
+    "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_island_lent_gb.mp3": {
+      "octets": 5040,
+      "texte": "island",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "lettres-muettes"
+    },
+    "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_iceland_lent_gb.mp3": {
+      "octets": 5280,
+      "texte": "Iceland",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "lettres-muettes"
+    },
+    "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_doubt_gb.mp3": {
+      "octets": 3240,
+      "texte": "doubt",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "lettres-muettes"
+    },
+    "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_double_gb.mp3": {
+      "octets": 3360,
+      "texte": "double",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "lettres-muettes"
+    },
+    "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_doubt_lent_gb.mp3": {
+      "octets": 3840,
+      "texte": "doubt",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "lettres-muettes"
+    },
+    "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_double_lent_gb.mp3": {
+      "octets": 4080,
+      "texte": "double",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "lettres-muettes"
+    },
+    "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_white_gb.mp3": {
+      "octets": 3120,
+      "texte": "white",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "lettres-muettes"
+    },
+    "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_write_lent_gb.mp3": {
+      "octets": 3840,
+      "texte": "write",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "lettres-muettes"
+    },
+    "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_white_lent_gb.mp3": {
+      "octets": 3840,
+      "texte": "white",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "lettres-muettes"
+    },
+    "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_phrase-1_gb.mp3": {
+      "octets": 7440,
+      "texte": "I don’t know the answer.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "lettres-muettes"
+    },
+    "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_phrase-1_lent_gb.mp3": {
+      "octets": 9840,
+      "texte": "I don’t know the answer.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "lettres-muettes"
+    },
+    "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_phrase-2_gb.mp3": {
+      "octets": 7320,
+      "texte": "Listen to me, please.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "lettres-muettes"
+    },
+    "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_phrase-2_lent_gb.mp3": {
+      "octets": 9840,
+      "texte": "Listen to me, please.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "lettres-muettes"
+    },
+    "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_phrase-3_gb.mp3": {
+      "octets": 9120,
+      "texte": "The hotel is on the island.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "lettres-muettes"
+    },
+    "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_phrase-3_lent_gb.mp3": {
+      "octets": 12720,
+      "texte": "The hotel is on the island.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "lettres-muettes"
+    },
+    "audio/sounds-fiches/accent-mot/son_accent-mot_record-nom_gb.mp3": {
+      "octets": 4320,
+      "texte": "a record",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "accent-mot"
+    },
+    "audio/sounds-fiches/accent-mot/son_accent-mot_record-verbe_gb.mp3": {
+      "octets": 5040,
+      "texte": "to record",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "accent-mot"
+    },
+    "audio/sounds-fiches/accent-mot/son_accent-mot_present-nom_gb.mp3": {
+      "octets": 4320,
+      "texte": "a present",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "accent-mot"
+    },
+    "audio/sounds-fiches/accent-mot/son_accent-mot_present-verbe_gb.mp3": {
+      "octets": 5160,
+      "texte": "to present",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "accent-mot"
+    },
+    "audio/sounds-fiches/accent-mot/son_accent-mot_increase-nom_gb.mp3": {
+      "octets": 5520,
+      "texte": "an increase",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "accent-mot"
+    },
+    "audio/sounds-fiches/accent-mot/son_accent-mot_record-nom_lent_gb.mp3": {
+      "octets": 5640,
+      "texte": "a record",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "accent-mot"
+    },
+    "audio/sounds-fiches/accent-mot/son_accent-mot_record-verbe_lent_gb.mp3": {
+      "octets": 6120,
+      "texte": "to record",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "accent-mot"
+    },
+    "audio/sounds-fiches/accent-mot/son_accent-mot_present-nom_lent_gb.mp3": {
+      "octets": 5640,
+      "texte": "a present",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "accent-mot"
+    },
+    "audio/sounds-fiches/accent-mot/son_accent-mot_present-verbe_lent_gb.mp3": {
+      "octets": 6360,
+      "texte": "to present",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "accent-mot"
+    },
+    "audio/sounds-fiches/accent-mot/son_accent-mot_increase-verbe_gb.mp3": {
+      "octets": 5160,
+      "texte": "to increase",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "accent-mot"
+    },
+    "audio/sounds-fiches/accent-mot/son_accent-mot_increase-nom_lent_gb.mp3": {
+      "octets": 6240,
+      "texte": "an increase",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "accent-mot"
+    },
+    "audio/sounds-fiches/accent-mot/son_accent-mot_increase-verbe_lent_gb.mp3": {
+      "octets": 6720,
+      "texte": "to increase",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "accent-mot"
+    },
+    "audio/sounds-fiches/accent-mot/son_accent-mot_object-nom_gb.mp3": {
+      "octets": 4920,
+      "texte": "an object",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "accent-mot"
+    },
+    "audio/sounds-fiches/accent-mot/son_accent-mot_object-verbe_gb.mp3": {
+      "octets": 4920,
+      "texte": "to object",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "accent-mot"
+    },
+    "audio/sounds-fiches/accent-mot/son_accent-mot_object-nom_lent_gb.mp3": {
+      "octets": 6000,
+      "texte": "an object",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "accent-mot"
+    },
+    "audio/sounds-fiches/accent-mot/son_accent-mot_object-verbe_lent_gb.mp3": {
+      "octets": 6000,
+      "texte": "to object",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "accent-mot"
+    },
+    "audio/sounds-fiches/accent-mot/son_accent-mot_phrase-1_gb.mp3": {
+      "octets": 9120,
+      "texte": "I have a record of the meeting.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "accent-mot"
+    },
+    "audio/sounds-fiches/accent-mot/son_accent-mot_phrase-1_lent_gb.mp3": {
+      "octets": 12360,
+      "texte": "I have a record of the meeting.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "accent-mot"
+    },
+    "audio/sounds-fiches/accent-mot/son_accent-mot_phrase-2_gb.mp3": {
+      "octets": 8280,
+      "texte": "We need to record the call.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "accent-mot"
+    },
+    "audio/sounds-fiches/accent-mot/son_accent-mot_phrase-2_lent_gb.mp3": {
+      "octets": 11400,
+      "texte": "We need to record the call.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "accent-mot"
+    },
+    "audio/sounds-fiches/accent-mot/son_accent-mot_phrase-3_gb.mp3": {
+      "octets": 10920,
+      "texte": "Please present your passport at the desk.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "accent-mot"
+    },
+    "audio/sounds-fiches/accent-mot/son_accent-mot_phrase-3_lent_gb.mp3": {
+      "octets": 14880,
+      "texte": "Please present your passport at the desk.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "accent-mot"
+    },
+    "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_im_gb.mp3": {
+      "octets": 2760,
+      "texte": "I’m",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "liaisons-contractions"
+    },
+    "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_dont_gb.mp3": {
+      "octets": 3240,
+      "texte": "don’t",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "liaisons-contractions"
+    },
+    "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_isnt_gb.mp3": {
+      "octets": 3600,
+      "texte": "isn’t",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "liaisons-contractions"
+    },
+    "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_whats_gb.mp3": {
+      "octets": 2760,
+      "texte": "what’s",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "liaisons-contractions"
+    },
+    "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_turn-it-on_gb.mp3": {
+      "octets": 5040,
+      "texte": "turn it on",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "liaisons-contractions"
+    },
+    "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_i-am_gb.mp3": {
+      "octets": 3600,
+      "texte": "I am",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "liaisons-contractions"
+    },
+    "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_i-am_lent_gb.mp3": {
+      "octets": 4320,
+      "texte": "I am",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "liaisons-contractions"
+    },
+    "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_im_lent_gb.mp3": {
+      "octets": 3600,
+      "texte": "I’m",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "liaisons-contractions"
+    },
+    "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_do-not_gb.mp3": {
+      "octets": 3840,
+      "texte": "do not",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "liaisons-contractions"
+    },
+    "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_do-not_lent_gb.mp3": {
+      "octets": 4680,
+      "texte": "do not",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "liaisons-contractions"
+    },
+    "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_dont_lent_gb.mp3": {
+      "octets": 4080,
+      "texte": "don’t",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "liaisons-contractions"
+    },
+    "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_is-not_gb.mp3": {
+      "octets": 3960,
+      "texte": "is not",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "liaisons-contractions"
+    },
+    "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_is-not_lent_gb.mp3": {
+      "octets": 4800,
+      "texte": "is not",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "liaisons-contractions"
+    },
+    "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_isnt_lent_gb.mp3": {
+      "octets": 4200,
+      "texte": "isn’t",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "liaisons-contractions"
+    },
+    "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_far_gb.mp3": {
+      "octets": 2640,
+      "texte": "far",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "liaisons-contractions"
+    },
+    "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_far-away_gb.mp3": {
+      "octets": 4560,
+      "texte": "far away",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "liaisons-contractions"
+    },
+    "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_far_lent_gb.mp3": {
+      "octets": 3360,
+      "texte": "far",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "liaisons-contractions"
+    },
+    "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_far-away_lent_gb.mp3": {
+      "octets": 6000,
+      "texte": "far away",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "liaisons-contractions"
+    },
+    "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_phrase-1_gb.mp3": {
+      "octets": 9600,
+      "texte": "I’m at the hotel with my family.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "liaisons-contractions"
+    },
+    "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_phrase-1_lent_gb.mp3": {
+      "octets": 13440,
+      "texte": "I’m at the hotel with my family.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "liaisons-contractions"
+    },
+    "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_phrase-2_gb.mp3": {
+      "octets": 7440,
+      "texte": "Don’t worry, it’s fine.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "liaisons-contractions"
+    },
+    "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_phrase-2_lent_gb.mp3": {
+      "octets": 10080,
+      "texte": "Don’t worry, it’s fine.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "liaisons-contractions"
+    },
+    "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_phrase-3_gb.mp3": {
+      "octets": 6960,
+      "texte": "Turn it off, please.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "liaisons-contractions"
+    },
+    "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_phrase-3_lent_gb.mp3": {
+      "octets": 9360,
+      "texte": "Turn it off, please.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "liaisons-contractions"
+    },
+    "audio/sounds-fiches/intonation/son_intonation_please_gb.mp3": {
+      "octets": 5520,
+      "texte": "Please.",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "intonation"
+    },
+    "audio/sounds-fiches/intonation/son_intonation_sorry-question_gb.mp3": {
+      "octets": 4320,
+      "texte": "Sorry?",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "intonation"
+    },
+    "audio/sounds-fiches/intonation/son_intonation_thank-you_gb.mp3": {
+      "octets": 6000,
+      "texte": "Thank you.",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "intonation"
+    },
+    "audio/sounds-fiches/intonation/son_intonation_really-question_gb.mp3": {
+      "octets": 5280,
+      "texte": "Really?",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "intonation"
+    },
+    "audio/sounds-fiches/intonation/son_intonation_excuse-me-question_gb.mp3": {
+      "octets": 6000,
+      "texte": "Excuse me?",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "intonation"
+    },
+    "audio/sounds-fiches/intonation/son_intonation_youre-coming-affirmation_gb.mp3": {
+      "octets": 5040,
+      "texte": "You’re coming.",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "intonation"
+    },
+    "audio/sounds-fiches/intonation/son_intonation_youre-coming-question_gb.mp3": {
+      "octets": 5040,
+      "texte": "You’re coming?",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "intonation"
+    },
+    "audio/sounds-fiches/intonation/son_intonation_youre-coming-affirmation_lent_gb.mp3": {
+      "octets": 6720,
+      "texte": "You’re coming.",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "intonation"
+    },
+    "audio/sounds-fiches/intonation/son_intonation_youre-coming-question_lent_gb.mp3": {
+      "octets": 6720,
+      "texte": "You’re coming?",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "intonation"
+    },
+    "audio/sounds-fiches/intonation/son_intonation_you-like-it-affirmation_gb.mp3": {
+      "octets": 5280,
+      "texte": "You like it.",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "intonation"
+    },
+    "audio/sounds-fiches/intonation/son_intonation_you-like-it-question_gb.mp3": {
+      "octets": 5280,
+      "texte": "You like it?",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "intonation"
+    },
+    "audio/sounds-fiches/intonation/son_intonation_you-like-it-affirmation_lent_gb.mp3": {
+      "octets": 6840,
+      "texte": "You like it.",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "intonation"
+    },
+    "audio/sounds-fiches/intonation/son_intonation_you-like-it-question_lent_gb.mp3": {
+      "octets": 6960,
+      "texte": "You like it?",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "intonation"
+    },
+    "audio/sounds-fiches/intonation/son_intonation_coffee-affirmation_gb.mp3": {
+      "octets": 5040,
+      "texte": "Coffee.",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "intonation"
+    },
+    "audio/sounds-fiches/intonation/son_intonation_coffee-question_gb.mp3": {
+      "octets": 4680,
+      "texte": "Coffee?",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "intonation"
+    },
+    "audio/sounds-fiches/intonation/son_intonation_coffee-affirmation_lent_gb.mp3": {
+      "octets": 6480,
+      "texte": "Coffee.",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "intonation"
+    },
+    "audio/sounds-fiches/intonation/son_intonation_coffee-question_lent_gb.mp3": {
+      "octets": 6000,
+      "texte": "Coffee?",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "intonation"
+    },
+    "audio/sounds-fiches/intonation/son_intonation_right-affirmation_gb.mp3": {
+      "octets": 4920,
+      "texte": "Right.",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "intonation"
+    },
+    "audio/sounds-fiches/intonation/son_intonation_right-question_gb.mp3": {
+      "octets": 4680,
+      "texte": "Right?",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "intonation"
+    },
+    "audio/sounds-fiches/intonation/son_intonation_right-affirmation_lent_gb.mp3": {
+      "octets": 4680,
+      "texte": "Right.",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "intonation"
+    },
+    "audio/sounds-fiches/intonation/son_intonation_right-question_lent_gb.mp3": {
+      "octets": 4680,
+      "texte": "Right?",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "intonation"
+    },
+    "audio/sounds-fiches/intonation/son_intonation_phrase-1_gb.mp3": {
+      "octets": 7920,
+      "texte": "You’re coming to the party?",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "intonation"
+    },
+    "audio/sounds-fiches/intonation/son_intonation_phrase-1_lent_gb.mp3": {
+      "octets": 11040,
+      "texte": "You’re coming to the party?",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "intonation"
+    },
+    "audio/sounds-fiches/intonation/son_intonation_phrase-2_gb.mp3": {
+      "octets": 6960,
+      "texte": "Your room is ready.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "intonation"
+    },
+    "audio/sounds-fiches/intonation/son_intonation_phrase-2_lent_gb.mp3": {
+      "octets": 9240,
+      "texte": "Your room is ready.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "intonation"
+    },
+    "audio/sounds-fiches/intonation/son_intonation_phrase-3_gb.mp3": {
+      "octets": 9600,
+      "texte": "Sorry? Could you repeat that, please?",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "intonation"
+    },
+    "audio/sounds-fiches/intonation/son_intonation_phrase-3_lent_gb.mp3": {
+      "octets": 12720,
+      "texte": "Sorry? Could you repeat that, please?",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "intonation"
+    }
+  }
+}

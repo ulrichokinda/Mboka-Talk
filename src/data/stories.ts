@@ -18,6 +18,8 @@ const ORIGINAL_STORIES: Story[] = [
     origin: { kind: 'original', note: 'original' },
     level: 'a1',
     intro: 'Le premier jour de Chantal au marché d’Adjamé. Vocabulaire : accueil, prix, nombres.',
+    image: '/images/stories/marche-matin.svg',
+    imageAlt: 'Chantal vend du tissu jaune au marché à six heures du matin',
     paragraphs: [
       {
         en: 'Chantal is seventeen. She sells fabric with her aunt. The market opens at six.',
@@ -61,6 +63,8 @@ const ORIGINAL_STORIES: Story[] = [
     origin: { kind: 'folktale', note: 'conte traditionnel d’Afrique de l’Ouest, adaptation libre' },
     level: 'a1',
     intro: 'Un petit animal, une grande faim, une leçon de sagesse. Conte du Sahel adapté.',
+    image: '/images/stories/lievre-manguier.svg',
+    imageAlt: 'Le lièvre affamé regarde les mangues hautes dans le manguier',
     paragraphs: [
       {
         en: 'In the dry season, food is rare. The hare is hungry. He walks all day.',
@@ -106,6 +110,8 @@ const ORIGINAL_STORIES: Story[] = [
     origin: { kind: 'original', note: 'original — prolonge le module Chauffeur' },
     level: 'a2',
     intro: 'Moussa, chauffeur, et un soir d’orage à Bamako. Vocabulaire : négociation, délais, promesses.',
+    image: '/images/stories/chauffeur-pluie.svg',
+    imageAlt: 'Moussa au volant de son taxi sous une pluie d’orage',
     paragraphs: [
       {
         en: 'Moussa drove taxis for three years. He knew every street of Bamako. But that evening, the rain changed everything.',
@@ -204,6 +210,8 @@ const ORIGINAL_STORIES: Story[] = [
     origin: { kind: 'original', note: 'original — prolonge le module Hôtellerie' },
     level: 'b1',
     intro: 'Aminata a travaillé à la réception depuis cinq ans. Ce client-là, elle ne l’oubliera pas. Present perfect, conditionnels.',
+    image: '/images/stories/reception-nuit.svg',
+    imageAlt: 'Aminata à la réception de l’hôtel tard le soir',
     paragraphs: [
       {
         en: 'Aminata has worked at the Hôtel du Fleuve for five years. She has seen everything: lost passports, broken air conditioning, guests who shout. Nothing surprises her anymore.',

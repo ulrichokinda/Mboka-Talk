@@ -40,9 +40,11 @@ export default defineConfig(({ mode }) => {
                   urlPattern: /\/audio\/.*\.(?:mp3|json)$/,
                   handler: 'CacheFirst',
                   options: {
+                    // Même cache que le téléchargement par chapitre (soundDownloads.ts) :
+                    // sons difficiles, écoutes et histoires partagent ~500 fichiers.
                     cacheName: 'mboka-audio-v1',
                     expiration: {
-                      maxEntries: 400,
+                      maxEntries: 900,
                       maxAgeSeconds: 60 * 60 * 24 * 180,
                     },
                     cacheableResponse: { statuses: [0, 200] },

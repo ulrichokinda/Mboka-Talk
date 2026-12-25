@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 290" role="img" aria-label="Deux collègues discutent autour d'une table de réunion">
+  <rect width="480" height="290" fill="#fbf1df"/>
+  <rect x="30" y="25" width="170" height="100" rx="8" fill="#d7ebf5" stroke="#8a5a2b" stroke-width="8"/>
+  <rect x="0" y="220" width="480" height="70" fill="#d9b98a"/>
+  <rect x="110" y="170" width="260" height="26" rx="10" fill="#a2703c"/>
+  <rect x="130" y="196" width="18" height="66" fill="#7b5227"/><rect x="332" y="196" width="18" height="66" fill="#7b5227"/>
+  <rect x="190" y="138" width="74" height="34" rx="4" fill="#fff8ea" stroke="#b07a45" stroke-width="3"/>
+  <g><circle cx="130" cy="104" r="30" fill="#6f4126"/><path d="M86 152 Q130 124 174 152 L184 190 L76 190 Z" fill="#2f6f8f"/></g>
+  <g><circle cx="350" cy="104" r="30" fill="#5b3720"/><path d="M306 152 Q350 124 394 152 L404 190 L296 190 Z" fill="#d05a3a"/></g>
+  <path d="M126 110 Q130 60 156 96" stroke="#2b2b2b" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <circle cx="360" cy="50" r="30" fill="#fff8ea" stroke="#2f6f8f" stroke-width="6"/>
+  <path d="M360 50 L360 32 M360 50 L373 56" stroke="#2b2b2b" stroke-width="4" stroke-linecap="round"/>
+  <rect x="222" y="70" width="64" height="34" rx="12" fill="#f6d98a"/>
+</svg>

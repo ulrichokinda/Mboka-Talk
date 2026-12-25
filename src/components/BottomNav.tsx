@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { BookOpen, BookOpenText, Compass, Home, Layers, Repeat, Settings } from 'lucide-react';
+import { BookOpen, BookOpenText, Compass, Ear, Home, Layers, Repeat, Settings } from 'lucide-react';
 import { store, useMboka } from '../lib/store';
 import { t } from '../lib/i18n';
 
@@ -7,6 +7,7 @@ import { t } from '../lib/i18n';
 const items: { to: string; labelKey: string; icon: typeof Home; badge?: boolean }[] = [
   { to: '/', labelKey: 'nav.home', icon: Home },
   { to: '/parcours', labelKey: 'nav.path', icon: Compass },
+  { to: '/sounds', labelKey: 'nav.sounds', icon: Ear },
   { to: '/review', labelKey: 'nav.review', icon: Repeat, badge: true },
   { to: '/grammar', labelKey: 'nav.grammar', icon: BookOpen },
   { to: '/stories', labelKey: 'nav.stories', icon: BookOpenText },
@@ -27,7 +28,7 @@ export default function BottomNav() {
       className="fixed inset-x-0 bottom-0 z-20 border-t border-sand-200/80 bg-sand/95 backdrop-blur-md"
       style={{ paddingBottom: 'var(--mboka-safe-bottom)' }}
     >
-      <div className="mx-auto grid max-w-md grid-cols-7">
+      <div className="mx-auto grid max-w-md grid-cols-8">
         {items.map(({ to, labelKey, icon: Icon, badge }) => {
           const showBadge = badge && due > 0;
           return (
@@ -36,7 +37,7 @@ export default function BottomNav() {
               to={to}
               end={to === '/'}
               className={({ isActive }) =>
-                `relative flex flex-col items-center gap-1 pb-2.5 pt-2 text-[10px] font-semibold transition ${
+                `relative flex flex-col items-center gap-1 pb-2.5 pt-2 text-[9px] font-semibold transition ${
                   isActive ? 'text-brand-800' : 'text-stone-400 hover:text-stone-600'
                 }`
               }

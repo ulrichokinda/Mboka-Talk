@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 290" role="img" aria-label="Bureau avec une lettre administrative, un dossier, un tampon et un téléphone">
+  <rect width="480" height="290" fill="#e9d6b8"/>
+  <rect x="0" y="210" width="480" height="80" fill="#a2703c"/>
+  <rect x="40" y="60" width="180" height="130" rx="6" fill="#fff8ea" stroke="#b07a45" stroke-width="3"/>
+  <path d="M58 86 H200 M58 104 H186 M58 122 H196 M58 140 H150" stroke="#b07a45" stroke-width="5" stroke-linecap="round"/>
+  <path d="M40 60 L130 122 L220 60" fill="none" stroke="#b07a45" stroke-width="3"/>
+  <rect x="92" y="30" width="76" height="32" rx="4" fill="#c05a2e"/>
+  <path d="M106 46 Q118 36 130 46 Q142 56 150 46" stroke="#fbf1df" stroke-width="4" fill="none"/>
+  <rect x="250" y="90" width="110" height="140" rx="8" fill="#2f8f7a"/>
+  <rect x="264" y="112" width="82" height="10" rx="4" fill="#bfe3d8"/>
+  <rect x="264" y="134" width="60" height="10" rx="4" fill="#bfe3d8"/>
+  <g><rect x="380" y="148" width="42" height="68" rx="8" fill="#d05a3a"/><rect x="390" y="130" width="22" height="24" rx="6" fill="none" stroke="#7b5227" stroke-width="6"/></g>
+  <g><rect x="318" y="200" width="110" height="46" rx="10" fill="#2f3a45"/>
+    <rect x="330" y="208" width="86" height="26" rx="4" fill="#bfe3f2"/>
+    <circle cx="424" cy="222" r="5" fill="#d9d4c7"/>
+  </g>
+</svg>

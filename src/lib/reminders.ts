@@ -38,9 +38,6 @@ export function chapterReminderText(chapterTitle: string | undefined, remaining:
 /** Heure du rappel hebdomadaire : lundi matin, quand le concours change. */
 export const WEEKLY_REMINDER_HOUR = 8;
 
-/** Étiquette stable de la notification hebdomadaire (annulation ciblée). */
-export const WEEKLY_REMINDER_TAG = 'mboka-weekly-reminder';
-
 /** Texte de l’annonce du lundi : le nouveau concours de la semaine. */
 export const WEEKLY_CONTEST_TEXT =
   '🗓️ Nouveau concours de la semaine : 10 questions, un score, la moyenne de ton pays. À toi de jouer.';

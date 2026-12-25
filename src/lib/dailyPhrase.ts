@@ -54,7 +54,7 @@ export interface DailyAnswer {
 }
 
 /** On garde 30 jours de réponses : assez pour revenir en arrière, borné en taille. */
-export const MAX_SAVED_ANSWERS = 30;
+const MAX_SAVED_ANSWERS = 30;
 
 async function readAnswers(): Promise<Record<string, DailyAnswer>> {
   const raw = await storage.get<Record<string, DailyAnswer>>(KEYS.dailyPhraseAnswers, {});

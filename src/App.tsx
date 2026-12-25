@@ -16,6 +16,7 @@ const ProgressPage = lazy(() => import('./pages/ProgressPage'));
 const PacksPage = lazy(() => import('./pages/PacksPage'));
 const SettingsPage = lazy(() => import('./pages/SettingsPage'));
 const SoundLessonPage = lazy(() => import('./pages/SoundLessonPage'));
+const SoundsPage = lazy(() => import('./pages/SoundsPage'));
 const ModalQuizPage = lazy(() => import('./pages/ModalQuizPage'));
 const GrammarPage = lazy(() => import('./pages/GrammarPage'));
 const RealEnglishPage = lazy(() => import('./pages/RealEnglishPage'));
@@ -41,6 +42,7 @@ const UnitPage = lazy(() => import('./pages/UnitPage'));
 const ChapterTestPage = lazy(() => import('./pages/ChapterTestPage'));
 const ChapterCertificatesPage = lazy(() => import('./pages/ChapterCertificatesPage'));
 const JobsPage = lazy(() => import('./pages/JobsPage'));
+const ConversationsPage = lazy(() => import('./pages/ConversationsPage'));
 
 /** Attente d'un écran chargé à la demande (quelques centaines de ms au pire). */
 function PageLoading() {
@@ -73,6 +75,8 @@ export default function App() {
             <Route path="/conjugaison/:id" element={<ConjugationPage />} />
             <Route path="/stories" element={<StoriesPage />} />
             <Route path="/stories/:id" element={<StoriesPage />} />
+            <Route path="/conversations" element={<ConversationsPage />} />
+            <Route path="/conversations/:id" element={<ConversationsPage />} />
             <Route path="/phrase-du-jour" element={<DailyPhrasePage />} />
             <Route path="/certificat" element={<CertificatePage />} />
             <Route path="/certificat/:id" element={<CertificateVerifyPage />} />
@@ -83,6 +87,7 @@ export default function App() {
             <Route path="/certificats" element={<ChapterCertificatesPage />} />
             <Route path="/metiers" element={<JobsPage />} />
             <Route path="/lesson/:id" element={<LessonPage />} />
+            <Route path="/sounds" element={<SoundsPage />} />
             <Route path="/sound/:id" element={<SoundLessonPage />} />
             <Route path="/listening" element={<ListeningPage />} />
             <Route path="/listening/:id" element={<ListenLessonPage />} />

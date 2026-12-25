@@ -1,0 +1,4696 @@
+{
+  "version": 1,
+  "accent": "en-GB",
+  "accents": [
+    {
+      "id": "en-GB",
+      "label": "Anglais britannique (RP / standard)",
+      "voix": "bf_emma"
+    }
+  ],
+  "groupes": [
+    {
+      "id": "voyelles",
+      "label": "Voyelles"
+    },
+    {
+      "id": "consonnes",
+      "label": "Consonnes"
+    },
+    {
+      "id": "terminaisons",
+      "label": "Terminaisons"
+    },
+    {
+      "id": "rythme",
+      "label": "Rythme et intonation"
+    }
+  ],
+  "fiches": [
+    {
+      "id": "o-court",
+      "titre": "Le « o » court — job, boss, stop, shop",
+      "groupe": "voyelles",
+      "niveau": "A1",
+      "chapitre": "c1",
+      "accent": "en-GB",
+      "ipa": "/ɒ/",
+      "astuce": "Arrondis légèrement les lèvres et ouvre la bouche, comme pour un « o » très bref. Le son est court et sec : la mâchoire bouge à peine. Ne l'allonge jamais comme le « o » français de « mot ».",
+      "erreur": "Le francophone dit « jobbe » avec un « o » long, ou l'ouvre en « ah » (« jab »). En anglais britannique, « job » est bref et arrondi. Rappel : « go » et « no » se disent « oh » (son long), et « love » se dit « uh ».",
+      "mots": [
+        {
+          "en": "job",
+          "fr": "emploi, travail",
+          "metier": "chauffeur",
+          "audio": "audio/sounds-fiches/o-court/son_o-court_job_gb.mp3"
+        },
+        {
+          "en": "boss",
+          "fr": "patron, chef",
+          "metier": "tous les métiers",
+          "audio": "audio/sounds-fiches/o-court/son_o-court_boss_gb.mp3"
+        },
+        {
+          "en": "stop",
+          "fr": "arrêt, arrêter",
+          "metier": "chauffeur",
+          "audio": "audio/sounds-fiches/o-court/son_o-court_stop_gb.mp3"
+        },
+        {
+          "en": "shop",
+          "fr": "boutique",
+          "metier": "vendeur",
+          "audio": "audio/sounds-fiches/o-court/son_o-court_shop_gb.mp3"
+        },
+        {
+          "en": "watch",
+          "fr": "montre, surveiller",
+          "metier": "sécurité",
+          "audio": "audio/sounds-fiches/o-court/son_o-court_watch_gb.mp3"
+        }
+      ],
+      "paires": [
+        {
+          "id": "o-court-p1",
+          "a": "job",
+          "b": "jab",
+          "note": "emploi vs coup rapide — « job » garde un « o » court",
+          "metier": "chauffeur : It’s a good job.",
+          "audioA": "audio/sounds-fiches/o-court/son_o-court_job_gb.mp3",
+          "audioB": "audio/sounds-fiches/o-court/son_o-court_jab_gb.mp3",
+          "audioALent": "audio/sounds-fiches/o-court/son_o-court_job_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/o-court/son_o-court_jab_lent_gb.mp3"
+        },
+        {
+          "id": "o-court-p2",
+          "a": "boss",
+          "b": "bus",
+          "note": "patron vs bus — lèvres arrondies pour « boss »",
+          "metier": "chauffeur : the bus",
+          "audioA": "audio/sounds-fiches/o-court/son_o-court_boss_gb.mp3",
+          "audioB": "audio/sounds-fiches/o-court/son_o-court_bus_gb.mp3",
+          "audioALent": "audio/sounds-fiches/o-court/son_o-court_boss_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/o-court/son_o-court_bus_lent_gb.mp3"
+        },
+        {
+          "id": "o-court-p3",
+          "a": "stop",
+          "b": "step",
+          "note": "arrêter vs un pas — « stop » est plus rond et plus court",
+          "metier": "chauffeur : stop here",
+          "audioA": "audio/sounds-fiches/o-court/son_o-court_stop_gb.mp3",
+          "audioB": "audio/sounds-fiches/o-court/son_o-court_step_gb.mp3",
+          "audioALent": "audio/sounds-fiches/o-court/son_o-court_stop_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/o-court/son_o-court_step_lent_gb.mp3"
+        },
+        {
+          "id": "o-court-p4",
+          "a": "shop",
+          "b": "ship",
+          "note": "boutique vs bateau — « o » court contre « i » bref",
+          "metier": "vendeur",
+          "audioA": "audio/sounds-fiches/o-court/son_o-court_shop_gb.mp3",
+          "audioB": "audio/sounds-fiches/o-court/son_o-court_ship_gb.mp3",
+          "audioALent": "audio/sounds-fiches/o-court/son_o-court_shop_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/o-court/son_o-court_ship_lent_gb.mp3"
+        }
+      ],
+      "qcm": [
+        {
+          "id": "o-court-q1",
+          "audio": "audio/sounds-fiches/o-court/son_o-court_job_gb.mp3",
+          "options": [
+            "job",
+            "jab"
+          ],
+          "answer": "job",
+          "explication": "« job » : « o » court et arrondi, pas « jab ».",
+          "metier": "chauffeur : It’s a good job."
+        },
+        {
+          "id": "o-court-q2",
+          "audio": "audio/sounds-fiches/o-court/son_o-court_bus_gb.mp3",
+          "options": [
+            "boss",
+            "bus"
+          ],
+          "answer": "bus",
+          "explication": "« bus » : son « eu » très ouvert, la bouche ne s’arrondit pas.",
+          "metier": "chauffeur : the bus"
+        },
+        {
+          "id": "o-court-q3",
+          "audio": "audio/sounds-fiches/o-court/son_o-court_stop_gb.mp3",
+          "options": [
+            "stop",
+            "step"
+          ],
+          "answer": "stop",
+          "explication": "« stop » : « o » court ; « step » est plus fermé.",
+          "metier": "chauffeur : stop here"
+        },
+        {
+          "id": "o-court-q4",
+          "audio": "audio/sounds-fiches/o-court/son_o-court_ship_gb.mp3",
+          "options": [
+            "shop",
+            "ship"
+          ],
+          "answer": "ship",
+          "explication": "« ship » : « i » bref ; « shop » a un « o » arrondi.",
+          "metier": "vendeur"
+        },
+        {
+          "id": "o-court-q5",
+          "audio": "audio/sounds-fiches/o-court/son_o-court_boss_gb.mp3",
+          "options": [
+            "boss",
+            "bus"
+          ],
+          "answer": "boss",
+          "explication": "« boss » : lèvres arrondies ; « bus » est plus ouvert.",
+          "metier": "chauffeur : the bus"
+        }
+      ],
+      "test": [
+        {
+          "id": "o-court-t1",
+          "audio": "audio/sounds-fiches/o-court/son_o-court_jab_gb.mp3",
+          "options": [
+            "job",
+            "jab"
+          ],
+          "answer": "jab",
+          "explication": "emploi vs coup rapide — « job » garde un « o » court"
+        },
+        {
+          "id": "o-court-t2",
+          "audio": "audio/sounds-fiches/o-court/son_o-court_boss_gb.mp3",
+          "options": [
+            "boss",
+            "bus"
+          ],
+          "answer": "boss",
+          "explication": "patron vs bus — lèvres arrondies pour « boss »"
+        },
+        {
+          "id": "o-court-t3",
+          "audio": "audio/sounds-fiches/o-court/son_o-court_step_gb.mp3",
+          "options": [
+            "stop",
+            "step"
+          ],
+          "answer": "step",
+          "explication": "arrêter vs un pas — « stop » est plus rond et plus court"
+        },
+        {
+          "id": "o-court-t4",
+          "audio": "audio/sounds-fiches/o-court/son_o-court_shop_gb.mp3",
+          "options": [
+            "shop",
+            "ship"
+          ],
+          "answer": "shop",
+          "explication": "boutique vs bateau — « o » court contre « i » bref"
+        },
+        {
+          "id": "o-court-t5",
+          "audio": "audio/sounds-fiches/o-court/son_o-court_job_gb.mp3",
+          "options": [
+            "job",
+            "jab"
+          ],
+          "answer": "job",
+          "explication": "emploi vs coup rapide — « job » garde un « o » court"
+        }
+      ],
+      "shadowing": [
+        {
+          "id": "o-court-s1",
+          "en": "I have a good job at the shop.",
+          "fr": "J’ai un bon travail à la boutique.",
+          "metier": "Vendeur",
+          "audio": "audio/sounds-fiches/o-court/son_o-court_phrase-1_gb.mp3",
+          "audioLent": "audio/sounds-fiches/o-court/son_o-court_phrase-1_lent_gb.mp3"
+        },
+        {
+          "id": "o-court-s2",
+          "en": "Stop the bus near the shop, please.",
+          "fr": "Arrêtez le bus près de la boutique, s’il vous plaît.",
+          "metier": "Chauffeur",
+          "audio": "audio/sounds-fiches/o-court/son_o-court_phrase-2_gb.mp3",
+          "audioLent": "audio/sounds-fiches/o-court/son_o-court_phrase-2_lent_gb.mp3"
+        },
+        {
+          "id": "o-court-s3",
+          "en": "My boss is in the shop.",
+          "fr": "Mon patron est dans la boutique.",
+          "metier": "Vendeur",
+          "audio": "audio/sounds-fiches/o-court/son_o-court_phrase-3_gb.mp3",
+          "audioLent": "audio/sounds-fiches/o-court/son_o-court_phrase-3_lent_gb.mp3"
+        }
+      ]
+    },
+    {
+      "id": "h-aspire",
+      "titre": "Le « h » aspiré — house, happy, hello",
+      "groupe": "consonnes",
+      "niveau": "A1",
+      "chapitre": "c1",
+      "accent": "en-GB",
+      "ipa": "/h/",
+      "astuce": "Souffle doucement avant la voyelle, comme pour embuer une vitre. La gorge ne frotte pas : c’est juste de l’air. Garde la main devant la bouche, tu dois la sentir.",
+      "erreur": "En français, le « h » est muet (« hôtel », « heure »). Beaucoup de francophones disent « ouse » pour « house » ou « ello » pour « hello » : l’anglophone n’entend plus le mot. Le « h » doit toujours s’entendre.",
+      "mots": [
+        {
+          "en": "house",
+          "fr": "maison",
+          "metier": "chauffeur : adresse",
+          "audio": "audio/sounds-fiches/h-aspire/son_h-aspire_house_gb.mp3"
+        },
+        {
+          "en": "happy",
+          "fr": "heureux, content",
+          "metier": "accueil",
+          "audio": "audio/sounds-fiches/h-aspire/son_h-aspire_happy_gb.mp3"
+        },
+        {
+          "en": "hello",
+          "fr": "bonjour",
+          "metier": "accueil",
+          "audio": "audio/sounds-fiches/h-aspire/son_h-aspire_hello_gb.mp3"
+        },
+        {
+          "en": "hotel",
+          "fr": "hôtel",
+          "metier": "hôtellerie",
+          "audio": "audio/sounds-fiches/h-aspire/son_h-aspire_hotel_gb.mp3"
+        },
+        {
+          "en": "hurry",
+          "fr": "se dépêcher",
+          "metier": "chauffeur",
+          "audio": "audio/sounds-fiches/h-aspire/son_h-aspire_hurry_gb.mp3"
+        }
+      ],
+      "paires": [
+        {
+          "id": "h-aspire-p1",
+          "a": "eat",
+          "b": "heat",
+          "note": "manger vs la chaleur — sans « h » vs avec « h »",
+          "audioA": "audio/sounds-fiches/h-aspire/son_h-aspire_eat_gb.mp3",
+          "audioB": "audio/sounds-fiches/h-aspire/son_h-aspire_heat_gb.mp3",
+          "audioALent": "audio/sounds-fiches/h-aspire/son_h-aspire_eat_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/h-aspire/son_h-aspire_heat_lent_gb.mp3"
+        },
+        {
+          "id": "h-aspire-p2",
+          "a": "old",
+          "b": "hold",
+          "note": "vieux vs tenir — le souffle change le mot",
+          "metier": "sécurité : hold the door",
+          "audioA": "audio/sounds-fiches/h-aspire/son_h-aspire_old_gb.mp3",
+          "audioB": "audio/sounds-fiches/h-aspire/son_h-aspire_hold_gb.mp3",
+          "audioALent": "audio/sounds-fiches/h-aspire/son_h-aspire_old_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/h-aspire/son_h-aspire_hold_lent_gb.mp3"
+        },
+        {
+          "id": "h-aspire-p3",
+          "a": "ill",
+          "b": "hill",
+          "note": "malade vs colline — sans « h » vs avec « h »",
+          "audioA": "audio/sounds-fiches/h-aspire/son_h-aspire_ill_gb.mp3",
+          "audioB": "audio/sounds-fiches/h-aspire/son_h-aspire_hill_gb.mp3",
+          "audioALent": "audio/sounds-fiches/h-aspire/son_h-aspire_ill_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/h-aspire/son_h-aspire_hill_lent_gb.mp3"
+        },
+        {
+          "id": "h-aspire-p4",
+          "a": "air",
+          "b": "hair",
+          "note": "air vs cheveux — sans « h » vs avec « h »",
+          "audioA": "audio/sounds-fiches/h-aspire/son_h-aspire_air_gb.mp3",
+          "audioB": "audio/sounds-fiches/h-aspire/son_h-aspire_hair_gb.mp3",
+          "audioALent": "audio/sounds-fiches/h-aspire/son_h-aspire_air_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/h-aspire/son_h-aspire_hair_lent_gb.mp3"
+        }
+      ],
+      "qcm": [
+        {
+          "id": "h-aspire-q1",
+          "audio": "audio/sounds-fiches/h-aspire/son_h-aspire_heat_gb.mp3",
+          "options": [
+            "eat",
+            "heat"
+          ],
+          "answer": "heat",
+          "explication": "« heat » commence par un souffle ; « eat » n’en a pas."
+        },
+        {
+          "id": "h-aspire-q2",
+          "audio": "audio/sounds-fiches/h-aspire/son_h-aspire_hold_gb.mp3",
+          "options": [
+            "old",
+            "hold"
+          ],
+          "answer": "hold",
+          "explication": "« hold » : on souffle au début ; « old » commence directement par la voyelle.",
+          "metier": "sécurité : hold the door"
+        },
+        {
+          "id": "h-aspire-q3",
+          "audio": "audio/sounds-fiches/h-aspire/son_h-aspire_hill_gb.mp3",
+          "options": [
+            "ill",
+            "hill"
+          ],
+          "answer": "hill",
+          "explication": "« hill » : souffle audible ; « ill » non."
+        },
+        {
+          "id": "h-aspire-q4",
+          "audio": "audio/sounds-fiches/h-aspire/son_h-aspire_hair_gb.mp3",
+          "options": [
+            "air",
+            "hair"
+          ],
+          "answer": "hair",
+          "explication": "« hair » : souffle au début ; « air » non."
+        },
+        {
+          "id": "h-aspire-q5",
+          "audio": "audio/sounds-fiches/h-aspire/son_h-aspire_old_gb.mp3",
+          "options": [
+            "old",
+            "hold"
+          ],
+          "answer": "old",
+          "explication": "« old » : pas de souffle ; « hold » en a un.",
+          "metier": "sécurité : hold the door"
+        }
+      ],
+      "test": [
+        {
+          "id": "h-aspire-t1",
+          "audio": "audio/sounds-fiches/h-aspire/son_h-aspire_eat_gb.mp3",
+          "options": [
+            "eat",
+            "heat"
+          ],
+          "answer": "eat",
+          "explication": "manger vs la chaleur — sans « h » vs avec « h »"
+        },
+        {
+          "id": "h-aspire-t2",
+          "audio": "audio/sounds-fiches/h-aspire/son_h-aspire_hold_gb.mp3",
+          "options": [
+            "old",
+            "hold"
+          ],
+          "answer": "hold",
+          "explication": "vieux vs tenir — le souffle change le mot"
+        },
+        {
+          "id": "h-aspire-t3",
+          "audio": "audio/sounds-fiches/h-aspire/son_h-aspire_ill_gb.mp3",
+          "options": [
+            "ill",
+            "hill"
+          ],
+          "answer": "ill",
+          "explication": "malade vs colline — sans « h » vs avec « h »"
+        },
+        {
+          "id": "h-aspire-t4",
+          "audio": "audio/sounds-fiches/h-aspire/son_h-aspire_hair_gb.mp3",
+          "options": [
+            "air",
+            "hair"
+          ],
+          "answer": "hair",
+          "explication": "air vs cheveux — sans « h » vs avec « h »"
+        },
+        {
+          "id": "h-aspire-t5",
+          "audio": "audio/sounds-fiches/h-aspire/son_h-aspire_heat_gb.mp3",
+          "options": [
+            "eat",
+            "heat"
+          ],
+          "answer": "heat",
+          "explication": "manger vs la chaleur — sans « h » vs avec « h »"
+        }
+      ],
+      "shadowing": [
+        {
+          "id": "h-aspire-s1",
+          "en": "Hello, welcome to our hotel.",
+          "fr": "Bonjour, bienvenue dans notre hôtel.",
+          "metier": "Hôtellerie",
+          "audio": "audio/sounds-fiches/h-aspire/son_h-aspire_phrase-1_gb.mp3",
+          "audioLent": "audio/sounds-fiches/h-aspire/son_h-aspire_phrase-1_lent_gb.mp3"
+        },
+        {
+          "id": "h-aspire-s2",
+          "en": "Hold the door, please.",
+          "fr": "Tenez la porte, s’il vous plaît.",
+          "metier": "Sécurité",
+          "audio": "audio/sounds-fiches/h-aspire/son_h-aspire_phrase-2_gb.mp3",
+          "audioLent": "audio/sounds-fiches/h-aspire/son_h-aspire_phrase-2_lent_gb.mp3"
+        },
+        {
+          "id": "h-aspire-s3",
+          "en": "Hurry, the bus is here!",
+          "fr": "Vite, le bus est là !",
+          "metier": "Chauffeur",
+          "audio": "audio/sounds-fiches/h-aspire/son_h-aspire_phrase-3_gb.mp3",
+          "audioLent": "audio/sounds-fiches/h-aspire/son_h-aspire_phrase-3_lent_gb.mp3"
+        }
+      ]
+    },
+    {
+      "id": "th-sourd",
+      "titre": "Le « th » sourd — think, three, thanks",
+      "groupe": "consonnes",
+      "niveau": "A1+",
+      "chapitre": "c2",
+      "accent": "en-GB",
+      "ipa": "/θ/",
+      "astuce": "Pose le bout de la langue entre les dents et souffle sans faire vibrer la gorge. L’air passe au-dessus de la langue, comme un léger « s » qui zézaie. Tu peux le sentir sur ton doigt devant la bouche.",
+      "erreur": "Le français n’a pas ce son : on remplace souvent « th » par « s » ou « t » (« sink » pour « think »). C’est l’erreur la plus visible. Il faut vraiment mettre la langue entre les dents.",
+      "mots": [
+        {
+          "en": "think",
+          "fr": "penser",
+          "metier": "vendeur : I think…",
+          "audio": "audio/sounds-fiches/th-sourd/son_th-sourd_think_gb.mp3"
+        },
+        {
+          "en": "three",
+          "fr": "trois",
+          "metier": "téléphone",
+          "audio": "audio/sounds-fiches/th-sourd/son_th-sourd_three_gb.mp3"
+        },
+        {
+          "en": "thanks",
+          "fr": "merci",
+          "metier": "hôtellerie",
+          "audio": "audio/sounds-fiches/th-sourd/son_th-sourd_thanks_gb.mp3"
+        },
+        {
+          "en": "month",
+          "fr": "mois",
+          "metier": "tous les métiers",
+          "audio": "audio/sounds-fiches/th-sourd/son_th-sourd_month_gb.mp3"
+        },
+        {
+          "en": "bath",
+          "fr": "bain, salle de bain",
+          "metier": "hôtellerie",
+          "audio": "audio/sounds-fiches/th-sourd/son_th-sourd_bath_gb.mp3"
+        }
+      ],
+      "paires": [
+        {
+          "id": "th-sourd-p1",
+          "a": "think",
+          "b": "sink",
+          "note": "penser vs évier — langue entre les dents, pas « s »",
+          "metier": "réception : I think we have a room.",
+          "audioA": "audio/sounds-fiches/th-sourd/son_th-sourd_think_gb.mp3",
+          "audioB": "audio/sounds-fiches/th-sourd/son_th-sourd_sink_gb.mp3",
+          "audioALent": "audio/sounds-fiches/th-sourd/son_th-sourd_think_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/th-sourd/son_th-sourd_sink_lent_gb.mp3"
+        },
+        {
+          "id": "th-sourd-p2",
+          "a": "three",
+          "b": "tree",
+          "note": "trois vs arbre — le chiffre 3 au téléphone",
+          "metier": "centre d’appels",
+          "audioA": "audio/sounds-fiches/th-sourd/son_th-sourd_three_gb.mp3",
+          "audioB": "audio/sounds-fiches/th-sourd/son_th-sourd_tree_gb.mp3",
+          "audioALent": "audio/sounds-fiches/th-sourd/son_th-sourd_three_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/th-sourd/son_th-sourd_tree_lent_gb.mp3"
+        },
+        {
+          "id": "th-sourd-p3",
+          "a": "thank",
+          "b": "sank",
+          "note": "merci vs coulé — « th » sourd, pas « s »",
+          "metier": "partout : thank you",
+          "audioA": "audio/sounds-fiches/th-sourd/son_th-sourd_thank_gb.mp3",
+          "audioB": "audio/sounds-fiches/th-sourd/son_th-sourd_sank_gb.mp3",
+          "audioALent": "audio/sounds-fiches/th-sourd/son_th-sourd_thank_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/th-sourd/son_th-sourd_sank_lent_gb.mp3"
+        },
+        {
+          "id": "th-sourd-p4",
+          "a": "thin",
+          "b": "tin",
+          "note": "mince vs boîte en fer — « th » vs « t »",
+          "audioA": "audio/sounds-fiches/th-sourd/son_th-sourd_thin_gb.mp3",
+          "audioB": "audio/sounds-fiches/th-sourd/son_th-sourd_tin_gb.mp3",
+          "audioALent": "audio/sounds-fiches/th-sourd/son_th-sourd_thin_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/th-sourd/son_th-sourd_tin_lent_gb.mp3"
+        }
+      ],
+      "qcm": [
+        {
+          "id": "th-sourd-q1",
+          "audio": "audio/sounds-fiches/th-sourd/son_th-sourd_think_gb.mp3",
+          "options": [
+            "think",
+            "sink"
+          ],
+          "answer": "think",
+          "explication": "« think » : la langue dépasse entre les dents ; « sink » est un « s ».",
+          "metier": "réception : I think we have a room."
+        },
+        {
+          "id": "th-sourd-q2",
+          "audio": "audio/sounds-fiches/th-sourd/son_th-sourd_three_gb.mp3",
+          "options": [
+            "three",
+            "tree"
+          ],
+          "answer": "three",
+          "explication": "« three » : air entre les dents ; « tree » commence par « t ».",
+          "metier": "centre d’appels"
+        },
+        {
+          "id": "th-sourd-q3",
+          "audio": "audio/sounds-fiches/th-sourd/son_th-sourd_thank_gb.mp3",
+          "options": [
+            "thank",
+            "sank"
+          ],
+          "answer": "thank",
+          "explication": "« thank » : souffle entre les dents ; « sank » est un « s ».",
+          "metier": "partout : thank you"
+        },
+        {
+          "id": "th-sourd-q4",
+          "audio": "audio/sounds-fiches/th-sourd/son_th-sourd_tin_gb.mp3",
+          "options": [
+            "thin",
+            "tin"
+          ],
+          "answer": "tin",
+          "explication": "« tin » : « t » net ; « thin » a le souffle entre les dents."
+        },
+        {
+          "id": "th-sourd-q5",
+          "audio": "audio/sounds-fiches/th-sourd/son_th-sourd_tree_gb.mp3",
+          "options": [
+            "three",
+            "tree"
+          ],
+          "answer": "tree",
+          "explication": "« tree » : « t » ; « three » : langue entre les dents.",
+          "metier": "centre d’appels"
+        }
+      ],
+      "test": [
+        {
+          "id": "th-sourd-t1",
+          "audio": "audio/sounds-fiches/th-sourd/son_th-sourd_sink_gb.mp3",
+          "options": [
+            "think",
+            "sink"
+          ],
+          "answer": "sink",
+          "explication": "penser vs évier — langue entre les dents, pas « s »"
+        },
+        {
+          "id": "th-sourd-t2",
+          "audio": "audio/sounds-fiches/th-sourd/son_th-sourd_three_gb.mp3",
+          "options": [
+            "three",
+            "tree"
+          ],
+          "answer": "three",
+          "explication": "trois vs arbre — le chiffre 3 au téléphone"
+        },
+        {
+          "id": "th-sourd-t3",
+          "audio": "audio/sounds-fiches/th-sourd/son_th-sourd_sank_gb.mp3",
+          "options": [
+            "thank",
+            "sank"
+          ],
+          "answer": "sank",
+          "explication": "merci vs coulé — « th » sourd, pas « s »"
+        },
+        {
+          "id": "th-sourd-t4",
+          "audio": "audio/sounds-fiches/th-sourd/son_th-sourd_thin_gb.mp3",
+          "options": [
+            "thin",
+            "tin"
+          ],
+          "answer": "thin",
+          "explication": "mince vs boîte en fer — « th » vs « t »"
+        },
+        {
+          "id": "th-sourd-t5",
+          "audio": "audio/sounds-fiches/th-sourd/son_th-sourd_think_gb.mp3",
+          "options": [
+            "think",
+            "sink"
+          ],
+          "answer": "think",
+          "explication": "penser vs évier — langue entre les dents, pas « s »"
+        }
+      ],
+      "shadowing": [
+        {
+          "id": "th-sourd-s1",
+          "en": "I think it’s three thousand francs.",
+          "fr": "Je pense que c’est trois mille francs.",
+          "metier": "Vente",
+          "audio": "audio/sounds-fiches/th-sourd/son_th-sourd_phrase-1_gb.mp3",
+          "audioLent": "audio/sounds-fiches/th-sourd/son_th-sourd_phrase-1_lent_gb.mp3"
+        },
+        {
+          "id": "th-sourd-s2",
+          "en": "Thank you for your help.",
+          "fr": "Merci pour votre aide.",
+          "metier": "Hôtellerie",
+          "audio": "audio/sounds-fiches/th-sourd/son_th-sourd_phrase-2_gb.mp3",
+          "audioLent": "audio/sounds-fiches/th-sourd/son_th-sourd_phrase-2_lent_gb.mp3"
+        },
+        {
+          "id": "th-sourd-s3",
+          "en": "The meeting is on the third of the month.",
+          "fr": "La réunion est le trois du mois.",
+          "metier": "Travail",
+          "audio": "audio/sounds-fiches/th-sourd/son_th-sourd_phrase-3_gb.mp3",
+          "audioLent": "audio/sounds-fiches/th-sourd/son_th-sourd_phrase-3_lent_gb.mp3"
+        }
+      ]
+    },
+    {
+      "id": "th-sonne",
+      "titre": "Le « th » sonore — this, that, the",
+      "groupe": "consonnes",
+      "niveau": "A1+",
+      "chapitre": "c2",
+      "accent": "en-GB",
+      "ipa": "/ð/",
+      "astuce": "Même position que le « th » sourd : la langue entre les dents. Mais cette fois, fais vibrer la gorge, comme pour un « z » très doux. Souffle et voix en même temps.",
+      "erreur": "Le francophone remplace ce son par « z » ou « d » (« zis » ou « dis » au lieu de « this »). Pense à la langue entre les dents et à la vibration : « this », « that », « the » doivent être doux, jamais secs.",
+      "mots": [
+        {
+          "en": "this",
+          "fr": "ceci, ce",
+          "metier": "vendeur : this one",
+          "audio": "audio/sounds-fiches/th-sonne/son_th-sonne_this_gb.mp3"
+        },
+        {
+          "en": "that",
+          "fr": "cela, ça",
+          "metier": "vendeur : that one",
+          "audio": "audio/sounds-fiches/th-sonne/son_th-sonne_that_gb.mp3"
+        },
+        {
+          "en": "the",
+          "fr": "le, la, les",
+          "metier": "tous les métiers",
+          "audio": "audio/sounds-fiches/th-sonne/son_th-sonne_the_gb.mp3"
+        },
+        {
+          "en": "mother",
+          "fr": "mère",
+          "audio": "audio/sounds-fiches/th-sonne/son_th-sonne_mother_gb.mp3"
+        },
+        {
+          "en": "brother",
+          "fr": "frère",
+          "audio": "audio/sounds-fiches/th-sonne/son_th-sonne_brother_gb.mp3"
+        }
+      ],
+      "paires": [
+        {
+          "id": "th-sonne-p1",
+          "a": "they",
+          "b": "day",
+          "note": "ils vs jour — « th » sonore contre « d »",
+          "metier": "hôtellerie : they are here",
+          "audioA": "audio/sounds-fiches/th-sonne/son_th-sonne_they_gb.mp3",
+          "audioB": "audio/sounds-fiches/th-sonne/son_th-sonne_day_gb.mp3",
+          "audioALent": "audio/sounds-fiches/th-sonne/son_th-sonne_they_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/th-sonne/son_th-sonne_day_lent_gb.mp3"
+        },
+        {
+          "id": "th-sonne-p2",
+          "a": "then",
+          "b": "den",
+          "note": "puis vs repaire — langue entre les dents",
+          "metier": "tous les métiers",
+          "audioA": "audio/sounds-fiches/th-sonne/son_th-sonne_then_gb.mp3",
+          "audioB": "audio/sounds-fiches/th-sonne/son_th-sonne_den_gb.mp3",
+          "audioALent": "audio/sounds-fiches/th-sonne/son_th-sonne_then_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/th-sonne/son_th-sonne_den_lent_gb.mp3"
+        },
+        {
+          "id": "th-sonne-p3",
+          "a": "those",
+          "b": "doze",
+          "note": "ceux-là vs sommeiller — « th » doux, pas « d »",
+          "audioA": "audio/sounds-fiches/th-sonne/son_th-sonne_those_gb.mp3",
+          "audioB": "audio/sounds-fiches/th-sonne/son_th-sonne_doze_gb.mp3",
+          "audioALent": "audio/sounds-fiches/th-sonne/son_th-sonne_those_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/th-sonne/son_th-sonne_doze_lent_gb.mp3"
+        },
+        {
+          "id": "th-sonne-p4",
+          "a": "breathe",
+          "b": "breeze",
+          "note": "respirer vs brise — « th » sonore contre « z »",
+          "audioA": "audio/sounds-fiches/th-sonne/son_th-sonne_breathe_gb.mp3",
+          "audioB": "audio/sounds-fiches/th-sonne/son_th-sonne_breeze_gb.mp3",
+          "audioALent": "audio/sounds-fiches/th-sonne/son_th-sonne_breathe_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/th-sonne/son_th-sonne_breeze_lent_gb.mp3"
+        }
+      ],
+      "qcm": [
+        {
+          "id": "th-sonne-q1",
+          "audio": "audio/sounds-fiches/th-sonne/son_th-sonne_they_gb.mp3",
+          "options": [
+            "they",
+            "day"
+          ],
+          "answer": "they",
+          "explication": "« they » : langue entre les dents et voix ; « day » est un « d ».",
+          "metier": "hôtellerie : they are here"
+        },
+        {
+          "id": "th-sonne-q2",
+          "audio": "audio/sounds-fiches/th-sonne/son_th-sonne_then_gb.mp3",
+          "options": [
+            "then",
+            "den"
+          ],
+          "answer": "then",
+          "explication": "« then » : « th » doux ; « den » est un « d ».",
+          "metier": "tous les métiers"
+        },
+        {
+          "id": "th-sonne-q3",
+          "audio": "audio/sounds-fiches/th-sonne/son_th-sonne_those_gb.mp3",
+          "options": [
+            "those",
+            "doze"
+          ],
+          "answer": "those",
+          "explication": "« those » : « th » sonore ; « doze » commence par « d »."
+        },
+        {
+          "id": "th-sonne-q4",
+          "audio": "audio/sounds-fiches/th-sonne/son_th-sonne_breathe_gb.mp3",
+          "options": [
+            "breathe",
+            "breeze"
+          ],
+          "answer": "breathe",
+          "explication": "« breathe » : langue entre les dents ; « breeze » est un « z »."
+        },
+        {
+          "id": "th-sonne-q5",
+          "audio": "audio/sounds-fiches/th-sonne/son_th-sonne_day_gb.mp3",
+          "options": [
+            "they",
+            "day"
+          ],
+          "answer": "day",
+          "explication": "« day » : « d » net ; « they » a le « th » sonore.",
+          "metier": "hôtellerie : they are here"
+        }
+      ],
+      "test": [
+        {
+          "id": "th-sonne-t1",
+          "audio": "audio/sounds-fiches/th-sonne/son_th-sonne_day_gb.mp3",
+          "options": [
+            "they",
+            "day"
+          ],
+          "answer": "day",
+          "explication": "ils vs jour — « th » sonore contre « d »"
+        },
+        {
+          "id": "th-sonne-t2",
+          "audio": "audio/sounds-fiches/th-sonne/son_th-sonne_then_gb.mp3",
+          "options": [
+            "then",
+            "den"
+          ],
+          "answer": "then",
+          "explication": "puis vs repaire — langue entre les dents"
+        },
+        {
+          "id": "th-sonne-t3",
+          "audio": "audio/sounds-fiches/th-sonne/son_th-sonne_doze_gb.mp3",
+          "options": [
+            "those",
+            "doze"
+          ],
+          "answer": "doze",
+          "explication": "ceux-là vs sommeiller — « th » doux, pas « d »"
+        },
+        {
+          "id": "th-sonne-t4",
+          "audio": "audio/sounds-fiches/th-sonne/son_th-sonne_breathe_gb.mp3",
+          "options": [
+            "breathe",
+            "breeze"
+          ],
+          "answer": "breathe",
+          "explication": "respirer vs brise — « th » sonore contre « z »"
+        },
+        {
+          "id": "th-sonne-t5",
+          "audio": "audio/sounds-fiches/th-sonne/son_th-sonne_den_gb.mp3",
+          "options": [
+            "then",
+            "den"
+          ],
+          "answer": "den",
+          "explication": "puis vs repaire — langue entre les dents"
+        }
+      ],
+      "shadowing": [
+        {
+          "id": "th-sonne-s1",
+          "en": "This is my brother.",
+          "fr": "C’est mon frère.",
+          "audio": "audio/sounds-fiches/th-sonne/son_th-sonne_phrase-1_gb.mp3",
+          "audioLent": "audio/sounds-fiches/th-sonne/son_th-sonne_phrase-1_lent_gb.mp3"
+        },
+        {
+          "id": "th-sonne-s2",
+          "en": "That is the price.",
+          "fr": "C’est le prix.",
+          "metier": "Vendeur",
+          "audio": "audio/sounds-fiches/th-sonne/son_th-sonne_phrase-2_gb.mp3",
+          "audioLent": "audio/sounds-fiches/th-sonne/son_th-sonne_phrase-2_lent_gb.mp3"
+        },
+        {
+          "id": "th-sonne-s3",
+          "en": "They are at the hotel.",
+          "fr": "Ils sont à l’hôtel.",
+          "metier": "Hôtellerie",
+          "audio": "audio/sounds-fiches/th-sonne/son_th-sonne_phrase-3_gb.mp3",
+          "audioLent": "audio/sounds-fiches/th-sonne/son_th-sonne_phrase-3_lent_gb.mp3"
+        }
+      ]
+    },
+    {
+      "id": "ship-sheep",
+      "titre": "i court / i long — ship, sheep",
+      "groupe": "voyelles",
+      "niveau": "A2",
+      "chapitre": "c3",
+      "accent": "en-GB",
+      "ipa": "/ɪ/ vs /iː/",
+      "astuce": "« /ɪ/ » est bref et détendu : la mâchoire reste souple, comme un « i » français très rapide. « /iː/ » est long et tendu : étire les lèvres en sourire et tiens le son. Compare « ship » (court) et « sheeeeep » (long).",
+      "erreur": "Le français n’a qu’un seul « i » : on dit « ship » et « sheep » de la même façon. En boutique, « cheap » (pas cher) et « chip » (frite) changent complètement le sens. Il faut exagérer la longueur du /iː/.",
+      "mots": [
+        {
+          "en": "ship",
+          "fr": "bateau",
+          "metier": "transport",
+          "audio": "audio/sounds-fiches/ship-sheep/son_ship-sheep_ship_gb.mp3"
+        },
+        {
+          "en": "sheep",
+          "fr": "mouton",
+          "metier": "marché",
+          "audio": "audio/sounds-fiches/ship-sheep/son_ship-sheep_sheep_gb.mp3"
+        },
+        {
+          "en": "seat",
+          "fr": "siège, place",
+          "metier": "aéroport",
+          "audio": "audio/sounds-fiches/ship-sheep/son_ship-sheep_seat_gb.mp3"
+        },
+        {
+          "en": "cheap",
+          "fr": "bon marché",
+          "metier": "vendeur",
+          "audio": "audio/sounds-fiches/ship-sheep/son_ship-sheep_cheap_gb.mp3"
+        },
+        {
+          "en": "leave",
+          "fr": "partir, quitter",
+          "metier": "chauffeur",
+          "audio": "audio/sounds-fiches/ship-sheep/son_ship-sheep_leave_gb.mp3"
+        }
+      ],
+      "paires": [
+        {
+          "id": "ship-sheep-p1",
+          "a": "ship",
+          "b": "sheep",
+          "note": "bateau vs mouton — court contre long",
+          "metier": "transport",
+          "audioA": "audio/sounds-fiches/ship-sheep/son_ship-sheep_ship_gb.mp3",
+          "audioB": "audio/sounds-fiches/ship-sheep/son_ship-sheep_sheep_gb.mp3",
+          "audioALent": "audio/sounds-fiches/ship-sheep/son_ship-sheep_ship_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/ship-sheep/son_ship-sheep_sheep_lent_gb.mp3"
+        },
+        {
+          "id": "ship-sheep-p2",
+          "a": "bit",
+          "b": "beat",
+          "note": "morceau vs battre — « i » bref contre « i » long",
+          "audioA": "audio/sounds-fiches/ship-sheep/son_ship-sheep_bit_gb.mp3",
+          "audioB": "audio/sounds-fiches/ship-sheep/son_ship-sheep_beat_gb.mp3",
+          "audioALent": "audio/sounds-fiches/ship-sheep/son_ship-sheep_bit_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/ship-sheep/son_ship-sheep_beat_lent_gb.mp3"
+        },
+        {
+          "id": "ship-sheep-p3",
+          "a": "chip",
+          "b": "cheap",
+          "note": "frite vs pas cher — l’erreur qui coûte cher en boutique",
+          "metier": "vendeur",
+          "audioA": "audio/sounds-fiches/ship-sheep/son_ship-sheep_chip_gb.mp3",
+          "audioB": "audio/sounds-fiches/ship-sheep/son_ship-sheep_cheap_gb.mp3",
+          "audioALent": "audio/sounds-fiches/ship-sheep/son_ship-sheep_chip_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/ship-sheep/son_ship-sheep_cheap_lent_gb.mp3"
+        },
+        {
+          "id": "ship-sheep-p4",
+          "a": "live",
+          "b": "leave",
+          "note": "habiter vs partir — à ne pas confondre à l’aéroport",
+          "metier": "chauffeur : when do we leave?",
+          "audioA": "audio/sounds-fiches/ship-sheep/son_ship-sheep_live_gb.mp3",
+          "audioB": "audio/sounds-fiches/ship-sheep/son_ship-sheep_leave_gb.mp3",
+          "audioALent": "audio/sounds-fiches/ship-sheep/son_ship-sheep_live_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/ship-sheep/son_ship-sheep_leave_lent_gb.mp3"
+        }
+      ],
+      "qcm": [
+        {
+          "id": "ship-sheep-q1",
+          "audio": "audio/sounds-fiches/ship-sheep/son_ship-sheep_sheep_gb.mp3",
+          "options": [
+            "ship",
+            "sheep"
+          ],
+          "answer": "sheep",
+          "explication": "« sheep » : « i » long et tendu ; « ship » est bref.",
+          "metier": "transport"
+        },
+        {
+          "id": "ship-sheep-q2",
+          "audio": "audio/sounds-fiches/ship-sheep/son_ship-sheep_bit_gb.mp3",
+          "options": [
+            "bit",
+            "beat"
+          ],
+          "answer": "bit",
+          "explication": "« bit » : bref ; « beat » allonge le son."
+        },
+        {
+          "id": "ship-sheep-q3",
+          "audio": "audio/sounds-fiches/ship-sheep/son_ship-sheep_cheap_gb.mp3",
+          "options": [
+            "chip",
+            "cheap"
+          ],
+          "answer": "cheap",
+          "explication": "« cheap » : « i » long ; « chip » est court.",
+          "metier": "vendeur"
+        },
+        {
+          "id": "ship-sheep-q4",
+          "audio": "audio/sounds-fiches/ship-sheep/son_ship-sheep_leave_gb.mp3",
+          "options": [
+            "live",
+            "leave"
+          ],
+          "answer": "leave",
+          "explication": "« leave » : long ; « live » est bref.",
+          "metier": "chauffeur : when do we leave?"
+        },
+        {
+          "id": "ship-sheep-q5",
+          "audio": "audio/sounds-fiches/ship-sheep/son_ship-sheep_ship_gb.mp3",
+          "options": [
+            "ship",
+            "sheep"
+          ],
+          "answer": "ship",
+          "explication": "« ship » : court et relâché ; « sheep » est long.",
+          "metier": "transport"
+        }
+      ],
+      "test": [
+        {
+          "id": "ship-sheep-t1",
+          "audio": "audio/sounds-fiches/ship-sheep/son_ship-sheep_ship_gb.mp3",
+          "options": [
+            "ship",
+            "sheep"
+          ],
+          "answer": "ship",
+          "explication": "bateau vs mouton — court contre long"
+        },
+        {
+          "id": "ship-sheep-t2",
+          "audio": "audio/sounds-fiches/ship-sheep/son_ship-sheep_beat_gb.mp3",
+          "options": [
+            "bit",
+            "beat"
+          ],
+          "answer": "beat",
+          "explication": "morceau vs battre — « i » bref contre « i » long"
+        },
+        {
+          "id": "ship-sheep-t3",
+          "audio": "audio/sounds-fiches/ship-sheep/son_ship-sheep_chip_gb.mp3",
+          "options": [
+            "chip",
+            "cheap"
+          ],
+          "answer": "chip",
+          "explication": "frite vs pas cher — l’erreur qui coûte cher en boutique"
+        },
+        {
+          "id": "ship-sheep-t4",
+          "audio": "audio/sounds-fiches/ship-sheep/son_ship-sheep_live_gb.mp3",
+          "options": [
+            "live",
+            "leave"
+          ],
+          "answer": "live",
+          "explication": "habiter vs partir — à ne pas confondre à l’aéroport"
+        },
+        {
+          "id": "ship-sheep-t5",
+          "audio": "audio/sounds-fiches/ship-sheep/son_ship-sheep_cheap_gb.mp3",
+          "options": [
+            "chip",
+            "cheap"
+          ],
+          "answer": "cheap",
+          "explication": "frite vs pas cher — l’erreur qui coûte cher en boutique"
+        }
+      ],
+      "shadowing": [
+        {
+          "id": "ship-sheep-s1",
+          "en": "Is it cheap? Yes, it’s very cheap.",
+          "fr": "C’est pas cher ? Oui, c’est très bon marché.",
+          "metier": "Vendeur",
+          "audio": "audio/sounds-fiches/ship-sheep/son_ship-sheep_phrase-1_gb.mp3",
+          "audioLent": "audio/sounds-fiches/ship-sheep/son_ship-sheep_phrase-1_lent_gb.mp3"
+        },
+        {
+          "id": "ship-sheep-s2",
+          "en": "Please sit in your seat.",
+          "fr": "Asseyez-vous à votre place.",
+          "metier": "Aéroport",
+          "audio": "audio/sounds-fiches/ship-sheep/son_ship-sheep_phrase-2_gb.mp3",
+          "audioLent": "audio/sounds-fiches/ship-sheep/son_ship-sheep_phrase-2_lent_gb.mp3"
+        },
+        {
+          "id": "ship-sheep-s3",
+          "en": "We leave at six.",
+          "fr": "Nous partons à six heures.",
+          "metier": "Chauffeur",
+          "audio": "audio/sounds-fiches/ship-sheep/son_ship-sheep_phrase-3_gb.mp3",
+          "audioLent": "audio/sounds-fiches/ship-sheep/son_ship-sheep_phrase-3_lent_gb.mp3"
+        }
+      ]
+    },
+    {
+      "id": "full-fool",
+      "titre": "u court / u long — full, fool",
+      "groupe": "voyelles",
+      "niveau": "A2",
+      "chapitre": "c3",
+      "accent": "en-GB",
+      "ipa": "/ʊ/ vs /uː/",
+      "astuce": "« /ʊ/ » est court et relâché : les lèvres sont à peine arrondies, comme un « ou » bref. « /uː/ » est long et tendu : arrondis bien les lèvres et avance-les. Compare « full » (court) et « foooool » (long).",
+      "erreur": "Le français n’a pas le /ʊ/ : on dit « fool » pour « full » ou l’inverse. Pourtant « full » veut dire « plein, complet » et « fool » veut dire « imbécile ». À l’hôtel, « fully booked » doit rester court.",
+      "mots": [
+        {
+          "en": "full",
+          "fr": "plein, complet",
+          "metier": "hôtellerie",
+          "audio": "audio/sounds-fiches/full-fool/son_full-fool_full_gb.mp3"
+        },
+        {
+          "en": "fool",
+          "fr": "imbécile",
+          "audio": "audio/sounds-fiches/full-fool/son_full-fool_fool_gb.mp3"
+        },
+        {
+          "en": "book",
+          "fr": "livre, réserver",
+          "metier": "hôtellerie",
+          "audio": "audio/sounds-fiches/full-fool/son_full-fool_book_gb.mp3"
+        },
+        {
+          "en": "pool",
+          "fr": "piscine",
+          "metier": "hôtellerie",
+          "audio": "audio/sounds-fiches/full-fool/son_full-fool_pool_gb.mp3"
+        },
+        {
+          "en": "food",
+          "fr": "nourriture",
+          "metier": "restaurant",
+          "audio": "audio/sounds-fiches/full-fool/son_full-fool_food_gb.mp3"
+        }
+      ],
+      "paires": [
+        {
+          "id": "full-fool-p1",
+          "a": "full",
+          "b": "fool",
+          "note": "plein vs imbécile — « ou » bref contre « ou » long",
+          "metier": "hôtellerie",
+          "audioA": "audio/sounds-fiches/full-fool/son_full-fool_full_gb.mp3",
+          "audioB": "audio/sounds-fiches/full-fool/son_full-fool_fool_gb.mp3",
+          "audioALent": "audio/sounds-fiches/full-fool/son_full-fool_full_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/full-fool/son_full-fool_fool_lent_gb.mp3"
+        },
+        {
+          "id": "full-fool-p2",
+          "a": "pull",
+          "b": "pool",
+          "note": "tirer vs piscine",
+          "audioA": "audio/sounds-fiches/full-fool/son_full-fool_pull_gb.mp3",
+          "audioB": "audio/sounds-fiches/full-fool/son_full-fool_pool_gb.mp3",
+          "audioALent": "audio/sounds-fiches/full-fool/son_full-fool_pull_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/full-fool/son_full-fool_pool_lent_gb.mp3"
+        },
+        {
+          "id": "full-fool-p3",
+          "a": "foot",
+          "b": "food",
+          "note": "pied vs nourriture — vital au restaurant",
+          "metier": "restaurant",
+          "audioA": "audio/sounds-fiches/full-fool/son_full-fool_foot_gb.mp3",
+          "audioB": "audio/sounds-fiches/full-fool/son_full-fool_food_gb.mp3",
+          "audioALent": "audio/sounds-fiches/full-fool/son_full-fool_foot_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/full-fool/son_full-fool_food_lent_gb.mp3"
+        },
+        {
+          "id": "full-fool-p4",
+          "a": "look",
+          "b": "Luke",
+          "note": "regarder vs un prénom — court contre long",
+          "audioA": "audio/sounds-fiches/full-fool/son_full-fool_look_gb.mp3",
+          "audioB": "audio/sounds-fiches/full-fool/son_full-fool_luke_gb.mp3",
+          "audioALent": "audio/sounds-fiches/full-fool/son_full-fool_look_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/full-fool/son_full-fool_luke_lent_gb.mp3"
+        }
+      ],
+      "qcm": [
+        {
+          "id": "full-fool-q1",
+          "audio": "audio/sounds-fiches/full-fool/son_full-fool_full_gb.mp3",
+          "options": [
+            "full",
+            "fool"
+          ],
+          "answer": "full",
+          "explication": "« full » : « ou » bref et relâché ; « fool » est long.",
+          "metier": "hôtellerie"
+        },
+        {
+          "id": "full-fool-q2",
+          "audio": "audio/sounds-fiches/full-fool/son_full-fool_pool_gb.mp3",
+          "options": [
+            "pull",
+            "pool"
+          ],
+          "answer": "pool",
+          "explication": "« pool » : lèvres avancées, son long ; « pull » est bref."
+        },
+        {
+          "id": "full-fool-q3",
+          "audio": "audio/sounds-fiches/full-fool/son_full-fool_food_gb.mp3",
+          "options": [
+            "foot",
+            "food"
+          ],
+          "answer": "food",
+          "explication": "« food » : long ; « foot » est court.",
+          "metier": "restaurant"
+        },
+        {
+          "id": "full-fool-q4",
+          "audio": "audio/sounds-fiches/full-fool/son_full-fool_look_gb.mp3",
+          "options": [
+            "look",
+            "Luke"
+          ],
+          "answer": "look",
+          "explication": "« look » : court ; « Luke » allonge le son."
+        },
+        {
+          "id": "full-fool-q5",
+          "audio": "audio/sounds-fiches/full-fool/son_full-fool_fool_gb.mp3",
+          "options": [
+            "full",
+            "fool"
+          ],
+          "answer": "fool",
+          "explication": "« fool » : long et tendu ; « full » est court.",
+          "metier": "hôtellerie"
+        }
+      ],
+      "test": [
+        {
+          "id": "full-fool-t1",
+          "audio": "audio/sounds-fiches/full-fool/son_full-fool_fool_gb.mp3",
+          "options": [
+            "full",
+            "fool"
+          ],
+          "answer": "fool",
+          "explication": "plein vs imbécile — « ou » bref contre « ou » long"
+        },
+        {
+          "id": "full-fool-t2",
+          "audio": "audio/sounds-fiches/full-fool/son_full-fool_pull_gb.mp3",
+          "options": [
+            "pull",
+            "pool"
+          ],
+          "answer": "pull",
+          "explication": "tirer vs piscine"
+        },
+        {
+          "id": "full-fool-t3",
+          "audio": "audio/sounds-fiches/full-fool/son_full-fool_foot_gb.mp3",
+          "options": [
+            "foot",
+            "food"
+          ],
+          "answer": "foot",
+          "explication": "pied vs nourriture — vital au restaurant"
+        },
+        {
+          "id": "full-fool-t4",
+          "audio": "audio/sounds-fiches/full-fool/son_full-fool_luke_gb.mp3",
+          "options": [
+            "look",
+            "Luke"
+          ],
+          "answer": "Luke",
+          "explication": "regarder vs un prénom — court contre long"
+        },
+        {
+          "id": "full-fool-t5",
+          "audio": "audio/sounds-fiches/full-fool/son_full-fool_pool_gb.mp3",
+          "options": [
+            "pull",
+            "pool"
+          ],
+          "answer": "pool",
+          "explication": "tirer vs piscine"
+        }
+      ],
+      "shadowing": [
+        {
+          "id": "full-fool-s1",
+          "en": "I’m sorry, we’re fully booked tonight.",
+          "fr": "Désolé, nous sommes complets ce soir.",
+          "metier": "Hôtellerie",
+          "audio": "audio/sounds-fiches/full-fool/son_full-fool_phrase-1_gb.mp3",
+          "audioLent": "audio/sounds-fiches/full-fool/son_full-fool_phrase-1_lent_gb.mp3"
+        },
+        {
+          "id": "full-fool-s2",
+          "en": "Look at the pool, it’s beautiful.",
+          "fr": "Regardez la piscine, elle est belle.",
+          "metier": "Hôtellerie",
+          "audio": "audio/sounds-fiches/full-fool/son_full-fool_phrase-2_gb.mp3",
+          "audioLent": "audio/sounds-fiches/full-fool/son_full-fool_phrase-2_lent_gb.mp3"
+        },
+        {
+          "id": "full-fool-s3",
+          "en": "The food is very good here.",
+          "fr": "La nourriture est très bonne ici.",
+          "metier": "Restaurant",
+          "audio": "audio/sounds-fiches/full-fool/son_full-fool_phrase-3_gb.mp3",
+          "audioLent": "audio/sounds-fiches/full-fool/son_full-fool_phrase-3_lent_gb.mp3"
+        }
+      ]
+    },
+    {
+      "id": "r-britannique",
+      "titre": "Le « r » britannique — red, right",
+      "groupe": "consonnes",
+      "niveau": "A2",
+      "chapitre": "c4",
+      "accent": "en-GB",
+      "ipa": "/ɹ/",
+      "astuce": "Recourbe légèrement la pointe de la langue vers le palais, sans toucher. La voix passe sans vibration de la gorge. Le « r » anglais est doux, presque comme un « ou » très rapide avant la voyelle.",
+      "erreur": "Le « r » français gratte au fond de la gorge, et le « r » roulé vibre : les deux sont faux en anglais. Autre piège : en britannique, le « r » est muet en fin de mot et devant une consonne (« car », « teacher », « work »). On ne le prononce que devant une voyelle (« red », « right »).",
+      "mots": [
+        {
+          "en": "red",
+          "fr": "rouge",
+          "metier": "chauffeur, sécurité",
+          "audio": "audio/sounds-fiches/r-britannique/son_r-britannique_red_gb.mp3"
+        },
+        {
+          "en": "right",
+          "fr": "droite, exact",
+          "metier": "chauffeur",
+          "audio": "audio/sounds-fiches/r-britannique/son_r-britannique_right_gb.mp3"
+        },
+        {
+          "en": "road",
+          "fr": "route",
+          "metier": "chauffeur",
+          "audio": "audio/sounds-fiches/r-britannique/son_r-britannique_road_gb.mp3"
+        },
+        {
+          "en": "teacher",
+          "fr": "enseignant, formateur",
+          "metier": "travail",
+          "audio": "audio/sounds-fiches/r-britannique/son_r-britannique_teacher_gb.mp3"
+        },
+        {
+          "en": "work",
+          "fr": "travail, travailler",
+          "metier": "tous les métiers",
+          "audio": "audio/sounds-fiches/r-britannique/son_r-britannique_work_gb.mp3"
+        }
+      ],
+      "paires": [
+        {
+          "id": "r-britannique-p1",
+          "a": "right",
+          "b": "light",
+          "note": "droite vs lumière — à ne pas confondre en voiture",
+          "metier": "chauffeur : turn right",
+          "audioA": "audio/sounds-fiches/r-britannique/son_r-britannique_right_gb.mp3",
+          "audioB": "audio/sounds-fiches/r-britannique/son_r-britannique_light_gb.mp3",
+          "audioALent": "audio/sounds-fiches/r-britannique/son_r-britannique_right_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/r-britannique/son_r-britannique_light_lent_gb.mp3"
+        },
+        {
+          "id": "r-britannique-p2",
+          "a": "red",
+          "b": "led",
+          "note": "rouge vs conduit (led)",
+          "audioA": "audio/sounds-fiches/r-britannique/son_r-britannique_red_gb.mp3",
+          "audioB": "audio/sounds-fiches/r-britannique/son_r-britannique_led_gb.mp3",
+          "audioALent": "audio/sounds-fiches/r-britannique/son_r-britannique_red_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/r-britannique/son_r-britannique_led_lent_gb.mp3"
+        },
+        {
+          "id": "r-britannique-p3",
+          "a": "road",
+          "b": "load",
+          "note": "route vs chargement",
+          "metier": "chauffeur",
+          "audioA": "audio/sounds-fiches/r-britannique/son_r-britannique_road_gb.mp3",
+          "audioB": "audio/sounds-fiches/r-britannique/son_r-britannique_load_gb.mp3",
+          "audioALent": "audio/sounds-fiches/r-britannique/son_r-britannique_road_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/r-britannique/son_r-britannique_load_lent_gb.mp3"
+        },
+        {
+          "id": "r-britannique-p4",
+          "a": "arrive",
+          "b": "alive",
+          "note": "arriver vs vivant",
+          "audioA": "audio/sounds-fiches/r-britannique/son_r-britannique_arrive_gb.mp3",
+          "audioB": "audio/sounds-fiches/r-britannique/son_r-britannique_alive_gb.mp3",
+          "audioALent": "audio/sounds-fiches/r-britannique/son_r-britannique_arrive_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/r-britannique/son_r-britannique_alive_lent_gb.mp3"
+        }
+      ],
+      "qcm": [
+        {
+          "id": "r-britannique-q1",
+          "audio": "audio/sounds-fiches/r-britannique/son_r-britannique_right_gb.mp3",
+          "options": [
+            "right",
+            "light"
+          ],
+          "answer": "right",
+          "explication": "« right » : « r » doux au début ; « light » commence par « l ».",
+          "metier": "chauffeur : turn right"
+        },
+        {
+          "id": "r-britannique-q2",
+          "audio": "audio/sounds-fiches/r-britannique/son_r-britannique_red_gb.mp3",
+          "options": [
+            "red",
+            "led"
+          ],
+          "answer": "red",
+          "explication": "« red » : « r » anglais ; « led » commence par « l »."
+        },
+        {
+          "id": "r-britannique-q3",
+          "audio": "audio/sounds-fiches/r-britannique/son_r-britannique_road_gb.mp3",
+          "options": [
+            "road",
+            "load"
+          ],
+          "answer": "road",
+          "explication": "« road » : « r » doux ; « load » commence par « l ».",
+          "metier": "chauffeur"
+        },
+        {
+          "id": "r-britannique-q4",
+          "audio": "audio/sounds-fiches/r-britannique/son_r-britannique_alive_gb.mp3",
+          "options": [
+            "arrive",
+            "alive"
+          ],
+          "answer": "alive",
+          "explication": "« alive » : pas de « r » ; « arrive » en a un."
+        },
+        {
+          "id": "r-britannique-q5",
+          "audio": "audio/sounds-fiches/r-britannique/son_r-britannique_light_gb.mp3",
+          "options": [
+            "right",
+            "light"
+          ],
+          "answer": "light",
+          "explication": "« light » : « l » ; « right » a le « r » britannique.",
+          "metier": "chauffeur : turn right"
+        }
+      ],
+      "test": [
+        {
+          "id": "r-britannique-t1",
+          "audio": "audio/sounds-fiches/r-britannique/son_r-britannique_light_gb.mp3",
+          "options": [
+            "right",
+            "light"
+          ],
+          "answer": "light",
+          "explication": "droite vs lumière — à ne pas confondre en voiture"
+        },
+        {
+          "id": "r-britannique-t2",
+          "audio": "audio/sounds-fiches/r-britannique/son_r-britannique_red_gb.mp3",
+          "options": [
+            "red",
+            "led"
+          ],
+          "answer": "red",
+          "explication": "rouge vs conduit (led)"
+        },
+        {
+          "id": "r-britannique-t3",
+          "audio": "audio/sounds-fiches/r-britannique/son_r-britannique_load_gb.mp3",
+          "options": [
+            "road",
+            "load"
+          ],
+          "answer": "load",
+          "explication": "route vs chargement"
+        },
+        {
+          "id": "r-britannique-t4",
+          "audio": "audio/sounds-fiches/r-britannique/son_r-britannique_arrive_gb.mp3",
+          "options": [
+            "arrive",
+            "alive"
+          ],
+          "answer": "arrive",
+          "explication": "arriver vs vivant"
+        },
+        {
+          "id": "r-britannique-t5",
+          "audio": "audio/sounds-fiches/r-britannique/son_r-britannique_led_gb.mp3",
+          "options": [
+            "red",
+            "led"
+          ],
+          "answer": "led",
+          "explication": "rouge vs conduit (led)"
+        }
+      ],
+      "shadowing": [
+        {
+          "id": "r-britannique-s1",
+          "en": "Turn right at the traffic lights.",
+          "fr": "Tournez à droite aux feux.",
+          "metier": "Chauffeur",
+          "audio": "audio/sounds-fiches/r-britannique/son_r-britannique_phrase-1_gb.mp3",
+          "audioLent": "audio/sounds-fiches/r-britannique/son_r-britannique_phrase-1_lent_gb.mp3"
+        },
+        {
+          "id": "r-britannique-s2",
+          "en": "I’m the driver. Please get in.",
+          "fr": "Je suis le chauffeur. Montez, s’il vous plaît.",
+          "metier": "Chauffeur",
+          "audio": "audio/sounds-fiches/r-britannique/son_r-britannique_phrase-2_gb.mp3",
+          "audioLent": "audio/sounds-fiches/r-britannique/son_r-britannique_phrase-2_lent_gb.mp3"
+        },
+        {
+          "id": "r-britannique-s3",
+          "en": "My teacher works near the road.",
+          "fr": "Mon formateur travaille près de la route.",
+          "metier": "Travail",
+          "audio": "audio/sounds-fiches/r-britannique/son_r-britannique_phrase-3_gb.mp3",
+          "audioLent": "audio/sounds-fiches/r-britannique/son_r-britannique_phrase-3_lent_gb.mp3"
+        }
+      ]
+    },
+    {
+      "id": "uh-u",
+      "titre": "Le « uh » du U — but, up, bus",
+      "groupe": "voyelles",
+      "niveau": "A2",
+      "chapitre": "c4",
+      "accent": "en-GB",
+      "ipa": "/ʌ/",
+      "astuce": "Ouvre la bouche comme pour dire « a », mais garde la langue au milieu et détends la mâchoire. Le son sort bref et neutre, proche de « eu » dans « peur » mais plus ouvert. Ne l’allonge jamais.",
+      "erreur": "Le francophone lit le « u » comme en français (« but » → « butte ») ou comme « ou ». En anglais, « but », « up », « bus » se disent avec un « uh » court et ouvert. Attention : le « u » de « put » se dit plutôt « ou » court.",
+      "mots": [
+        {
+          "en": "but",
+          "fr": "mais",
+          "metier": "tous les métiers",
+          "audio": "audio/sounds-fiches/uh-u/son_uh-u_but_gb.mp3"
+        },
+        {
+          "en": "up",
+          "fr": "en haut, vers le haut",
+          "metier": "tous les métiers",
+          "audio": "audio/sounds-fiches/uh-u/son_uh-u_up_gb.mp3"
+        },
+        {
+          "en": "bus",
+          "fr": "bus",
+          "metier": "chauffeur",
+          "audio": "audio/sounds-fiches/uh-u/son_uh-u_bus_gb.mp3"
+        },
+        {
+          "en": "cup",
+          "fr": "tasse",
+          "metier": "hôtellerie",
+          "audio": "audio/sounds-fiches/uh-u/son_uh-u_cup_gb.mp3"
+        },
+        {
+          "en": "money",
+          "fr": "argent",
+          "metier": "vendeur",
+          "audio": "audio/sounds-fiches/uh-u/son_uh-u_money_gb.mp3"
+        }
+      ],
+      "paires": [
+        {
+          "id": "uh-u-p1",
+          "a": "but",
+          "b": "boot",
+          "note": "mais vs botte — « uh » bref contre « ou » long",
+          "metier": "tous les métiers",
+          "audioA": "audio/sounds-fiches/uh-u/son_uh-u_but_gb.mp3",
+          "audioB": "audio/sounds-fiches/uh-u/son_uh-u_boot_gb.mp3",
+          "audioALent": "audio/sounds-fiches/uh-u/son_uh-u_but_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/uh-u/son_uh-u_boot_lent_gb.mp3"
+        },
+        {
+          "id": "uh-u-p2",
+          "a": "cup",
+          "b": "cap",
+          "note": "tasse vs casquette — « uh » contre « a » très ouvert",
+          "metier": "hôtellerie",
+          "audioA": "audio/sounds-fiches/uh-u/son_uh-u_cup_gb.mp3",
+          "audioB": "audio/sounds-fiches/uh-u/son_uh-u_cap_gb.mp3",
+          "audioALent": "audio/sounds-fiches/uh-u/son_uh-u_cup_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/uh-u/son_uh-u_cap_lent_gb.mp3"
+        },
+        {
+          "id": "uh-u-p3",
+          "a": "bus",
+          "b": "boss",
+          "note": "bus vs patron — bouche détendue contre lèvres arrondies",
+          "metier": "chauffeur",
+          "audioA": "audio/sounds-fiches/uh-u/son_uh-u_bus_gb.mp3",
+          "audioB": "audio/sounds-fiches/uh-u/son_uh-u_boss_gb.mp3",
+          "audioALent": "audio/sounds-fiches/uh-u/son_uh-u_bus_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/uh-u/son_uh-u_boss_lent_gb.mp3"
+        },
+        {
+          "id": "uh-u-p4",
+          "a": "cut",
+          "b": "cat",
+          "note": "couper vs chat — bouche plus petite pour « cut »",
+          "metier": "vendeur",
+          "audioA": "audio/sounds-fiches/uh-u/son_uh-u_cut_gb.mp3",
+          "audioB": "audio/sounds-fiches/uh-u/son_uh-u_cat_gb.mp3",
+          "audioALent": "audio/sounds-fiches/uh-u/son_uh-u_cut_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/uh-u/son_uh-u_cat_lent_gb.mp3"
+        }
+      ],
+      "qcm": [
+        {
+          "id": "uh-u-q1",
+          "audio": "audio/sounds-fiches/uh-u/son_uh-u_but_gb.mp3",
+          "options": [
+            "but",
+            "boot"
+          ],
+          "answer": "but",
+          "explication": "« but » : « uh » court ; « boot » allonge en « ou ».",
+          "metier": "tous les métiers"
+        },
+        {
+          "id": "uh-u-q2",
+          "audio": "audio/sounds-fiches/uh-u/son_uh-u_cup_gb.mp3",
+          "options": [
+            "cup",
+            "cap"
+          ],
+          "answer": "cup",
+          "explication": "« cup » : bouche détendue ; « cap » ouvre grand.",
+          "metier": "hôtellerie"
+        },
+        {
+          "id": "uh-u-q3",
+          "audio": "audio/sounds-fiches/uh-u/son_uh-u_bus_gb.mp3",
+          "options": [
+            "bus",
+            "boss"
+          ],
+          "answer": "bus",
+          "explication": "« bus » : « uh » ouvert ; « boss » arrondit les lèvres.",
+          "metier": "chauffeur"
+        },
+        {
+          "id": "uh-u-q4",
+          "audio": "audio/sounds-fiches/uh-u/son_uh-u_cut_gb.mp3",
+          "options": [
+            "cut",
+            "cat"
+          ],
+          "answer": "cut",
+          "explication": "« cut » : « uh » ; « cat » ouvre la mâchoire.",
+          "metier": "vendeur"
+        },
+        {
+          "id": "uh-u-q5",
+          "audio": "audio/sounds-fiches/uh-u/son_uh-u_boot_gb.mp3",
+          "options": [
+            "but",
+            "boot"
+          ],
+          "answer": "boot",
+          "explication": "« boot » : « ou » long ; « but » est bref.",
+          "metier": "tous les métiers"
+        }
+      ],
+      "test": [
+        {
+          "id": "uh-u-t1",
+          "audio": "audio/sounds-fiches/uh-u/son_uh-u_boot_gb.mp3",
+          "options": [
+            "but",
+            "boot"
+          ],
+          "answer": "boot",
+          "explication": "mais vs botte — « uh » bref contre « ou » long"
+        },
+        {
+          "id": "uh-u-t2",
+          "audio": "audio/sounds-fiches/uh-u/son_uh-u_cap_gb.mp3",
+          "options": [
+            "cup",
+            "cap"
+          ],
+          "answer": "cap",
+          "explication": "tasse vs casquette — « uh » contre « a » très ouvert"
+        },
+        {
+          "id": "uh-u-t3",
+          "audio": "audio/sounds-fiches/uh-u/son_uh-u_boss_gb.mp3",
+          "options": [
+            "bus",
+            "boss"
+          ],
+          "answer": "boss",
+          "explication": "bus vs patron — bouche détendue contre lèvres arrondies"
+        },
+        {
+          "id": "uh-u-t4",
+          "audio": "audio/sounds-fiches/uh-u/son_uh-u_cat_gb.mp3",
+          "options": [
+            "cut",
+            "cat"
+          ],
+          "answer": "cat",
+          "explication": "couper vs chat — bouche plus petite pour « cut »"
+        },
+        {
+          "id": "uh-u-t5",
+          "audio": "audio/sounds-fiches/uh-u/son_uh-u_cup_gb.mp3",
+          "options": [
+            "cup",
+            "cap"
+          ],
+          "answer": "cup",
+          "explication": "tasse vs casquette — « uh » contre « a » très ouvert"
+        }
+      ],
+      "shadowing": [
+        {
+          "id": "uh-u-s1",
+          "en": "But the bus is full.",
+          "fr": "Mais le bus est plein.",
+          "metier": "Chauffeur",
+          "audio": "audio/sounds-fiches/uh-u/son_uh-u_phrase-1_gb.mp3",
+          "audioLent": "audio/sounds-fiches/uh-u/son_uh-u_phrase-1_lent_gb.mp3"
+        },
+        {
+          "id": "uh-u-s2",
+          "en": "Can I have a cup of tea, please?",
+          "fr": "Puis-je avoir une tasse de thé, s’il vous plaît ?",
+          "metier": "Hôtellerie",
+          "audio": "audio/sounds-fiches/uh-u/son_uh-u_phrase-2_gb.mp3",
+          "audioLent": "audio/sounds-fiches/uh-u/son_uh-u_phrase-2_lent_gb.mp3"
+        },
+        {
+          "id": "uh-u-s3",
+          "en": "The money is in the bag.",
+          "fr": "L’argent est dans le sac.",
+          "metier": "Vente",
+          "audio": "audio/sounds-fiches/uh-u/son_uh-u_phrase-3_gb.mp3",
+          "audioLent": "audio/sounds-fiches/uh-u/son_uh-u_phrase-3_lent_gb.mp3"
+        }
+      ]
+    },
+    {
+      "id": "ae-uh",
+      "titre": "« a » très ouvert contre « uh » — cat, cut",
+      "groupe": "voyelles",
+      "niveau": "B1",
+      "chapitre": "c5",
+      "accent": "en-GB",
+      "ipa": "/æ/ vs /ʌ/",
+      "astuce": "Pour « /æ/ » (« cat »), ouvre grand la bouche et abaisse la mâchoire, comme pour le « a » de « baa ». Pour « /ʌ/ » (« cut »), la bouche est plus petite et détendue, proche de « eu ». Ta mâchoire fait la différence.",
+      "erreur": "Le français prononce « cat » et « cut » presque pareil, souvent avec un « a » fermé. Il faut vraiment écarter la mâchoire pour « cat », « bad », « man » et la garder souple pour « cut », « bud », « fun ».",
+      "mots": [
+        {
+          "en": "cat",
+          "fr": "chat",
+          "audio": "audio/sounds-fiches/ae-uh/son_ae-uh_cat_gb.mp3"
+        },
+        {
+          "en": "cut",
+          "fr": "couper",
+          "metier": "vendeur",
+          "audio": "audio/sounds-fiches/ae-uh/son_ae-uh_cut_gb.mp3"
+        },
+        {
+          "en": "bad",
+          "fr": "mauvais",
+          "metier": "tous les métiers",
+          "audio": "audio/sounds-fiches/ae-uh/son_ae-uh_bad_gb.mp3"
+        },
+        {
+          "en": "bag",
+          "fr": "sac",
+          "metier": "aéroport, voyage",
+          "audio": "audio/sounds-fiches/ae-uh/son_ae-uh_bag_gb.mp3"
+        },
+        {
+          "en": "cash",
+          "fr": "espèces, liquide",
+          "metier": "vendeur",
+          "audio": "audio/sounds-fiches/ae-uh/son_ae-uh_cash_gb.mp3"
+        }
+      ],
+      "paires": [
+        {
+          "id": "ae-uh-p1",
+          "a": "cat",
+          "b": "cut",
+          "note": "chat vs couper — mâchoire grande ouverte contre bouche détendue",
+          "audioA": "audio/sounds-fiches/ae-uh/son_ae-uh_cat_gb.mp3",
+          "audioB": "audio/sounds-fiches/ae-uh/son_ae-uh_cut_gb.mp3",
+          "audioALent": "audio/sounds-fiches/ae-uh/son_ae-uh_cat_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/ae-uh/son_ae-uh_cut_lent_gb.mp3"
+        },
+        {
+          "id": "ae-uh-p2",
+          "a": "bad",
+          "b": "bud",
+          "note": "mauvais vs bourgeon — « a » large contre « uh »",
+          "audioA": "audio/sounds-fiches/ae-uh/son_ae-uh_bad_gb.mp3",
+          "audioB": "audio/sounds-fiches/ae-uh/son_ae-uh_bud_gb.mp3",
+          "audioALent": "audio/sounds-fiches/ae-uh/son_ae-uh_bad_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/ae-uh/son_ae-uh_bud_lent_gb.mp3"
+        },
+        {
+          "id": "ae-uh-p3",
+          "a": "bat",
+          "b": "but",
+          "note": "chauve-souris vs mais — même opposition",
+          "audioA": "audio/sounds-fiches/ae-uh/son_ae-uh_bat_gb.mp3",
+          "audioB": "audio/sounds-fiches/ae-uh/son_ae-uh_but_gb.mp3",
+          "audioALent": "audio/sounds-fiches/ae-uh/son_ae-uh_bat_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/ae-uh/son_ae-uh_but_lent_gb.mp3"
+        },
+        {
+          "id": "ae-uh-p4",
+          "a": "fan",
+          "b": "fun",
+          "note": "ventilateur vs amusement — « a » large contre « uh »",
+          "audioA": "audio/sounds-fiches/ae-uh/son_ae-uh_fan_gb.mp3",
+          "audioB": "audio/sounds-fiches/ae-uh/son_ae-uh_fun_gb.mp3",
+          "audioALent": "audio/sounds-fiches/ae-uh/son_ae-uh_fan_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/ae-uh/son_ae-uh_fun_lent_gb.mp3"
+        }
+      ],
+      "qcm": [
+        {
+          "id": "ae-uh-q1",
+          "audio": "audio/sounds-fiches/ae-uh/son_ae-uh_cat_gb.mp3",
+          "options": [
+            "cat",
+            "cut"
+          ],
+          "answer": "cat",
+          "explication": "« cat » : mâchoire très ouverte ; « cut » est plus fermé et détendu."
+        },
+        {
+          "id": "ae-uh-q2",
+          "audio": "audio/sounds-fiches/ae-uh/son_ae-uh_bad_gb.mp3",
+          "options": [
+            "bad",
+            "bud"
+          ],
+          "answer": "bad",
+          "explication": "« bad » : « a » large ; « bud » a un « uh » central."
+        },
+        {
+          "id": "ae-uh-q3",
+          "audio": "audio/sounds-fiches/ae-uh/son_ae-uh_but_gb.mp3",
+          "options": [
+            "bat",
+            "but"
+          ],
+          "answer": "but",
+          "explication": "« but » : « uh » ; « bat » ouvre grand la bouche."
+        },
+        {
+          "id": "ae-uh-q4",
+          "audio": "audio/sounds-fiches/ae-uh/son_ae-uh_fan_gb.mp3",
+          "options": [
+            "fan",
+            "fun"
+          ],
+          "answer": "fan",
+          "explication": "« fan » : « a » large ; « fun » est plus neutre."
+        },
+        {
+          "id": "ae-uh-q5",
+          "audio": "audio/sounds-fiches/ae-uh/son_ae-uh_cut_gb.mp3",
+          "options": [
+            "cat",
+            "cut"
+          ],
+          "answer": "cut",
+          "explication": "« cut » : bouche détendue ; « cat » ouvre la mâchoire."
+        }
+      ],
+      "test": [
+        {
+          "id": "ae-uh-t1",
+          "audio": "audio/sounds-fiches/ae-uh/son_ae-uh_cut_gb.mp3",
+          "options": [
+            "cat",
+            "cut"
+          ],
+          "answer": "cut",
+          "explication": "chat vs couper — mâchoire grande ouverte contre bouche détendue"
+        },
+        {
+          "id": "ae-uh-t2",
+          "audio": "audio/sounds-fiches/ae-uh/son_ae-uh_bud_gb.mp3",
+          "options": [
+            "bad",
+            "bud"
+          ],
+          "answer": "bud",
+          "explication": "mauvais vs bourgeon — « a » large contre « uh »"
+        },
+        {
+          "id": "ae-uh-t3",
+          "audio": "audio/sounds-fiches/ae-uh/son_ae-uh_bat_gb.mp3",
+          "options": [
+            "bat",
+            "but"
+          ],
+          "answer": "bat",
+          "explication": "chauve-souris vs mais — même opposition"
+        },
+        {
+          "id": "ae-uh-t4",
+          "audio": "audio/sounds-fiches/ae-uh/son_ae-uh_fun_gb.mp3",
+          "options": [
+            "fan",
+            "fun"
+          ],
+          "answer": "fun",
+          "explication": "ventilateur vs amusement — « a » large contre « uh »"
+        },
+        {
+          "id": "ae-uh-t5",
+          "audio": "audio/sounds-fiches/ae-uh/son_ae-uh_bad_gb.mp3",
+          "options": [
+            "bad",
+            "bud"
+          ],
+          "answer": "bad",
+          "explication": "mauvais vs bourgeon — « a » large contre « uh »"
+        }
+      ],
+      "shadowing": [
+        {
+          "id": "ae-uh-s1",
+          "en": "That man has a black bag.",
+          "fr": "Cet homme a un sac noir.",
+          "metier": "Sécurité, aéroport",
+          "audio": "audio/sounds-fiches/ae-uh/son_ae-uh_phrase-1_gb.mp3",
+          "audioLent": "audio/sounds-fiches/ae-uh/son_ae-uh_phrase-1_lent_gb.mp3"
+        },
+        {
+          "id": "ae-uh-s2",
+          "en": "Don’t cut the price too much.",
+          "fr": "Ne coupez pas trop le prix.",
+          "metier": "Vendeur",
+          "audio": "audio/sounds-fiches/ae-uh/son_ae-uh_phrase-2_gb.mp3",
+          "audioLent": "audio/sounds-fiches/ae-uh/son_ae-uh_phrase-2_lent_gb.mp3"
+        },
+        {
+          "id": "ae-uh-s3",
+          "en": "Can I pay in cash?",
+          "fr": "Puis-je payer en espèces ?",
+          "metier": "Vendeur",
+          "audio": "audio/sounds-fiches/ae-uh/son_ae-uh_phrase-3_gb.mp3",
+          "audioLent": "audio/sounds-fiches/ae-uh/son_ae-uh_phrase-3_lent_gb.mp3"
+        }
+      ]
+    },
+    {
+      "id": "ed",
+      "titre": "La terminaison -ed — worked, played, wanted",
+      "groupe": "terminaisons",
+      "niveau": "B1",
+      "chapitre": "c5",
+      "accent": "en-GB",
+      "ipa": "/-t/, /-d/, /-ɪd/",
+      "astuce": "Écoute la dernière consonne du verbe. Consonne sourde (k, p, s, ch…) → « t » : worked. Consonne sonore ou voyelle (g, v, l, voyelle…) → « d » : played. Verbe qui finit par t ou d → une syllabe en plus, « id » : wanted.",
+      "erreur": "Le francophone ajoute souvent « ède » (« workède ») ou oublie la finale. En anglais, « -ed » ne fait jamais une syllabe en plus sauf après t ou d. « Worked » se dit « workt », « played » se dit « playd ».",
+      "mots": [
+        {
+          "en": "worked",
+          "fr": "travaillé (il a travaillé)",
+          "metier": "entretien",
+          "audio": "audio/sounds-fiches/ed/son_ed_worked_gb.mp3"
+        },
+        {
+          "en": "played",
+          "fr": "joué",
+          "audio": "audio/sounds-fiches/ed/son_ed_played_gb.mp3"
+        },
+        {
+          "en": "wanted",
+          "fr": "voulait, a voulu",
+          "metier": "hôtellerie",
+          "audio": "audio/sounds-fiches/ed/son_ed_wanted_gb.mp3"
+        },
+        {
+          "en": "stopped",
+          "fr": "arrêté",
+          "metier": "chauffeur",
+          "audio": "audio/sounds-fiches/ed/son_ed_stopped_gb.mp3"
+        },
+        {
+          "en": "needed",
+          "fr": "avait besoin",
+          "metier": "tous les métiers",
+          "audio": "audio/sounds-fiches/ed/son_ed_needed_gb.mp3"
+        }
+      ],
+      "paires": [
+        {
+          "id": "ed-p1",
+          "a": "walk",
+          "b": "walked",
+          "note": "marcher vs a marché — la finale « t » compte",
+          "metier": "tous les métiers",
+          "audioA": "audio/sounds-fiches/ed/son_ed_walk_gb.mp3",
+          "audioB": "audio/sounds-fiches/ed/son_ed_walked_gb.mp3",
+          "audioALent": "audio/sounds-fiches/ed/son_ed_walk_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/ed/son_ed_walked_lent_gb.mp3"
+        },
+        {
+          "id": "ed-p2",
+          "a": "play",
+          "b": "played",
+          "note": "jouer vs a joué — la finale « d »",
+          "metier": "hôtellerie",
+          "audioA": "audio/sounds-fiches/ed/son_ed_play_gb.mp3",
+          "audioB": "audio/sounds-fiches/ed/son_ed_played_gb.mp3",
+          "audioALent": "audio/sounds-fiches/ed/son_ed_play_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/ed/son_ed_played_lent_gb.mp3"
+        },
+        {
+          "id": "ed-p3",
+          "a": "want",
+          "b": "wanted",
+          "note": "vouloir vs voulait — une syllabe en plus « id »",
+          "metier": "hôtellerie",
+          "audioA": "audio/sounds-fiches/ed/son_ed_want_gb.mp3",
+          "audioB": "audio/sounds-fiches/ed/son_ed_wanted_gb.mp3",
+          "audioALent": "audio/sounds-fiches/ed/son_ed_want_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/ed/son_ed_wanted_lent_gb.mp3"
+        },
+        {
+          "id": "ed-p4",
+          "a": "stop",
+          "b": "stopped",
+          "note": "arrêter vs a arrêté — finale « t » sèche",
+          "metier": "chauffeur",
+          "audioA": "audio/sounds-fiches/ed/son_ed_stop_gb.mp3",
+          "audioB": "audio/sounds-fiches/ed/son_ed_stopped_gb.mp3",
+          "audioALent": "audio/sounds-fiches/ed/son_ed_stop_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/ed/son_ed_stopped_lent_gb.mp3"
+        },
+        {
+          "id": "ed-p5",
+          "a": "need",
+          "b": "needed",
+          "note": "avoir besoin vs avait besoin — syllabe « id » en plus",
+          "metier": "tous les métiers",
+          "audioA": "audio/sounds-fiches/ed/son_ed_need_gb.mp3",
+          "audioB": "audio/sounds-fiches/ed/son_ed_needed_gb.mp3",
+          "audioALent": "audio/sounds-fiches/ed/son_ed_need_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/ed/son_ed_needed_lent_gb.mp3"
+        }
+      ],
+      "qcm": [
+        {
+          "id": "ed-q1",
+          "audio": "audio/sounds-fiches/ed/son_ed_walked_gb.mp3",
+          "options": [
+            "walk",
+            "walked"
+          ],
+          "answer": "walked",
+          "explication": "« walked » : finale « t » sèche, pas de syllabe en plus.",
+          "metier": "tous les métiers"
+        },
+        {
+          "id": "ed-q2",
+          "audio": "audio/sounds-fiches/ed/son_ed_played_gb.mp3",
+          "options": [
+            "play",
+            "played"
+          ],
+          "answer": "played",
+          "explication": "« played » : finale « d » sonore.",
+          "metier": "hôtellerie"
+        },
+        {
+          "id": "ed-q3",
+          "audio": "audio/sounds-fiches/ed/son_ed_wanted_gb.mp3",
+          "options": [
+            "want",
+            "wanted"
+          ],
+          "answer": "wanted",
+          "explication": "« wanted » : deux syllabes, « want-id ».",
+          "metier": "hôtellerie"
+        },
+        {
+          "id": "ed-q4",
+          "audio": "audio/sounds-fiches/ed/son_ed_stopped_gb.mp3",
+          "options": [
+            "stop",
+            "stopped"
+          ],
+          "answer": "stopped",
+          "explication": "« stopped » : finale « t », une seule syllabe.",
+          "metier": "chauffeur"
+        },
+        {
+          "id": "ed-q5",
+          "audio": "audio/sounds-fiches/ed/son_ed_needed_gb.mp3",
+          "options": [
+            "need",
+            "needed"
+          ],
+          "answer": "needed",
+          "explication": "« needed » : syllabe « id » en plus.",
+          "metier": "tous les métiers"
+        }
+      ],
+      "test": [
+        {
+          "id": "ed-t1",
+          "audio": "audio/sounds-fiches/ed/son_ed_walk_gb.mp3",
+          "options": [
+            "walk",
+            "walked"
+          ],
+          "answer": "walk",
+          "explication": "marcher vs a marché — la finale « t » compte"
+        },
+        {
+          "id": "ed-t2",
+          "audio": "audio/sounds-fiches/ed/son_ed_played_gb.mp3",
+          "options": [
+            "play",
+            "played"
+          ],
+          "answer": "played",
+          "explication": "jouer vs a joué — la finale « d »"
+        },
+        {
+          "id": "ed-t3",
+          "audio": "audio/sounds-fiches/ed/son_ed_want_gb.mp3",
+          "options": [
+            "want",
+            "wanted"
+          ],
+          "answer": "want",
+          "explication": "vouloir vs voulait — une syllabe en plus « id »"
+        },
+        {
+          "id": "ed-t4",
+          "audio": "audio/sounds-fiches/ed/son_ed_stopped_gb.mp3",
+          "options": [
+            "stop",
+            "stopped"
+          ],
+          "answer": "stopped",
+          "explication": "arrêter vs a arrêté — finale « t » sèche"
+        },
+        {
+          "id": "ed-t5",
+          "audio": "audio/sounds-fiches/ed/son_ed_need_gb.mp3",
+          "options": [
+            "need",
+            "needed"
+          ],
+          "answer": "need",
+          "explication": "avoir besoin vs avait besoin — syllabe « id » en plus"
+        }
+      ],
+      "shadowing": [
+        {
+          "id": "ed-s1",
+          "en": "I worked at the hotel for two years.",
+          "fr": "J’ai travaillé à l’hôtel pendant deux ans.",
+          "metier": "Hôtellerie",
+          "audio": "audio/sounds-fiches/ed/son_ed_phrase-1_gb.mp3",
+          "audioLent": "audio/sounds-fiches/ed/son_ed_phrase-1_lent_gb.mp3"
+        },
+        {
+          "id": "ed-s2",
+          "en": "He stopped the car at the gate.",
+          "fr": "Il a arrêté la voiture à la porte.",
+          "metier": "Chauffeur, sécurité",
+          "audio": "audio/sounds-fiches/ed/son_ed_phrase-2_gb.mp3",
+          "audioLent": "audio/sounds-fiches/ed/son_ed_phrase-2_lent_gb.mp3"
+        },
+        {
+          "id": "ed-s3",
+          "en": "We wanted a room with two beds.",
+          "fr": "Nous voulions une chambre avec deux lits.",
+          "metier": "Hôtellerie",
+          "audio": "audio/sounds-fiches/ed/son_ed_phrase-3_gb.mp3",
+          "audioLent": "audio/sounds-fiches/ed/son_ed_phrase-3_lent_gb.mp3"
+        }
+      ]
+    },
+    {
+      "id": "bath-class",
+      "titre": "Le long « a » de bath et class",
+      "groupe": "voyelles",
+      "niveau": "B1+",
+      "chapitre": "c6",
+      "accent": "en-GB",
+      "ipa": "/ɑː/",
+      "astuce": "Ouvre la bouche comme pour le « a » de « âme » en français, la langue en arrière, et tiens le son longtemps. C’est un « ah » long et profond. Ne le raccourcis pas comme le « a » de « cat ».",
+      "erreur": "Pour le francophone, « bath » sonne comme « bat » et « class » comme « claque ». En anglais britannique, ces mots ont un « ah » long : bath, class, ask, can’t, passport. C’est une marque forte de l’accent britannique.",
+      "mots": [
+        {
+          "en": "bath",
+          "fr": "bain, salle de bain",
+          "metier": "hôtellerie",
+          "audio": "audio/sounds-fiches/bath-class/son_bath-class_bath_gb.mp3"
+        },
+        {
+          "en": "class",
+          "fr": "classe, cours",
+          "metier": "formation",
+          "audio": "audio/sounds-fiches/bath-class/son_bath-class_class_gb.mp3"
+        },
+        {
+          "en": "ask",
+          "fr": "demander",
+          "metier": "tous les métiers",
+          "audio": "audio/sounds-fiches/bath-class/son_bath-class_ask_gb.mp3"
+        },
+        {
+          "en": "can’t",
+          "fr": "ne pas pouvoir",
+          "metier": "tous les métiers",
+          "audio": "audio/sounds-fiches/bath-class/son_bath-class_can-t_gb.mp3"
+        },
+        {
+          "en": "passport",
+          "fr": "passeport",
+          "metier": "aéroport, douane",
+          "audio": "audio/sounds-fiches/bath-class/son_bath-class_passport_gb.mp3"
+        }
+      ],
+      "paires": [
+        {
+          "id": "bath-class-p1",
+          "a": "bath",
+          "b": "bat",
+          "note": "bain vs chauve-souris — « ah » long contre « a » bref",
+          "metier": "hôtellerie",
+          "audioA": "audio/sounds-fiches/bath-class/son_bath-class_bath_gb.mp3",
+          "audioB": "audio/sounds-fiches/bath-class/son_bath-class_bat_gb.mp3",
+          "audioALent": "audio/sounds-fiches/bath-class/son_bath-class_bath_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/bath-class/son_bath-class_bat_lent_gb.mp3"
+        },
+        {
+          "id": "bath-class-p2",
+          "a": "cart",
+          "b": "cat",
+          "note": "chariot vs chat — « ah » long contre « a » bref",
+          "metier": "vendeur",
+          "audioA": "audio/sounds-fiches/bath-class/son_bath-class_cart_gb.mp3",
+          "audioB": "audio/sounds-fiches/bath-class/son_bath-class_cat_gb.mp3",
+          "audioALent": "audio/sounds-fiches/bath-class/son_bath-class_cart_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/bath-class/son_bath-class_cat_lent_gb.mp3"
+        },
+        {
+          "id": "bath-class-p3",
+          "a": "heart",
+          "b": "hat",
+          "note": "cœur vs chapeau — même opposition",
+          "audioA": "audio/sounds-fiches/bath-class/son_bath-class_heart_gb.mp3",
+          "audioB": "audio/sounds-fiches/bath-class/son_bath-class_hat_gb.mp3",
+          "audioALent": "audio/sounds-fiches/bath-class/son_bath-class_heart_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/bath-class/son_bath-class_hat_lent_gb.mp3"
+        },
+        {
+          "id": "bath-class-p4",
+          "a": "part",
+          "b": "pat",
+          "note": "partie vs tapoter — « ah » long contre « a » bref",
+          "audioA": "audio/sounds-fiches/bath-class/son_bath-class_part_gb.mp3",
+          "audioB": "audio/sounds-fiches/bath-class/son_bath-class_pat_gb.mp3",
+          "audioALent": "audio/sounds-fiches/bath-class/son_bath-class_part_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/bath-class/son_bath-class_pat_lent_gb.mp3"
+        }
+      ],
+      "qcm": [
+        {
+          "id": "bath-class-q1",
+          "audio": "audio/sounds-fiches/bath-class/son_bath-class_bath_gb.mp3",
+          "options": [
+            "bath",
+            "bat"
+          ],
+          "answer": "bath",
+          "explication": "« bath » : « ah » long ; « bat » est bref.",
+          "metier": "hôtellerie"
+        },
+        {
+          "id": "bath-class-q2",
+          "audio": "audio/sounds-fiches/bath-class/son_bath-class_cart_gb.mp3",
+          "options": [
+            "cart",
+            "cat"
+          ],
+          "answer": "cart",
+          "explication": "« cart » : « ah » long ; « cat » ouvre la mâchoire.",
+          "metier": "vendeur"
+        },
+        {
+          "id": "bath-class-q3",
+          "audio": "audio/sounds-fiches/bath-class/son_bath-class_heart_gb.mp3",
+          "options": [
+            "heart",
+            "hat"
+          ],
+          "answer": "heart",
+          "explication": "« heart » : « ah » long ; « hat » est court."
+        },
+        {
+          "id": "bath-class-q4",
+          "audio": "audio/sounds-fiches/bath-class/son_bath-class_part_gb.mp3",
+          "options": [
+            "part",
+            "pat"
+          ],
+          "answer": "part",
+          "explication": "« part » : « ah » long ; « pat » est bref."
+        },
+        {
+          "id": "bath-class-q5",
+          "audio": "audio/sounds-fiches/bath-class/son_bath-class_bat_gb.mp3",
+          "options": [
+            "bath",
+            "bat"
+          ],
+          "answer": "bat",
+          "explication": "« bat » : « a » bref ; « bath » allonge le son.",
+          "metier": "hôtellerie"
+        }
+      ],
+      "test": [
+        {
+          "id": "bath-class-t1",
+          "audio": "audio/sounds-fiches/bath-class/son_bath-class_bat_gb.mp3",
+          "options": [
+            "bath",
+            "bat"
+          ],
+          "answer": "bat",
+          "explication": "bain vs chauve-souris — « ah » long contre « a » bref"
+        },
+        {
+          "id": "bath-class-t2",
+          "audio": "audio/sounds-fiches/bath-class/son_bath-class_cat_gb.mp3",
+          "options": [
+            "cart",
+            "cat"
+          ],
+          "answer": "cat",
+          "explication": "chariot vs chat — « ah » long contre « a » bref"
+        },
+        {
+          "id": "bath-class-t3",
+          "audio": "audio/sounds-fiches/bath-class/son_bath-class_hat_gb.mp3",
+          "options": [
+            "heart",
+            "hat"
+          ],
+          "answer": "hat",
+          "explication": "cœur vs chapeau — même opposition"
+        },
+        {
+          "id": "bath-class-t4",
+          "audio": "audio/sounds-fiches/bath-class/son_bath-class_pat_gb.mp3",
+          "options": [
+            "part",
+            "pat"
+          ],
+          "answer": "pat",
+          "explication": "partie vs tapoter — « ah » long contre « a » bref"
+        },
+        {
+          "id": "bath-class-t5",
+          "audio": "audio/sounds-fiches/bath-class/son_bath-class_cart_gb.mp3",
+          "options": [
+            "cart",
+            "cat"
+          ],
+          "answer": "cart",
+          "explication": "chariot vs chat — « ah » long contre « a » bref"
+        }
+      ],
+      "shadowing": [
+        {
+          "id": "bath-class-s1",
+          "en": "The bathroom is next to the class.",
+          "fr": "La salle de bain est à côté de la salle de cours.",
+          "metier": "Hôtellerie",
+          "audio": "audio/sounds-fiches/bath-class/son_bath-class_phrase-1_gb.mp3",
+          "audioLent": "audio/sounds-fiches/bath-class/son_bath-class_phrase-1_lent_gb.mp3"
+        },
+        {
+          "id": "bath-class-s2",
+          "en": "Can I see your passport, please?",
+          "fr": "Puis-je voir votre passeport, s’il vous plaît ?",
+          "metier": "Aéroport",
+          "audio": "audio/sounds-fiches/bath-class/son_bath-class_phrase-2_gb.mp3",
+          "audioLent": "audio/sounds-fiches/bath-class/son_bath-class_phrase-2_lent_gb.mp3"
+        },
+        {
+          "id": "bath-class-s3",
+          "en": "I can’t ask the driver now.",
+          "fr": "Je ne peux pas demander au chauffeur maintenant.",
+          "metier": "Chauffeur",
+          "audio": "audio/sounds-fiches/bath-class/son_bath-class_phrase-3_gb.mp3",
+          "audioLent": "audio/sounds-fiches/bath-class/son_bath-class_phrase-3_lent_gb.mp3"
+        }
+      ]
+    },
+    {
+      "id": "s-es",
+      "titre": "Le « s » final — cats, dogs, watches",
+      "groupe": "terminaisons",
+      "niveau": "B1",
+      "chapitre": "c6",
+      "accent": "en-GB",
+      "ipa": "/-s/, /-z/, /-ɪz/",
+      "astuce": "Regarde le son juste avant le « s ». Son sourd (p, t, k, f…) → « s » : cats, books. Son sonore ou voyelle → « z » : dogs, cars. Terminaison en « s », « z », « ch », « sh », « j » → syllabe en plus « iz » : watches, buses.",
+      "erreur": "On oublie souvent le « s » final, ou on le dit toujours « s ». Pourtant « dogs » se dit « dogz » et « watches » ajoute une syllabe. Le « s » de « books » est sec, celui de « dogs » vibre.",
+      "mots": [
+        {
+          "en": "cats",
+          "fr": "des chats",
+          "audio": "audio/sounds-fiches/s-es/son_s-es_cats_gb.mp3"
+        },
+        {
+          "en": "dogs",
+          "fr": "des chiens",
+          "metier": "sécurité",
+          "audio": "audio/sounds-fiches/s-es/son_s-es_dogs_gb.mp3"
+        },
+        {
+          "en": "watches",
+          "fr": "des montres, surveille",
+          "metier": "vendeur, sécurité",
+          "audio": "audio/sounds-fiches/s-es/son_s-es_watches_gb.mp3"
+        },
+        {
+          "en": "buses",
+          "fr": "des bus",
+          "metier": "chauffeur",
+          "audio": "audio/sounds-fiches/s-es/son_s-es_buses_gb.mp3"
+        },
+        {
+          "en": "books",
+          "fr": "des livres, réserve",
+          "metier": "hôtellerie",
+          "audio": "audio/sounds-fiches/s-es/son_s-es_books_gb.mp3"
+        }
+      ],
+      "paires": [
+        {
+          "id": "s-es-p1",
+          "a": "cat",
+          "b": "cats",
+          "note": "chat vs chats — le « s » final est sec",
+          "metier": "tous les métiers",
+          "audioA": "audio/sounds-fiches/s-es/son_s-es_cat_gb.mp3",
+          "audioB": "audio/sounds-fiches/s-es/son_s-es_cats_gb.mp3",
+          "audioALent": "audio/sounds-fiches/s-es/son_s-es_cat_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/s-es/son_s-es_cats_lent_gb.mp3"
+        },
+        {
+          "id": "s-es-p2",
+          "a": "dog",
+          "b": "dogs",
+          "note": "chien vs chiens — le « s » final sonne « z »",
+          "metier": "sécurité",
+          "audioA": "audio/sounds-fiches/s-es/son_s-es_dog_gb.mp3",
+          "audioB": "audio/sounds-fiches/s-es/son_s-es_dogs_gb.mp3",
+          "audioALent": "audio/sounds-fiches/s-es/son_s-es_dog_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/s-es/son_s-es_dogs_lent_gb.mp3"
+        },
+        {
+          "id": "s-es-p3",
+          "a": "watch",
+          "b": "watches",
+          "note": "regarder vs regarde — une syllabe « iz » en plus",
+          "metier": "vendeur",
+          "audioA": "audio/sounds-fiches/s-es/son_s-es_watch_gb.mp3",
+          "audioB": "audio/sounds-fiches/s-es/son_s-es_watches_gb.mp3",
+          "audioALent": "audio/sounds-fiches/s-es/son_s-es_watch_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/s-es/son_s-es_watches_lent_gb.mp3"
+        },
+        {
+          "id": "s-es-p4",
+          "a": "book",
+          "b": "books",
+          "note": "livre vs livres — finale « s » sèche",
+          "metier": "hôtellerie",
+          "audioA": "audio/sounds-fiches/s-es/son_s-es_book_gb.mp3",
+          "audioB": "audio/sounds-fiches/s-es/son_s-es_books_gb.mp3",
+          "audioALent": "audio/sounds-fiches/s-es/son_s-es_book_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/s-es/son_s-es_books_lent_gb.mp3"
+        },
+        {
+          "id": "s-es-p5",
+          "a": "bus",
+          "b": "buses",
+          "note": "bus vs des bus — une syllabe « iz » en plus",
+          "metier": "chauffeur",
+          "audioA": "audio/sounds-fiches/s-es/son_s-es_bus_gb.mp3",
+          "audioB": "audio/sounds-fiches/s-es/son_s-es_buses_gb.mp3",
+          "audioALent": "audio/sounds-fiches/s-es/son_s-es_bus_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/s-es/son_s-es_buses_lent_gb.mp3"
+        }
+      ],
+      "qcm": [
+        {
+          "id": "s-es-q1",
+          "audio": "audio/sounds-fiches/s-es/son_s-es_cats_gb.mp3",
+          "options": [
+            "cat",
+            "cats"
+          ],
+          "answer": "cats",
+          "explication": "« cats » : « s » sec après un son sourd.",
+          "metier": "tous les métiers"
+        },
+        {
+          "id": "s-es-q2",
+          "audio": "audio/sounds-fiches/s-es/son_s-es_dogs_gb.mp3",
+          "options": [
+            "dog",
+            "dogs"
+          ],
+          "answer": "dogs",
+          "explication": "« dogs » : le « s » final se dit « z ».",
+          "metier": "sécurité"
+        },
+        {
+          "id": "s-es-q3",
+          "audio": "audio/sounds-fiches/s-es/son_s-es_watches_gb.mp3",
+          "options": [
+            "watch",
+            "watches"
+          ],
+          "answer": "watches",
+          "explication": "« watches » : syllabe « iz » en plus.",
+          "metier": "vendeur"
+        },
+        {
+          "id": "s-es-q4",
+          "audio": "audio/sounds-fiches/s-es/son_s-es_books_gb.mp3",
+          "options": [
+            "book",
+            "books"
+          ],
+          "answer": "books",
+          "explication": "« books » : « s » sec, une seule syllabe.",
+          "metier": "hôtellerie"
+        },
+        {
+          "id": "s-es-q5",
+          "audio": "audio/sounds-fiches/s-es/son_s-es_buses_gb.mp3",
+          "options": [
+            "bus",
+            "buses"
+          ],
+          "answer": "buses",
+          "explication": "« buses » : syllabe « iz » en plus.",
+          "metier": "chauffeur"
+        }
+      ],
+      "test": [
+        {
+          "id": "s-es-t1",
+          "audio": "audio/sounds-fiches/s-es/son_s-es_cat_gb.mp3",
+          "options": [
+            "cat",
+            "cats"
+          ],
+          "answer": "cat",
+          "explication": "chat vs chats — le « s » final est sec"
+        },
+        {
+          "id": "s-es-t2",
+          "audio": "audio/sounds-fiches/s-es/son_s-es_dogs_gb.mp3",
+          "options": [
+            "dog",
+            "dogs"
+          ],
+          "answer": "dogs",
+          "explication": "chien vs chiens — le « s » final sonne « z »"
+        },
+        {
+          "id": "s-es-t3",
+          "audio": "audio/sounds-fiches/s-es/son_s-es_watch_gb.mp3",
+          "options": [
+            "watch",
+            "watches"
+          ],
+          "answer": "watch",
+          "explication": "regarder vs regarde — une syllabe « iz » en plus"
+        },
+        {
+          "id": "s-es-t4",
+          "audio": "audio/sounds-fiches/s-es/son_s-es_book_gb.mp3",
+          "options": [
+            "book",
+            "books"
+          ],
+          "answer": "book",
+          "explication": "livre vs livres — finale « s » sèche"
+        },
+        {
+          "id": "s-es-t5",
+          "audio": "audio/sounds-fiches/s-es/son_s-es_buses_gb.mp3",
+          "options": [
+            "bus",
+            "buses"
+          ],
+          "answer": "buses",
+          "explication": "bus vs des bus — une syllabe « iz » en plus"
+        }
+      ],
+      "shadowing": [
+        {
+          "id": "s-es-s1",
+          "en": "The buses stop at the market.",
+          "fr": "Les bus s’arrêtent au marché.",
+          "metier": "Chauffeur",
+          "audio": "audio/sounds-fiches/s-es/son_s-es_phrase-1_gb.mp3",
+          "audioLent": "audio/sounds-fiches/s-es/son_s-es_phrase-1_lent_gb.mp3"
+        },
+        {
+          "id": "s-es-s2",
+          "en": "The watches are on the table.",
+          "fr": "Les montres sont sur la table.",
+          "metier": "Vendeur",
+          "audio": "audio/sounds-fiches/s-es/son_s-es_phrase-2_gb.mp3",
+          "audioLent": "audio/sounds-fiches/s-es/son_s-es_phrase-2_lent_gb.mp3"
+        },
+        {
+          "id": "s-es-s3",
+          "en": "Two dogs are at the gate.",
+          "fr": "Deux chiens sont à la porte.",
+          "metier": "Sécurité",
+          "audio": "audio/sounds-fiches/s-es/son_s-es_phrase-3_gb.mp3",
+          "audioLent": "audio/sounds-fiches/s-es/son_s-es_phrase-3_lent_gb.mp3"
+        }
+      ]
+    },
+    {
+      "id": "t-clair",
+      "titre": "Le « t » clair britannique — water, better, city",
+      "groupe": "consonnes",
+      "niveau": "B2",
+      "chapitre": "c11",
+      "accent": "en-GB",
+      "ipa": "/t/",
+      "astuce": "Place la pointe de la langue sur les alvéoles, juste derrière les dents du haut, et relâche d’un coup sec. Le « t » reste net et bien détaché, même entre deux voyelles. Un petit souffle d’air accompagne le relâchement.",
+      "erreur": "En anglais américain, le « t » entre deux voyelles devient un « d » mou (« wader » pour « water »). En anglais britannique, il reste clair : « water », « better », « city » gardent un vrai « t ». Beaucoup de francophones l’adoucissent ou le transforment en « d » : évite les deux.",
+      "mots": [
+        {
+          "en": "water",
+          "fr": "eau",
+          "metier": "hôtellerie",
+          "audio": "audio/sounds-fiches/t-clair/son_t-clair_water_gb.mp3"
+        },
+        {
+          "en": "better",
+          "fr": "mieux",
+          "metier": "tous les métiers",
+          "audio": "audio/sounds-fiches/t-clair/son_t-clair_better_gb.mp3"
+        },
+        {
+          "en": "city",
+          "fr": "ville",
+          "metier": "chauffeur",
+          "audio": "audio/sounds-fiches/t-clair/son_t-clair_city_gb.mp3"
+        },
+        {
+          "en": "letter",
+          "fr": "lettre",
+          "metier": "accueil",
+          "audio": "audio/sounds-fiches/t-clair/son_t-clair_letter_gb.mp3"
+        },
+        {
+          "en": "hotel",
+          "fr": "hôtel",
+          "metier": "hôtellerie",
+          "audio": "audio/sounds-fiches/t-clair/son_t-clair_hotel_gb.mp3"
+        }
+      ],
+      "paires": [
+        {
+          "id": "t-clair-p1",
+          "a": "writer",
+          "b": "rider",
+          "note": "écrivain vs cavalier — en britannique, le « t » reste net ; « rider » a un « d »",
+          "metier": "tous les métiers",
+          "audioA": "audio/sounds-fiches/t-clair/son_t-clair_writer_gb.mp3",
+          "audioB": "audio/sounds-fiches/t-clair/son_t-clair_rider_gb.mp3",
+          "audioALent": "audio/sounds-fiches/t-clair/son_t-clair_writer_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/t-clair/son_t-clair_rider_lent_gb.mp3"
+        },
+        {
+          "id": "t-clair-p2",
+          "a": "latter",
+          "b": "ladder",
+          "note": "second vs échelle — « t » clair contre « d »",
+          "audioA": "audio/sounds-fiches/t-clair/son_t-clair_latter_gb.mp3",
+          "audioB": "audio/sounds-fiches/t-clair/son_t-clair_ladder_gb.mp3",
+          "audioALent": "audio/sounds-fiches/t-clair/son_t-clair_latter_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/t-clair/son_t-clair_ladder_lent_gb.mp3"
+        },
+        {
+          "id": "t-clair-p3",
+          "a": "petal",
+          "b": "pedal",
+          "note": "pétale vs pédale — « t » clair contre « d »",
+          "metier": "chauffeur : pedal",
+          "audioA": "audio/sounds-fiches/t-clair/son_t-clair_petal_gb.mp3",
+          "audioB": "audio/sounds-fiches/t-clair/son_t-clair_pedal_gb.mp3",
+          "audioALent": "audio/sounds-fiches/t-clair/son_t-clair_petal_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/t-clair/son_t-clair_pedal_lent_gb.mp3"
+        },
+        {
+          "id": "t-clair-p4",
+          "a": "metal",
+          "b": "medal",
+          "note": "métal vs médaille — « t » clair contre « d »",
+          "audioA": "audio/sounds-fiches/t-clair/son_t-clair_metal_gb.mp3",
+          "audioB": "audio/sounds-fiches/t-clair/son_t-clair_medal_gb.mp3",
+          "audioALent": "audio/sounds-fiches/t-clair/son_t-clair_metal_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/t-clair/son_t-clair_medal_lent_gb.mp3"
+        }
+      ],
+      "qcm": [
+        {
+          "id": "t-clair-q1",
+          "audio": "audio/sounds-fiches/t-clair/son_t-clair_writer_gb.mp3",
+          "options": [
+            "writer",
+            "rider"
+          ],
+          "answer": "writer",
+          "explication": "« writer » : « t » net au milieu ; « rider » a un « d ».",
+          "metier": "tous les métiers"
+        },
+        {
+          "id": "t-clair-q2",
+          "audio": "audio/sounds-fiches/t-clair/son_t-clair_latter_gb.mp3",
+          "options": [
+            "latter",
+            "ladder"
+          ],
+          "answer": "latter",
+          "explication": "« latter » : « t » clair ; « ladder » a un « d »."
+        },
+        {
+          "id": "t-clair-q3",
+          "audio": "audio/sounds-fiches/t-clair/son_t-clair_petal_gb.mp3",
+          "options": [
+            "petal",
+            "pedal"
+          ],
+          "answer": "petal",
+          "explication": "« petal » : « t » clair ; « pedal » a un « d ».",
+          "metier": "chauffeur : pedal"
+        },
+        {
+          "id": "t-clair-q4",
+          "audio": "audio/sounds-fiches/t-clair/son_t-clair_metal_gb.mp3",
+          "options": [
+            "metal",
+            "medal"
+          ],
+          "answer": "metal",
+          "explication": "« metal » : « t » net ; « medal » a un « d »."
+        },
+        {
+          "id": "t-clair-q5",
+          "audio": "audio/sounds-fiches/t-clair/son_t-clair_rider_gb.mp3",
+          "options": [
+            "writer",
+            "rider"
+          ],
+          "answer": "rider",
+          "explication": "« rider » : « d » ; « writer » garde un « t » clair.",
+          "metier": "tous les métiers"
+        }
+      ],
+      "test": [
+        {
+          "id": "t-clair-t1",
+          "audio": "audio/sounds-fiches/t-clair/son_t-clair_rider_gb.mp3",
+          "options": [
+            "writer",
+            "rider"
+          ],
+          "answer": "rider",
+          "explication": "écrivain vs cavalier — en britannique, le « t » reste net ; « rider » a un « d »"
+        },
+        {
+          "id": "t-clair-t2",
+          "audio": "audio/sounds-fiches/t-clair/son_t-clair_ladder_gb.mp3",
+          "options": [
+            "latter",
+            "ladder"
+          ],
+          "answer": "ladder",
+          "explication": "second vs échelle — « t » clair contre « d »"
+        },
+        {
+          "id": "t-clair-t3",
+          "audio": "audio/sounds-fiches/t-clair/son_t-clair_pedal_gb.mp3",
+          "options": [
+            "petal",
+            "pedal"
+          ],
+          "answer": "pedal",
+          "explication": "pétale vs pédale — « t » clair contre « d »"
+        },
+        {
+          "id": "t-clair-t4",
+          "audio": "audio/sounds-fiches/t-clair/son_t-clair_medal_gb.mp3",
+          "options": [
+            "metal",
+            "medal"
+          ],
+          "answer": "medal",
+          "explication": "métal vs médaille — « t » clair contre « d »"
+        },
+        {
+          "id": "t-clair-t5",
+          "audio": "audio/sounds-fiches/t-clair/son_t-clair_latter_gb.mp3",
+          "options": [
+            "latter",
+            "ladder"
+          ],
+          "answer": "latter",
+          "explication": "second vs échelle — « t » clair contre « d »"
+        }
+      ],
+      "shadowing": [
+        {
+          "id": "t-clair-s1",
+          "en": "A bottle of water, please.",
+          "fr": "Une bouteille d’eau, s’il vous plaît.",
+          "metier": "Hôtellerie",
+          "audio": "audio/sounds-fiches/t-clair/son_t-clair_phrase-1_gb.mp3",
+          "audioLent": "audio/sounds-fiches/t-clair/son_t-clair_phrase-1_lent_gb.mp3"
+        },
+        {
+          "id": "t-clair-s2",
+          "en": "Take me to the city centre.",
+          "fr": "Emmenez-moi au centre-ville.",
+          "metier": "Chauffeur",
+          "audio": "audio/sounds-fiches/t-clair/son_t-clair_phrase-2_gb.mp3",
+          "audioLent": "audio/sounds-fiches/t-clair/son_t-clair_phrase-2_lent_gb.mp3"
+        },
+        {
+          "id": "t-clair-s3",
+          "en": "It’s better to wait a minute.",
+          "fr": "C’est mieux d’attendre une minute.",
+          "audio": "audio/sounds-fiches/t-clair/son_t-clair_phrase-3_gb.mp3",
+          "audioLent": "audio/sounds-fiches/t-clair/son_t-clair_phrase-3_lent_gb.mp3"
+        }
+      ]
+    },
+    {
+      "id": "j-ch",
+      "titre": "J contre CH — job / shop",
+      "groupe": "consonnes",
+      "niveau": "B1",
+      "chapitre": "c7",
+      "accent": "en-GB",
+      "ipa": "/dʒ/ vs /tʃ/",
+      "astuce": "« /dʒ/ » (j) est sonore : la langue touche le palais puis relâche avec la voix. « /tʃ/ » (ch) est sourd : même geste, mais juste un souffle, sans vibration. Pose deux doigts sur la gorge : ça vibre pour « job », pas pour « shop ».",
+      "erreur": "Le français n’a pas ces deux sons : le « j » français (« je ») frotte doucement, alors que l’anglais /dʒ/ claque au début (« job »). Et « ch » en anglais est toujours /tʃ/ (« shop »), jamais /ʃ/ comme dans « chat ». En disant « shop » avec un /ʃ/ français, on entend un son mou qui ne ressemble pas à l’anglais.",
+      "mots": [
+        {
+          "en": "job",
+          "fr": "emploi, travail",
+          "metier": "tous les métiers",
+          "audio": "audio/sounds-fiches/j-ch/son_j-ch_job_gb.mp3"
+        },
+        {
+          "en": "shop",
+          "fr": "boutique",
+          "metier": "vendeur",
+          "audio": "audio/sounds-fiches/j-ch/son_j-ch_shop_gb.mp3"
+        },
+        {
+          "en": "cheap",
+          "fr": "bon marché",
+          "metier": "vendeur",
+          "audio": "audio/sounds-fiches/j-ch/son_j-ch_cheap_gb.mp3"
+        },
+        {
+          "en": "jeep",
+          "fr": "jeep",
+          "metier": "transport",
+          "audio": "audio/sounds-fiches/j-ch/son_j-ch_jeep_gb.mp3"
+        },
+        {
+          "en": "change",
+          "fr": "changement, monnaie",
+          "metier": "vendeur",
+          "audio": "audio/sounds-fiches/j-ch/son_j-ch_change_gb.mp3"
+        }
+      ],
+      "paires": [
+        {
+          "id": "j-ch-p1",
+          "a": "job",
+          "b": "shop",
+          "note": "emploi vs boutique — le « j » vibre, le « ch » souffle",
+          "metier": "vendeur : a job in a shop",
+          "audioA": "audio/sounds-fiches/j-ch/son_j-ch_job_gb.mp3",
+          "audioB": "audio/sounds-fiches/j-ch/son_j-ch_shop_gb.mp3",
+          "audioALent": "audio/sounds-fiches/j-ch/son_j-ch_job_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/j-ch/son_j-ch_shop_lent_gb.mp3"
+        },
+        {
+          "id": "j-ch-p2",
+          "a": "cheap",
+          "b": "jeep",
+          "note": "bon marché vs jeep — « ch » sourd contre « j » sonore",
+          "metier": "vendeur, transport",
+          "audioA": "audio/sounds-fiches/j-ch/son_j-ch_cheap_gb.mp3",
+          "audioB": "audio/sounds-fiches/j-ch/son_j-ch_jeep_gb.mp3",
+          "audioALent": "audio/sounds-fiches/j-ch/son_j-ch_cheap_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/j-ch/son_j-ch_jeep_lent_gb.mp3"
+        },
+        {
+          "id": "j-ch-p3",
+          "a": "chin",
+          "b": "gin",
+          "note": "menton vs gin — même bouche, voix ou souffle",
+          "audioA": "audio/sounds-fiches/j-ch/son_j-ch_chin_gb.mp3",
+          "audioB": "audio/sounds-fiches/j-ch/son_j-ch_gin_gb.mp3",
+          "audioALent": "audio/sounds-fiches/j-ch/son_j-ch_chin_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/j-ch/son_j-ch_gin_lent_gb.mp3"
+        },
+        {
+          "id": "j-ch-p4",
+          "a": "rich",
+          "b": "ridge",
+          "note": "riche vs crête — « ch » final sourd contre « j » sonore",
+          "audioA": "audio/sounds-fiches/j-ch/son_j-ch_rich_gb.mp3",
+          "audioB": "audio/sounds-fiches/j-ch/son_j-ch_ridge_gb.mp3",
+          "audioALent": "audio/sounds-fiches/j-ch/son_j-ch_rich_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/j-ch/son_j-ch_ridge_lent_gb.mp3"
+        }
+      ],
+      "qcm": [
+        {
+          "id": "j-ch-q1",
+          "audio": "audio/sounds-fiches/j-ch/son_j-ch_cheap_gb.mp3",
+          "options": [
+            "cheap",
+            "jeep"
+          ],
+          "answer": "cheap",
+          "explication": "« cheap » : « ch » sourd, sans vibration.",
+          "metier": "vendeur"
+        },
+        {
+          "id": "j-ch-q2",
+          "audio": "audio/sounds-fiches/j-ch/son_j-ch_job_gb.mp3",
+          "options": [
+            "job",
+            "shop"
+          ],
+          "answer": "job",
+          "explication": "« job » : « j » sonore, la gorge vibre.",
+          "metier": "tous les métiers"
+        },
+        {
+          "id": "j-ch-q3",
+          "audio": "audio/sounds-fiches/j-ch/son_j-ch_ridge_gb.mp3",
+          "options": [
+            "rich",
+            "ridge"
+          ],
+          "answer": "ridge",
+          "explication": "« ridge » : finale sonore ; « rich » finit en souffle."
+        },
+        {
+          "id": "j-ch-q4",
+          "audio": "audio/sounds-fiches/j-ch/son_j-ch_gin_gb.mp3",
+          "options": [
+            "chin",
+            "gin"
+          ],
+          "answer": "gin",
+          "explication": "« gin » : « j » sonore ; « chin » est sourd."
+        },
+        {
+          "id": "j-ch-q5",
+          "audio": "audio/sounds-fiches/j-ch/son_j-ch_shop_gb.mp3",
+          "options": [
+            "job",
+            "shop"
+          ],
+          "answer": "shop",
+          "explication": "« shop » : « ch » sourd ; « job » vibre.",
+          "metier": "vendeur"
+        }
+      ],
+      "test": [
+        {
+          "id": "j-ch-t1",
+          "audio": "audio/sounds-fiches/j-ch/son_j-ch_shop_gb.mp3",
+          "options": [
+            "job",
+            "shop"
+          ],
+          "answer": "shop",
+          "explication": "emploi vs boutique — le « j » vibre, le « ch » souffle"
+        },
+        {
+          "id": "j-ch-t2",
+          "audio": "audio/sounds-fiches/j-ch/son_j-ch_jeep_gb.mp3",
+          "options": [
+            "cheap",
+            "jeep"
+          ],
+          "answer": "jeep",
+          "explication": "bon marché vs jeep — « ch » sourd contre « j » sonore"
+        },
+        {
+          "id": "j-ch-t3",
+          "audio": "audio/sounds-fiches/j-ch/son_j-ch_chin_gb.mp3",
+          "options": [
+            "chin",
+            "gin"
+          ],
+          "answer": "chin",
+          "explication": "menton vs gin — même bouche, voix ou souffle"
+        },
+        {
+          "id": "j-ch-t4",
+          "audio": "audio/sounds-fiches/j-ch/son_j-ch_rich_gb.mp3",
+          "options": [
+            "rich",
+            "ridge"
+          ],
+          "answer": "rich",
+          "explication": "riche vs crête — « ch » final sourd contre « j » sonore"
+        },
+        {
+          "id": "j-ch-t5",
+          "audio": "audio/sounds-fiches/j-ch/son_j-ch_job_gb.mp3",
+          "options": [
+            "job",
+            "shop"
+          ],
+          "answer": "job",
+          "explication": "emploi vs boutique — le « j » vibre, le « ch » souffle"
+        }
+      ],
+      "shadowing": [
+        {
+          "id": "j-ch-s1",
+          "en": "I have a good job at the shop.",
+          "fr": "J’ai un bon travail à la boutique.",
+          "metier": "Vendeur",
+          "audio": "audio/sounds-fiches/j-ch/son_j-ch_phrase-1_gb.mp3",
+          "audioLent": "audio/sounds-fiches/j-ch/son_j-ch_phrase-1_lent_gb.mp3"
+        },
+        {
+          "id": "j-ch-s2",
+          "en": "The cheap jeans are in the shop.",
+          "fr": "Les jeans pas chers sont dans la boutique.",
+          "metier": "Vendeur",
+          "audio": "audio/sounds-fiches/j-ch/son_j-ch_phrase-2_gb.mp3",
+          "audioLent": "audio/sounds-fiches/j-ch/son_j-ch_phrase-2_lent_gb.mp3"
+        },
+        {
+          "id": "j-ch-s3",
+          "en": "Can I change this watch, please?",
+          "fr": "Puis-je échanger cette montre, s’il vous plaît ?",
+          "metier": "Vendeur",
+          "audio": "audio/sounds-fiches/j-ch/son_j-ch_phrase-3_gb.mp3",
+          "audioLent": "audio/sounds-fiches/j-ch/son_j-ch_phrase-3_lent_gb.mp3"
+        }
+      ]
+    },
+    {
+      "id": "v-b",
+      "titre": "V contre B — very / berry",
+      "groupe": "consonnes",
+      "niveau": "A2",
+      "chapitre": "c8",
+      "accent": "en-GB",
+      "ipa": "/v/ vs /b/",
+      "astuce": "Pour le « v », pose les dents du haut sur la lèvre du bas et fais vibrer la gorge : l’air frotte. Pour le « b », ferme les deux lèvres puis ouvre d’un coup, sans souffle continu. Devant un miroir, tu dois voir la lèvre vibrer pour « very », pas pour « berry ».",
+      "erreur": "En français, « v » et « b » existent, mais le « b » français est plus doux et le « v » moins vibrant. En anglais, « very » et « berry » sont deux mots différents : « very » = très, « berry » = baie. Le francophone confond souvent les deux à l’écoute, surtout en fin de mot.",
+      "mots": [
+        {
+          "en": "very",
+          "fr": "très",
+          "metier": "tous les métiers",
+          "audio": "audio/sounds-fiches/v-b/son_v-b_very_gb.mp3"
+        },
+        {
+          "en": "berry",
+          "fr": "baie",
+          "metier": "marché",
+          "audio": "audio/sounds-fiches/v-b/son_v-b_berry_gb.mp3"
+        },
+        {
+          "en": "van",
+          "fr": "camionnette",
+          "metier": "chauffeur, transport",
+          "audio": "audio/sounds-fiches/v-b/son_v-b_van_gb.mp3"
+        },
+        {
+          "en": "ban",
+          "fr": "interdire",
+          "metier": "sécurité",
+          "audio": "audio/sounds-fiches/v-b/son_v-b_ban_gb.mp3"
+        },
+        {
+          "en": "vest",
+          "fr": "gilet",
+          "metier": "sécurité",
+          "audio": "audio/sounds-fiches/v-b/son_v-b_vest_gb.mp3"
+        }
+      ],
+      "paires": [
+        {
+          "id": "v-b-p1",
+          "a": "very",
+          "b": "berry",
+          "note": "très vs baie — dents sur la lèvre contre lèvres fermées",
+          "audioA": "audio/sounds-fiches/v-b/son_v-b_very_gb.mp3",
+          "audioB": "audio/sounds-fiches/v-b/son_v-b_berry_gb.mp3",
+          "audioALent": "audio/sounds-fiches/v-b/son_v-b_very_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/v-b/son_v-b_berry_lent_gb.mp3"
+        },
+        {
+          "id": "v-b-p2",
+          "a": "van",
+          "b": "ban",
+          "note": "camionnette vs interdire — « v » qui vibre contre « b » explosif",
+          "metier": "chauffeur, sécurité",
+          "audioA": "audio/sounds-fiches/v-b/son_v-b_van_gb.mp3",
+          "audioB": "audio/sounds-fiches/v-b/son_v-b_ban_gb.mp3",
+          "audioALent": "audio/sounds-fiches/v-b/son_v-b_van_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/v-b/son_v-b_ban_lent_gb.mp3"
+        },
+        {
+          "id": "v-b-p3",
+          "a": "vest",
+          "b": "best",
+          "note": "gilet vs meilleur — « v » contre « b »",
+          "metier": "sécurité : gilet",
+          "audioA": "audio/sounds-fiches/v-b/son_v-b_vest_gb.mp3",
+          "audioB": "audio/sounds-fiches/v-b/son_v-b_best_gb.mp3",
+          "audioALent": "audio/sounds-fiches/v-b/son_v-b_vest_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/v-b/son_v-b_best_lent_gb.mp3"
+        },
+        {
+          "id": "v-b-p4",
+          "a": "vote",
+          "b": "boat",
+          "note": "voter vs bateau — « v » contre « b »",
+          "metier": "transport",
+          "audioA": "audio/sounds-fiches/v-b/son_v-b_vote_gb.mp3",
+          "audioB": "audio/sounds-fiches/v-b/son_v-b_boat_gb.mp3",
+          "audioALent": "audio/sounds-fiches/v-b/son_v-b_vote_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/v-b/son_v-b_boat_lent_gb.mp3"
+        }
+      ],
+      "qcm": [
+        {
+          "id": "v-b-q1",
+          "audio": "audio/sounds-fiches/v-b/son_v-b_very_gb.mp3",
+          "options": [
+            "very",
+            "berry"
+          ],
+          "answer": "very",
+          "explication": "« very » : la lèvre du bas vibre ; « berry » commence par « b ».",
+          "metier": "tous les métiers"
+        },
+        {
+          "id": "v-b-q2",
+          "audio": "audio/sounds-fiches/v-b/son_v-b_ban_gb.mp3",
+          "options": [
+            "van",
+            "ban"
+          ],
+          "answer": "ban",
+          "explication": "« ban » : « b » explosif ; « van » fait vibrer la lèvre.",
+          "metier": "sécurité"
+        },
+        {
+          "id": "v-b-q3",
+          "audio": "audio/sounds-fiches/v-b/son_v-b_best_gb.mp3",
+          "options": [
+            "vest",
+            "best"
+          ],
+          "answer": "best",
+          "explication": "« best » : « b » net ; « vest » a un « v ».",
+          "metier": "vendeur"
+        },
+        {
+          "id": "v-b-q4",
+          "audio": "audio/sounds-fiches/v-b/son_v-b_boat_gb.mp3",
+          "options": [
+            "vote",
+            "boat"
+          ],
+          "answer": "boat",
+          "explication": "« boat » : « b » ; « vote » vibre sur la lèvre.",
+          "metier": "transport"
+        },
+        {
+          "id": "v-b-q5",
+          "audio": "audio/sounds-fiches/v-b/son_v-b_berry_gb.mp3",
+          "options": [
+            "very",
+            "berry"
+          ],
+          "answer": "berry",
+          "explication": "« berry » : lèvres fermées puis relâchées ; « very » frotte.",
+          "metier": "marché"
+        }
+      ],
+      "test": [
+        {
+          "id": "v-b-t1",
+          "audio": "audio/sounds-fiches/v-b/son_v-b_van_gb.mp3",
+          "options": [
+            "van",
+            "ban"
+          ],
+          "answer": "van",
+          "explication": "camionnette vs interdire — « v » qui vibre contre « b » explosif"
+        },
+        {
+          "id": "v-b-t2",
+          "audio": "audio/sounds-fiches/v-b/son_v-b_berry_gb.mp3",
+          "options": [
+            "very",
+            "berry"
+          ],
+          "answer": "berry",
+          "explication": "très vs baie — dents sur la lèvre contre lèvres fermées"
+        },
+        {
+          "id": "v-b-t3",
+          "audio": "audio/sounds-fiches/v-b/son_v-b_boat_gb.mp3",
+          "options": [
+            "vote",
+            "boat"
+          ],
+          "answer": "vote",
+          "explication": "voter vs bateau — « v » contre « b »"
+        },
+        {
+          "id": "v-b-t4",
+          "audio": "audio/sounds-fiches/v-b/son_v-b_vest_gb.mp3",
+          "options": [
+            "vest",
+            "best"
+          ],
+          "answer": "vest",
+          "explication": "gilet vs meilleur — « v » contre « b »"
+        },
+        {
+          "id": "v-b-t5",
+          "audio": "audio/sounds-fiches/v-b/son_v-b_very_gb.mp3",
+          "options": [
+            "very",
+            "berry"
+          ],
+          "answer": "very",
+          "explication": "très vs baie — dents sur la lèvre contre lèvres fermées"
+        }
+      ],
+      "shadowing": [
+        {
+          "id": "v-b-s1",
+          "en": "Very good, thank you very much.",
+          "fr": "Très bien, merci beaucoup.",
+          "metier": "Accueil",
+          "audio": "audio/sounds-fiches/v-b/son_v-b_phrase-1_gb.mp3",
+          "audioLent": "audio/sounds-fiches/v-b/son_v-b_phrase-1_lent_gb.mp3"
+        },
+        {
+          "id": "v-b-s2",
+          "en": "The blue van is very big.",
+          "fr": "La camionnette bleue est très grande.",
+          "metier": "Transport",
+          "audio": "audio/sounds-fiches/v-b/son_v-b_phrase-2_gb.mp3",
+          "audioLent": "audio/sounds-fiches/v-b/son_v-b_phrase-2_lent_gb.mp3"
+        },
+        {
+          "id": "v-b-s3",
+          "en": "I’ve booked a table for five.",
+          "fr": "J’ai réservé une table pour cinq.",
+          "metier": "Restaurant",
+          "audio": "audio/sounds-fiches/v-b/son_v-b_phrase-3_gb.mp3",
+          "audioLent": "audio/sounds-fiches/v-b/son_v-b_phrase-3_lent_gb.mp3"
+        }
+      ]
+    },
+    {
+      "id": "ing",
+      "titre": "La terminaison -ing — working",
+      "groupe": "terminaisons",
+      "niveau": "A2",
+      "chapitre": "c9",
+      "accent": "en-GB",
+      "ipa": "/-ɪŋ/",
+      "astuce": "Le « -ing » se dit « ingue » sans prononcer le « g » dur : la langue se colle au palais et l’air sort par le nez, comme le « ng » de « camping » en français. Le « i » est bref et relâché. Ne sépare jamais le « g » : pas de « workin-gue ».",
+      "erreur": "Le francophone ajoute souvent un « gue » final (« workingue ») ou un « euh » après le « g » : c’est pourtant un seul son, /ŋ/, sans voyelle après. Et parfois on oublie le « -ing » : « I work » (habitude) contre « I’m working » (maintenant).",
+      "mots": [
+        {
+          "en": "working",
+          "fr": "en train de travailler",
+          "metier": "entretien",
+          "audio": "audio/sounds-fiches/ing/son_ing_working_gb.mp3"
+        },
+        {
+          "en": "driving",
+          "fr": "en train de conduire",
+          "metier": "chauffeur",
+          "audio": "audio/sounds-fiches/ing/son_ing_driving_gb.mp3"
+        },
+        {
+          "en": "cooking",
+          "fr": "en train de cuisiner",
+          "metier": "restaurant",
+          "audio": "audio/sounds-fiches/ing/son_ing_cooking_gb.mp3"
+        },
+        {
+          "en": "waiting",
+          "fr": "en train d’attendre",
+          "metier": "accueil",
+          "audio": "audio/sounds-fiches/ing/son_ing_waiting_gb.mp3"
+        },
+        {
+          "en": "meeting",
+          "fr": "réunion",
+          "metier": "travail",
+          "audio": "audio/sounds-fiches/ing/son_ing_meeting_gb.mp3"
+        }
+      ],
+      "paires": [
+        {
+          "id": "ing-p1",
+          "a": "work",
+          "b": "working",
+          "note": "travailler vs en train de travailler — le « -ing » ajoute une syllabe",
+          "metier": "entretien",
+          "audioA": "audio/sounds-fiches/ing/son_ing_work_gb.mp3",
+          "audioB": "audio/sounds-fiches/ing/son_ing_working_gb.mp3",
+          "audioALent": "audio/sounds-fiches/ing/son_ing_work_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/ing/son_ing_working_lent_gb.mp3"
+        },
+        {
+          "id": "ing-p2",
+          "a": "drive",
+          "b": "driving",
+          "note": "conduire vs en train de conduire",
+          "metier": "chauffeur",
+          "audioA": "audio/sounds-fiches/ing/son_ing_drive_gb.mp3",
+          "audioB": "audio/sounds-fiches/ing/son_ing_driving_gb.mp3",
+          "audioALent": "audio/sounds-fiches/ing/son_ing_drive_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/ing/son_ing_driving_lent_gb.mp3"
+        },
+        {
+          "id": "ing-p3",
+          "a": "cook",
+          "b": "cooking",
+          "note": "cuisiner vs en train de cuisiner",
+          "metier": "restaurant",
+          "audioA": "audio/sounds-fiches/ing/son_ing_cook_gb.mp3",
+          "audioB": "audio/sounds-fiches/ing/son_ing_cooking_gb.mp3",
+          "audioALent": "audio/sounds-fiches/ing/son_ing_cook_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/ing/son_ing_cooking_lent_gb.mp3"
+        },
+        {
+          "id": "ing-p4",
+          "a": "wait",
+          "b": "waiting",
+          "note": "attendre vs en train d’attendre",
+          "metier": "accueil",
+          "audioA": "audio/sounds-fiches/ing/son_ing_wait_gb.mp3",
+          "audioB": "audio/sounds-fiches/ing/son_ing_waiting_gb.mp3",
+          "audioALent": "audio/sounds-fiches/ing/son_ing_wait_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/ing/son_ing_waiting_lent_gb.mp3"
+        }
+      ],
+      "qcm": [
+        {
+          "id": "ing-q1",
+          "audio": "audio/sounds-fiches/ing/son_ing_working_gb.mp3",
+          "options": [
+            "work",
+            "working"
+          ],
+          "answer": "working",
+          "explication": "« working » : deux syllabes, le « -ing » se dit avec un son nasal.",
+          "metier": "entretien"
+        },
+        {
+          "id": "ing-q2",
+          "audio": "audio/sounds-fiches/ing/son_ing_driving_gb.mp3",
+          "options": [
+            "drive",
+            "driving"
+          ],
+          "answer": "driving",
+          "explication": "« driving » : le « -ing » est bien là.",
+          "metier": "chauffeur"
+        },
+        {
+          "id": "ing-q3",
+          "audio": "audio/sounds-fiches/ing/son_ing_cook_gb.mp3",
+          "options": [
+            "cook",
+            "cooking"
+          ],
+          "answer": "cook",
+          "explication": "« cook » : une syllabe, pas de « -ing ».",
+          "metier": "restaurant"
+        },
+        {
+          "id": "ing-q4",
+          "audio": "audio/sounds-fiches/ing/son_ing_waiting_gb.mp3",
+          "options": [
+            "wait",
+            "waiting"
+          ],
+          "answer": "waiting",
+          "explication": "« waiting » : deux syllabes.",
+          "metier": "accueil"
+        },
+        {
+          "id": "ing-q5",
+          "audio": "audio/sounds-fiches/ing/son_ing_work_gb.mp3",
+          "options": [
+            "work",
+            "working"
+          ],
+          "answer": "work",
+          "explication": "« work » : une syllabe, sans « -ing »."
+        }
+      ],
+      "test": [
+        {
+          "id": "ing-t1",
+          "audio": "audio/sounds-fiches/ing/son_ing_drive_gb.mp3",
+          "options": [
+            "drive",
+            "driving"
+          ],
+          "answer": "drive",
+          "explication": "conduire vs en train de conduire"
+        },
+        {
+          "id": "ing-t2",
+          "audio": "audio/sounds-fiches/ing/son_ing_working_gb.mp3",
+          "options": [
+            "work",
+            "working"
+          ],
+          "answer": "working",
+          "explication": "travailler vs en train de travailler — le « -ing » ajoute une syllabe"
+        },
+        {
+          "id": "ing-t3",
+          "audio": "audio/sounds-fiches/ing/son_ing_cooking_gb.mp3",
+          "options": [
+            "cook",
+            "cooking"
+          ],
+          "answer": "cooking",
+          "explication": "cuisiner vs en train de cuisiner"
+        },
+        {
+          "id": "ing-t4",
+          "audio": "audio/sounds-fiches/ing/son_ing_wait_gb.mp3",
+          "options": [
+            "wait",
+            "waiting"
+          ],
+          "answer": "wait",
+          "explication": "attendre vs en train d’attendre"
+        },
+        {
+          "id": "ing-t5",
+          "audio": "audio/sounds-fiches/ing/son_ing_meeting_gb.mp3",
+          "options": [
+            "meet",
+            "meeting"
+          ],
+          "answer": "meeting",
+          "explication": "« meeting » : deux syllabes, « meet-ingue ».",
+          "metier": "travail"
+        }
+      ],
+      "shadowing": [
+        {
+          "id": "ing-s1",
+          "en": "I’m working at the hotel this week.",
+          "fr": "Je travaille à l’hôtel cette semaine.",
+          "metier": "Hôtellerie",
+          "audio": "audio/sounds-fiches/ing/son_ing_phrase-1_gb.mp3",
+          "audioLent": "audio/sounds-fiches/ing/son_ing_phrase-1_lent_gb.mp3"
+        },
+        {
+          "id": "ing-s2",
+          "en": "She’s waiting for the bus.",
+          "fr": "Elle attend le bus.",
+          "metier": "Chauffeur",
+          "audio": "audio/sounds-fiches/ing/son_ing_phrase-2_gb.mp3",
+          "audioLent": "audio/sounds-fiches/ing/son_ing_phrase-2_lent_gb.mp3"
+        },
+        {
+          "id": "ing-s3",
+          "en": "Thanks for coming, good night!",
+          "fr": "Merci d’être venu, bonne nuit !",
+          "metier": "Accueil",
+          "audio": "audio/sounds-fiches/ing/son_ing_phrase-3_gb.mp3",
+          "audioLent": "audio/sounds-fiches/ing/son_ing_phrase-3_lent_gb.mp3"
+        }
+      ]
+    },
+    {
+      "id": "s-final-z",
+      "titre": "S final en « z » — dogs, plays",
+      "groupe": "terminaisons",
+      "niveau": "B1",
+      "chapitre": "c10",
+      "accent": "en-GB",
+      "ipa": "/-z/",
+      "astuce": "Quand le mot se termine par un son qui vibre (voyelle, b, d, g, v, l, m, n, r), le « s » final se dit « z » : dogs, plays, goes. Pose la main sur la gorge : tu sens la vibration. Le son est doux, pas sifflant.",
+      "erreur": "Le francophone dit souvent « s » pour tout (« dog-s »), ou oublie la finale. En anglais, « dogs » se dit « dogz », « plays » se dit « playz », « goes » se dit « gohz ». C’est le même « s » que dans « is » ou « please ».",
+      "mots": [
+        {
+          "en": "goes",
+          "fr": "va (il, elle va)",
+          "metier": "chauffeur",
+          "audio": "audio/sounds-fiches/s-final-z/son_s-final-z_goes_gb.mp3"
+        },
+        {
+          "en": "comes",
+          "fr": "vient (il, elle vient)",
+          "metier": "accueil",
+          "audio": "audio/sounds-fiches/s-final-z/son_s-final-z_comes_gb.mp3"
+        },
+        {
+          "en": "lives",
+          "fr": "habite (il, elle habite)",
+          "metier": "tous les métiers",
+          "audio": "audio/sounds-fiches/s-final-z/son_s-final-z_lives_gb.mp3"
+        },
+        {
+          "en": "reads",
+          "fr": "lit (il, elle lit)",
+          "metier": "accueil",
+          "audio": "audio/sounds-fiches/s-final-z/son_s-final-z_reads_gb.mp3"
+        },
+        {
+          "en": "plays",
+          "fr": "joue (il, elle joue)",
+          "metier": "loisirs",
+          "audio": "audio/sounds-fiches/s-final-z/son_s-final-z_plays_gb.mp3"
+        }
+      ],
+      "paires": [
+        {
+          "id": "s-final-z-p1",
+          "a": "go",
+          "b": "goes",
+          "note": "aller vs va — le « s » final sonne « z »",
+          "metier": "chauffeur",
+          "audioA": "audio/sounds-fiches/s-final-z/son_s-final-z_go_gb.mp3",
+          "audioB": "audio/sounds-fiches/s-final-z/son_s-final-z_goes_gb.mp3",
+          "audioALent": "audio/sounds-fiches/s-final-z/son_s-final-z_go_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/s-final-z/son_s-final-z_goes_lent_gb.mp3"
+        },
+        {
+          "id": "s-final-z-p2",
+          "a": "come",
+          "b": "comes",
+          "note": "venir vs vient — le « s » final sonne « z »",
+          "metier": "accueil",
+          "audioA": "audio/sounds-fiches/s-final-z/son_s-final-z_come_gb.mp3",
+          "audioB": "audio/sounds-fiches/s-final-z/son_s-final-z_comes_gb.mp3",
+          "audioALent": "audio/sounds-fiches/s-final-z/son_s-final-z_come_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/s-final-z/son_s-final-z_comes_lent_gb.mp3"
+        },
+        {
+          "id": "s-final-z-p3",
+          "a": "live",
+          "b": "lives",
+          "note": "habiter vs habite — le « s » final se dit « z »",
+          "metier": "tous les métiers",
+          "audioA": "audio/sounds-fiches/s-final-z/son_s-final-z_live_gb.mp3",
+          "audioB": "audio/sounds-fiches/s-final-z/son_s-final-z_lives_gb.mp3",
+          "audioALent": "audio/sounds-fiches/s-final-z/son_s-final-z_live_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/s-final-z/son_s-final-z_lives_lent_gb.mp3"
+        },
+        {
+          "id": "s-final-z-p4",
+          "a": "read",
+          "b": "reads",
+          "note": "lire vs lit — une finale « z » douce",
+          "metier": "accueil",
+          "audioA": "audio/sounds-fiches/s-final-z/son_s-final-z_read_gb.mp3",
+          "audioB": "audio/sounds-fiches/s-final-z/son_s-final-z_reads_gb.mp3",
+          "audioALent": "audio/sounds-fiches/s-final-z/son_s-final-z_read_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/s-final-z/son_s-final-z_reads_lent_gb.mp3"
+        }
+      ],
+      "qcm": [
+        {
+          "id": "s-final-z-q1",
+          "audio": "audio/sounds-fiches/s-final-z/son_s-final-z_goes_gb.mp3",
+          "options": [
+            "go",
+            "goes"
+          ],
+          "answer": "goes",
+          "explication": "« goes » : le « s » final se dit « z ».",
+          "metier": "chauffeur"
+        },
+        {
+          "id": "s-final-z-q2",
+          "audio": "audio/sounds-fiches/s-final-z/son_s-final-z_comes_gb.mp3",
+          "options": [
+            "come",
+            "comes"
+          ],
+          "answer": "comes",
+          "explication": "« comes » : finale « z ».",
+          "metier": "accueil"
+        },
+        {
+          "id": "s-final-z-q3",
+          "audio": "audio/sounds-fiches/s-final-z/son_s-final-z_live_gb.mp3",
+          "options": [
+            "live",
+            "lives"
+          ],
+          "answer": "live",
+          "explication": "« live » : pas de « s » final.",
+          "metier": "tous les métiers"
+        },
+        {
+          "id": "s-final-z-q4",
+          "audio": "audio/sounds-fiches/s-final-z/son_s-final-z_reads_gb.mp3",
+          "options": [
+            "read",
+            "reads"
+          ],
+          "answer": "reads",
+          "explication": "« reads » : « s » qui vibre."
+        },
+        {
+          "id": "s-final-z-q5",
+          "audio": "audio/sounds-fiches/s-final-z/son_s-final-z_go_gb.mp3",
+          "options": [
+            "go",
+            "goes"
+          ],
+          "answer": "go",
+          "explication": "« go » : une seule syllabe, pas de « z ».",
+          "metier": "chauffeur"
+        }
+      ],
+      "test": [
+        {
+          "id": "s-final-z-t1",
+          "audio": "audio/sounds-fiches/s-final-z/son_s-final-z_come_gb.mp3",
+          "options": [
+            "come",
+            "comes"
+          ],
+          "answer": "come",
+          "explication": "venir vs vient — le « s » final sonne « z »"
+        },
+        {
+          "id": "s-final-z-t2",
+          "audio": "audio/sounds-fiches/s-final-z/son_s-final-z_lives_gb.mp3",
+          "options": [
+            "live",
+            "lives"
+          ],
+          "answer": "lives",
+          "explication": "habiter vs habite — le « s » final se dit « z »"
+        },
+        {
+          "id": "s-final-z-t3",
+          "audio": "audio/sounds-fiches/s-final-z/son_s-final-z_goes_gb.mp3",
+          "options": [
+            "go",
+            "goes"
+          ],
+          "answer": "goes",
+          "explication": "aller vs va — le « s » final sonne « z »"
+        },
+        {
+          "id": "s-final-z-t4",
+          "audio": "audio/sounds-fiches/s-final-z/son_s-final-z_read_gb.mp3",
+          "options": [
+            "read",
+            "reads"
+          ],
+          "answer": "read",
+          "explication": "lire vs lit — une finale « z » douce"
+        },
+        {
+          "id": "s-final-z-t5",
+          "audio": "audio/sounds-fiches/s-final-z/son_s-final-z_reads_gb.mp3",
+          "options": [
+            "read",
+            "reads"
+          ],
+          "answer": "reads",
+          "explication": "lire vs lit — une finale « z » douce"
+        }
+      ],
+      "shadowing": [
+        {
+          "id": "s-final-z-s1",
+          "en": "She goes to work by bus.",
+          "fr": "Elle va au travail en bus.",
+          "metier": "Chauffeur",
+          "audio": "audio/sounds-fiches/s-final-z/son_s-final-z_phrase-1_gb.mp3",
+          "audioLent": "audio/sounds-fiches/s-final-z/son_s-final-z_phrase-1_lent_gb.mp3"
+        },
+        {
+          "id": "s-final-z-s2",
+          "en": "He reads the news every morning.",
+          "fr": "Il lit les nouvelles chaque matin.",
+          "metier": "Quotidien",
+          "audio": "audio/sounds-fiches/s-final-z/son_s-final-z_phrase-2_gb.mp3",
+          "audioLent": "audio/sounds-fiches/s-final-z/son_s-final-z_phrase-2_lent_gb.mp3"
+        },
+        {
+          "id": "s-final-z-s3",
+          "en": "My brother lives near the market.",
+          "fr": "Mon frère habite près du marché.",
+          "metier": "Quotidien",
+          "audio": "audio/sounds-fiches/s-final-z/son_s-final-z_phrase-3_gb.mp3",
+          "audioLent": "audio/sounds-fiches/s-final-z/son_s-final-z_phrase-3_lent_gb.mp3"
+        }
+      ]
+    },
+    {
+      "id": "lettres-muettes",
+      "titre": "Lettres muettes — know, listen",
+      "groupe": "terminaisons",
+      "niveau": "B1",
+      "chapitre": "c11",
+      "accent": "en-GB",
+      "ipa": "lettres muettes",
+      "astuce": "En anglais, certaines lettres s’écrivent mais ne se prononcent pas : le « k » de know, le « t » de listen, le « h » de hour, le « s » de island. Le mot se dit donc plus court que son orthographe. Écoute le mot, pas les lettres.",
+      "erreur": "Le francophone prononce chaque lettre : « k-now », « lis-ten », « is-land ». C’est l’erreur classique. Et pour « hour », il ne faut pas de souffle : hour se dit exactement comme « our ».",
+      "mots": [
+        {
+          "en": "know",
+          "fr": "savoir, connaître",
+          "metier": "tous les métiers",
+          "audio": "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_know_gb.mp3"
+        },
+        {
+          "en": "listen",
+          "fr": "écouter",
+          "metier": "accueil",
+          "audio": "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_listen_gb.mp3"
+        },
+        {
+          "en": "hour",
+          "fr": "heure",
+          "metier": "tous les métiers",
+          "audio": "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_hour_gb.mp3"
+        },
+        {
+          "en": "write",
+          "fr": "écrire",
+          "metier": "accueil",
+          "audio": "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_write_gb.mp3"
+        },
+        {
+          "en": "island",
+          "fr": "île",
+          "metier": "voyage",
+          "audio": "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_island_gb.mp3"
+        }
+      ],
+      "paires": [
+        {
+          "id": "lettres-muettes-p1",
+          "a": "listen",
+          "b": "list",
+          "note": "écouter vs liste — le « t » de listen ne s’entend pas",
+          "metier": "accueil",
+          "audioA": "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_listen_gb.mp3",
+          "audioB": "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_list_gb.mp3",
+          "audioALent": "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_listen_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_list_lent_gb.mp3"
+        },
+        {
+          "id": "lettres-muettes-p2",
+          "a": "island",
+          "b": "Iceland",
+          "note": "île vs Islande — le « s » d’island est muet",
+          "metier": "voyage",
+          "audioA": "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_island_gb.mp3",
+          "audioB": "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_iceland_gb.mp3",
+          "audioALent": "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_island_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_iceland_lent_gb.mp3"
+        },
+        {
+          "id": "lettres-muettes-p3",
+          "a": "doubt",
+          "b": "double",
+          "note": "doute vs double — le « b » de doubt est muet",
+          "audioA": "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_doubt_gb.mp3",
+          "audioB": "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_double_gb.mp3",
+          "audioALent": "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_doubt_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_double_lent_gb.mp3"
+        },
+        {
+          "id": "lettres-muettes-p4",
+          "a": "write",
+          "b": "white",
+          "note": "écrire vs blanc — le « w » et le « h » changent le mot",
+          "audioA": "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_write_gb.mp3",
+          "audioB": "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_white_gb.mp3",
+          "audioALent": "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_write_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_white_lent_gb.mp3"
+        }
+      ],
+      "qcm": [
+        {
+          "id": "lettres-muettes-q1",
+          "audio": "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_listen_gb.mp3",
+          "options": [
+            "listen",
+            "list"
+          ],
+          "answer": "listen",
+          "explication": "« listen » : pas de « t » ; « list » le prononce.",
+          "metier": "accueil"
+        },
+        {
+          "id": "lettres-muettes-q2",
+          "audio": "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_iceland_gb.mp3",
+          "options": [
+            "island",
+            "Iceland"
+          ],
+          "answer": "Iceland",
+          "explication": "« Iceland » : le « s » s’entend ; « island » non.",
+          "metier": "voyage"
+        },
+        {
+          "id": "lettres-muettes-q3",
+          "audio": "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_doubt_gb.mp3",
+          "options": [
+            "doubt",
+            "double"
+          ],
+          "answer": "doubt",
+          "explication": "« doubt » : le « b » est muet."
+        },
+        {
+          "id": "lettres-muettes-q4",
+          "audio": "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_white_gb.mp3",
+          "options": [
+            "write",
+            "white"
+          ],
+          "answer": "white",
+          "explication": "« white » : le « h » s’entend ; « write » non."
+        },
+        {
+          "id": "lettres-muettes-q5",
+          "audio": "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_list_gb.mp3",
+          "options": [
+            "listen",
+            "list"
+          ],
+          "answer": "list",
+          "explication": "« list » : le « t » final s’entend.",
+          "metier": "vendeur"
+        }
+      ],
+      "test": [
+        {
+          "id": "lettres-muettes-t1",
+          "audio": "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_island_gb.mp3",
+          "options": [
+            "island",
+            "Iceland"
+          ],
+          "answer": "island",
+          "explication": "île vs Islande — le « s » d’island est muet"
+        },
+        {
+          "id": "lettres-muettes-t2",
+          "audio": "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_double_gb.mp3",
+          "options": [
+            "doubt",
+            "double"
+          ],
+          "answer": "double",
+          "explication": "doute vs double — le « b » de doubt est muet"
+        },
+        {
+          "id": "lettres-muettes-t3",
+          "audio": "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_write_gb.mp3",
+          "options": [
+            "write",
+            "white"
+          ],
+          "answer": "write",
+          "explication": "écrire vs blanc — le « w » et le « h » changent le mot"
+        },
+        {
+          "id": "lettres-muettes-t4",
+          "audio": "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_listen_gb.mp3",
+          "options": [
+            "listen",
+            "list"
+          ],
+          "answer": "listen",
+          "explication": "écouter vs liste — le « t » de listen ne s’entend pas"
+        },
+        {
+          "id": "lettres-muettes-t5",
+          "audio": "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_iceland_gb.mp3",
+          "options": [
+            "island",
+            "Iceland"
+          ],
+          "answer": "Iceland",
+          "explication": "île vs Islande — le « s » d’island est muet"
+        }
+      ],
+      "shadowing": [
+        {
+          "id": "lettres-muettes-s1",
+          "en": "I don’t know the answer.",
+          "fr": "Je ne connais pas la réponse.",
+          "metier": "Tous métiers",
+          "audio": "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_phrase-1_gb.mp3",
+          "audioLent": "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_phrase-1_lent_gb.mp3"
+        },
+        {
+          "id": "lettres-muettes-s2",
+          "en": "Listen to me, please.",
+          "fr": "Écoutez-moi, s’il vous plaît.",
+          "metier": "Accueil",
+          "audio": "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_phrase-2_gb.mp3",
+          "audioLent": "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_phrase-2_lent_gb.mp3"
+        },
+        {
+          "id": "lettres-muettes-s3",
+          "en": "The hotel is on the island.",
+          "fr": "L’hôtel est sur l’île.",
+          "metier": "Hôtellerie",
+          "audio": "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_phrase-3_gb.mp3",
+          "audioLent": "audio/sounds-fiches/lettres-muettes/son_lettres-muettes_phrase-3_lent_gb.mp3"
+        }
+      ]
+    },
+    {
+      "id": "accent-mot",
+      "titre": "Accent de mot — REcord / reCORD",
+      "groupe": "rythme",
+      "niveau": "B1+",
+      "chapitre": "c12",
+      "accent": "en-GB",
+      "ipa": "accent tonique",
+      "astuce": "En anglais, un mot de deux syllabes a une syllabe plus forte : elle est plus haute, plus longue et plus nette. Le nom « a REcord » met la force sur la première syllabe, le verbe « to reCORD » sur la seconde. Frappe dans tes mains pour sentir le rythme.",
+      "erreur": "Le français met souvent la force à la fin du mot, ou également partout. En anglais, l’accent change parfois le sens : « a REcord » (un enregistrement) et « to reCORD » (enregistrer) ne se disent pas pareil. Un mauvais accent fatigue l’écouteur et peut changer le mot compris.",
+      "mots": [
+        {
+          "en": "a record",
+          "fr": "un enregistrement",
+          "metier": "tous les métiers",
+          "audio": "audio/sounds-fiches/accent-mot/son_accent-mot_record-nom_gb.mp3"
+        },
+        {
+          "en": "to record",
+          "fr": "enregistrer",
+          "metier": "centre d’appels",
+          "audio": "audio/sounds-fiches/accent-mot/son_accent-mot_record-verbe_gb.mp3"
+        },
+        {
+          "en": "a present",
+          "fr": "un cadeau",
+          "metier": "vendeur",
+          "audio": "audio/sounds-fiches/accent-mot/son_accent-mot_present-nom_gb.mp3"
+        },
+        {
+          "en": "to present",
+          "fr": "présenter",
+          "metier": "accueil",
+          "audio": "audio/sounds-fiches/accent-mot/son_accent-mot_present-verbe_gb.mp3"
+        },
+        {
+          "en": "an increase",
+          "fr": "une augmentation",
+          "metier": "vendeur",
+          "audio": "audio/sounds-fiches/accent-mot/son_accent-mot_increase-nom_gb.mp3"
+        }
+      ],
+      "paires": [
+        {
+          "id": "accent-mot-p1",
+          "a": "a record",
+          "b": "to record",
+          "note": "nom vs verbe — force sur RE- ou sur -CORD",
+          "metier": "tous les métiers",
+          "audioA": "audio/sounds-fiches/accent-mot/son_accent-mot_record-nom_gb.mp3",
+          "audioB": "audio/sounds-fiches/accent-mot/son_accent-mot_record-verbe_gb.mp3",
+          "audioALent": "audio/sounds-fiches/accent-mot/son_accent-mot_record-nom_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/accent-mot/son_accent-mot_record-verbe_lent_gb.mp3"
+        },
+        {
+          "id": "accent-mot-p2",
+          "a": "a present",
+          "b": "to present",
+          "note": "cadeau vs présenter — force sur PRE- ou sur -SENT",
+          "metier": "vendeur, accueil",
+          "audioA": "audio/sounds-fiches/accent-mot/son_accent-mot_present-nom_gb.mp3",
+          "audioB": "audio/sounds-fiches/accent-mot/son_accent-mot_present-verbe_gb.mp3",
+          "audioALent": "audio/sounds-fiches/accent-mot/son_accent-mot_present-nom_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/accent-mot/son_accent-mot_present-verbe_lent_gb.mp3"
+        },
+        {
+          "id": "accent-mot-p3",
+          "a": "an increase",
+          "b": "to increase",
+          "note": "augmentation vs augmenter — force sur IN- ou sur -CREASE",
+          "metier": "vendeur",
+          "audioA": "audio/sounds-fiches/accent-mot/son_accent-mot_increase-nom_gb.mp3",
+          "audioB": "audio/sounds-fiches/accent-mot/son_accent-mot_increase-verbe_gb.mp3",
+          "audioALent": "audio/sounds-fiches/accent-mot/son_accent-mot_increase-nom_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/accent-mot/son_accent-mot_increase-verbe_lent_gb.mp3"
+        },
+        {
+          "id": "accent-mot-p4",
+          "a": "an object",
+          "b": "to object",
+          "note": "objet vs s’opposer — force sur OB- ou sur -JECT",
+          "audioA": "audio/sounds-fiches/accent-mot/son_accent-mot_object-nom_gb.mp3",
+          "audioB": "audio/sounds-fiches/accent-mot/son_accent-mot_object-verbe_gb.mp3",
+          "audioALent": "audio/sounds-fiches/accent-mot/son_accent-mot_object-nom_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/accent-mot/son_accent-mot_object-verbe_lent_gb.mp3"
+        }
+      ],
+      "qcm": [
+        {
+          "id": "accent-mot-q1",
+          "audio": "audio/sounds-fiches/accent-mot/son_accent-mot_record-nom_gb.mp3",
+          "options": [
+            "a record",
+            "to record"
+          ],
+          "answer": "a record",
+          "explication": "« a record » : force sur la première syllabe.",
+          "metier": "tous les métiers"
+        },
+        {
+          "id": "accent-mot-q2",
+          "audio": "audio/sounds-fiches/accent-mot/son_accent-mot_present-verbe_gb.mp3",
+          "options": [
+            "a present",
+            "to present"
+          ],
+          "answer": "to present",
+          "explication": "« to present » : force sur la deuxième syllabe.",
+          "metier": "accueil"
+        },
+        {
+          "id": "accent-mot-q3",
+          "audio": "audio/sounds-fiches/accent-mot/son_accent-mot_increase-verbe_gb.mp3",
+          "options": [
+            "an increase",
+            "to increase"
+          ],
+          "answer": "to increase",
+          "explication": "« to increase » : force sur -crease.",
+          "metier": "vendeur"
+        },
+        {
+          "id": "accent-mot-q4",
+          "audio": "audio/sounds-fiches/accent-mot/son_accent-mot_object-nom_gb.mp3",
+          "options": [
+            "an object",
+            "to object"
+          ],
+          "answer": "an object",
+          "explication": "« an object » : force sur OB-."
+        },
+        {
+          "id": "accent-mot-q5",
+          "audio": "audio/sounds-fiches/accent-mot/son_accent-mot_record-verbe_gb.mp3",
+          "options": [
+            "a record",
+            "to record"
+          ],
+          "answer": "to record",
+          "explication": "« to record » : force sur -cord.",
+          "metier": "centre d’appels"
+        }
+      ],
+      "test": [
+        {
+          "id": "accent-mot-t1",
+          "audio": "audio/sounds-fiches/accent-mot/son_accent-mot_present-nom_gb.mp3",
+          "options": [
+            "a present",
+            "to present"
+          ],
+          "answer": "a present",
+          "explication": "cadeau vs présenter — force sur PRE- ou sur -SENT"
+        },
+        {
+          "id": "accent-mot-t2",
+          "audio": "audio/sounds-fiches/accent-mot/son_accent-mot_record-verbe_gb.mp3",
+          "options": [
+            "a record",
+            "to record"
+          ],
+          "answer": "to record",
+          "explication": "nom vs verbe — force sur RE- ou sur -CORD"
+        },
+        {
+          "id": "accent-mot-t3",
+          "audio": "audio/sounds-fiches/accent-mot/son_accent-mot_increase-nom_gb.mp3",
+          "options": [
+            "an increase",
+            "to increase"
+          ],
+          "answer": "an increase",
+          "explication": "augmentation vs augmenter — force sur IN- ou sur -CREASE"
+        },
+        {
+          "id": "accent-mot-t4",
+          "audio": "audio/sounds-fiches/accent-mot/son_accent-mot_object-verbe_gb.mp3",
+          "options": [
+            "an object",
+            "to object"
+          ],
+          "answer": "to object",
+          "explication": "objet vs s’opposer — force sur OB- ou sur -JECT"
+        },
+        {
+          "id": "accent-mot-t5",
+          "audio": "audio/sounds-fiches/accent-mot/son_accent-mot_record-nom_gb.mp3",
+          "options": [
+            "a record",
+            "to record"
+          ],
+          "answer": "a record",
+          "explication": "nom vs verbe — force sur RE- ou sur -CORD"
+        }
+      ],
+      "shadowing": [
+        {
+          "id": "accent-mot-s1",
+          "en": "I have a record of the meeting.",
+          "fr": "J’ai un enregistrement de la réunion.",
+          "metier": "Tous métiers",
+          "audio": "audio/sounds-fiches/accent-mot/son_accent-mot_phrase-1_gb.mp3",
+          "audioLent": "audio/sounds-fiches/accent-mot/son_accent-mot_phrase-1_lent_gb.mp3"
+        },
+        {
+          "id": "accent-mot-s2",
+          "en": "We need to record the call.",
+          "fr": "Nous devons enregistrer l’appel.",
+          "metier": "Centre d’appels",
+          "audio": "audio/sounds-fiches/accent-mot/son_accent-mot_phrase-2_gb.mp3",
+          "audioLent": "audio/sounds-fiches/accent-mot/son_accent-mot_phrase-2_lent_gb.mp3"
+        },
+        {
+          "id": "accent-mot-s3",
+          "en": "Please present your passport at the desk.",
+          "fr": "Veuillez présenter votre passeport à l’accueil.",
+          "metier": "Aéroport",
+          "audio": "audio/sounds-fiches/accent-mot/son_accent-mot_phrase-3_gb.mp3",
+          "audioLent": "audio/sounds-fiches/accent-mot/son_accent-mot_phrase-3_lent_gb.mp3"
+        }
+      ]
+    },
+    {
+      "id": "liaisons-contractions",
+      "titre": "Liaisons et contractions — I’m, don’t",
+      "groupe": "rythme",
+      "niveau": "B1",
+      "chapitre": "c13",
+      "accent": "en-GB",
+      "ipa": "liaison + contraction",
+      "astuce": "À l’oral, l’anglais enchaîne les mots : « I am » devient « I’m » (une syllabe), « do not » devient « don’t ». Et quand un mot finit par une consonne et le suivant commence par une voyelle, on les colle : « far away » se dit d’un seul bloc. Ne fais pas de pause entre les mots.",
+      "erreur": "Le francophone prononce chaque mot séparément : « I am », « do not », « is not ». C’est correct à l’écrit mais lourd à l’oral. Et il oublie l’enchaînement : « far away » doit laisser entendre le « r » qui relie les deux mots, comme un seul bloc.",
+      "mots": [
+        {
+          "en": "I’m",
+          "fr": "je suis",
+          "metier": "tous les métiers",
+          "audio": "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_im_gb.mp3"
+        },
+        {
+          "en": "don’t",
+          "fr": "ne pas (négation)",
+          "metier": "tous les métiers",
+          "audio": "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_dont_gb.mp3"
+        },
+        {
+          "en": "isn’t",
+          "fr": "n’est pas",
+          "metier": "accueil",
+          "audio": "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_isnt_gb.mp3"
+        },
+        {
+          "en": "what’s",
+          "fr": "qu’est-ce que c’est",
+          "metier": "tous les métiers",
+          "audio": "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_whats_gb.mp3"
+        },
+        {
+          "en": "turn it on",
+          "fr": "allumer",
+          "metier": "maison, travail",
+          "audio": "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_turn-it-on_gb.mp3"
+        }
+      ],
+      "paires": [
+        {
+          "id": "liaisons-contractions-p1",
+          "a": "I am",
+          "b": "I’m",
+          "note": "deux mots vs contraction — une seule syllabe pour « I’m »",
+          "metier": "tous les métiers",
+          "audioA": "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_i-am_gb.mp3",
+          "audioB": "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_im_gb.mp3",
+          "audioALent": "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_i-am_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_im_lent_gb.mp3"
+        },
+        {
+          "id": "liaisons-contractions-p2",
+          "a": "do not",
+          "b": "don’t",
+          "note": "forme pleine vs contraction — « don’t » se dit d’un trait",
+          "metier": "tous les métiers",
+          "audioA": "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_do-not_gb.mp3",
+          "audioB": "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_dont_gb.mp3",
+          "audioALent": "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_do-not_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_dont_lent_gb.mp3"
+        },
+        {
+          "id": "liaisons-contractions-p3",
+          "a": "is not",
+          "b": "isn’t",
+          "note": "forme pleine vs contraction — deux syllabes pour « isn’t »",
+          "metier": "accueil",
+          "audioA": "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_is-not_gb.mp3",
+          "audioB": "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_isnt_gb.mp3",
+          "audioALent": "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_is-not_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_isnt_lent_gb.mp3"
+        },
+        {
+          "id": "liaisons-contractions-p4",
+          "a": "far",
+          "b": "far away",
+          "note": "loin vs au loin — le « r » se réveille devant une voyelle",
+          "metier": "chauffeur",
+          "audioA": "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_far_gb.mp3",
+          "audioB": "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_far-away_gb.mp3",
+          "audioALent": "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_far_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_far-away_lent_gb.mp3"
+        }
+      ],
+      "qcm": [
+        {
+          "id": "liaisons-contractions-q1",
+          "audio": "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_im_gb.mp3",
+          "options": [
+            "I am",
+            "I’m"
+          ],
+          "answer": "I’m",
+          "explication": "« I’m » : une seule syllabe, contraction de « I am ».",
+          "metier": "tous les métiers"
+        },
+        {
+          "id": "liaisons-contractions-q2",
+          "audio": "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_dont_gb.mp3",
+          "options": [
+            "do not",
+            "don’t"
+          ],
+          "answer": "don’t",
+          "explication": "« don’t » : d’un seul trait.",
+          "metier": "tous les métiers"
+        },
+        {
+          "id": "liaisons-contractions-q3",
+          "audio": "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_isnt_gb.mp3",
+          "options": [
+            "is not",
+            "isn’t"
+          ],
+          "answer": "isn’t",
+          "explication": "« isn’t » : deux syllabes, « iz-nt ».",
+          "metier": "accueil"
+        },
+        {
+          "id": "liaisons-contractions-q4",
+          "audio": "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_far-away_gb.mp3",
+          "options": [
+            "far",
+            "far away"
+          ],
+          "answer": "far away",
+          "explication": "« far away » : le « r » final se lie à « away ».",
+          "metier": "chauffeur"
+        },
+        {
+          "id": "liaisons-contractions-q5",
+          "audio": "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_i-am_gb.mp3",
+          "options": [
+            "I am",
+            "I’m"
+          ],
+          "answer": "I am",
+          "explication": "« I am » : deux syllabes nettes, forme pleine."
+        }
+      ],
+      "test": [
+        {
+          "id": "liaisons-contractions-t1",
+          "audio": "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_i-am_gb.mp3",
+          "options": [
+            "I am",
+            "I’m"
+          ],
+          "answer": "I am",
+          "explication": "deux mots vs contraction — une seule syllabe pour « I’m »"
+        },
+        {
+          "id": "liaisons-contractions-t2",
+          "audio": "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_dont_gb.mp3",
+          "options": [
+            "do not",
+            "don’t"
+          ],
+          "answer": "don’t",
+          "explication": "forme pleine vs contraction — « don’t » se dit d’un trait"
+        },
+        {
+          "id": "liaisons-contractions-t3",
+          "audio": "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_is-not_gb.mp3",
+          "options": [
+            "is not",
+            "isn’t"
+          ],
+          "answer": "is not",
+          "explication": "forme pleine vs contraction — deux syllabes pour « isn’t »"
+        },
+        {
+          "id": "liaisons-contractions-t4",
+          "audio": "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_far-away_gb.mp3",
+          "options": [
+            "far",
+            "far away"
+          ],
+          "answer": "far away",
+          "explication": "loin vs au loin — le « r » se réveille devant une voyelle"
+        },
+        {
+          "id": "liaisons-contractions-t5",
+          "audio": "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_isnt_gb.mp3",
+          "options": [
+            "is not",
+            "isn’t"
+          ],
+          "answer": "isn’t",
+          "explication": "forme pleine vs contraction — deux syllabes pour « isn’t »"
+        }
+      ],
+      "shadowing": [
+        {
+          "id": "liaisons-contractions-s1",
+          "en": "I’m at the hotel with my family.",
+          "fr": "Je suis à l’hôtel avec ma famille.",
+          "metier": "Hôtellerie",
+          "audio": "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_phrase-1_gb.mp3",
+          "audioLent": "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_phrase-1_lent_gb.mp3"
+        },
+        {
+          "id": "liaisons-contractions-s2",
+          "en": "Don’t worry, it’s fine.",
+          "fr": "Ne t’inquiète pas, c’est bon.",
+          "metier": "Quotidien",
+          "audio": "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_phrase-2_gb.mp3",
+          "audioLent": "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_phrase-2_lent_gb.mp3"
+        },
+        {
+          "id": "liaisons-contractions-s3",
+          "en": "Turn it off, please.",
+          "fr": "Éteins-le, s’il vous plaît.",
+          "metier": "Maison, travail",
+          "audio": "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_phrase-3_gb.mp3",
+          "audioLent": "audio/sounds-fiches/liaisons-contractions/son_liaisons-contractions_phrase-3_lent_gb.mp3"
+        }
+      ]
+    },
+    {
+      "id": "intonation",
+      "titre": "Intonation — questions et politesse",
+      "groupe": "rythme",
+      "niveau": "B1+",
+      "chapitre": "c14",
+      "accent": "en-GB",
+      "ipa": "↗ / ↘",
+      "astuce": "Pour une phrase affirmative ou une info, la voix descend à la fin : « You’re coming. » ↘ Pour une vraie question oui/non, la voix monte à la fin : « You’re coming? » ↗ C’est la mélodie qui dit si tu affirmes ou si tu demandes, même avec les mêmes mots.",
+      "erreur": "Le francophone garde souvent une intonation plate, ou monte sur les affirmations comme sur les questions. Résultat : « Coffee. » (je te sers un café) ressemble à « Coffee? » (tu veux un café ?), et une demande polie peut sembler sèche. À l’oral, la montée ou la descente change le message.",
+      "mots": [
+        {
+          "en": "Please.",
+          "fr": "s’il vous plaît",
+          "metier": "tous les métiers",
+          "audio": "audio/sounds-fiches/intonation/son_intonation_please_gb.mp3"
+        },
+        {
+          "en": "Sorry?",
+          "fr": "pardon ?",
+          "metier": "tous les métiers",
+          "audio": "audio/sounds-fiches/intonation/son_intonation_sorry-question_gb.mp3"
+        },
+        {
+          "en": "Thank you.",
+          "fr": "merci",
+          "metier": "tous les métiers",
+          "audio": "audio/sounds-fiches/intonation/son_intonation_thank-you_gb.mp3"
+        },
+        {
+          "en": "Really?",
+          "fr": "vraiment ?",
+          "metier": "tous les métiers",
+          "audio": "audio/sounds-fiches/intonation/son_intonation_really-question_gb.mp3"
+        },
+        {
+          "en": "Excuse me?",
+          "fr": "excusez-moi ?",
+          "metier": "accueil",
+          "audio": "audio/sounds-fiches/intonation/son_intonation_excuse-me-question_gb.mp3"
+        }
+      ],
+      "paires": [
+        {
+          "id": "intonation-p1",
+          "a": "You’re coming.",
+          "b": "You’re coming?",
+          "note": "affirmation (voix qui descend) vs question (voix qui monte)",
+          "metier": "tous les métiers",
+          "audioA": "audio/sounds-fiches/intonation/son_intonation_youre-coming-affirmation_gb.mp3",
+          "audioB": "audio/sounds-fiches/intonation/son_intonation_youre-coming-question_gb.mp3",
+          "audioALent": "audio/sounds-fiches/intonation/son_intonation_youre-coming-affirmation_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/intonation/son_intonation_youre-coming-question_lent_gb.mp3"
+        },
+        {
+          "id": "intonation-p2",
+          "a": "You like it.",
+          "b": "You like it?",
+          "note": "constat vs question — même mots, mélodie différente",
+          "metier": "vendeur",
+          "audioA": "audio/sounds-fiches/intonation/son_intonation_you-like-it-affirmation_gb.mp3",
+          "audioB": "audio/sounds-fiches/intonation/son_intonation_you-like-it-question_gb.mp3",
+          "audioALent": "audio/sounds-fiches/intonation/son_intonation_you-like-it-affirmation_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/intonation/son_intonation_you-like-it-question_lent_gb.mp3"
+        },
+        {
+          "id": "intonation-p3",
+          "a": "Coffee.",
+          "b": "Coffee?",
+          "note": "je te sers vs tu en veux ? — la voix monte pour demander",
+          "metier": "restaurant",
+          "audioA": "audio/sounds-fiches/intonation/son_intonation_coffee-affirmation_gb.mp3",
+          "audioB": "audio/sounds-fiches/intonation/son_intonation_coffee-question_gb.mp3",
+          "audioALent": "audio/sounds-fiches/intonation/son_intonation_coffee-affirmation_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/intonation/son_intonation_coffee-question_lent_gb.mp3"
+        },
+        {
+          "id": "intonation-p4",
+          "a": "Right.",
+          "b": "Right?",
+          "note": "accord vs « vraiment ? » — la question monte",
+          "metier": "tous les métiers",
+          "audioA": "audio/sounds-fiches/intonation/son_intonation_right-affirmation_gb.mp3",
+          "audioB": "audio/sounds-fiches/intonation/son_intonation_right-question_gb.mp3",
+          "audioALent": "audio/sounds-fiches/intonation/son_intonation_right-affirmation_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/intonation/son_intonation_right-question_lent_gb.mp3"
+        }
+      ],
+      "qcm": [
+        {
+          "id": "intonation-q1",
+          "audio": "audio/sounds-fiches/intonation/son_intonation_youre-coming-question_gb.mp3",
+          "options": [
+            "You’re coming.",
+            "You’re coming?"
+          ],
+          "answer": "You’re coming?",
+          "explication": "« You’re coming? » : la voix monte à la fin, c’est une question.",
+          "metier": "tous les métiers"
+        },
+        {
+          "id": "intonation-q2",
+          "audio": "audio/sounds-fiches/intonation/son_intonation_coffee-affirmation_gb.mp3",
+          "options": [
+            "Coffee.",
+            "Coffee?"
+          ],
+          "answer": "Coffee.",
+          "explication": "« Coffee. » : la voix descend, c’est une proposition calme.",
+          "metier": "restaurant"
+        },
+        {
+          "id": "intonation-q3",
+          "audio": "audio/sounds-fiches/intonation/son_intonation_right-question_gb.mp3",
+          "options": [
+            "Right.",
+            "Right?"
+          ],
+          "answer": "Right?",
+          "explication": "« Right? » : la voix monte, tu demandes confirmation."
+        },
+        {
+          "id": "intonation-q4",
+          "audio": "audio/sounds-fiches/intonation/son_intonation_you-like-it-affirmation_gb.mp3",
+          "options": [
+            "You like it.",
+            "You like it?"
+          ],
+          "answer": "You like it.",
+          "explication": "« You like it. » : la voix descend, c’est un constat.",
+          "metier": "vendeur"
+        },
+        {
+          "id": "intonation-q5",
+          "audio": "audio/sounds-fiches/intonation/son_intonation_coffee-question_gb.mp3",
+          "options": [
+            "Coffee.",
+            "Coffee?"
+          ],
+          "answer": "Coffee?",
+          "explication": "« Coffee? » : la voix monte, tu proposes.",
+          "metier": "restaurant"
+        }
+      ],
+      "test": [
+        {
+          "id": "intonation-t1",
+          "audio": "audio/sounds-fiches/intonation/son_intonation_youre-coming-affirmation_gb.mp3",
+          "options": [
+            "You’re coming.",
+            "You’re coming?"
+          ],
+          "answer": "You’re coming.",
+          "explication": "affirmation (voix qui descend) vs question (voix qui monte)"
+        },
+        {
+          "id": "intonation-t2",
+          "audio": "audio/sounds-fiches/intonation/son_intonation_right-question_gb.mp3",
+          "options": [
+            "Right.",
+            "Right?"
+          ],
+          "answer": "Right?",
+          "explication": "accord vs « vraiment ? » — la question monte"
+        },
+        {
+          "id": "intonation-t3",
+          "audio": "audio/sounds-fiches/intonation/son_intonation_you-like-it-question_gb.mp3",
+          "options": [
+            "You like it.",
+            "You like it?"
+          ],
+          "answer": "You like it?",
+          "explication": "constat vs question — même mots, mélodie différente"
+        },
+        {
+          "id": "intonation-t4",
+          "audio": "audio/sounds-fiches/intonation/son_intonation_coffee-affirmation_gb.mp3",
+          "options": [
+            "Coffee.",
+            "Coffee?"
+          ],
+          "answer": "Coffee.",
+          "explication": "je te sers vs tu en veux ? — la voix monte pour demander"
+        },
+        {
+          "id": "intonation-t5",
+          "audio": "audio/sounds-fiches/intonation/son_intonation_right-affirmation_gb.mp3",
+          "options": [
+            "Right.",
+            "Right?"
+          ],
+          "answer": "Right.",
+          "explication": "accord vs « vraiment ? » — la question monte"
+        }
+      ],
+      "shadowing": [
+        {
+          "id": "intonation-s1",
+          "en": "You’re coming to the party?",
+          "fr": "Tu viens à la fête ?",
+          "metier": "Quotidien",
+          "audio": "audio/sounds-fiches/intonation/son_intonation_phrase-1_gb.mp3",
+          "audioLent": "audio/sounds-fiches/intonation/son_intonation_phrase-1_lent_gb.mp3"
+        },
+        {
+          "id": "intonation-s2",
+          "en": "Your room is ready.",
+          "fr": "Votre chambre est prête.",
+          "metier": "Hôtellerie",
+          "audio": "audio/sounds-fiches/intonation/son_intonation_phrase-2_gb.mp3",
+          "audioLent": "audio/sounds-fiches/intonation/son_intonation_phrase-2_lent_gb.mp3"
+        },
+        {
+          "id": "intonation-s3",
+          "en": "Sorry? Could you repeat that, please?",
+          "fr": "Pardon ? Pouvez-vous répéter, s’il vous plaît ?",
+          "metier": "Accueil",
+          "audio": "audio/sounds-fiches/intonation/son_intonation_phrase-3_gb.mp3",
+          "audioLent": "audio/sounds-fiches/intonation/son_intonation_phrase-3_lent_gb.mp3"
+        }
+      ]
+    }
+  ]
+}

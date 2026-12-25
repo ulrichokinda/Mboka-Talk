@@ -13,9 +13,11 @@ import {
   emptyContest,
   isFinished,
   itemVerdict,
+  itemsForAttempt,
   newAttempt,
   seededRng,
   withAttempt,
+  type ContestLevel,
 } from './weeklyContest';
 
 // Mercredi 25 novembre 2026 → semaine du lundi 23.
@@ -30,13 +32,18 @@ describe('tirage des 10 items', () => {
     expect(new Set(items.map((i) => i.id)).size).toBe(CONTEST_SIZE);
   });
 
-  it('chaque question est répondable : options non vides, bonne réponse incluse', () => {
+  it('chaque question est répondable : QCM ou phrase à reconstruire', () => {
     for (const item of items) {
       expect(item.prompt.length).toBeGreaterThan(0);
-      expect(item.options.length).toBeGreaterThanOrEqual(2);
-      expect(item.options).toContain(item.answer);
-      expect(new Set(item.options).size).toBe(item.options.length);
       expect(item.explain.length).toBeGreaterThan(0);
+      if (item.kind === 'build') {
+        expect(item.words?.length).toBeGreaterThanOrEqual(2);
+        expect([...item.words!].sort()).toEqual([...item.answer.split(/\s+/)].sort());
+      } else {
+        expect(item.options?.length).toBeGreaterThanOrEqual(2);
+        expect(item.options).toContain(item.answer);
+        expect(new Set(item.options).size).toBe(item.options?.length);
+      }
     }
   });
 
@@ -71,7 +78,11 @@ describe('tirage des 10 items', () => {
 describe('passage et score', () => {
   const items = contestItems(WEEK);
   const right = (i: number) => items[i].answer;
-  const wrong = (i: number) => items[i].options.find((o) => o !== items[i].answer) as string;
+  const wrong = (i: number) => {
+    const item = items[i];
+    if (item.options) return item.options.find((o) => o !== item.answer) as string;
+    return `x ${[...(item.words ?? [])].reverse().join(' ')}`;
+  };
 
   it('démarre vide et non terminé', () => {
     const attempt = newAttempt(WEEK, NOW);
@@ -170,6 +181,131 @@ describe('tableau des pays', () => {
   it('plafonne un score aberrant au maximum du concours', () => {
     const board = boardWithMine([], [], entry('me', 'CG', 999, WEEK), null);
     expect(board[0].average).toBe(CONTEST_SIZE);
+  });
+});
+
+describe('niveau enregistré au démarrage du passage', () => {
+  it('enregistre le niveau dans le passage', () => {
+    expect(newAttempt(WEEK, NOW, 'a2').level).toBe('a2');
+    expect(newAttempt(WEEK, NOW).level).toBe('a1');
+  });
+
+  it('les questions et le score ne changent pas si le niveau monte en cours de semaine', () => {
+    // Démarre en A1.
+    const started = newAttempt(WEEK, NOW, 'a1');
+    const itemsAtStart = itemsForAttempt(started, WEEK, 'a1');
+
+    // Répond aux 10 questions du niveau A1 : score parfait.
+    let attempt = started;
+    itemsAtStart.forEach((item, i) => {
+      attempt = answerItem(attempt, itemsAtStart, item.id, item.answer, new Date(2026, 10, 25, 12, i));
+    });
+    expect(attemptScore(attempt, itemsAtStart)).toBe(CONTEST_SIZE);
+
+    // L'apprenant monte de niveau après avoir commencé (parcours / grammaire → B1).
+    const raisedLevel: ContestLevel = 'b1';
+
+    // Le passage garde son niveau A1 : mêmes questions, même score.
+    expect(attempt.level).toBe('a1');
+    const itemsNow = itemsForAttempt(attempt, WEEK, raisedLevel);
+    expect(itemsNow).toBe(itemsAtStart);
+    expect(itemsNow.map((i) => i.id)).toEqual(itemsAtStart.map((i) => i.id));
+    expect(attemptScore(attempt, itemsNow)).toBe(CONTEST_SIZE);
+    expect(isFinished(attempt, itemsNow)).toBe(true);
+
+    // Les questions du niveau B1 auraient été différentes si le niveau avait été relu.
+    expect(contestItems(WEEK, raisedLevel).map((i) => i.id)).not.toEqual(
+      itemsAtStart.map((i) => i.id),
+    );
+  });
+
+  it('un ancien passage sans niveau enregistré retombe sur le niveau fourni', () => {
+    const legacy = { ...newAttempt(WEEK, NOW), level: undefined };
+    expect(itemsForAttempt(legacy, WEEK, 'a2').map((i) => i.id)).toEqual(
+      contestItems(WEEK, 'a2').map((i) => i.id),
+    );
+  });
+});
+
+describe('questions par niveau et construction de phrases', () => {
+  const LEVELS: ContestLevel[] = ['a1', 'a2', 'b1'];
+
+  it('chaque niveau a 10 questions valides, uniques, de difficulté croissante 1 → 10', () => {
+    for (const level of LEVELS) {
+      const items = contestItems(WEEK, level);
+      expect(items).toHaveLength(CONTEST_SIZE);
+      expect(new Set(items.map((i) => i.id)).size).toBe(CONTEST_SIZE);
+      expect(items.map((i) => i.difficulty)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+      expect(items.some((i) => i.kind === 'build')).toBe(true);
+      expect(items.some((i) => i.kind === 'choice')).toBe(true);
+      for (const item of items) {
+        if (item.kind === 'build') {
+          expect(item.words?.length).toBeGreaterThanOrEqual(3);
+          expect(item.words!.join(' ')).not.toBe(item.answer); // mots mélangés
+          expect([...item.words!].sort()).toEqual([...item.answer.split(/\s+/)].sort());
+          expect(item.translation?.length).toBeGreaterThan(0);
+        } else {
+          expect(item.options).toHaveLength(4);
+          expect(new Set(item.options).size).toBe(4);
+          expect(item.options).toContain(item.answer);
+        }
+      }
+    }
+  });
+
+  it('les phrases à construire s’allongent au fil du concours (facile → difficile)', () => {
+    for (const level of LEVELS) {
+      const lengths = contestItems(WEEK, level)
+        .filter((i) => i.kind === 'build')
+        .map((i) => i.words!.length);
+      expect(lengths.length).toBeGreaterThanOrEqual(4);
+      for (let i = 1; i < lengths.length; i++) {
+        expect(lengths[i]).toBeGreaterThanOrEqual(lengths[i - 1]);
+      }
+    }
+  });
+
+  it('le niveau change les questions : A1, A2 et B1 sont différents', () => {
+    const ids = LEVELS.map((level) =>
+      contestItems(WEEK, level)
+        .map((i) => i.id)
+        .join('|'),
+    );
+    expect(new Set(ids).size).toBe(LEVELS.length);
+  });
+
+  it('les phrases du niveau B1 sont plus longues que celles du niveau A1', () => {
+    const avg = (level: ContestLevel) => {
+      const builds = contestItems(WEEK, level).filter((i) => i.kind === 'build');
+      return builds.reduce((n, i) => n + i.words!.length, 0) / builds.length;
+    };
+    expect(avg('b1')).toBeGreaterThan(avg('a2'));
+    expect(avg('a2')).toBeGreaterThan(avg('a1'));
+  });
+
+  it('est déterministe pour un même niveau et une même semaine', () => {
+    for (const level of LEVELS) {
+      expect(contestItems(WEEK, level).map((i) => i.id)).toEqual(
+        contestItems(WEEK, level).map((i) => i.id),
+      );
+    }
+  });
+
+  it('les niveaux A2 et B1 finissent par un piège du francophone', () => {
+    for (const level of ['a2', 'b1'] as const) {
+      const last = contestItems(WEEK, level)[CONTEST_SIZE - 1];
+      expect(last.source).toContain('Piège du francophone');
+    }
+  });
+
+  it('une phrase reconstruite est corrigée sans tenir compte de la casse ni de la ponctuation', () => {
+    const items = contestItems(WEEK);
+    const build = items.find((i) => i.kind === 'build')!;
+    let attempt = newAttempt(WEEK, NOW);
+    const typed = `  ${build.answer.toLowerCase().replace(/\./g, '')}  `;
+    attempt = answerItem(attempt, items, build.id, typed, NOW);
+    expect(itemVerdict(attempt, build)).toBe('correct');
+    expect(attemptScore(attempt, items)).toBe(1);
   });
 });
 

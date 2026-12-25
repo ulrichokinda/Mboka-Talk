@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 290" role="img" aria-label="Vigile de nuit avec sa lampe torche devant le portail de l'entrepôt">
+  <rect width="480" height="290" fill="#1f2a3a"/>
+  <rect x="0" y="0" width="480" height="205" fill="#26344a"/>
+  <circle cx="400" cy="58" r="30" fill="#f6e7b0"/>
+  <g fill="#f6e7b0"><circle cx="330" cy="40" r="3"/><circle cx="360" cy="80" r="3"/><circle cx="440" cy="30" r="3"/><circle cx="300" cy="75" r="3"/></g>
+  <rect x="260" y="105" width="190" height="120" rx="6" fill="#3a4754"/>
+  <rect x="290" y="130" width="54" height="40" rx="4" fill="#6f7f8e"/><rect x="366" y="130" width="54" height="40" rx="4" fill="#6f7f8e"/>
+  <rect y="225" width="480" height="65" fill="#161e28"/>
+  <g stroke="#7d8a97" stroke-width="8"><line x1="40" y1="130" x2="40" y2="230"/><line x1="70" y1="130" x2="70" y2="230"/><line x1="100" y1="130" x2="100" y2="230"/><line x1="130" y1="130" x2="130" y2="230"/></g>
+  <rect x="30" y="130" width="120" height="10" fill="#7d8a97"/>
+  <g><circle cx="190" cy="130" r="30" fill="#5b3720"/><path d="M144 180 Q190 150 236 180 L244 240 L136 240 Z" fill="#2f6f8f"/>
+    <rect x="148" y="104" width="84" height="14" rx="6" fill="#2f3a45"/>
+    <path d="M232 182 Q280 170 300 150" stroke="#5b3720" stroke-width="15" stroke-linecap="round" fill="none"/>
+    <rect x="292" y="138" width="34" height="18" rx="6" fill="#2b2b2b"/>
+    <path d="M326 138 L420 106 L420 188 L326 156 Z" fill="#f6d98a" opacity=".55"/>
+  </g>
+</svg>

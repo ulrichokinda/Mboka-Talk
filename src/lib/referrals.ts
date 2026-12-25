@@ -10,6 +10,8 @@
 // - anti-abus : un seul code saisissable par installation, et seulement après
 //   la fin de la 1re leçon.
 
+/** Lien public de l'appli (PWA ; Play Store à terme). */
+export const APP_SHARE_URL = 'https://ulrichokinda.github.io/Mboka-Talk/';
 export const REFERRAL_PACK_ID = 'pack-voyage';
 const REFERRAL_SPONSOR_DELAY_MS = 48 * 60 * 60 * 1000; // 48 h
 
@@ -40,6 +42,18 @@ export function referralMessage(appUrl: string): string {
   return (
     'Je progresse en anglais sur Mboka Talk 🇨🇬 — 5 min par jour, même sans internet. ' +
     `Télécharge-la ici : ${appUrl}`
+  );
+}
+
+/**
+ * Message « duel » après le concours : le score de l'apprenant + un lien pour
+ * que son ami refasse le concours de la semaine et essaie de le battre.
+ */
+export function duelMessage(score: number, total: number, appUrl: string): string {
+  const safeScore = Math.max(0, Math.min(total, Math.round(score)));
+  return (
+    `J’ai fait ${safeScore}/${total} au concours d’anglais Mboka Talk cette semaine 💪 ` +
+    `Refais le concours de la semaine et bats mon score : ${appUrl}`
   );
 }
 

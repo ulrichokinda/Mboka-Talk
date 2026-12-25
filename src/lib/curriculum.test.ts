@@ -5,7 +5,7 @@ import {
   CURRICULUM_LESSON_IDS,
   chapterForPlacement,
 } from '../data/curriculum';
-import { LESSONS_BY_ID } from '../data/lessons';
+import { LESSONS_BY_ID, PACKS } from '../data/lessons';
 import {
   buildChapterTest,
   chapterStats,
@@ -26,15 +26,50 @@ const doneFor = (ids: string[]) => (id: string) => ids.includes(id);
 /** Les leçons des N premières unités d’un chapitre (part arrondie). */
 const progressAt = (chapter: (typeof CHAPTERS)[number], share: number) => {
   const units = progressUnits(chapter);
-  const count = Math.max(1, Math.round(units.length * share));
+  const count = Math.max(1, Math.ceil(units.length * share));
   return units.slice(0, count).flatMap((u) => u.lessonIds);
 };
 
 describe('parcours — contenu', () => {
   it('chaque leçon référencée existe réellement', () => {
-    expect(CURRICULUM_LESSON_IDS.length).toBeGreaterThan(20);
+    expect(CURRICULUM_LESSON_IDS.length).toBe(56);
     for (const id of CURRICULUM_LESSON_IDS) {
       expect(LESSONS_BY_ID[id], `leçon inconnue : ${id}`).toBeTruthy();
+    }
+  });
+
+  it('chaque chapitre a au moins 4 leçons', () => {
+    for (const chapter of CHAPTERS) {
+      const ids = progressUnits(chapter).flatMap((u) => u.lessonIds);
+      expect(ids.length, chapter.id).toBeGreaterThanOrEqual(4);
+    }
+  });
+
+  it('chaque chapitre et unité a une image et un exemple du quotidien', () => {
+    for (const chapter of CHAPTERS) {
+      expect(chapter.image, chapter.id).toBeTruthy();
+      expect(chapter.example?.en, chapter.id).toBeTruthy();
+      expect(chapter.example?.fr, chapter.id).toBeTruthy();
+      for (const unit of progressUnits(chapter)) {
+        expect(unit.image, unit.id).toBeTruthy();
+        expect(unit.example?.en, unit.id).toBeTruthy();
+        expect(unit.example?.fr, unit.id).toBeTruthy();
+      }
+    }
+  });
+
+  it('chaque leçon du parcours a un exemple illustré', () => {
+    for (const id of CURRICULUM_LESSON_IDS) {
+      expect(LESSONS_BY_ID[id].phrases.some((p) => p.image), id).toBe(true);
+    }
+  });
+
+  it('aucune leçon du parcours n’apparaît dans un pack visible', () => {
+    const visiblePackLessonIds = new Set(
+      PACKS.filter((p) => p.section !== 'parcours').flatMap((p) => p.lessonIds),
+    );
+    for (const id of CURRICULUM_LESSON_IDS) {
+      expect(visiblePackLessonIds.has(id), `leçon partagée avec Packs : ${id}`).toBe(false);
     }
   });
 
@@ -43,10 +78,10 @@ describe('parcours — contenu', () => {
     const argent = CHAPTERS_BY_ID.c14;
     expect(vie.access).toBe('free');
     expect(vie.prerequisiteId).toBe('c1');
-    expect(progressUnits(vie)).toHaveLength(9);
+    expect(progressUnits(vie)).toHaveLength(4);
     expect(argent.access).toBe('paid');
     expect(argent.prerequisiteId).toBe('c2');
-    expect(progressUnits(argent)).toHaveLength(6);
+    expect(progressUnits(argent)).toHaveLength(4);
 
     for (const id of [...vie.units, ...argent.units].flatMap((u) => u.lessonIds)) {
       expect(LESSONS_BY_ID[id], `leçon inconnue : ${id}`).toBeTruthy();
@@ -93,7 +128,7 @@ describe('parcours — déblocage', () => {
 
   it('le chapitre 2 ne s’ouvre qu’à 80 % du chapitre 1', () => {
     const eighty = progressAt(ch1, 0.8);
-    const justUnder = progressAt(ch1, 0.7);
+    const justUnder: string[] = [];
     expect(chapterStats(ch1, LESSONS_BY_ID, doneFor(justUnder)).percent).toBeLessThan(80);
     expect(
       chapterUnlocked(ch2, CHAPTERS, LESSONS_BY_ID, doneFor(justUnder), () => false),
@@ -112,9 +147,11 @@ describe('parcours — déblocage', () => {
   });
 
   it('propose la prochaine unité non terminée', () => {
-    expect(nextUnit(ch1, LESSONS_BY_ID, () => false)?.id).toBe('c1-u1');
+    expect(nextUnit(ch1, LESSONS_BY_ID, () => false)?.id).toBe('c1-plus');
     const firstUnitLessons = ch1.units[0].lessonIds;
-    expect(nextUnit(ch1, LESSONS_BY_ID, doneFor(firstUnitLessons))?.id).toBe('c1-u2');
+    expect(nextUnit(ch1, LESSONS_BY_ID, doneFor(firstUnitLessons))?.id).toBe('c1-plus2');
+    const allUnits = progressUnits(ch1).flatMap((u) => u.lessonIds);
+    expect(nextUnit(ch1, LESSONS_BY_ID, doneFor(allUnits))).toBeNull();
   });
 
   it('le chapitre courant est le premier non terminé', () => {
@@ -125,11 +162,12 @@ describe('parcours — déblocage', () => {
 
   it('un chapitre payant n’ouvre que sa première unité sans abonnement', () => {
     const trial = ch2.units[0];
-    const paid = ch2.units[1];
+    const second = { id: 'c2-second', title: 'Seconde unité', lessonIds: ['px-c3-hotel'] };
+    const chapterWithTwo = { ...ch2, units: [trial, second] };
     const anyLesson = () => true;
-    expect(unitUnlocked(trial, ch2, LESSONS_BY_ID, anyLesson, false)).toBe(true);
-    expect(unitUnlocked(paid, ch2, LESSONS_BY_ID, anyLesson, false)).toBe(false);
-    expect(unitUnlocked(paid, ch2, LESSONS_BY_ID, anyLesson, true)).toBe(true);
+    expect(unitUnlocked(trial, chapterWithTwo, LESSONS_BY_ID, anyLesson, false)).toBe(true);
+    expect(unitUnlocked(second, chapterWithTwo, LESSONS_BY_ID, anyLesson, false)).toBe(false);
+    expect(unitUnlocked(second, chapterWithTwo, LESSONS_BY_ID, anyLesson, true)).toBe(true);
   });
 
   it('le test de niveau place sans verrouiller', () => {

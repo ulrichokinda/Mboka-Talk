@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" role="img" aria-label="Moussa au volant de son taxi sous une pluie d'orage">
+  <defs>
+    <linearGradient id="storm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f3d52"/><stop offset="1" stop-color="#566b82"/></linearGradient>
+  </defs>
+  <rect width="960" height="540" fill="url(#storm)"/>
+  <g fill="#1f2a3a" opacity=".65">
+    <rect x="20" y="170" width="150" height="220"/><rect x="190" y="130" width="130" height="260"/><rect x="720" y="150" width="150" height="240"/><rect x="880" y="190" width="90" height="200"/>
+    <g fill="#f6d98a"><rect x="45" y="200" width="22" height="26"/><rect x="90" y="250" width="22" height="26"/><rect x="215" y="170" width="22" height="26"/><rect x="260" y="220" width="22" height="26"/><rect x="755" y="190" width="22" height="26"/><rect x="820" y="240" width="22" height="26"/></g>
+  </g>
+  <rect y="390" width="960" height="150" fill="#2b3442"/>
+  <path d="M0 430 Q140 415 280 432 T560 428 T960 430 L960 470 L0 470 Z" fill="#4a607a" opacity=".8"/>
+  <!-- rain streaks -->
+  <g stroke="#bcd3ea" stroke-width="3" opacity=".55" stroke-linecap="round">
+    <line x1="80" y1="20" x2="55" y2="110"/><line x1="200" y1="60" x2="175" y2="150"/><line x1="330" y1="20" x2="305" y2="110"/><line x1="470" y1="40" x2="445" y2="130"/><line x1="600" y1="15" x2="575" y2="105"/><line x1="740" y1="55" x2="715" y2="145"/><line x1="860" y1="25" x2="835" y2="115"/><line x1="130" y1="180" x2="105" y2="270"/><line x1="280" y1="200" x2="255" y2="290"/><line x1="690" y1="175" x2="665" y2="265"/><line x1="820" y1="190" x2="795" y2="280"/>
+  </g>
+  <!-- taxi -->
+  <g>
+    <rect x="290" y="300" width="410" height="112" rx="26" fill="#e8b31a"/>
+    <path d="M380 300 L435 225 L590 225 L640 300 Z" fill="#f2c641"/>
+    <path d="M450 238 L520 238 L545 294 L420 294 Z" fill="#8fb7d4"/>
+    <path d="M530 238 L585 238 L615 294 L553 294 Z" fill="#8fb7d4"/>
+    <rect x="450" y="206" width="94" height="20" rx="6" fill="#2f2a26"/>
+    <circle cx="380" cy="414" r="46" fill="#1c1c1c"/><circle cx="380" cy="414" r="20" fill="#9aa3ad"/>
+    <circle cx="615" cy="414" r="46" fill="#1c1c1c"/><circle cx="615" cy="414" r="20" fill="#9aa3ad"/>
+    <rect x="688" y="326" width="24" height="18" rx="5" fill="#fff1b8"/>
+  </g>
+  <!-- driver visible -->
+  <g>
+    <circle cx="490" cy="264" r="20" fill="#5b3720"/>
+    <path d="M466 294 Q490 276 514 294 L518 322 L462 322 Z" fill="#2f6f8f"/>
+  </g>
+  <!-- reflection -->
+  <ellipse cx="500" cy="470" rx="250" ry="26" fill="#e8b31a" opacity=".16"/>
+</svg>

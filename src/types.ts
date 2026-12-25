@@ -12,6 +12,10 @@ export interface VocabItem {
 export interface PhraseItem {
   en: string;
   fr: string;
+  /** Illustration optionnelle affichée avec la phrase (chemin public, ex. /images/...) */
+  image?: string;
+  /** Description de l'image pour l'accessibilité */
+  imageAlt?: string;
 }
 
 export interface DialogueLine {
@@ -54,8 +58,8 @@ export interface Pack {
   lessonIds: string[];
   /** Module métier (ex. « Chauffeur ») : regroupé sous les modules professionnels */
   profession?: string;
-  /** Emplacement : 'lessons' (page Packs, défaut) ou 'grammar' (page Grammaire) */
-  section?: 'lessons' | 'grammar';
+  /** Emplacement : 'lessons' (page Packs, défaut), 'grammar' (page Grammaire) ou 'parcours' (caché des packs) */
+  section?: 'lessons' | 'grammar' | 'parcours';
   /** Fiche d'urgence du module métier : les phrases à connaître absolument */
   emergency?: { en: string; fr: string }[];
 }
@@ -105,6 +109,10 @@ export interface ProgressState {
   writingCompleted: Record<string, string>;
   /** Histoires lues : id -> date ISO (fiche §10) */
   storiesCompleted?: Record<string, string>;
+  /** Conversations guidées terminées : id -> date ISO */
+  conversationsDone?: Record<string, string>;
+  /** Fiches « Sons difficiles » : ficheId -> progression (en cours / maîtrisée) */
+  soundFiches?: Record<string, SoundFicheProgress>;
 }
 
 export type SrsBox = 0 | 1 | 2 | 3 | 4 | 5;
@@ -167,16 +175,18 @@ export interface Settings {
 
 // ---- Module « Sons difficiles » (discrimination phonétique sans IA) ----
 
-/** Mot d'exemple d'un focus sonore, avec contexte métier éventuel. */
-interface SoundWord {
+/** Mot d'exemple d'une fiche son, avec contexte métier éventuel. */
+export interface SoundWord {
   en: string;
   fr: string;
-  /** Contexte d'usage (ex. « vendeur », « réception ») */
+  /** Contexte métier (ex. « vendeur », « réception ») */
   job?: string;
+  /** Chemin public de l'audio préenregistré */
+  audio: string;
 }
 
 /** Paire minimale : deux mots qui ne diffèrent que par le son travaillé. */
-interface SoundPair {
+export interface SoundPair {
   id: string;
   a: string;
   b: string;
@@ -184,17 +194,40 @@ interface SoundPair {
   note: string;
   /** Contexte métier d'usage (ex. « vendeur : chip vs cheap ») */
   job?: string;
+  audioA: string;
+  audioB: string;
+  audioALent?: string;
+  audioBLent?: string;
 }
 
 /** Phrase de shadowing : on écoute, puis on répète pour soi-même (sans IA). */
-interface SoundShadowLine {
+export interface SoundShadowLine {
   /** Optionnel : stable dans l'ordre du focus sinon (index) */
   id?: string;
   en: string;
   fr: string;
   /** Métier lié (étiquette courte) */
   job?: string;
+  audio?: string;
+  audioLent?: string;
 }
+
+/** Question QCM d'écoute d'une fiche son (exercice ou mini-test). */
+export interface SoundQcmQuestion {
+  id: string;
+  /** Audio joué (mot entendu) */
+  audio: string;
+  /** Mots proposés */
+  options: string[];
+  /** Mot entendu (bonne réponse) */
+  answer: string;
+  /** Explication courte affichée après la réponse */
+  explication: string;
+  /** Contexte métier éventuel */
+  metier?: string;
+}
+
+export type SoundGroup = 'voyelles' | 'consonnes' | 'terminaisons' | 'rythme';
 
 /** Un focus sonore = un son (ou une opposition de sons) à travailler. */
 export interface SoundFocus {
@@ -202,17 +235,38 @@ export interface SoundFocus {
   title: string;
   /** Ex. « /θ/ vs /s/ » */
   ipa: string;
-  /** Difficulté ressentie 1-3 */
-  difficulty: 1 | 2 | 3;
-  /** Pourquoi c'est dur pour un francophone (Afrique francophone) */
-  why: string;
-  /** Astuce d'articulation */
+  /** Astuce de bouche en français (champ « astuce » du JSON) */
   tip: string;
   pairs: SoundPair[];
   words: SoundWord[];
   shadowing: SoundShadowLine[];
-  /** Ids des packs métiers où ce son compte le plus (liens croisés) */
-  jobs: string[];
+  group: SoundGroup;
+  /** Niveau CECRL indicatif (A1, A1+, A2, B1, B1+, B2) */
+  level: string;
+  /** Chapitre du parcours associé (ex. 'c1') */
+  chapitre: string;
+  /** Accent de référence (ex. 'en-GB') — champ prévu pour d'autres accents */
+  accent: string;
+  /** Erreur typique du francophone (champ « erreur » du JSON) */
+  erreur: string;
+  /** QCM d'écoute (5 questions) */
+  qcm: SoundQcmQuestion[];
+  /** Mini-test de fin de fiche (5 questions) */
+  test: SoundQcmQuestion[];
+}
+
+/** Progression d'une fiche « Sons difficiles » (non commencée / en cours / maîtrisée). */
+export interface SoundFicheProgress {
+  status: 'in-progress' | 'mastered';
+  startedAt: string;
+  lastAt: string;
+  masteredAt?: string;
+  /** Meilleur score au mini-test (sur 5) */
+  bestTest?: number;
+  /** Meilleur score au QCM d'écoute (sur 5) */
+  bestQcm?: number;
+  /** Nombre de tentatives de mini-test */
+  attempts?: number;
 }
 
 // ---- Écoute progressive (fiche §6.1) : dialogues réels à comprendre ----
@@ -409,6 +463,10 @@ export interface Story {
   level: 'a1' | 'a2' | 'b1';
   /** Situation (une phrase FR) */
   intro: string;
+  /** Illustration de couverture (chemin public, ex. /images/stories/...) */
+  image?: string;
+  /** Description de l'image pour l'accessibilité */
+  imageAlt?: string;
   paragraphs: StoryParagraph[];
   glossary: StoryWord[];
   questions: StoryQuestion[];

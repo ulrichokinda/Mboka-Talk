@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 290" role="img" aria-label="Groupe de voyageurs avec bagages dans le hall d'un hôtel">
+  <rect width="480" height="290" fill="#f3e2c7"/>
+  <rect x="0" y="0" width="480" height="180" fill="#e9d2b2"/>
+  <circle cx="240" cy="60" r="72" fill="#f6c96a" opacity=".22"/>
+  <rect x="0" y="220" width="480" height="70" fill="#c98d55"/>
+  <rect x="380" y="40" width="76" height="180" rx="8" fill="#8a5a2b"/>
+  <circle cx="396" cy="132" r="5" fill="#f6d98a"/>
+  <g>
+    <rect x="40" y="170" width="52" height="66" rx="8" fill="#c25a3a"/><rect x="56" y="154" width="20" height="20" rx="5" fill="none" stroke="#7b5227" stroke-width="6"/>
+    <rect x="104" y="182" width="42" height="54" rx="8" fill="#2f6f8f"/><rect x="116" y="168" width="18" height="18" rx="5" fill="none" stroke="#7b5227" stroke-width="5"/>
+  </g>
+  <g><circle cx="100" cy="118" r="22" fill="#6f4126"/><path d="M68 150 Q100 130 132 150 L138 200 L62 200 Z" fill="#d05a3a"/><rect x="76" y="196" width="18" height="44" rx="5" fill="#3a2f4d"/><rect x="106" y="196" width="18" height="44" rx="5" fill="#3a2f4d"/></g>
+  <g><circle cx="172" cy="124" r="21" fill="#5b3720"/><path d="M142 154 Q172 136 202 154 L208 200 L136 200 Z" fill="#2f8f7a"/><rect x="150" y="196" width="17" height="42" rx="5" fill="#3a2f4d"/><rect x="178" y="196" width="17" height="42" rx="5" fill="#3a2f4d"/></g>
+  <g><circle cx="244" cy="118" r="22" fill="#7a4a2b"/><path d="M212 150 Q244 130 276 150 L282 200 L206 200 Z" fill="#e8b31a"/><rect x="220" y="196" width="18" height="44" rx="5" fill="#3a2f4d"/><rect x="250" y="196" width="18" height="44" rx="5" fill="#3a2f4d"/></g>
+  <g><circle cx="330" cy="106" r="26" fill="#4b2a16"/><path d="M292 142 Q330 118 368 142 L376 206 L284 206 Z" fill="#2f6f8f"/>
+    <path d="M366 142 L398 84" stroke="#7b5227" stroke-width="5" stroke-linecap="round"/>
+    <path d="M398 84 L430 98 L398 112 Z" fill="#c05a2e"/>
+  </g>
+</svg>

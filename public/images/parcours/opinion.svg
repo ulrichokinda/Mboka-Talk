@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 290" role="img" aria-label="Deux personnes échangent leur opinion autour d'un thé">
+  <rect width="480" height="290" fill="#fbf1df"/>
+  <rect x="0" y="225" width="480" height="65" fill="#d9b98a"/>
+  <rect x="150" y="180" width="180" height="22" rx="8" fill="#a2703c"/>
+  <rect x="168" y="202" width="14" height="56" fill="#7b5227"/><rect x="298" y="202" width="14" height="56" fill="#7b5227"/>
+  <rect x="210" y="146" width="26" height="34" rx="5" fill="#fff8ea" stroke="#8a5a2b" stroke-width="4"/>
+  <rect x="246" y="146" width="26" height="34" rx="5" fill="#fff8ea" stroke="#8a5a2b" stroke-width="4"/>
+  <g><circle cx="100" cy="120" r="34" fill="#6f4126"/><path d="M48 174 Q100 140 152 174 L164 250 L36 250 Z" fill="#d05a3a"/></g>
+  <g><circle cx="380" cy="120" r="34" fill="#5b3720"/><path d="M328 174 Q380 140 432 174 L444 250 L316 250 Z" fill="#2f8f7a"/></g>
+  <rect x="40" y="30" width="120" height="54" rx="20" fill="#fff8ea" stroke="#c05a2e" stroke-width="4"/>
+  <path d="M70 84 L86 106 L96 84 Z" fill="#fff8ea"/>
+  <g fill="#c05a2e"><circle cx="72" cy="57" r="6"/><circle cx="100" cy="57" r="6"/><circle cx="128" cy="57" r="6"/></g>
+  <rect x="310" y="30" width="130" height="54" rx="20" fill="#fff8ea" stroke="#2f8f7a" stroke-width="4"/>
+  <path d="M380 84 L396 106 L406 84 Z" fill="#fff8ea"/>
+  <g fill="#2f8f7a"><circle cx="345" cy="57" r="6"/><circle cx="375" cy="57" r="6"/><circle cx="405" cy="57" r="6"/></g>
+</svg>

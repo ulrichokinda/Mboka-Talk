@@ -109,7 +109,15 @@ export default function ReviewPage() {
           onClick={() => !revealed && setRevealed(true)}
         >
           <div className="flex items-center gap-2">
-            <span className="chip">{card.kind === 'vocab' ? 'Vocabulaire' : 'Phrase'}</span>
+            <span className="chip">
+              {card.kind === 'vocab'
+                ? 'Vocabulaire'
+                : card.kind === 'sound'
+                  ? 'Son difficile'
+                  : card.kind === 'rule'
+                    ? 'Règle'
+                    : 'Phrase'}
+            </span>
             <span className="chip">Boîte {card.box + 1}</span>
           </div>
           <div

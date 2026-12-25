@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" role="img" aria-label="Équipe d'atelier qui contrôle la qualité">
+  <rect width="900" height="600" fill="#2f3a45"/>
+  <rect x="0" y="0" width="900" height="320" fill="#3a4754"/>
+  <!-- windows/lights -->
+  <g fill="#f6d98a" opacity=".85">
+    <rect x="70" y="60" width="120" height="70" rx="8"/><rect x="390" y="60" width="120" height="70" rx="8"/><rect x="710" y="60" width="120" height="70" rx="8"/>
+  </g>
+  <rect y="440" width="900" height="160" fill="#242c34"/>
+  <!-- workbench -->
+  <rect x="160" y="370" width="580" height="46" rx="10" fill="#a2703c"/>
+  <rect x="190" y="416" width="26" height="110" fill="#6b4a27"/><rect x="684" y="416" width="26" height="110" fill="#6b4a27"/>
+  <!-- goods on bench -->
+  <g>
+    <rect x="250" y="310" width="110" height="60" rx="10" fill="#e8b31a"/>
+    <rect x="380" y="296" width="110" height="74" rx="10" fill="#3f8f6b"/>
+    <rect x="520" y="316" width="110" height="54" rx="10" fill="#c24b7a"/>
+  </g>
+  <!-- three workers -->
+  <g>
+    <circle cx="210" cy="230" r="34" fill="#6f4126"/><path d="M160 278 Q210 245 260 278 L270 370 L150 370 Z" fill="#e07a3a"/>
+    <path d="M255 300 Q300 320 315 350" stroke="#6f4126" stroke-width="16" stroke-linecap="round" fill="none"/>
+    <circle cx="450" cy="215" r="36" fill="#7a4a2b"/><path d="M398 266 Q450 232 502 266 L512 370 L388 370 Z" fill="#d9d4c7"/>
+    <rect x="430" y="290" width="56" height="74" rx="6" fill="#f2ead6" stroke="#8a5a2b" stroke-width="4"/>
+    <path d="M520 300 Q560 330 560 366" stroke="#7a4a2b" stroke-width="16" stroke-linecap="round" fill="none"/>
+    <circle cx="700" cy="235" r="34" fill="#5b3720"/><path d="M650 282 Q700 250 750 282 L758 370 L642 370 Z" fill="#3f7f8c"/>
+    <path d="M648 300 Q615 325 610 352" stroke="#5b3720" stroke-width="16" stroke-linecap="round" fill="none"/>
+  </g>
+  <!-- lamp glow -->
+  <circle cx="450" cy="40" r="90" fill="#f6d98a" opacity=".18"/>
+</svg>

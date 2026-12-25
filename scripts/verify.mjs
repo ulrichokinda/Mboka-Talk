@@ -313,63 +313,79 @@ await page.screenshot({ path: `${OUT}/07-revision-srs.png` });
 
 // --- 8. Module « Sons difficiles » (gratuit, zéro IA vocale) ---
 console.log('\n8. Sons difficiles (préenregistré, offline)');
-await page.goto(BASE + '#/packs');
+await page.goto(BASE + '#/sounds');
 await page.waitForSelector('text=Sons difficiles', { timeout: 8000 });
-ok('section « Sons difficiles » visible sur la page packs');
-const soundRows = await page
-  .locator('section')
-  .filter({ hasText: 'Sons difficiles' })
-  .locator('a')
-  .count();
-if (soundRows >= 9) ok('les 9 sons sont listés');
-else fail('les 9 sons ne sont pas tous listés', `${soundRows} lignes`);
-// audio préenregistré accessible (hors-ligne après 1re ouverture)
-const audioRes = await page.request.get(BASE + 'audio/sounds/th/think.mp3');
-if (audioRes.status() === 200) ok('fichier audio préenregistré accessible (th/think.mp3)');
+ok('écran liste « Sons difficiles » ouvert');
+const soundRows = await page.locator('a[href*="#/sound/"]').count();
+if (soundRows >= 21) ok('les 21 fiches sont listées');
+else fail('les 21 fiches ne sont pas toutes listées', `${soundRows} liens`);
+// audio préenregistré accessible (hors-ligne après téléchargement / 1re écoute)
+const audioRes = await page.request.get(
+  BASE + 'audio/sounds-fiches/o-court/son_o-court_job_gb.mp3',
+);
+if (audioRes.status() === 200) ok('fichier audio préenregistré accessible (o-court/job)');
 else fail('fichier audio préenregistré introuvable', `HTTP ${audioRes.status()}`);
-const manifestRes = await page.request.get(BASE + 'audio/sounds/manifest.json');
+const manifestRes = await page.request.get(BASE + 'audio/sounds-fiches/manifest.json');
 if (manifestRes.status() === 200) ok('manifest audio accessible');
 else fail('manifest audio introuvable', `HTTP ${manifestRes.status()}`);
 
-await page.goto(BASE + '#/sound/th');
-await page.waitForSelector('text=Le « th » : think / this', { timeout: 8000 });
-ok('page son « th » ouverte');
-await clickButton('Commencer');
-await page.waitForSelector('text=Écoute la paire', { timeout: 8000 });
-ok('étape « Écoute la paire » (paires A/B)');
-await clickButton('Continuer');
+await page.goto(BASE + '#/sound/o-court');
+await page.waitForSelector('text=Le « o » court', { timeout: 8000 });
+ok('fiche « o-court » ouverte');
+await page.waitForSelector('text=Astuce de bouche', { timeout: 8000 });
+ok('astuce et erreur typique affichées');
+await clickButton('Commencer les exercices');
+await page.waitForSelector('text=Paires à écouter', { timeout: 8000 });
+ok('étape paires (lent / normal / répéter)');
+await clickButton('Continuer vers le QCM');
 
-// quiz de discrimination : 5 questions à 2 options
-await page.waitForSelector('text=Discrimination', { timeout: 8000 });
-ok('étape « Discrimination »');
+// QCM d'écoute : 5 questions à 2 options, correction immédiate
+await page.waitForSelector('text=QCM d’écoute', { timeout: 8000 });
+ok('étape QCM d’écoute');
 for (let q = 1; q <= 5; q++) {
   const opt = page.locator('button.btn-outline').first();
   await opt.waitFor({ state: 'visible', timeout: 8000 });
   await opt.click();
-  const nxt = page.getByRole('button', { name: /Question suivante|Voir mon bilan/ });
+  await page.waitForSelector('text=Réécouter', { timeout: 8000 });
+  const nxt = page.getByRole('button', { name: /Question suivante|Voir mon score/ });
   await nxt.first().waitFor({ state: 'visible', timeout: 8000 });
   await nxt.first().click();
 }
-
-await page.waitForSelector('text=Mots d’exemple', { timeout: 8000 });
-ok('étape « Mots d’exemple »');
 await clickButton('Continuer');
 
-// shadowing : auto-évaluation, cocher toutes les phrases
-await page.waitForSelector('text=Shadowing', { timeout: 8000 });
+// shadowing : phrases listées, auto-évaluation + enregistrement local optionnel
+await page.waitForSelector('text=Shadowing :', { timeout: 8000 });
 ok('étape « Shadowing »');
 const shadowBtns = page.getByRole('button', { name: /J’ai répété/ });
 const nShadow = await shadowBtns.count();
 if (nShadow >= 3) ok(`${nShadow} phrases de shadowing listées`);
 else fail('phrases de shadowing insuffisantes', `${nShadow}`);
-for (let i = 0; i < nShadow; i++) await shadowBtns.nth(i).click();
+await clickButton('Passer au mini-test');
+
+// mini-test : 5 questions, résultat (validé ou à retenter)
+for (let q = 1; q <= 5; q++) {
+  const opt = page.locator('button.btn-outline').first();
+  await opt.waitFor({ state: 'visible', timeout: 8000 });
+  await opt.click();
+  await page.waitForSelector('text=Réécouter', { timeout: 8000 });
+  const nxt = page.getByRole('button', { name: /Question suivante|Voir mon score/ });
+  await nxt.first().waitFor({ state: 'visible', timeout: 8000 });
+  await nxt.first().click();
+}
 await clickButton('Continuer');
-await page.waitForSelector('text=Son travaillé', { timeout: 8000 });
-ok('écran « Son travaillé » affiché');
-const prog2 = await readProgress();
-if (prog2 && prog2.soundsCompleted && prog2.soundsCompleted.th)
-  ok('son « th » enregistré dans la progression (+15 XP)');
-else fail('son « th » non enregistré', JSON.stringify(prog2?.soundsCompleted));
+await page.waitForSelector('text=Mini-test — 5 questions', { timeout: 8000 });
+ok('mini-test terminé, résultat affiché');
+if (await page.getByRole('button', { name: /Voir mon bilan/ }).count()) {
+  await clickButton('Voir mon bilan');
+  await page.waitForSelector('text=Fiche maîtrisée', { timeout: 8000 });
+  const prog2 = await readProgress();
+  if (prog2 && prog2.soundsCompleted && prog2.soundsCompleted['o-court'])
+    ok('fiche « o-court » maîtrisée enregistrée (+15 XP)');
+  else fail('fiche « o-court » non enregistrée', JSON.stringify(prog2?.soundsCompleted));
+} else {
+  await page.waitForSelector('text=Refaire le mini-test', { timeout: 8000 });
+  ok('fiche non validée (< 4/5) : reste en cours et propose de retenter');
+}
 await page.screenshot({ path: `${OUT}/08-sons-difficiles.png` });
 
 // --- 9. Tronc commun (fiche §3) : pack gratuit étendu + leçon quotidienne ---

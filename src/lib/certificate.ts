@@ -14,9 +14,9 @@ import { todayKey } from './dates';
 import { KEYS, storage } from './storage';
 
 export const CERTIFICATE_CODE_LENGTH = 8;
-export const CERTIFICATE_VALID_MONTHS = 12;
+const CERTIFICATE_VALID_MONTHS = 12;
 export const DEFAULT_CERTIFICATE_NAME = 'Apprenant Mboka Talk';
-export const MAX_CERTIFICATE_NAME = 40;
+const MAX_CERTIFICATE_NAME = 40;
 
 /** Alphabet sans caractères ambigus à l'oral (ni 0/O, ni 1/I/L). */
 const ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
@@ -59,13 +59,13 @@ export function certificateLevelHint(level: CertificateLevel): string {
 }
 
 /** Jour local d'un ISO (le test renvoie un instant, on certifie un jour). */
-export function certificateDay(iso: string): string {
+function certificateDay(iso: string): string {
   const day = iso.slice(0, 10);
   return /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : todayKey();
 }
 
 /** Nom nettoyé : espaces compactés, longueur bornée, repli sur le pseudo. */
-export function certificateName(input: string): string {
+function certificateName(input: string): string {
   const clean = input.replace(/\s+/g, ' ').trim().slice(0, MAX_CERTIFICATE_NAME).trim();
   return clean.length >= 2 ? clean : DEFAULT_CERTIFICATE_NAME;
 }
@@ -148,7 +148,7 @@ export function certificateParams(cert: Certificate): URLSearchParams {
 }
 
 /** Base de l'app, utilisable en PWA comme en APK (fichier local). */
-export function appBaseUrl(): string {
+function appBaseUrl(): string {
   if (typeof window === 'undefined') return '';
   const { origin, pathname } = window.location;
   return `${origin}${pathname}`.replace(/index\.html?$/, '');
@@ -253,10 +253,10 @@ export function certificateMatches(cert: Certificate | null, result: PlacementRe
 // page de vérification de savoir quel type de certificat elle recalcule.
 // ---------------------------------------------------------------------------
 
-export const CHAPTER_CERTIFICATE_SALT = 'mboka-talk/certificat-chapitre/v1';
+const CHAPTER_CERTIFICATE_SALT = 'mboka-talk/certificat-chapitre/v1';
 
-export const CHAPTER_LEVELS = ['A1', 'A1+', 'A2', 'B1', 'B1+', 'B2', 'C1'] as const;
-export type ChapterCertificateLevel = (typeof CHAPTER_LEVELS)[number];
+const CHAPTER_LEVELS = ['A1', 'A1+', 'A2', 'B1', 'B1+', 'B2', 'C1'] as const;
+type ChapterCertificateLevel = (typeof CHAPTER_LEVELS)[number];
 
 const CHAPTER_LEVEL_TITLE: Record<ChapterCertificateLevel, string> = {
   A1: 'Débutant',
@@ -337,7 +337,7 @@ export function chapterCertificateExpiry(cert: ChapterCertificate): string {
   return certificateExpiry(cert);
 }
 
-export function isChapterCertificateExpired(cert: ChapterCertificate, now = new Date()): boolean {
+function isChapterCertificateExpired(cert: ChapterCertificate, now = new Date()): boolean {
   return isCertificateExpired(cert, now);
 }
 

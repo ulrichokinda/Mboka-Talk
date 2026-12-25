@@ -11,10 +11,12 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { SOUNDS } from '../data/sounds';
+import { ficheAudioPaths } from './soundFiches';
 import { LISTENING } from '../data/listening';
 import { STORIES } from '../data/stories';
 
 const AUDIO = join(process.cwd(), 'public', 'audio');
+const ROOT_PUBLIC = join(process.cwd(), 'public');
 
 interface Manifest {
   files: Record<string, Record<string, string>>;
@@ -45,34 +47,33 @@ function mp3sIn(folder: string): string[] {
   return out;
 }
 
-describe('audio — sons difficiles', () => {
-  const manifest = readManifest('sounds');
+describe('audio — sons difficiles (fiches JSON, voix britannique)', () => {
+  const path = join(AUDIO, 'sounds-fiches', 'manifest.json');
+  const manifest = existsSync(path)
+    ? (JSON.parse(readFileSync(path, 'utf8')) as {
+        fichiers: Record<string, { octets: number }>;
+      })
+    : { fichiers: {} };
+  expect(existsSync(path), 'manifest manquant : lancer `npm run audio:sons`').toBe(true);
 
-  it('chaque token jouable par l’app a un MP3 réel', () => {
-    for (const focus of SOUNDS) {
-      const tokens = [
-        ...focus.pairs.flatMap((p) => [p.a, p.b]),
-        ...focus.words.map((w) => w.en),
-        ...focus.shadowing.map((s) => s.en),
-      ];
-      for (const token of new Set(tokens)) {
-        const file = manifest.files[focus.id]?.[token];
-        expect(file, `token absent du manifest : ${focus.id}/${token}`).toBeTruthy();
-        expectPlayableFile(join(AUDIO, 'sounds', focus.id, file), `${focus.id}/${token}`);
+  it('chaque fiche a tous ses MP3 réels (mots, paires normales/lentes, phrases, QCM)', () => {
+    for (const fiche of SOUNDS) {
+      const paths = new Set(ficheAudioPaths(fiche));
+      for (const q of [...fiche.qcm, ...fiche.test]) paths.add(q.audio);
+      for (const p of paths) {
+        const file = manifest.fichiers[p];
+        expect(file, `audio absent du manifest : ${p}`).toBeTruthy();
+        expectPlayableFile(join(ROOT_PUBLIC, p), p);
       }
     }
   });
 
-  it('aucun MP3 orphelin (tout fichier est utilisé par un token)', () => {
-    const referenced = new Set<string>();
-    for (const [focusId, tokens] of Object.entries(manifest.files)) {
-      for (const file of Object.values(tokens)) referenced.add(`${focusId}/${file}`);
-    }
-    const onDisk = mp3sIn('sounds');
-    const orphans = onDisk.filter((f) => !referenced.has(f));
-    expect(orphans, `MP3 jamais joués (à supprimer ou à référencer) : ${orphans.join(', ')}`).toEqual(
-      [],
+  it('aucun MP3 orphelin dans sounds-fiches', () => {
+    const referenced = new Set<string>(
+      Object.keys(manifest.fichiers).map((p) => p.replace('audio/sounds-fiches/', '')),
     );
+    const orphans = mp3sIn('sounds-fiches').filter((f) => !referenced.has(f));
+    expect(orphans, `MP3 jamais joués : ${orphans.join(', ')}`).toEqual([]);
   });
 });
 

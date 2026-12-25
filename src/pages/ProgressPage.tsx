@@ -2,11 +2,13 @@ import { Link } from 'react-router-dom';
 import { CalendarCheck, Ear, Flame, RefreshCw, Target, Zap } from 'lucide-react';
 import { LESSONS } from '../data/lessons';
 import { SOUNDS } from '../data/sounds';
+import { ficheStatus } from '../lib/soundFiches';
 import { CHAPTERS } from '../data/curriculum';
 import { levelFromXp, store, useMboka } from '../lib/store';
 import { todayKey, formatShortDate } from '../lib/dates';
 import { buildDashboard, dashboardLevelLabel } from '../lib/dashboard';
 import { learningMetrics } from '../lib/metrics';
+import { buildAchievements, nextAchievement } from '../lib/achievements';
 
 /** Ligne du bloc « santé de l'apprentissage » (mesure locale). */
 function MetricRow({
@@ -38,6 +40,15 @@ export default function ProgressPage() {
   const dueCount = store.dueCards().length;
   const totalCards = store.cards.length;
   // Mesure locale (aucun envoi) : activation, rétention J7, chapitres, abonnement.
+  const achievements = buildAchievements({
+    progress: p,
+    words: store.cards.filter((c) => c.box >= 1).length,
+    chaptersPassed: CHAPTERS.filter(
+      (c) => store.isChapterPassed(c.id) || store.chapterCertificateFor(c.id) !== null,
+    ).length,
+  });
+  const nextBadge = nextAchievement(achievements);
+  const earnedBadges = achievements.filter((a) => a.earned).length;
   const metrics = learningMetrics({
     progress: p,
     chaptersTotal: CHAPTERS.length,
@@ -62,6 +73,40 @@ export default function ProgressPage() {
 
       {/* Tableau de bord (fiche §7.2) : 4 chiffres + courbe 14 j + phrase de contexte */}
       <DashboardBlock />
+
+      {/* Badges : des paliers visibles, une raison de finir ---------------- */}
+      <div className="card space-y-2.5">
+        <div className="flex items-baseline justify-between gap-2">
+          <p className="text-sm font-bold text-stone-900">Mes badges</p>
+          <p className="text-[11px] font-semibold text-stone-400">
+            {earnedBadges}/{achievements.length}
+          </p>
+        </div>
+        <div className="grid grid-cols-3 gap-2">
+          {achievements.map((a) => (
+            <div
+              key={a.id}
+              title={a.detail}
+              className={`rounded-xl px-2 py-2 text-center ring-1 ${
+                a.earned
+                  ? 'bg-brand-50 ring-brand-300'
+                  : 'bg-sand-100 opacity-55 ring-sand-200'
+              }`}
+            >
+              <span className="text-xl" aria-hidden="true">
+                {a.earned ? a.emoji : '🔒'}
+              </span>
+              <p className="mt-0.5 text-[11px] font-bold leading-tight text-stone-800">{a.title}</p>
+              <p className="text-[10px] leading-tight text-stone-400">{a.detail}</p>
+            </div>
+          ))}
+        </div>
+        {nextBadge && (
+          <p className="rounded-xl bg-sand-100 px-3 py-2 text-xs text-stone-600">
+            🎯 Prochain badge : <strong>{nextBadge.title}</strong> — {nextBadge.detail.toLowerCase()}.
+          </p>
+        )}
+      </div>
 
       {/* Santé de l'apprentissage : 4 indicateurs lisibles sur l'appareil */}
       <div className="card space-y-2">
@@ -148,10 +193,10 @@ export default function ProgressPage() {
         <div className="card !p-4">
           <Ear size={20} className="text-sky-300" />
           <p className="mt-1.5 text-2xl font-extrabold text-stone-900">
-            {Object.keys(p.soundsCompleted).length}
+            {SOUNDS.filter((s) => ficheStatus(p, s.id) === 'mastered').length}
             <span className="text-sm text-stone-300">/{SOUNDS.length}</span>
           </p>
-          <p className="text-xs text-stone-500">sons travaillés</p>
+          <p className="text-xs text-stone-500">fiches sons maîtrisées</p>
         </div>
       </div>
 

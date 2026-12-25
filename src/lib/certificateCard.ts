@@ -23,9 +23,6 @@ const FONT =
   'system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, "Noto Sans", sans-serif';
 const MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace';
 
-export const CERTIFICATE_CARD_WIDTH = W;
-export const CERTIFICATE_CARD_HEIGHT = H;
-
 /** Lien lisible : sans schéma, accents décodés (« Ulrich Okinda », pas « Ulrich%20Okinda »). */
 function readableUrl(url: string): string {
   try {
@@ -240,10 +237,6 @@ export function certificateCard(cert: Certificate): HTMLCanvasElement {
   );
 
   return canvas;
-}
-
-export function certificateCardDataUrl(cert: Certificate): string {
-  return certificateCard(cert).toDataURL('image/png');
 }
 
 export function certificateCardBlob(cert: Certificate): Promise<Blob> {

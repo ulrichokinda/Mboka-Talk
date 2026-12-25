@@ -8,6 +8,7 @@ import {
   ChevronRight,
   Compass,
   Crown,
+  Ear,
   FileText,
   Gift,
   Lock,
@@ -17,6 +18,8 @@ import {
   Wallet,
 } from 'lucide-react';
 import { CHAPTERS, CHAPTERS_BY_ID, chapterForPlacement } from '../data/curriculum';
+import { soundsForChapter } from '../data/sounds';
+import { FICHE_STATUS_LABEL, ficheStatus } from '../lib/soundFiches';
 import { LESSONS_BY_ID } from '../data/lessons';
 import { store, useMboka } from '../lib/store';
 import {
@@ -100,13 +103,13 @@ export default function PathPage() {
             <Briefcase size={13} /> Parcours métiers
           </Link>
           <Link
-            to="/parcours/c13/c13-u1"
+            to="/parcours/c13/c13-plus"
             className="inline-flex items-center gap-1 text-xs font-semibold text-brand-800"
           >
             <FileText size={13} /> Vie pratique
           </Link>
           <Link
-            to="/parcours/c14/c14-u1"
+            to="/parcours/c14/c14-plus"
             className="inline-flex items-center gap-1 text-xs font-semibold text-brand-800"
           >
             <Wallet size={13} /> Argent &amp; sécurité
@@ -204,6 +207,22 @@ export default function PathPage() {
                     </p>
                     <h2 className="text-lg font-extrabold text-stone-900">{chapter.title}</h2>
                     <p className="text-xs text-stone-500">{chapter.subtitle}</p>
+                    {chapter.image && (
+                      <div className="mt-2 flex items-center gap-2">
+                        <img
+                          src={chapter.image}
+                          alt=""
+                          loading="lazy"
+                          className="h-12 w-16 shrink-0 rounded-lg object-cover ring-1 ring-sand-200"
+                        />
+                        {chapter.example && (
+                          <p className="text-[11px] leading-snug text-stone-500">
+                            <span className="font-semibold text-stone-700">Au quotidien :</span>{' '}
+                            « {chapter.example.en} » — {chapter.example.fr}
+                          </p>
+                        )}
+                      </div>
+                    )}
                     {chapter.id === startChapterId && (
                       <p className="mt-1 inline-flex items-center gap-1 rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-bold text-brand-700">
                         <Compass size={11} /> Ton point de départ (test de niveau)
@@ -321,6 +340,37 @@ export default function PathPage() {
                     </Link>
                   );
                 })}
+
+                {/* Fiches « Sons difficiles » rattachées à ce chapitre (1 ou 2) */}
+                {soundsForChapter(chapter.id).length > 0 && (
+                  <div className="border-t border-stone-100 px-4 py-3">
+                    <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-stone-400">
+                      <Ear size={13} /> Sons difficiles du chapitre
+                    </p>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      {soundsForChapter(chapter.id).map((f) => {
+                        const st = ficheStatus(store.progress, f.id);
+                        return (
+                          <Link
+                            key={f.id}
+                            to={`/sound/${f.id}`}
+                            className={`rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 transition ${
+                              st === 'mastered'
+                                ? 'bg-success-50 text-success-700 ring-success-200'
+                                : st === 'doing'
+                                  ? 'bg-amber-50 text-amber-800 ring-amber-200'
+                                  : 'bg-brand-50 text-brand-800 ring-brand-200'
+                            }`}
+                            title={`${f.title} — ${FICHE_STATUS_LABEL[st]}`}
+                          >
+                            {st === 'mastered' ? '✓ ' : ''}
+                            {f.title}
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
 
                 <div className="flex flex-wrap gap-2 px-4 py-3">
                   <Link to={`/parcours/${chapter.id}/test`} className="btn-outline flex-1 !py-2 text-xs">

@@ -9,14 +9,14 @@ import type { PlacementQuestion } from '../types';
 
 export const PLACEMENT_POOL: PlacementQuestion[] = [
   // ---- Bloc écoute (audio préenregistré du module « sons difficiles ») ----
-  { kind: 'listen', audioFocus: 'th', audio: 'three', q: 'Écoute et choisis le mot entendu :', options: ['three', 'tree', 'free'], answer: 'three', explain: 'Le « th » de « three » : la langue entre les dents.' },
-  { kind: 'listen', audioFocus: 'th', audio: 'think', q: 'Écoute et choisis le mot entendu :', options: ['sink', 'think', 'thin k'], answer: 'think', explain: 'think /θ/ ≠ sink /s/.' },
+  { kind: 'listen', audioFocus: 'th-sourd', audio: 'three', q: 'Écoute et choisis le mot entendu :', options: ['three', 'tree', 'free'], answer: 'three', explain: 'Le « th » de « three » : la langue entre les dents.' },
+  { kind: 'listen', audioFocus: 'th-sourd', audio: 'think', q: 'Écoute et choisis le mot entendu :', options: ['sink', 'think', 'thin k'], answer: 'think', explain: 'think /θ/ ≠ sink /s/.' },
   { kind: 'listen', audioFocus: 'ship-sheep', audio: 'cheap', q: 'Écoute et choisis le mot entendu :', options: ['chip', 'cheap', 'ship'], answer: 'cheap', explain: 'cheap /iː/ (long) ≠ chip /ɪ/ (court) — le mot du vendeur.' },
   { kind: 'listen', audioFocus: 'ship-sheep', audio: 'ship', q: 'Écoute et choisis le mot entendu :', options: ['sheep', 'ship', 'sip'], answer: 'ship', explain: 'ship /ɪ/ court.' },
-  { kind: 'listen', audioFocus: 'v-w', audio: 'very', q: 'Écoute et choisis le mot entendu :', options: ['wary', 'very', 'berry'], answer: 'very', explain: 'v / v/ ≠ w /w/ : « very good », pas « wery ».' },
-  { kind: 'listen', audioFocus: 'r', audio: 'right', q: 'Écoute et choisis le mot entendu :', options: ['light', 'right', 'ride'], answer: 'right', explain: 'Le « r » anglais ne roule pas : right ≠ light.' },
-  { kind: 'listen', audioFocus: 'bed-bad', audio: 'bad', q: 'Écoute et choisis le mot entendu :', options: ['bed', 'bad', 'bade'], answer: 'bad', explain: 'bad /æ/ ≠ bed /ɛ/.' },
-  { kind: 'listen', audioFocus: 'h', audio: 'house', q: 'Écoute et choisis le mot entendu :', options: ['house', 'our', 'how is'], answer: 'house', explain: 'Le « h » aspiré de « house ».' },
+  { kind: 'listen', audioFocus: 'v-b', audio: 'very', q: 'Écoute et choisis le mot entendu :', options: ['wary', 'very', 'berry'], answer: 'very', explain: 'v / v/ ≠ w /w/ : « very good », pas « wery ».' },
+  { kind: 'listen', audioFocus: 'r-britannique', audio: 'right', q: 'Écoute et choisis le mot entendu :', options: ['light', 'right', 'ride'], answer: 'right', explain: 'Le « r » anglais ne roule pas : right ≠ light.' },
+  { kind: 'listen', audioFocus: 'ae-uh', audio: 'bad', q: 'Écoute et choisis le mot entendu :', options: ['bed', 'bad', 'bade'], answer: 'bad', explain: 'bad /æ/ ≠ bed /ɛ/.' },
+  { kind: 'listen', audioFocus: 'h-aspire', audio: 'house', q: 'Écoute et choisis le mot entendu :', options: ['house', 'our', 'how is'], answer: 'house', explain: 'Le « h » aspiré de « house ».' },
 
   // ---- hard : phrases complètes (TTS) ----
   { kind: 'listen', hard: true, audio: 'The fare is fifteen thousand francs, cash or mobile money?', q: 'Écoute la phrase : que demande le chauffeur ?', options: ['Le paiement', 'L’adresse', 'Le pourboire'], answer: 'Le paiement', explain: '« Cash or mobile money? » = espèces ou mobile money.' },

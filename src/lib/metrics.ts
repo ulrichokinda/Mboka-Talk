@@ -43,8 +43,8 @@ function dayMs(key: string): number {
 }
 
 /** Fenêtre de rétention : du 7e au 13e jour après le premier jour d'activité. */
-export const RETENTION_WINDOW_START_DAYS = 7;
-export const RETENTION_WINDOW_END_DAYS = 13;
+const RETENTION_WINDOW_START_DAYS = 7;
+const RETENTION_WINDOW_END_DAYS = 13;
 
 export function learningMetrics(input: {
   progress: Pick<ProgressState, 'activity' | 'completedLessons' | 'chaptersPassed'>;

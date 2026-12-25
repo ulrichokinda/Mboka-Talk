@@ -11,6 +11,7 @@ import type {
   Purchase,
   SrsCard,
   Settings,
+  SoundFicheProgress,
   SoundFocus,
   Subscription,
   WritingTask,
@@ -63,6 +64,7 @@ const XP_LISTEN = 10;
 const XP_WRITE = 10;
 const XP_PLACEMENT = 15;
 const XP_STORY = 12;
+export const XP_CONVERSATION = 15;
 const XP_OK = 5;
 const XP_AGAIN = 2;
 const XP_FAIL = 1;
@@ -76,6 +78,8 @@ const DEFAULT_PROGRESS: ProgressState = {
   listensCompleted: {},
   writingCompleted: {},
   storiesCompleted: {},
+  conversationsDone: {},
+  soundFiches: {},
   activity: {},
 };
 
@@ -324,6 +328,107 @@ class MbokaStore {
     this.emit();
   }
 
+  // ---- fiches « Sons difficiles » (21 fiches, progression par fiche) ----
+
+  /** Progression enregistrée d'une fiche (undefined = non commencée). */
+  soundFicheProgress(ficheId: string): SoundFicheProgress | undefined {
+    return this.progress.soundFiches?.[ficheId];
+  }
+
+  /**
+   * Un exercice de fiche est terminé (QCM, paires, shadowing) : la fiche passe
+   * « en cours » et le jour compte comme activité (streak). Aucun XP ici pour
+   * éviter la répétition à l'infini : l'XP vient quand la fiche est maîtrisée.
+   */
+  async recordSoundExercise(
+    ficheId: string,
+    opts: { kind: 'qcm' | 'shadowing' | 'pairs' | 'test'; score?: number } = { kind: 'pairs' },
+  ): Promise<void> {
+    const now = new Date().toISOString();
+    const prev = this.progress.soundFiches?.[ficheId];
+    const next: SoundFicheProgress = prev
+      ? { ...prev, lastAt: now }
+      : { status: 'in-progress', startedAt: now, lastAt: now };
+    if (opts.kind === 'qcm' && opts.score !== undefined) {
+      next.bestQcm = Math.max(prev?.bestQcm ?? 0, opts.score);
+    }
+    this.touchActivity();
+    this.progress = {
+      ...this.progress,
+      soundFiches: { ...(this.progress.soundFiches ?? {}), [ficheId]: next },
+    };
+    await this.persist();
+    this.emit();
+  }
+
+  /**
+   * Mini-test réussi : la fiche devient « maîtrisée ». XP +15 la première fois
+   * (une seule fois par fiche), carte SRS « son », activité du jour (streak).
+   * Retourne true si c'est la première maîtrise de la fiche.
+   */
+  async masterSoundFiche(
+    ficheId: string,
+    score: number,
+    card?: { en: string; fr: string },
+  ): Promise<boolean> {
+    const now = new Date().toISOString();
+    const prev = this.progress.soundFiches?.[ficheId];
+    const first = !this.progress.soundsCompleted[ficheId];
+    this.touchActivity();
+    const next: SoundFicheProgress = {
+      ...(prev ?? { startedAt: now, lastAt: now }),
+      status: 'mastered',
+      lastAt: now,
+      masteredAt: now,
+      bestTest: Math.max(prev?.bestTest ?? 0, score),
+      attempts: (prev?.attempts ?? 0) + 1,
+    };
+    this.progress = {
+      ...this.progress,
+      ...(first
+        ? {
+            xp: this.progress.xp + XP_SOUND,
+            soundsCompleted: { ...this.progress.soundsCompleted, [ficheId]: now },
+          }
+        : {}),
+      soundFiches: { ...(this.progress.soundFiches ?? {}), [ficheId]: next },
+    };
+    // Carte SRS « son » : la fiche rejoint la révision long terme.
+    if (card && !this.cards.some((c) => c.id === `sound:${ficheId}`)) {
+      this.cards = [
+        ...this.cards,
+        newCard(`sound:${ficheId}`, { ...card, lessonId: ficheId }),
+      ];
+    }
+    await this.persist();
+    this.emit();
+    return first;
+  }
+
+  /**
+   * Mots / paires ratés : ajoutés à la révision espacée (cartes « sounditem: »)
+   * pour revenir automatiquement dans les révisions. Idempotent par item.
+   */
+  async addSoundReviewItems(
+    ficheId: string,
+    items: { id: string; word: string; fr: string }[],
+  ): Promise<number> {
+    const existing = new Set(this.cards.map((c) => c.id));
+    const added: SrsCard[] = [];
+    for (const item of items) {
+      const id = `sounditem:${ficheId}:${item.id}`;
+      if (existing.has(id)) continue;
+      existing.add(id);
+      added.push(newCard(id, { en: item.word, fr: item.fr, lessonId: ficheId }));
+    }
+    if (added.length > 0) {
+      this.cards = [...this.cards, ...added];
+      await this.persist();
+      this.emit();
+    }
+    return added.length;
+  }
+
   /** Ajoute une carte « expression anglaise réelle » si absente (fiche §5.5). */
   async addExpressionCard(expression: {
     id: string;
@@ -433,6 +538,28 @@ class MbokaStore {
 
   isStoryDone(storyId: string): boolean {
     return Boolean(this.progress.storiesCompleted?.[storyId]);
+  }
+
+  // ---- conversations guidées (parler) ----
+
+  isConversationDone(conversationId: string): boolean {
+    return Boolean(this.progress.conversationsDone?.[conversationId]);
+  }
+
+  /** Marque une conversation terminée : XP +15 (une seule fois) + jour actif. */
+  async completeConversation(conversationId: string): Promise<void> {
+    if (this.progress.conversationsDone?.[conversationId]) return;
+    this.touchActivity();
+    this.progress = {
+      ...this.progress,
+      xp: this.progress.xp + XP_CONVERSATION,
+      conversationsDone: {
+        ...(this.progress.conversationsDone ?? {}),
+        [conversationId]: new Date().toISOString(),
+      },
+    };
+    await this.persist();
+    this.emit();
   }
 
   /** Marque une histoire comme lue : XP +12 (une fois) + carte SRS d'ancrage. */
