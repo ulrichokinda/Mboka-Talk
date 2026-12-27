@@ -88,3 +88,20 @@ export async function loadFirestore(): Promise<FirestoreHandle | null> {
   if (!resolved) handle = null;
   return resolved;
 }
+
+/**
+ * Jeton d'identité Firebase courant (session anonyme comprise), pour appeler le
+ * Worker du socle communauté (server/community-worker.js). `null` si pas de
+ * session : l'écriture reste alors en file locale et repartira plus tard.
+ */
+export async function firebaseIdToken(): Promise<string | null> {
+  try {
+    const auth = await loadFirebaseAuth();
+    if (!auth) return null;
+    const authMod = await import('firebase/auth');
+    if (!auth.currentUser) await authMod.signInAnonymously(auth);
+    return (await withTimeout(auth.currentUser?.getIdToken() ?? Promise.resolve(null), READ_TIMEOUT_MS)) ?? null;
+  } catch {
+    return null;
+  }
+}

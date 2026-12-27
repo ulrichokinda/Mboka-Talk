@@ -40,22 +40,37 @@ export default function ProfilePage() {
   const paidPacks = PACKS.filter((p) => p.priceFcfa && p.section !== 'parcours');
 
   // Retour du checkout hébergé : on vérifie les paiements en attente (jamais de
-  // confiance à un délai — fiche §12.2 point 4).
+  // confiance à un délai — fiche §12.2 point 4). Si l'opérateur confirme avec
+  // quelques secondes de retard, on réessaie un peu au lieu d'abandonner.
   useEffect(() => {
     if (params.get('paid') !== '1') return;
     const pending = store.purchases.filter((p) => p.status === 'pending');
     if (!pending.length) return;
     let cancelled = false;
-    void (async () => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let tries = 0;
+    const check = async (): Promise<void> => {
+      let stillPending = false;
       for (const p of pending) {
         const status = await payments.verify(p.id);
         if (cancelled) return;
+        if (status === 'pending') {
+          stillPending = true;
+          continue;
+        }
         await store.addPurchase(buildPurchase({ id: p.id, status }));
       }
+      if (stillPending && tries < 5) {
+        tries += 1;
+        timer = setTimeout(() => void check(), 2000);
+        return;
+      }
       navigate('/profile', { replace: true });
-    })();
+    };
+    void check();
     return () => {
       cancelled = true;
+      if (timer) clearTimeout(timer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -171,6 +186,17 @@ export default function ProfilePage() {
           )}
         </div>
       </div>
+
+      {/* Portfolio de preuves (fiche §13.16 rang 11) */}
+      <Link to="/portfolio" className="card flex items-center justify-between !p-4">
+        <span>
+          <span className="block text-sm font-semibold text-stone-900">Mon portfolio</span>
+          <span className="block text-xs text-stone-500">
+            Le récapitulatif exportable de ce que tu sais faire.
+          </span>
+        </span>
+        <BadgeCheck size={16} className="shrink-0 text-brand-700" />
+      </Link>
 
       {/* Mes packs */}
       <section className="space-y-2">

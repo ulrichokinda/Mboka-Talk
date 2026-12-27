@@ -9,8 +9,8 @@ const chapterIds = new Set(CHAPTERS.map((c) => c.id));
 const groupIds = new Set(SOUND_GROUPS.map((g) => g.id));
 
 describe('module Sons difficiles — données JSON', () => {
-  it('contient 21 fiches avec des ids uniques', () => {
-    expect(SOUNDS).toHaveLength(21);
+  it('contient 23 fiches avec des ids uniques', () => {
+    expect(SOUNDS).toHaveLength(23);
     const ids = SOUNDS.map((f) => f.id);
     expect(new Set(ids).size).toBe(ids.length);
   });

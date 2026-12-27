@@ -1,0 +1,17 @@
+# Socle d'écriture communauté — Cloudflare Worker.
+#
+# Déploiement :
+#   npx wrangler deploy --config server/wrangler-community.toml
+#
+# Puis secrets / variables (jamais dans ce fichier) :
+#   npx wrangler secret put FIREBASE_SERVICE_ACCOUNT --config server/wrangler-community.toml
+#   npx wrangler secret put FIREBASE_API_KEY --config server/wrangler-community.toml
+name = "mboka-community"
+main = "community-worker.js"
+compatibility_date = "2026-01-01"
+
+[vars]
+FIREBASE_PROJECT_ID = "mboka-talk"
+ALLOWED_ORIGINS = "https://app.mbokatalk.app"
+# Passer à "1" quand App Check est activé dans la console Firebase.
+REQUIRE_APP_CHECK = "0"

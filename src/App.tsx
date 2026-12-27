@@ -37,6 +37,9 @@ const DailyPhrasePage = lazy(() => import('./pages/DailyPhrasePage'));
 const CertificatePage = lazy(() => import('./pages/CertificatePage'));
 const CertificateVerifyPage = lazy(() => import('./pages/CertificateVerifyPage'));
 const CommunityPage = lazy(() => import('./pages/CommunityPage'));
+const ModerationPage = lazy(() => import('./pages/ModerationPage'));
+const FixToLearnPage = lazy(() => import('./pages/FixToLearnPage'));
+const PortfolioPage = lazy(() => import('./pages/PortfolioPage'));
 const PathPage = lazy(() => import('./pages/PathPage'));
 const UnitPage = lazy(() => import('./pages/UnitPage'));
 const ChapterTestPage = lazy(() => import('./pages/ChapterTestPage'));
@@ -81,6 +84,9 @@ export default function App() {
             <Route path="/certificat" element={<CertificatePage />} />
             <Route path="/certificat/:id" element={<CertificateVerifyPage />} />
             <Route path="/communaute" element={<CommunityPage />} />
+            <Route path="/moderation" element={<ModerationPage />} />
+            <Route path="/corriger" element={<FixToLearnPage />} />
+            <Route path="/portfolio" element={<PortfolioPage />} />
             <Route path="/parcours" element={<PathPage />} />
             <Route path="/parcours/:chapterId/test" element={<ChapterTestPage />} />
             <Route path="/parcours/:chapterId/:unitId" element={<UnitPage />} />

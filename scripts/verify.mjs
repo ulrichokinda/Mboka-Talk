@@ -317,8 +317,8 @@ await page.goto(BASE + '#/sounds');
 await page.waitForSelector('text=Sons difficiles', { timeout: 8000 });
 ok('écran liste « Sons difficiles » ouvert');
 const soundRows = await page.locator('a[href*="#/sound/"]').count();
-if (soundRows >= 21) ok('les 21 fiches sont listées');
-else fail('les 21 fiches ne sont pas toutes listées', `${soundRows} liens`);
+if (soundRows >= 23) ok('les 23 fiches sont listées');
+else fail('les 23 fiches ne sont pas toutes listées', `${soundRows} liens`);
 // audio préenregistré accessible (hors-ligne après téléchargement / 1re écoute)
 const audioRes = await page.request.get(
   BASE + 'audio/sounds-fiches/o-court/son_o-court_job_gb.mp3',

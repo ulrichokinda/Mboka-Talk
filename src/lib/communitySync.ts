@@ -17,15 +17,47 @@
 // authentifiés, lecture ouverte aux comptes authentifiés).
 
 import type { ChallengeEntry, CommunityPost } from './community';
+import { parseCommunitySwitch } from './moderation';
+import { loadAppCheckToken } from './firebase';
 import {
   READ_TIMEOUT_MS,
   WRITE_TIMEOUT_MS,
+  firebaseIdToken,
   loadFirestore,
   withTimeout,
 } from './firestoreBridge';
 
 const SALONS = 'communitySalons';
 const CHALLENGES = 'communityChallenges';
+
+/**
+ * Socle d'écriture (fiche §13.16 rang 1) : le Worker valide et écrit à notre
+ * place. Sans URL configurée, on garde l'écriture directe Firestore — utile
+ * pour l'émulateur local uniquement : les règles de production refusent les
+ * écritures directes de la communauté.
+ */
+const COMMUNITY_API_URL = (import.meta.env.VITE_COMMUNITY_API_URL ?? '').replace(/\/+$/, '');
+
+function communityApiConfigured(): boolean {
+  return COMMUNITY_API_URL.length > 0;
+}
+
+async function postCommunity(path: string, body: unknown): Promise<boolean> {
+  const token = await firebaseIdToken();
+  if (!token) return false;
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    Authorization: `Bearer ${token}`,
+  };
+  const appCheck = await loadAppCheckToken();
+  if (appCheck) headers['X-Firebase-AppCheck'] = appCheck;
+  const call = fetch(`${COMMUNITY_API_URL}${path}`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(body),
+  }).then((res) => res.ok);
+  return (await withTimeout(call, WRITE_TIMEOUT_MS)) === true;
+}
 
 /** La communauté est-elle utilisable sur cet appareil (comptes anonymes) ? */
 export async function isCommunitySyncReady(): Promise<boolean> {
@@ -100,6 +132,9 @@ export async function publishSalon(
   const posts = payload.posts ?? [];
   const accepted = payload.accepted ?? [];
   if (posts.length === 0 && accepted.length === 0) return true;
+  if (communityApiConfigured()) {
+    return postCommunity('/community/salon', { salonId, posts, accepted });
+  }
   const loaded = await loadFirestore();
   if (!loaded) return false;
   const { fs, db } = loaded;
@@ -108,6 +143,26 @@ export async function publishSalon(
   if (accepted.length > 0) body.accepted = fs.arrayUnion(...accepted);
   const write = fs.setDoc(fs.doc(db, SALONS, salonId), body, { merge: true }).then(() => true);
   return (await withTimeout(write, WRITE_TIMEOUT_MS)) === true;
+}
+
+/**
+ * Drapeau distant de l'interrupteur général (`config/community.enabled`).
+ * `null` = inconnu (pas de réseau, pas de projet configuré) : on considère
+ * alors la communauté comme active. Seul l'admin écrit ce document.
+ */
+export async function fetchRemoteCommunitySwitch(): Promise<boolean | null> {
+  const loaded = await loadFirestore();
+  if (!loaded) return null;
+  try {
+    const snapshot = await withTimeout(
+      loaded.fs.getDoc(loaded.fs.doc(loaded.db, 'config', 'community')),
+      READ_TIMEOUT_MS,
+    );
+    if (!snapshot) return null;
+    return parseCommunitySwitch(snapshot.data());
+  } catch {
+    return null;
+  }
 }
 
 /** Lit les contributions d'une semaine (lundi `YYYY-MM-DD`). */
@@ -129,6 +184,9 @@ export async function fetchChallenge(week: string): Promise<ChallengeEntry[]> {
 export async function publishChallengeEntry(
   entry: ChallengeEntry,
 ): Promise<boolean> {
+  if (communityApiConfigured()) {
+    return postCommunity('/community/challenge', { entry });
+  }
   const loaded = await loadFirestore();
   if (!loaded) return false;
   const { fs, db } = loaded;

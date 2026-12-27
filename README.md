@@ -29,10 +29,12 @@ npm run preview    # sert le build de production (teste le mode hors-ligne)
 npm run typecheck  # vérification TypeScript seule
 npm run lint       # ESLint (TypeScript + React)
 npm run test       # tests unitaires Vitest (SRS, exercices, correcteur d'écrit, placement, streak/grâce…)
+npm run check      # tout vérifier : typecheck + lint + code mort (knip) + tests + build
 npm run format     # Prettier (sources)
 npm run icons      # régénère les icônes PNG (public/icons)
 npm run audio      # génère l'audio des écoutes progressives et des histoires (edge-tts, MP3 24 kHz)
-npm run audio:sons # génère l'audio des 21 fiches « Sons difficiles » (Kokoro-82M, voix britannique)
+npm run audio:sons # génère l'audio des fiches « Sons difficiles » (Kokoro-82M, voix britannique)
+npm run audio:core # génère l'audio du tronc et des conversations guidées (Kokoro-82M, voix britannique)
 ```
 
 > **Astuce mobile :** dans Chrome/Edge Android, ouvre l'app puis _Menu → Ajouter à l'écran
@@ -100,7 +102,7 @@ VITE_PAYMENTS_API_URL=
 | 5. Prononciation : audio natif à réécouter       | Boutons « écouter » partout via synthèse vocale anglaise (remplaçable par de vrais fichiers Opus/MP3)                                                                                                                   |
 | 6. Interface en français, simple                 | Tout le parcours en français, grandes zones tactiles, peu d'icônes                                                                                                                                                      |
 | 7. Contenu par métier (panafricain)              | 7 modules métiers (38 leçons) : chaque pack payant offre une **1re leçon gratuite** + une **fiche d'urgence**                                                                                                           |
-| 8. Sons difficiles sans IA (Priorité 2)          | **21 fiches** pour francophones : 514 fichiers audio **préenregistrés** (2,61 Mo, téléchargeables par chapitre), paires lent / normal, QCM d'écoute, shadowing avec enregistrement local optionnel, mini-test — **zéro IA, zéro serveur** |
+| 8. Sons difficiles sans IA (Priorité 2)          | **23 fiches** pour francophones : 574 fichiers audio **préenregistrés** (2,88 Mo, téléchargeables par chapitre), paires lent / normal, QCM d'écoute, shadowing avec enregistrement local optionnel, mini-test — **zéro IA, zéro serveur** |
 | 9. Tronc commun (Priorité 3)                     | Pack gratuit « Premiers pas » étendu à **12 leçons** (urgence/santé, mobile money, rendez-vous, méta-communication…) + **fiche d'urgence « quotidien »** (10 phrases)                                                   |
 | 10. Grammaire progressive A1→C2 (Priorité 5)     | Parcours continu **6 niveaux A1→C2** (18 leçons nouvelles + 6 leçons modaux reclassées), déblocage à **80 % du niveau précédent**, encart « La règle » dans chaque leçon — onglet **Grammaire**                         |
 | 11. Anglais parlé réel + culture (Priorité 5)    | Dictionnaire **35 expressions** (« What's up? », « No worries »…) avec registre + exemples, et **10 réflexes culturels** US/UK (miles/km, dollars/livres, formel/informel) — onglet **Grammaire**                       |
@@ -112,9 +114,19 @@ VITE_PAYMENTS_API_URL=
 **Modèle économique simulé :** pack 1 « Premiers pas » (12 leçons — tronc commun) **gratuit**, pack 2
 « Voyage & Entretien » (3 leçons) débloquable pour **1 500 FCFA**, et **7 modules métiers** à
 **2 000 FCFA** chacun (leçon d'essai gratuite par pack) — pay-as-you-go, sans abonnement. Le
-paiement réel (Orange Money / MTN MoMo / Wave / Airtel Money) est prévu en Phase 3.
+paiement réel passe par SasPay quand `VITE_PAYMENTS_API_URL` est configuré (Worker
+`server/worker.js` : prix serveur, vérification, webhook signé, idempotence) ; sans configuration,
+l'app reste en **mode simulation** (aucun débit).
 
-**Contenu actuel : 71 leçons + 21 fiches sons + 12 dialogues d'écoute + 18 missions d'écrit + 1 jeu de
+**Suites livrées (décembre 2026) :** socle d'écriture de la communauté (Worker validateur, règles
+Firestore fermées en écriture, App Check) ; **phrase du jour** communautaire dérivée des leçons ;
+**console de modération** (`/moderation` : file de signalements, 4 actions d'un tap, journal 6 mois,
+interrupteur `config/community`) ; **file hors-ligne** de la communauté ; **paiement SasPay**
+durci et testé ; **audio préenregistré** du tronc et des conversations guidées ; **liens croisés**
+leçon → Sons difficiles et 2 nouvelles fiches (**diphtongues**, **consonnes finales**) ;
+**Corriger pour apprendre** (`/corriger`) ; **portfolio de preuves** exportable (`/portfolio`).
+
+**Contenu actuel : 71 leçons + 23 fiches sons + 12 dialogues d'écoute + 18 missions d'écrit + 1 jeu de
 quiz** — 15 leçons générales (12 gratuites en tronc commun : quotidien, santé/urgence, mobile
 money, rendez-vous, méta-communication… + 3 payantes) + **6 leçons « Verbes modaux »** (can,
 could, must, have to, should, may/might : cours + explications, gratuits, dans l'onglet
@@ -123,7 +135,7 @@ conditionnels, phrasal verbs, registres, inversion, passif de presse, connecteur
 figé, idiomes, litote — onglet **Grammaire**) + **38 leçons métiers** en 7
 modules pour toute l'Afrique francophone (Chauffeur, Sécurité / Vigile, Hôtellerie &
 Restauration, Aéroport & Agents de bord, Vente & Commerce, Guides touristiques, Centres
-d'appels) + **21 fiches « Sons difficiles »** (gratuit) avec audio préenregistré, paires,
+d'appels) + **23 fiches « Sons difficiles »** (gratuit) avec audio préenregistré, paires,
 QCM d'écoute, shadowing et mini-test + **12 dialogues d'écoute progressive** avec répliques MP3 + **18 missions d'écrit
 guidé** (SMS / WhatsApp / e-mail, correcteur local) + le **jeu de quiz « Verbes modaux »**
 (10 questions tirées d'un pool de 72, explications après chaque réponse, record sauvegardé,
@@ -150,7 +162,8 @@ src/
 ├── data/realEnglish.ts    # dictionnaire « anglais réel » (35 expressions, 3 registres)
 ├── data/culture.ts        # 10 réflexes culturels US/UK (unités, monnaie, politesse)
 ├── data/professions/      # les 7 modules métiers (un fichier par métier)
-├── data/sounds-fiches.json # fiches « Sons difficiles » : 21 fiches remplies
+├── data/sounds-fiches.json # fiches « Sons difficiles » : 23 fiches remplies
+├── data/fixToLearn.ts     # banque « Corriger pour apprendre » (phrases fautives anonymes)
 ├── data/sounds.ts         # charge les fiches JSON et expose les helpers du module sons
 ├── data/listening.ts      # écoute progressive : 12 dialogues réels (fiche §6.1)
 ├── data/writing.ts        # écrit guidé : 18 missions SMS/WhatsApp/e-mail (fiche §6.2)
@@ -162,6 +175,14 @@ src/
 │   ├── tts.ts             # synthèse vocale anglaise (boutons « écouter »)
 │   ├── soundAudio.ts      # lecture des fichiers audio du module sons (repli TTS)
 │   ├── listenAudio.ts     # lecture des répliques des dialogues d'écoute (repli TTS)
+│   ├── coreAudio.ts       # audio préenregistré du tronc et des conversations (repli TTS)
+│   ├── communitySync.ts   # communauté : Worker validateur (ou Firestore en local)
+│   ├── communityDaily.ts  # phrase du jour communautaire (banque des 90 phrases)
+│   ├── communityOutbox.ts # file hors-ligne de la communauté
+│   ├── moderation.ts      # signalements, journal, interrupteur général
+│   ├── fixToLearn.ts      # logique « Corriger pour apprendre »
+│   ├── portfolio.ts       # portfolio de preuves exportable
+│   ├── soundLinks.ts      # liens croisés leçon → fiche son
 │   ├── soundFiches.ts     # aides pures des fiches sons (statut, chemins audio, score)
 │   ├── soundDownloads.ts  # téléchargement / suppression des audios par chapitre
 │   ├── soundRecordings.ts # enregistrements shadowing en local (IndexedDB)
@@ -177,12 +198,15 @@ src/
 └── types.ts
 public/
 ├── manifest.webmanifest   # manifest PWA + icônes
-├── audio/sounds-fiches/   # audio préenregistré des fiches sons (514 MP3 + manifest.json)
+├── audio/sounds-fiches/   # audio préenregistré des fiches sons (MP3 + manifest.json)
+├── audio/core/            # audio préenregistré du tronc et des conversations (MP3 + manifest.json)
 └── audio/listening/       # répliques des dialogues d'écoute (71 MP3 + manifest.json)
 scripts/
 ├── gen-icons.mjs          # génère les icônes PNG (zéro dépendance)
 ├── gen-audio.mjs          # orchestrateur audio écoutes + histoires (npm run audio)
 ├── gen-sound-fiches-audio.mjs # audio des fiches sons (npm run audio:sons)
+├── gen-core-audio.mjs     # audio du tronc et des conversations (npm run audio:core)
+├── gen-sound-fiches-kokoro.py # synthèse locale Kokoro-82M (voix bf_emma)
 ├── gen-audio-edge.py      # synthèse edge-tts des fichiers MP3 (sons + écoutes)
 └── verify.mjs             # test de parcours complet (Playwright, navigateur Edge/Chrome)
 ```
@@ -351,6 +375,6 @@ en release.
 - Reconnaissance vocale pour évaluer la prononciation (Web Speech API `SpeechRecognition`)
 - ~~Packs métiers génériques~~ → **priorité 1 actuelle** : modules par métier pour toute l'Afrique francophone (chauffeur, sécurité, hôtellerie-restauration, aéroport & agents de bord, vente & commerce, guides touristiques, centres d'appels) — situations, vocabulaire et formats détaillés dans [FICHE-PROJET.md](FICHE-PROJET.md)
 - Tuteur IA conversationnel, défis entre amis
-- ~~Vrais fichiers audio natifs~~ → **fait pour « Sons difficiles » (514 MP3, voix britannique) et les écoutes (71 répliques)** ; reste à faire pour les leçons métiers (voix locales anglophones en studio, réencodage Opus)
+- ~~Vrais fichiers audio natifs~~ → **fait pour « Sons difficiles » (574 MP3, voix britannique), les écoutes (71 répliques) et le tronc + les conversations guidées (208 MP3, voix britannique)** ; reste à faire pour les leçons métiers (voix locales anglophones en studio, réencodage Opus)
 - Correction d'écrit assistée par IA (le correcteur local à règles reste la base offline)
 - ~~Paiement mobile money réel + synchronisation de progression multi-appareils (Firebase)~~ → **fait (fiche §12)** : connexion/inscription Firebase (ou comptes locaux), **abonnement mensuel unique (1 199 FCFA) via une passerelle SasPay**, reçus et restauration d'achats, codes d'accès — l'encaissement réel ne s'active qu'une fois `VITE_PAYMENTS_API_URL` branché sur le service ([server/README.md](server/README.md)). Reste : synchronisation multi-appareils (Firestore).

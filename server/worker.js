@@ -103,11 +103,15 @@ async function createCheckout(request, env, cors) {
   };
   if (returnUrl) payload.return_url = returnUrl;
 
+  // Clé d'idempotence reçue de l'app (une par intention de paiement) :
+  // transmise à SasPay pour qu'un renvoi réseau ne crée pas deux débits.
+  const idempotencyKey = request.headers.get('Idempotency-Key');
   const res = await fetch(`${apiBase(env)}/checkout-sessions/`, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${env.SASPAY_SECRET_KEY}`,
       'Content-Type': 'application/json',
+      ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
     },
     body: JSON.stringify(payload),
   });

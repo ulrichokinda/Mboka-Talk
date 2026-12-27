@@ -18,7 +18,7 @@ import {
   type ConversationScenario,
 } from '../data/conversations';
 import { XP_CONVERSATION, store, useMboka } from '../lib/store';
-import { speak } from '../lib/tts';
+import { playCoreAudio } from '../lib/coreAudio';
 import PronounceCheck from '../components/PronounceCheck';
 
 export default function ConversationsPage() {
@@ -139,7 +139,7 @@ function ConversationPlay({ conversation }: { conversation: ConversationScenario
     const opt = step.options[index];
     setChosen(index);
     if (opt.ok) {
-      speak(opt.en);
+      playCoreAudio(opt.en);
     } else {
       setWrong((w) => (w.includes(index) ? w : [...w, index]));
     }
@@ -229,7 +229,7 @@ function ConversationPlay({ conversation }: { conversation: ConversationScenario
           </div>
           <button
             type="button"
-            onClick={() => speak(step.other.en)}
+            onClick={() => playCoreAudio(step.other.en)}
             aria-label="Écouter l’autre personne"
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-800 active:scale-90"
           >

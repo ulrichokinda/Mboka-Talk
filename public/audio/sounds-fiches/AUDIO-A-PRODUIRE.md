@@ -1,7 +1,7 @@
 # Sons difficiles — audios à produire (accent britannique)
 
 Voix de référence : anglais britannique (RP / standard), voix `bf_emma` de Kokoro-82M (licence Apache 2.0).
-Format cible : MP3 mono 24 kHz, 40 kbit/s. Poids total : 2.61 Mo (514 fichiers).
+Format cible : MP3 mono 24 kHz, 40 kbit/s. Poids total : 2.88 Mo (574 fichiers).
 
 | Fiche | Type | Mot ou phrase | Fichier | Vitesse |
 | --- | --- | --- | --- | --- |
@@ -519,3 +519,63 @@ Format cible : MP3 mono 24 kHz, 40 kbit/s. Poids total : 2.61 Mo (514 fichiers).
 | intonation | phrase | Your room is ready. | `son_intonation_phrase-2_lent_gb.mp3` | lente |
 | intonation | phrase | Sorry? Could you repeat that, please? | `son_intonation_phrase-3_gb.mp3` | normale |
 | intonation | phrase | Sorry? Could you repeat that, please? | `son_intonation_phrase-3_lent_gb.mp3` | lente |
+| diphthongues | mot | day | `son_diphthongues_day_gb.mp3` | normale |
+| diphthongues | mot | go | `son_diphthongues_go_gb.mp3` | normale |
+| diphthongues | mot | home | `son_diphthongues_home_gb.mp3` | normale |
+| diphthongues | mot | five | `son_diphthongues_five_gb.mp3` | normale |
+| diphthongues | mot | price | `son_diphthongues_price_gb.mp3` | normale |
+| diphthongues | paire A | late | `son_diphthongues_late_gb.mp3` | normale |
+| diphthongues | paire B | let | `son_diphthongues_let_gb.mp3` | normale |
+| diphthongues | paire A | late | `son_diphthongues_late_lent_gb.mp3` | lente |
+| diphthongues | paire B | let | `son_diphthongues_let_lent_gb.mp3` | lente |
+| diphthongues | paire B | die | `son_diphthongues_die_gb.mp3` | normale |
+| diphthongues | paire A | day | `son_diphthongues_day_lent_gb.mp3` | lente |
+| diphthongues | paire B | die | `son_diphthongues_die_lent_gb.mp3` | lente |
+| diphthongues | paire A | note | `son_diphthongues_note_gb.mp3` | normale |
+| diphthongues | paire B | not | `son_diphthongues_not_gb.mp3` | normale |
+| diphthongues | paire A | note | `son_diphthongues_note_lent_gb.mp3` | lente |
+| diphthongues | paire B | not | `son_diphthongues_not_lent_gb.mp3` | lente |
+| diphthongues | paire A | hope | `son_diphthongues_hope_gb.mp3` | normale |
+| diphthongues | paire B | hop | `son_diphthongues_hop_gb.mp3` | normale |
+| diphthongues | paire A | hope | `son_diphthongues_hope_lent_gb.mp3` | lente |
+| diphthongues | paire B | hop | `son_diphthongues_hop_lent_gb.mp3` | lente |
+| diphthongues | paire A | low | `son_diphthongues_low_gb.mp3` | normale |
+| diphthongues | paire B | law | `son_diphthongues_law_gb.mp3` | normale |
+| diphthongues | paire A | low | `son_diphthongues_low_lent_gb.mp3` | lente |
+| diphthongues | paire B | law | `son_diphthongues_law_lent_gb.mp3` | lente |
+| diphthongues | phrase | I go home late every day. | `son_diphthongues_phrase-1_gb.mp3` | normale |
+| diphthongues | phrase | I go home late every day. | `son_diphthongues_phrase-1_lent_gb.mp3` | lente |
+| diphthongues | phrase | The price is low, not high. | `son_diphthongues_phrase-2_gb.mp3` | normale |
+| diphthongues | phrase | The price is low, not high. | `son_diphthongues_phrase-2_lent_gb.mp3` | lente |
+| diphthongues | phrase | Hope to see you on Monday. | `son_diphthongues_phrase-3_gb.mp3` | normale |
+| diphthongues | phrase | Hope to see you on Monday. | `son_diphthongues_phrase-3_lent_gb.mp3` | lente |
+| consonnes-finales | mot | cat | `son_consonnes-finales_cat_gb.mp3` | normale |
+| consonnes-finales | mot | bag | `son_consonnes-finales_bag_gb.mp3` | normale |
+| consonnes-finales | mot | bed | `son_consonnes-finales_bed_gb.mp3` | normale |
+| consonnes-finales | mot | book | `son_consonnes-finales_book_gb.mp3` | normale |
+| consonnes-finales | mot | cup | `son_consonnes-finales_cup_gb.mp3` | normale |
+| consonnes-finales | paire A | back | `son_consonnes-finales_back_gb.mp3` | normale |
+| consonnes-finales | paire A | back | `son_consonnes-finales_back_lent_gb.mp3` | lente |
+| consonnes-finales | paire B | bag | `son_consonnes-finales_bag_lent_gb.mp3` | lente |
+| consonnes-finales | paire A | cap | `son_consonnes-finales_cap_gb.mp3` | normale |
+| consonnes-finales | paire B | cab | `son_consonnes-finales_cab_gb.mp3` | normale |
+| consonnes-finales | paire A | cap | `son_consonnes-finales_cap_lent_gb.mp3` | lente |
+| consonnes-finales | paire B | cab | `son_consonnes-finales_cab_lent_gb.mp3` | lente |
+| consonnes-finales | paire A | seat | `son_consonnes-finales_seat_gb.mp3` | normale |
+| consonnes-finales | paire B | seed | `son_consonnes-finales_seed_gb.mp3` | normale |
+| consonnes-finales | paire A | seat | `son_consonnes-finales_seat_lent_gb.mp3` | lente |
+| consonnes-finales | paire B | seed | `son_consonnes-finales_seed_lent_gb.mp3` | lente |
+| consonnes-finales | paire A | coat | `son_consonnes-finales_coat_gb.mp3` | normale |
+| consonnes-finales | paire B | code | `son_consonnes-finales_code_gb.mp3` | normale |
+| consonnes-finales | paire A | coat | `son_consonnes-finales_coat_lent_gb.mp3` | lente |
+| consonnes-finales | paire B | code | `son_consonnes-finales_code_lent_gb.mp3` | lente |
+| consonnes-finales | paire A | lock | `son_consonnes-finales_lock_gb.mp3` | normale |
+| consonnes-finales | paire B | log | `son_consonnes-finales_log_gb.mp3` | normale |
+| consonnes-finales | paire A | lock | `son_consonnes-finales_lock_lent_gb.mp3` | lente |
+| consonnes-finales | paire B | log | `son_consonnes-finales_log_lent_gb.mp3` | lente |
+| consonnes-finales | phrase | Put the bag on the back seat. | `son_consonnes-finales_phrase-1_gb.mp3` | normale |
+| consonnes-finales | phrase | Put the bag on the back seat. | `son_consonnes-finales_phrase-1_lent_gb.mp3` | lente |
+| consonnes-finales | phrase | I need a cab, not a big bus. | `son_consonnes-finales_phrase-2_gb.mp3` | normale |
+| consonnes-finales | phrase | I need a cab, not a big bus. | `son_consonnes-finales_phrase-2_lent_gb.mp3` | lente |
+| consonnes-finales | phrase | Check the code at the gate. | `son_consonnes-finales_phrase-3_gb.mp3` | normale |
+| consonnes-finales | phrase | Check the code at the gate. | `son_consonnes-finales_phrase-3_lent_gb.mp3` | lente |

@@ -33,9 +33,11 @@ service cloud.firestore {
       allow list, delete: if false;
     }
 
-    // Salons de la communauté générale (fiche §13.6) : un document par salon,
-    // ses publications et les corrections acceptées. Écriture en fusion
-    // (arrayUnion) uniquement, et jamais de suppression.
+    // Salons de la communauté générale (fiche §13.6, §13.16 rang 1).
+    // SOCLE D'ÉCRITURE : l'app ne peut PLUS écrire directement ici. Seul le
+    // Worker (server/community-worker.js), authentifié par compte de service
+    // (il contourne ces règles), valide le jeton, le filtre, les quotas et
+    // écrit. Une écriture directe depuis le navigateur est refusée.
     match /communitySalons/{salonId} {
       function salonAutorise() {
         return salonId in ['corrige', 'metier', 'son'];
@@ -50,9 +52,10 @@ service cloud.firestore {
             || request.resource.data.accepted.size() <= 400);
       }
 
-      allow get, create, update: if request.auth != null
-        && salonAutorise()
-        && tailleAcceptable();
+      allow get: if request.auth != null && salonAutorise();
+
+      // Écriture réservée au Worker (compte de service) : aucun client.
+      allow create, update: if false;
 
       // Pas de list (pas de balayage), pas de delete depuis l'app.
       allow list, delete: if false;
@@ -62,10 +65,21 @@ service cloud.firestore {
     // `entries` indexé par identité anonyme. Réécrire sa ligne remplace la
     // précédente ; aucun compte ne peut donc gonfler un score en renvoyant.
     match /communityChallenges/{weekKey} {
-      allow get, create, update: if request.auth != null
+      allow get: if request.auth != null
         && weekKey.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
 
+      // Écriture réservée au Worker (socle communauté), jamais au client.
+      allow create, update: if false;
+
       allow list, delete: if false;
+    }
+
+    // Interrupteur général de la communauté (fiche §13.16 rang 5) : un seul
+    // document `config/community` avec `enabled: true|false`. Lecture par tout
+    // compte connecté, écriture réservée à l'admin (ou au Worker).
+    match /config/{docId} {
+      allow get: if request.auth != null;
+      allow list, create, update, delete: if false;
     }
 
     // Le contenu de cours reste public en lecture, écriture réservée à l'admin.

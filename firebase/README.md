@@ -199,6 +199,12 @@ vérité, déployée à l'étape E (`firebase deploy --only firestore:rules`). E
 - 5 membres et 200 messages maximum, vérifiés à chaque écriture ;
 - `list` et `delete` interdits : aucun annuaire, donc on ne trouve un cercle qu'en connaissant
   son code ;
+- `communitySalons` et `communityChallenges` : lecture seule pour l'app (comptes
+  authentifiés) ; **toute écriture directe est refusée** — seul le Worker
+  `server/community-worker.js` (compte de service) valide et écrit le contenu
+  communautaire (voir `server/README.md` § 6) ;
+- `config/community` : lisible par les comptes connectés, écriture admin uniquement
+  (interrupteur général de la communauté) ;
 - tout le reste de la base est fermé (`match /{document=**} { allow read, write: if false }`).
 
 > La taille du texte (`text ≤ 300`) est bornée côté app (`sanitizeMessage`) ; Firestore ne sait pas

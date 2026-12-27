@@ -71,6 +71,7 @@ import {
   salonById,
   thankPost,
   weekKey,
+  type CommunityPost,
   type CommunityState,
   type CountryRow,
 } from '../lib/community';
@@ -94,15 +95,35 @@ import {
   type ContestState,
 } from '../lib/weeklyContest';
 import { contestLevelLabel } from '../lib/contestQuiz';
+import { communityPhraseOfDay, hasAnsweredDaily } from '../lib/communityDaily';
 import { APP_SHARE_URL, duelMessage, whatsappShareUrl } from '../lib/referrals';
 import { learnerLevel } from '../lib/learnerLevel';
 import {
   fetchChallenge,
+  fetchRemoteCommunitySwitch,
   isCommunitySyncReady,
   publishChallengeEntry,
   publishSalon,
   subscribeSalon,
 } from '../lib/communitySync';
+import {
+  flushCommunityOutbox,
+  loadCommunityOutbox,
+  pendingCommunityLabel,
+  queueChallenge,
+  queueSalon,
+  saveCommunityOutbox,
+  type CommunityOutbox,
+} from '../lib/communityOutbox';
+import {
+  addReport,
+  emptyModeration,
+  isCommunityEnabled,
+  isPseudoMuted,
+  loadModerationState,
+  saveModerationState,
+  type ModerationState,
+} from '../lib/moderation';
 import { isFirebaseConfigured } from '../lib/firebase';
 import { useMboka } from '../lib/store';
 import CirclePage from './CirclePage';
@@ -133,12 +154,17 @@ export default function CommunityPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
+  const [dailyTarget, setDailyTarget] = useState(false);
   const [corrTarget, setCorrTarget] = useState<string | null>(null);
   const [corrDraft, setCorrDraft] = useState('');
   const [corrReason, setCorrReason] = useState<string>(CORRECTION_REASONS[0].id);
   const [pseudo, setPseudo] = useState('');
   const [country, setCountry] = useState('CG');
   const [rulesOk, setRulesOk] = useState(false);
+  const [mod, setMod] = useState<ModerationState>(emptyModeration());
+  const [remoteEnabled, setRemoteEnabled] = useState<boolean | null>(null);
+  const [outbox, setOutbox] = useState<CommunityOutbox>([]);
+  const outboxRef = useRef<CommunityOutbox>([]);
   const [board, setBoard] = useState<CountryRow[] | null>(null);
   const [boardBusy, setBoardBusy] = useState(false);
   const [contest, setContest] = useState<ContestState | null>(null);
@@ -157,6 +183,7 @@ export default function CommunityPage() {
   syncReadyRef.current = syncReady;
 
   const salon = salonById(salonId) ?? SALONS[0];
+  const communityOn = isCommunityEnabled(mod, remoteEnabled);
 
   // --- Concours de la semaine -------------------------------------------------
   // Le tirage dépend de la semaine ET du niveau de l'apprenant (placement +
@@ -192,6 +219,25 @@ export default function CommunityPage() {
     void saveCommunityState(next);
   }, []);
 
+  // Écritures vers le serveur : une écriture qui ne passe pas part en file
+  // locale et repartira seule (hors-ligne, réseau lent, Worker indisponible).
+  const rememberOutbox = (next: CommunityOutbox) => {
+    outboxRef.current = next;
+    setOutbox(next);
+    void saveCommunityOutbox(next);
+  };
+  const sendSalon = async (
+    targetSalonId: string,
+    payload: { posts?: CommunityPost[]; accepted?: string[] },
+  ): Promise<void> => {
+    const ok = await publishSalon(targetSalonId, payload);
+    if (!ok) rememberOutbox(queueSalon(outboxRef.current, targetSalonId, payload, new Date().toISOString()));
+  };
+  const sendChallenge = async (entry: Parameters<typeof publishChallengeEntry>[0]): Promise<void> => {
+    const ok = await publishChallengeEntry(entry);
+    if (!ok) rememberOutbox(queueChallenge(outboxRef.current, entry, new Date().toISOString()));
+  };
+
   // 1. État local + disponibilité de la synchronisation.
   useEffect(() => {
     let alive = true;
@@ -200,6 +246,10 @@ export default function CommunityPage() {
       if (!alive) return;
       hubRef.current = saved;
       setHub(saved);
+      const savedOutbox = await loadCommunityOutbox();
+      if (!alive) return;
+      outboxRef.current = savedOutbox;
+      setOutbox(savedOutbox);
       setPseudo(saved.profile?.pseudo ?? '');
       setCountry(saved.profile?.country ?? 'CG');
       const savedContest = await loadContest();
@@ -208,6 +258,12 @@ export default function CommunityPage() {
       const ready = await isCommunitySyncReady();
       if (!alive) return;
       setSync(ready ? 'ready' : isFirebaseConfigured() ? 'offline' : 'unconfigured');
+    })();
+    void (async () => {
+      const saved = await loadModerationState();
+      if (alive) setMod(saved);
+      const remote = await fetchRemoteCommunitySwitch();
+      if (alive) setRemoteEnabled(remote);
     })();
     return () => {
       alive = false;
@@ -241,8 +297,39 @@ export default function CommunityPage() {
     if (!state?.profile) return;
     const posts = state.posts.filter((p) => p.salonId === salonId);
     const accepted = state.posts.filter((p) => p.replyTo && p.accepted).map((p) => p.id);
-    void publishSalon(salonId, { posts, accepted });
+    void sendSalon(salonId, { posts, accepted });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [syncReady, salonId]);
+
+  // 3 bis. File hors-ligne : dès que le réseau répond, on renvoie tout — au
+  // montage, au retour de la connexion, et quand la file change.
+  useEffect(() => {
+    if (!syncReady || outbox.length === 0) return;
+    let alive = true;
+    const flush = async () => {
+      const result = await flushCommunityOutbox(
+        outboxRef.current,
+        (entry) => {
+          if (entry.kind === 'salon' && entry.salonId) {
+            return publishSalon(entry.salonId, { posts: entry.posts, accepted: entry.accepted });
+          }
+          if (entry.challenge) return publishChallengeEntry(entry.challenge);
+          return Promise.resolve(true);
+        },
+        new Date().toISOString(),
+      );
+      if (!alive) return;
+      outboxRef.current = result.outbox;
+      setOutbox(result.outbox);
+      void saveCommunityOutbox(result.outbox);
+    };
+    void flush();
+    window.addEventListener('online', flush);
+    return () => {
+      alive = false;
+      window.removeEventListener('online', flush);
+    };
+  }, [syncReady, outbox.length]);
 
   // 4. Écoute du salon : on fusionne par identifiant, on ne remplace jamais.
   useEffect(() => {
@@ -276,7 +363,8 @@ export default function CommunityPage() {
   useEffect(() => {
     if (tab !== 'defis' || !profile || !attempt?.finishedAt) return;
     if (!syncReadyRef.current) return;
-    void publishChallengeEntry(challengeEntryFor(attempt, profile, items));
+    void sendChallenge(challengeEntryFor(attempt, profile, items));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab, profile, attempt, items]);
 
   // 6. Tableau des pays : moyenne sur 10, triée par progression.
@@ -439,9 +527,10 @@ export default function CommunityPage() {
     }
     apply({ ...hub, posts: [...hub.posts, result.post] });
     setDraft('');
+    setDailyTarget(false);
     setError(null);
     setNotice('Phrase publiée. Un pair peut maintenant la corriger.');
-    void publishSalon(salonId, { posts: [result.post] });
+    void sendSalon(salonId, { posts: [result.post] });
   };
 
   const target = corrTarget ? hub.posts.find((p) => p.id === corrTarget) ?? null : null;
@@ -465,14 +554,14 @@ export default function CommunityPage() {
     setCorrDraft('');
     setError(null);
     setNotice('Correction envoyée. L’auteur peut l’accepter.');
-    void publishSalon(salonId, { posts: [result.post] });
+    void sendSalon(salonId, { posts: [result.post] });
   };
 
   const accept = (correctionId: string) => {
     const next = acceptCorrection(hub, correctionId, profile.id);
     apply(next);
     setNotice('Correction acceptée : elle compte pour la réputation de son auteur.');
-    void publishSalon(salonId, { accepted: [correctionId] });
+    void sendSalon(salonId, { accepted: [correctionId] });
   };
 
   const thanks = (postId: string) => {
@@ -482,6 +571,12 @@ export default function CommunityPage() {
   const report = (postId: string) => {
     if (!window.confirm('Signaler ce contenu et le masquer pour toi ?')) return;
     apply(reportPost(hub, postId));
+    const target = hub.posts.find((p) => p.id === postId);
+    if (target) {
+      const nextMod = addReport(mod, target);
+      setMod(nextMod);
+      void saveModerationState(nextMod);
+    }
     setNotice('Contenu masqué. Un seul modérateur examine les signalements.');
   };
 
@@ -512,17 +607,64 @@ export default function CommunityPage() {
   // Affichage
   // ---------------------------------------------------------------------------
   const topLevel = hub.posts
-    .filter((p) => p.salonId === salonId && !p.replyTo && (!p.hidden || p.authorId === profile.id))
+    .filter(
+      (p) =>
+        p.salonId === salonId &&
+        !p.replyTo &&
+        (!p.hidden || p.authorId === profile.id) &&
+        !isPseudoMuted(mod, p.pseudo),
+    )
     .slice()
     .sort((a, b) => b.at.localeCompare(a.at));
 
   const correctionsOf = (postId: string) =>
     hub.posts
-      .filter((p) => p.replyTo === postId && (!p.hidden || p.authorId === profile.id))
+      .filter(
+        (p) =>
+          p.replyTo === postId &&
+          (!p.hidden || p.authorId === profile.id) &&
+          !isPseudoMuted(mod, p.pseudo),
+      )
       .sort((a, b) => a.at.localeCompare(b.at));
 
   const left = MAX_DAILY_POSTS - postsToday(hub, profile.id);
   const corrLeft = MAX_DAILY_CORRECTIONS - correctionsToday(hub, profile.id);
+  const dailyPhrase = communityPhraseOfDay();
+  const dailyDone = dailyPhrase
+    ? hasAnsweredDaily(hub.posts, profile.id, dailyPhrase)
+    : false;
+  const outPending = pendingCommunityLabel(outbox);
+
+  if (!communityOn) {
+    return (
+      <div className="space-y-4 p-4 pt-6">
+        <header className="flex items-center gap-3">
+          <Link
+            to="/"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-sand-100 text-stone-600"
+            aria-label="Retour à l’accueil"
+          >
+            <ArrowLeft size={18} />
+          </Link>
+          <div>
+            <h1 className="text-xl font-extrabold tracking-tight text-stone-900">Communauté</h1>
+            <p className="text-xs text-stone-500">Écrire une phrase, la faire corriger.</p>
+          </div>
+        </header>
+        <div className="card space-y-2 !p-4 text-center">
+          <ShieldCheck size={26} className="mx-auto text-brand-700" />
+          <p className="text-sm font-bold text-stone-900">Communauté en pause</p>
+          <p className="text-xs leading-relaxed text-stone-500">
+            Le modérateur a suspendu les échanges pour un moment. Ta progression, tes leçons et
+            tes révisions restent disponibles hors-ligne.
+          </p>
+          <Link to="/" className="btn-primary mt-1 w-full">
+            Retour à l’accueil
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   const tabButton = (id: Tab, label: string, Icon: typeof Users) => (
     <button
@@ -582,6 +724,7 @@ export default function CommunityPage() {
           <p className="mt-1 text-[11px] leading-relaxed text-stone-500">
             Écris normalement : tes phrases et tes corrections partiront toutes seules dès que le
             réseau revient.
+            {outPending ? ` ${outPending}.` : ''}
           </p>
         </div>
       )}
@@ -619,6 +762,35 @@ export default function CommunityPage() {
               </button>
             ))}
           </div>
+
+          {dailyPhrase && (
+            <div className="card !bg-emerald-950/30 !p-4 !ring-emerald-800/60">
+              <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-200">
+                <Sparkles size={14} /> Phrase du jour
+              </p>
+              <p className="mt-1 text-sm leading-relaxed text-stone-700">
+                Traduis en anglais : « {dailyPhrase.fr} »
+              </p>
+              {dailyDone ? (
+                <p className="mt-2 rounded-xl bg-sand-100 px-2.5 py-2 text-[11px] leading-relaxed text-stone-600">
+                  <span className="font-semibold text-emerald-300">Bien joué.</span> Proposition :{' '}
+                  <span className="font-mono">{dailyPhrase.model}</span>
+                  {dailyPhrase.pitfall ? ` — ${dailyPhrase.pitfall.note}` : ''}
+                </p>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setDailyTarget(true)}
+                  className="mt-2 rounded-lg bg-emerald-700 px-2.5 py-1.5 text-[11px] font-bold text-white"
+                >
+                  Répondre à cette phrase
+                </button>
+              )}
+              <p className="mt-1.5 text-[11px] text-stone-500">
+                La même phrase pour tout le monde, chaque jour. Un pair la corrige.
+              </p>
+            </div>
+          )}
 
           <div className="card !bg-brand-50/70 !p-4 !ring-brand-300/70">
             <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-900">
@@ -785,7 +957,11 @@ export default function CommunityPage() {
                 onChange={(e) => setDraft(e.target.value)}
                 rows={2}
                 maxLength={MAX_POST_TEXT}
-                placeholder="Écris une phrase courte, puis attends la correction d’un pair."
+                placeholder={
+                  dailyTarget && dailyPhrase
+                    ? `Traduis en anglais : « ${dailyPhrase.fr} »`
+                    : 'Écris une phrase courte, puis attends la correction d’un pair.'
+                }
                 className="mt-1 w-full resize-none rounded-xl border border-sand-200 bg-sand-100 px-3 py-2 text-sm text-stone-900 outline-none focus:border-brand-500"
               />
             </label>
@@ -806,6 +982,21 @@ export default function CommunityPage() {
               </button>
             </div>
           </form>
+
+          <Link
+            to="/corriger"
+            className="card flex items-center justify-between !p-3.5"
+          >
+            <span>
+              <span className="block text-sm font-semibold text-stone-900">
+                Corriger pour apprendre
+              </span>
+              <span className="block text-[11px] text-stone-500">
+                5 phrases fautives anonymes à corriger — rien n’est publié.
+              </span>
+            </span>
+            <PenLine size={15} className="shrink-0 text-brand-700" />
+          </Link>
 
           <div className="card !p-3">
             <p className="flex items-center gap-1.5 text-[11px] font-semibold text-stone-600">

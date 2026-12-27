@@ -286,6 +286,17 @@ export default function SettingsPage() {
         </p>
       </div>
 
+      {/* Console du modérateur (fiche §13.16 rang 5) */}
+      <Link to="/moderation" className="card flex items-center justify-between !p-4">
+        <span>
+          <span className="block text-sm font-semibold text-stone-900">Console de modération</span>
+          <span className="block text-xs text-stone-500">
+            Signalements, actions d’un tap, journal et interrupteur de la communauté.
+          </span>
+        </span>
+        <ShieldCheck size={16} className="shrink-0 text-brand-700" />
+      </Link>
+
       {/* À propos */}
       <div className="card flex items-center justify-between">
         <p className="text-sm text-stone-500">Mboka Talk — prototype V1</p>

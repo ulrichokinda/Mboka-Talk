@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-25T09:29:03.079Z",
+  "generatedAt": "2026-12-27T15:21:36.874Z",
   "accent": "en-GB",
   "voix": "bf_emma",
   "moteur": "Kokoro-82M",
@@ -3603,6 +3603,426 @@
       "type": "phrase",
       "vitesse": "lente",
       "fiche": "intonation"
+    },
+    "audio/sounds-fiches/diphthongues/son_diphthongues_day_gb.mp3": {
+      "octets": 3120,
+      "texte": "day",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "diphthongues"
+    },
+    "audio/sounds-fiches/diphthongues/son_diphthongues_go_gb.mp3": {
+      "octets": 3120,
+      "texte": "go",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "diphthongues"
+    },
+    "audio/sounds-fiches/diphthongues/son_diphthongues_home_gb.mp3": {
+      "octets": 3360,
+      "texte": "home",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "diphthongues"
+    },
+    "audio/sounds-fiches/diphthongues/son_diphthongues_five_gb.mp3": {
+      "octets": 3120,
+      "texte": "five",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "diphthongues"
+    },
+    "audio/sounds-fiches/diphthongues/son_diphthongues_price_gb.mp3": {
+      "octets": 3360,
+      "texte": "price",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "diphthongues"
+    },
+    "audio/sounds-fiches/diphthongues/son_diphthongues_late_gb.mp3": {
+      "octets": 3240,
+      "texte": "late",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "diphthongues"
+    },
+    "audio/sounds-fiches/diphthongues/son_diphthongues_let_gb.mp3": {
+      "octets": 3000,
+      "texte": "let",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "diphthongues"
+    },
+    "audio/sounds-fiches/diphthongues/son_diphthongues_late_lent_gb.mp3": {
+      "octets": 4080,
+      "texte": "late",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "diphthongues"
+    },
+    "audio/sounds-fiches/diphthongues/son_diphthongues_let_lent_gb.mp3": {
+      "octets": 3840,
+      "texte": "let",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "diphthongues"
+    },
+    "audio/sounds-fiches/diphthongues/son_diphthongues_die_gb.mp3": {
+      "octets": 3120,
+      "texte": "die",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "diphthongues"
+    },
+    "audio/sounds-fiches/diphthongues/son_diphthongues_day_lent_gb.mp3": {
+      "octets": 3600,
+      "texte": "day",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "diphthongues"
+    },
+    "audio/sounds-fiches/diphthongues/son_diphthongues_die_lent_gb.mp3": {
+      "octets": 3600,
+      "texte": "die",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "diphthongues"
+    },
+    "audio/sounds-fiches/diphthongues/son_diphthongues_note_gb.mp3": {
+      "octets": 3360,
+      "texte": "note",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "diphthongues"
+    },
+    "audio/sounds-fiches/diphthongues/son_diphthongues_not_gb.mp3": {
+      "octets": 3480,
+      "texte": "not",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "diphthongues"
+    },
+    "audio/sounds-fiches/diphthongues/son_diphthongues_note_lent_gb.mp3": {
+      "octets": 4080,
+      "texte": "note",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "diphthongues"
+    },
+    "audio/sounds-fiches/diphthongues/son_diphthongues_not_lent_gb.mp3": {
+      "octets": 3960,
+      "texte": "not",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "diphthongues"
+    },
+    "audio/sounds-fiches/diphthongues/son_diphthongues_hope_gb.mp3": {
+      "octets": 2880,
+      "texte": "hope",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "diphthongues"
+    },
+    "audio/sounds-fiches/diphthongues/son_diphthongues_hop_gb.mp3": {
+      "octets": 2880,
+      "texte": "hop",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "diphthongues"
+    },
+    "audio/sounds-fiches/diphthongues/son_diphthongues_hope_lent_gb.mp3": {
+      "octets": 3960,
+      "texte": "hope",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "diphthongues"
+    },
+    "audio/sounds-fiches/diphthongues/son_diphthongues_hop_lent_gb.mp3": {
+      "octets": 3720,
+      "texte": "hop",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "diphthongues"
+    },
+    "audio/sounds-fiches/diphthongues/son_diphthongues_low_gb.mp3": {
+      "octets": 3120,
+      "texte": "low",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "diphthongues"
+    },
+    "audio/sounds-fiches/diphthongues/son_diphthongues_law_gb.mp3": {
+      "octets": 3120,
+      "texte": "law",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "diphthongues"
+    },
+    "audio/sounds-fiches/diphthongues/son_diphthongues_low_lent_gb.mp3": {
+      "octets": 3840,
+      "texte": "low",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "diphthongues"
+    },
+    "audio/sounds-fiches/diphthongues/son_diphthongues_law_lent_gb.mp3": {
+      "octets": 3480,
+      "texte": "law",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "diphthongues"
+    },
+    "audio/sounds-fiches/diphthongues/son_diphthongues_phrase-1_gb.mp3": {
+      "octets": 9000,
+      "texte": "I go home late every day.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "diphthongues"
+    },
+    "audio/sounds-fiches/diphthongues/son_diphthongues_phrase-1_lent_gb.mp3": {
+      "octets": 13080,
+      "texte": "I go home late every day.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "diphthongues"
+    },
+    "audio/sounds-fiches/diphthongues/son_diphthongues_phrase-2_gb.mp3": {
+      "octets": 9000,
+      "texte": "The price is low, not high.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "diphthongues"
+    },
+    "audio/sounds-fiches/diphthongues/son_diphthongues_phrase-2_lent_gb.mp3": {
+      "octets": 12600,
+      "texte": "The price is low, not high.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "diphthongues"
+    },
+    "audio/sounds-fiches/diphthongues/son_diphthongues_phrase-3_gb.mp3": {
+      "octets": 7920,
+      "texte": "Hope to see you on Monday.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "diphthongues"
+    },
+    "audio/sounds-fiches/diphthongues/son_diphthongues_phrase-3_lent_gb.mp3": {
+      "octets": 10920,
+      "texte": "Hope to see you on Monday.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "diphthongues"
+    },
+    "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_cat_gb.mp3": {
+      "octets": 2760,
+      "texte": "cat",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "consonnes-finales"
+    },
+    "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_bag_gb.mp3": {
+      "octets": 3000,
+      "texte": "bag",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "consonnes-finales"
+    },
+    "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_bed_gb.mp3": {
+      "octets": 2640,
+      "texte": "bed",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "consonnes-finales"
+    },
+    "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_book_gb.mp3": {
+      "octets": 2520,
+      "texte": "book",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "consonnes-finales"
+    },
+    "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_cup_gb.mp3": {
+      "octets": 2640,
+      "texte": "cup",
+      "type": "mot",
+      "vitesse": "normale",
+      "fiche": "consonnes-finales"
+    },
+    "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_back_gb.mp3": {
+      "octets": 2640,
+      "texte": "back",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "consonnes-finales"
+    },
+    "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_back_lent_gb.mp3": {
+      "octets": 3480,
+      "texte": "back",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "consonnes-finales"
+    },
+    "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_bag_lent_gb.mp3": {
+      "octets": 3840,
+      "texte": "bag",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "consonnes-finales"
+    },
+    "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_cap_gb.mp3": {
+      "octets": 2760,
+      "texte": "cap",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "consonnes-finales"
+    },
+    "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_cab_gb.mp3": {
+      "octets": 2880,
+      "texte": "cab",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "consonnes-finales"
+    },
+    "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_cap_lent_gb.mp3": {
+      "octets": 3600,
+      "texte": "cap",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "consonnes-finales"
+    },
+    "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_cab_lent_gb.mp3": {
+      "octets": 3840,
+      "texte": "cab",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "consonnes-finales"
+    },
+    "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_seat_gb.mp3": {
+      "octets": 3240,
+      "texte": "seat",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "consonnes-finales"
+    },
+    "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_seed_gb.mp3": {
+      "octets": 3240,
+      "texte": "seed",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "consonnes-finales"
+    },
+    "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_seat_lent_gb.mp3": {
+      "octets": 4080,
+      "texte": "seat",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "consonnes-finales"
+    },
+    "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_seed_lent_gb.mp3": {
+      "octets": 4080,
+      "texte": "seed",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "consonnes-finales"
+    },
+    "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_coat_gb.mp3": {
+      "octets": 3240,
+      "texte": "coat",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "consonnes-finales"
+    },
+    "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_code_gb.mp3": {
+      "octets": 3240,
+      "texte": "code",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "consonnes-finales"
+    },
+    "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_coat_lent_gb.mp3": {
+      "octets": 3960,
+      "texte": "coat",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "consonnes-finales"
+    },
+    "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_code_lent_gb.mp3": {
+      "octets": 3960,
+      "texte": "code",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "consonnes-finales"
+    },
+    "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_lock_gb.mp3": {
+      "octets": 2760,
+      "texte": "lock",
+      "type": "paire A",
+      "vitesse": "normale",
+      "fiche": "consonnes-finales"
+    },
+    "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_log_gb.mp3": {
+      "octets": 3480,
+      "texte": "log",
+      "type": "paire B",
+      "vitesse": "normale",
+      "fiche": "consonnes-finales"
+    },
+    "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_lock_lent_gb.mp3": {
+      "octets": 3720,
+      "texte": "lock",
+      "type": "paire A",
+      "vitesse": "lente",
+      "fiche": "consonnes-finales"
+    },
+    "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_log_lent_gb.mp3": {
+      "octets": 4080,
+      "texte": "log",
+      "type": "paire B",
+      "vitesse": "lente",
+      "fiche": "consonnes-finales"
+    },
+    "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_phrase-1_gb.mp3": {
+      "octets": 8520,
+      "texte": "Put the bag on the back seat.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "consonnes-finales"
+    },
+    "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_phrase-1_lent_gb.mp3": {
+      "octets": 11640,
+      "texte": "Put the bag on the back seat.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "consonnes-finales"
+    },
+    "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_phrase-2_gb.mp3": {
+      "octets": 9360,
+      "texte": "I need a cab, not a big bus.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "consonnes-finales"
+    },
+    "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_phrase-2_lent_gb.mp3": {
+      "octets": 12720,
+      "texte": "I need a cab, not a big bus.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "consonnes-finales"
+    },
+    "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_phrase-3_gb.mp3": {
+      "octets": 7920,
+      "texte": "Check the code at the gate.",
+      "type": "phrase",
+      "vitesse": "normale",
+      "fiche": "consonnes-finales"
+    },
+    "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_phrase-3_lent_gb.mp3": {
+      "octets": 10680,
+      "texte": "Check the code at the gate.",
+      "type": "phrase",
+      "vitesse": "lente",
+      "fiche": "consonnes-finales"
     }
   }
 }

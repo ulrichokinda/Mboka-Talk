@@ -55,6 +55,54 @@ export function firebaseEmulator(): EmulatorConfig | null {
   return { host: '127.0.0.1', authPort: 9099, firestorePort: 8080 };
 }
 
+// ---------------------------------------------------------------------------
+// App Check (fiche §13.16 rang 1) — FACULTATIF côté client, activé par la clé
+// reCAPTCHA v3 (VITE_FIREBASE_APPCHECK_KEY). L'exigence réelle (refus des
+// requêtes sans jeton) se règle dans la console Firebase, pas ici.
+// ---------------------------------------------------------------------------
+
+const APP_CHECK_KEY = EMULATOR_ENABLED ? '' : (import.meta.env.VITE_FIREBASE_APPCHECK_KEY ?? '');
+
+function appCheckConfigured(): boolean {
+  return APP_CHECK_KEY.length > 0;
+}
+
+let appCheckReady: Promise<import('firebase/app-check').AppCheck | null> | null = null;
+
+/** Initialise App Check une seule fois (jamais bloquant, jamais d'exception). */
+function initAppCheck(
+  app: import('firebase/app').FirebaseApp,
+): Promise<import('firebase/app-check').AppCheck | null> {
+  if (!appCheckConfigured()) return Promise.resolve(null);
+  if (!appCheckReady) {
+    appCheckReady = (async () => {
+      try {
+        const appCheckMod = await import('firebase/app-check');
+        return appCheckMod.initializeAppCheck(app, {
+          provider: new appCheckMod.ReCaptchaV3Provider(APP_CHECK_KEY),
+          isTokenAutoRefreshEnabled: true,
+        });
+      } catch {
+        return null;
+      }
+    })();
+  }
+  return appCheckReady;
+}
+
+/** Jeton App Check courant (en-tête X-Firebase-AppCheck du Worker), ou null. */
+export async function loadAppCheckToken(): Promise<string | null> {
+  const appCheck = appCheckReady ? await appCheckReady : null;
+  if (!appCheck) return null;
+  try {
+    const mod = await import('firebase/app-check');
+    const result = await mod.getToken(appCheck, false);
+    return result?.token ?? null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Firebase est-il utilisable ? apiKey + authDomain + projectId suffisent à
  * l'authentification par e-mail/mot de passe et par téléphone.
@@ -88,6 +136,7 @@ export async function loadFirebaseAuth(): Promise<import('firebase/auth').Auth |
   try {
     const [app, authMod] = await Promise.all([loadFirebaseApp(), import('firebase/auth')]);
     if (!app) return null;
+    await initAppCheck(app);
     const auth = authMod.getAuth(app);
     // Persistance locale explicite (PWA §12.1) : la session survit au
     // redémarrage et reste disponible hors-ligne.

@@ -205,6 +205,59 @@ Variables à définir sur le service (jamais dans le dépôt, jamais en `VITE_*`
 5. Sans cette variable, l'app reste en **mode simulation** (aucun débit) : utile
    pour la démo et les tests.
 
+## 6. Socle d'écriture communauté (`server/community-worker.js`)
+
+Le client n'écrit **jamais** directement le contenu communautaire : les règles
+Firestore (`firebase/firestore.rules`) refusent toute écriture directe sur
+`communitySalons` et `communityChallenges`. Le Worker valide puis écrit avec un
+compte de service.
+
+### Routes
+
+| Méthode | Route | Corps | Rôle |
+| --- | --- | --- | --- |
+| `POST` | `/community/salon` | `{ salonId, posts?, accepted? }` | Vérifie le jeton Firebase, le filtre, les 140 caractères, les quotas (5 phrases et 3 corrections par jour et par compte), la propriété des corrections, puis fusionne sans doublon. |
+| `POST` | `/community/challenge` | `{ entry: { weekKey, country, score, at } }` | Remplace la ligne du compte (identité forcée sur l'uid du jeton, score borné 0-10). |
+| `GET` | `/health` | — | `{ ok: true, service: "mboka-community" }`. |
+
+Toutes les routes `POST` exigent `Authorization: Bearer <jeton d'identité Firebase>`.
+Si `REQUIRE_APP_CHECK=1`, l'en-tête `X-Firebase-AppCheck` est aussi exigé.
+
+### Déploiement
+
+```bash
+npx wrangler deploy --config server/wrangler-community.toml
+npx wrangler secret put FIREBASE_SERVICE_ACCOUNT --config server/wrangler-community.toml
+npx wrangler secret put FIREBASE_API_KEY --config server/wrangler-community.toml
+```
+
+- `FIREBASE_SERVICE_ACCOUNT` : JSON complet d'un compte de service Firebase
+  (Console → Paramètres du projet → Comptes de service → **Générer une nouvelle
+  clé privée**). Rôle minimal : *Cloud Datastore User*.
+- `FIREBASE_API_KEY` : la clé web du projet (publique) ; elle sert à vérifier le
+  jeton auprès d'Identity Toolkit.
+- `FIREBASE_PROJECT_ID`, `ALLOWED_ORIGINS`, `REQUIRE_APP_CHECK` sont dans
+  `wrangler-community.toml`.
+
+Côté app : renseigner `VITE_COMMUNITY_API_URL` (ex. `https://community.mbokatalk.app`).
+Sans cette variable, l'app garde l'écriture directe Firestore — pratique pour
+l'émulateur local uniquement, puisque les règles de production la refusent.
+
+### App Check (recommandé)
+
+1. Console Firebase → **App Check** → enregistrer l'app web avec reCAPTCHA v3.
+2. Mettre la clé du site dans `VITE_FIREBASE_APPCHECK_KEY` (`.env`).
+3. Passer `REQUIRE_APP_CHECK = "1"` dans `wrangler-community.toml` après redéploiement.
+4. Activer l'application d'App Check sur **Authentication** et **Firestore**
+   dans la console (les requêtes sans jeton sont alors refusées).
+
+### Interrupteur général
+
+Le document `config/community` (`{ enabled: true|false }`) est lisible par tout
+compte connecté (règles Firestore) et modifiable par l'admin uniquement. Mis à
+`false`, il met la communauté en pause sur tous les appareils sans publier de
+version (écran Communauté → « Communauté en pause »).
+
 ## 5. Rappels SasPay utiles
 
 - **Idempotence** : envoyer une `Idempotency-Key` unique par intention de

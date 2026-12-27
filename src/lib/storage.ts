@@ -135,4 +135,8 @@ export const KEYS = {
   communityChallenge: 'communityChallenge',
   /** Passage du concours de la semaine (10 items imposés, §13.17.11) */
   weeklyContest: 'weeklyContest',
+  /** Console de modération : signalements, journal, pseudos masqués (§13.16 rang 5) */
+  moderation: 'moderation',
+  /** Écritures communauté hors connexion à renvoyer (§13.16 rang 4) */
+  communityOutbox: 'communityOutbox',
 } as const;

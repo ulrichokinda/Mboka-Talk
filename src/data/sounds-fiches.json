@@ -4691,6 +4691,476 @@
           "audioLent": "audio/sounds-fiches/intonation/son_intonation_phrase-3_lent_gb.mp3"
         }
       ]
+    },
+    {
+      "id": "diphthongues",
+      "titre": "Les diphtongues — day, go, home",
+      "groupe": "voyelles",
+      "niveau": "A2",
+      "chapitre": "c12",
+      "accent": "en-GB",
+      "ipa": "/eɪ/, /əʊ/, /aɪ/",
+      "astuce": "Une diphtongue, c’est deux sons de voyelle qui glissent l’un vers l’autre dans la même syllabe : /eɪ/ dans « day » (é → i), /əʊ/ dans « go » (eu → ou), /aɪ/ dans « five » (a → i). Le français allonge la voyelle sans bouger ; l’anglais, lui, bouge la bouche en une seule syllabe.",
+      "erreur": "Le francophone prononce « day » comme « dé » tout plat, ou « go » comme « gau » : sans glissement, l’auditeur anglophone entend un autre mot ou ne comprend pas. Exagère le mouvement : « dé-i », « ge-ou ».",
+      "mots": [
+        {
+          "en": "day",
+          "fr": "jour, journée",
+          "metier": "vente",
+          "audio": "audio/sounds-fiches/diphthongues/son_diphthongues_day_gb.mp3"
+        },
+        {
+          "en": "go",
+          "fr": "aller",
+          "metier": "chauffeur",
+          "audio": "audio/sounds-fiches/diphthongues/son_diphthongues_go_gb.mp3"
+        },
+        {
+          "en": "home",
+          "fr": "maison, chez soi",
+          "metier": "hôtellerie",
+          "audio": "audio/sounds-fiches/diphthongues/son_diphthongues_home_gb.mp3"
+        },
+        {
+          "en": "five",
+          "fr": "cinq",
+          "metier": "tous les métiers",
+          "audio": "audio/sounds-fiches/diphthongues/son_diphthongues_five_gb.mp3"
+        },
+        {
+          "en": "price",
+          "fr": "prix",
+          "metier": "vente",
+          "audio": "audio/sounds-fiches/diphthongues/son_diphthongues_price_gb.mp3"
+        }
+      ],
+      "paires": [
+        {
+          "id": "diphthongues-p1",
+          "a": "late",
+          "b": "let",
+          "note": "en retard vs laisser — /eɪ/ glisse, /e/ reste plat",
+          "metier": "chauffeur",
+          "audioA": "audio/sounds-fiches/diphthongues/son_diphthongues_late_gb.mp3",
+          "audioB": "audio/sounds-fiches/diphthongues/son_diphthongues_let_gb.mp3",
+          "audioALent": "audio/sounds-fiches/diphthongues/son_diphthongues_late_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/diphthongues/son_diphthongues_let_lent_gb.mp3"
+        },
+        {
+          "id": "diphthongues-p2",
+          "a": "day",
+          "b": "die",
+          "note": "jour vs mourir — /eɪ/ glisse vers i, /aɪ/ part de a",
+          "metier": "tous les métiers",
+          "audioA": "audio/sounds-fiches/diphthongues/son_diphthongues_day_gb.mp3",
+          "audioB": "audio/sounds-fiches/diphthongues/son_diphthongues_die_gb.mp3",
+          "audioALent": "audio/sounds-fiches/diphthongues/son_diphthongues_day_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/diphthongues/son_diphthongues_die_lent_gb.mp3"
+        },
+        {
+          "id": "diphthongues-p3",
+          "a": "note",
+          "b": "not",
+          "note": "note vs pas — /əʊ/ glisse vers ou, /ɒ/ est bref",
+          "metier": "hôtellerie",
+          "audioA": "audio/sounds-fiches/diphthongues/son_diphthongues_note_gb.mp3",
+          "audioB": "audio/sounds-fiches/diphthongues/son_diphthongues_not_gb.mp3",
+          "audioALent": "audio/sounds-fiches/diphthongues/son_diphthongues_note_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/diphthongues/son_diphthongues_not_lent_gb.mp3"
+        },
+        {
+          "id": "diphthongues-p4",
+          "a": "hope",
+          "b": "hop",
+          "note": "espérer vs sautiller — /əʊ/ long contre /ɒ/ bref",
+          "metier": "hôtellerie",
+          "audioA": "audio/sounds-fiches/diphthongues/son_diphthongues_hope_gb.mp3",
+          "audioB": "audio/sounds-fiches/diphthongues/son_diphthongues_hop_gb.mp3",
+          "audioALent": "audio/sounds-fiches/diphthongues/son_diphthongues_hope_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/diphthongues/son_diphthongues_hop_lent_gb.mp3"
+        },
+        {
+          "id": "diphthongues-p5",
+          "a": "low",
+          "b": "law",
+          "note": "bas vs loi — /əʊ/ glisse, /ɔː/ est long et plat",
+          "metier": "vente",
+          "audioA": "audio/sounds-fiches/diphthongues/son_diphthongues_low_gb.mp3",
+          "audioB": "audio/sounds-fiches/diphthongues/son_diphthongues_law_gb.mp3",
+          "audioALent": "audio/sounds-fiches/diphthongues/son_diphthongues_low_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/diphthongues/son_diphthongues_law_lent_gb.mp3"
+        }
+      ],
+      "qcm": [
+        {
+          "id": "diphthongues-q1",
+          "audio": "audio/sounds-fiches/diphthongues/son_diphthongues_day_gb.mp3",
+          "options": [
+            "day",
+            "die"
+          ],
+          "answer": "day",
+          "explication": "« day » : la voyelle glisse de « é » vers « i ».",
+          "metier": "vente"
+        },
+        {
+          "id": "diphthongues-q2",
+          "audio": "audio/sounds-fiches/diphthongues/son_diphthongues_day_gb.mp3",
+          "options": [
+            "day",
+            "die"
+          ],
+          "answer": "day",
+          "explication": "« day » : une seule syllabe, mais deux sons.",
+          "metier": "vente"
+        },
+        {
+          "id": "diphthongues-q3",
+          "audio": "audio/sounds-fiches/diphthongues/son_diphthongues_note_gb.mp3",
+          "options": [
+            "note",
+            "not"
+          ],
+          "answer": "note",
+          "explication": "« note » : glissement « eu → ou », pas un « o » bref.",
+          "metier": "hôtellerie"
+        },
+        {
+          "id": "diphthongues-q4",
+          "audio": "audio/sounds-fiches/diphthongues/son_diphthongues_late_gb.mp3",
+          "options": [
+            "late",
+            "let"
+          ],
+          "answer": "late",
+          "explication": "« late » : le « a » glisse vers « i » ; « let » reste bref.",
+          "metier": "chauffeur"
+        },
+        {
+          "id": "diphthongues-q5",
+          "audio": "audio/sounds-fiches/diphthongues/son_diphthongues_low_gb.mp3",
+          "options": [
+            "low",
+            "law"
+          ],
+          "answer": "low",
+          "explication": "« low » : la bouche se referme vers « ou ».",
+          "metier": "vente"
+        }
+      ],
+      "test": [
+        {
+          "id": "diphthongues-t1",
+          "audio": "audio/sounds-fiches/diphthongues/son_diphthongues_home_gb.mp3",
+          "options": [
+            "home",
+            "hop"
+          ],
+          "answer": "home",
+          "explication": "« home » : diphtongue /əʊ/, la bouche glisse vers « ou »."
+        },
+        {
+          "id": "diphthongues-t2",
+          "audio": "audio/sounds-fiches/diphthongues/son_diphthongues_price_gb.mp3",
+          "options": [
+            "price",
+            "press"
+          ],
+          "answer": "price",
+          "explication": "« price » : /aɪ/, glissement de « a » vers « i »."
+        },
+        {
+          "id": "diphthongues-t3",
+          "audio": "audio/sounds-fiches/diphthongues/son_diphthongues_go_gb.mp3",
+          "options": [
+            "go",
+            "got"
+          ],
+          "answer": "go",
+          "explication": "« go » : une syllabe glissée « ge-ou »."
+        },
+        {
+          "id": "diphthongues-t4",
+          "audio": "audio/sounds-fiches/diphthongues/son_diphthongues_late_gb.mp3",
+          "options": [
+            "late",
+            "let"
+          ],
+          "answer": "late",
+          "explication": "« late » : /eɪ/ ; « let » est court et plat."
+        },
+        {
+          "id": "diphthongues-t5",
+          "audio": "audio/sounds-fiches/diphthongues/son_diphthongues_hope_gb.mp3",
+          "options": [
+            "hope",
+            "hop"
+          ],
+          "answer": "hope",
+          "explication": "« hope » : /əʊ/ long ; « hop » est bref."
+        }
+      ],
+      "shadowing": [
+        {
+          "id": "diphthongues-s1",
+          "en": "I go home late every day.",
+          "fr": "Je rentre à la maison tard chaque jour.",
+          "metier": "Tous les métiers",
+          "audio": "audio/sounds-fiches/diphthongues/son_diphthongues_phrase-1_gb.mp3",
+          "audioLent": "audio/sounds-fiches/diphthongues/son_diphthongues_phrase-1_lent_gb.mp3"
+        },
+        {
+          "id": "diphthongues-s2",
+          "en": "The price is low, not high.",
+          "fr": "Le prix est bas, pas élevé.",
+          "metier": "Vente",
+          "audio": "audio/sounds-fiches/diphthongues/son_diphthongues_phrase-2_gb.mp3",
+          "audioLent": "audio/sounds-fiches/diphthongues/son_diphthongues_phrase-2_lent_gb.mp3"
+        },
+        {
+          "id": "diphthongues-s3",
+          "en": "Hope to see you on Monday.",
+          "fr": "J’espère te voir lundi.",
+          "metier": "Tous les métiers",
+          "audio": "audio/sounds-fiches/diphthongues/son_diphthongues_phrase-3_gb.mp3",
+          "audioLent": "audio/sounds-fiches/diphthongues/son_diphthongues_phrase-3_lent_gb.mp3"
+        }
+      ]
+    },
+    {
+      "id": "consonnes-finales",
+      "titre": "Les consonnes finales — bag, bed, book",
+      "groupe": "consonnes",
+      "niveau": "A2",
+      "chapitre": "c8",
+      "accent": "en-GB",
+      "ipa": "/-t/, /-d/, /-k/, /-g/, /-p/, /-b/",
+      "astuce": "En anglais, la consonne finale se prononce TOUJOURS, mais sans voyelle après : « book » finit sur un souffle « k », pas sur « bou-kou ». Pour -b, -d, -g, -v, fais vibrer la gorge puis arrête-toi net : « bag », « bed ».",
+      "erreur": "Le francophone ajoute un « e » après la finale (« bagu », « bédé ») ou avale complètement la consonne. Résultat : « bag » devient « baguette » et « bed » devient « baie ». La règle : poser la consonne, puis s’arrêter.",
+      "mots": [
+        {
+          "en": "cat",
+          "fr": "chat",
+          "metier": "tous les métiers",
+          "audio": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_cat_gb.mp3"
+        },
+        {
+          "en": "bag",
+          "fr": "sac",
+          "metier": "vente",
+          "audio": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_bag_gb.mp3"
+        },
+        {
+          "en": "bed",
+          "fr": "lit",
+          "metier": "hôtellerie",
+          "audio": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_bed_gb.mp3"
+        },
+        {
+          "en": "book",
+          "fr": "livre, réserver",
+          "metier": "hôtellerie",
+          "audio": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_book_gb.mp3"
+        },
+        {
+          "en": "cup",
+          "fr": "tasse",
+          "metier": "hôtellerie",
+          "audio": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_cup_gb.mp3"
+        }
+      ],
+      "paires": [
+        {
+          "id": "consonnes-finales-p1",
+          "a": "back",
+          "b": "bag",
+          "note": "arrière vs sac — finale « k » sourde contre « g » sonore",
+          "metier": "vente",
+          "audioA": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_back_gb.mp3",
+          "audioB": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_bag_gb.mp3",
+          "audioALent": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_back_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_bag_lent_gb.mp3"
+        },
+        {
+          "id": "consonnes-finales-p2",
+          "a": "cap",
+          "b": "cab",
+          "note": "casquette vs taxi — « p » soufflé contre « b » sonore",
+          "metier": "chauffeur",
+          "audioA": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_cap_gb.mp3",
+          "audioB": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_cab_gb.mp3",
+          "audioALent": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_cap_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_cab_lent_gb.mp3"
+        },
+        {
+          "id": "consonnes-finales-p3",
+          "a": "seat",
+          "b": "seed",
+          "note": "siège vs graine — « t » soufflé contre « d » sonore",
+          "metier": "chauffeur",
+          "audioA": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_seat_gb.mp3",
+          "audioB": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_seed_gb.mp3",
+          "audioALent": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_seat_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_seed_lent_gb.mp3"
+        },
+        {
+          "id": "consonnes-finales-p4",
+          "a": "coat",
+          "b": "code",
+          "note": "manteau vs code — même bouche, la voix s’arrête ou non",
+          "metier": "hôtellerie",
+          "audioA": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_coat_gb.mp3",
+          "audioB": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_code_gb.mp3",
+          "audioALent": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_coat_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_code_lent_gb.mp3"
+        },
+        {
+          "id": "consonnes-finales-p5",
+          "a": "lock",
+          "b": "log",
+          "note": "verrouiller vs journal — « k » sec contre « g » sonore",
+          "metier": "sécurité",
+          "audioA": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_lock_gb.mp3",
+          "audioB": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_log_gb.mp3",
+          "audioALent": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_lock_lent_gb.mp3",
+          "audioBLent": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_log_lent_gb.mp3"
+        }
+      ],
+      "qcm": [
+        {
+          "id": "consonnes-finales-q1",
+          "audio": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_back_gb.mp3",
+          "options": [
+            "back",
+            "bag"
+          ],
+          "answer": "back",
+          "explication": "« back » : finale « k » sourde, sans voix.",
+          "metier": "vente"
+        },
+        {
+          "id": "consonnes-finales-q2",
+          "audio": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_bag_gb.mp3",
+          "options": [
+            "back",
+            "bag"
+          ],
+          "answer": "bag",
+          "explication": "« bag » : finale « g » sonore, la gorge vibre.",
+          "metier": "vente"
+        },
+        {
+          "id": "consonnes-finales-q3",
+          "audio": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_cup_gb.mp3",
+          "options": [
+            "cup",
+            "cap"
+          ],
+          "answer": "cup",
+          "explication": "« cup » : la voyelle est « euh » et la finale « p » soufflée.",
+          "metier": "hôtellerie"
+        },
+        {
+          "id": "consonnes-finales-q4",
+          "audio": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_book_gb.mp3",
+          "options": [
+            "book",
+            "back"
+          ],
+          "answer": "book",
+          "explication": "« book » : voyelle « ou » courte et finale « k ».",
+          "metier": "hôtellerie"
+        },
+        {
+          "id": "consonnes-finales-q5",
+          "audio": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_bed_gb.mp3",
+          "options": [
+            "bed",
+            "bet"
+          ],
+          "answer": "bed",
+          "explication": "« bed » : finale « d » sonore ; « bet » est soufflé.",
+          "metier": "hôtellerie"
+        }
+      ],
+      "test": [
+        {
+          "id": "consonnes-finales-t1",
+          "audio": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_coat_gb.mp3",
+          "options": [
+            "coat",
+            "code"
+          ],
+          "answer": "coat",
+          "explication": "« coat » : finale « t » sourde, pas de voix."
+        },
+        {
+          "id": "consonnes-finales-t2",
+          "audio": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_code_gb.mp3",
+          "options": [
+            "coat",
+            "code"
+          ],
+          "answer": "code",
+          "explication": "« code » : finale « d » sonore."
+        },
+        {
+          "id": "consonnes-finales-t3",
+          "audio": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_lock_gb.mp3",
+          "options": [
+            "lock",
+            "log"
+          ],
+          "answer": "lock",
+          "explication": "« lock » : finale « k » sèche."
+        },
+        {
+          "id": "consonnes-finales-t4",
+          "audio": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_log_gb.mp3",
+          "options": [
+            "lock",
+            "log"
+          ],
+          "answer": "log",
+          "explication": "« log » : finale « g » sonore."
+        },
+        {
+          "id": "consonnes-finales-t5",
+          "audio": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_cat_gb.mp3",
+          "options": [
+            "cat",
+            "cap"
+          ],
+          "answer": "cat",
+          "explication": "« cat » : finale « t » soufflée, sans « e » après."
+        }
+      ],
+      "shadowing": [
+        {
+          "id": "consonnes-finales-s1",
+          "en": "Put the bag on the back seat.",
+          "fr": "Mets le sac sur le siège arrière.",
+          "metier": "Chauffeur, vente",
+          "audio": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_phrase-1_gb.mp3",
+          "audioLent": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_phrase-1_lent_gb.mp3"
+        },
+        {
+          "id": "consonnes-finales-s2",
+          "en": "I need a cab, not a big bus.",
+          "fr": "J’ai besoin d’un taxi, pas d’un gros bus.",
+          "metier": "Chauffeur",
+          "audio": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_phrase-2_gb.mp3",
+          "audioLent": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_phrase-2_lent_gb.mp3"
+        },
+        {
+          "id": "consonnes-finales-s3",
+          "en": "Check the code at the gate.",
+          "fr": "Vérifie le code à l’entrée.",
+          "metier": "Sécurité",
+          "audio": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_phrase-3_gb.mp3",
+          "audioLent": "audio/sounds-fiches/consonnes-finales/son_consonnes-finales_phrase-3_lent_gb.mp3"
+        }
+      ]
     }
   ]
 }

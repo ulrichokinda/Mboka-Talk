@@ -29,6 +29,10 @@ const FREE_PATHS = [
   '/metiers',
   '/profile',
   '/auth',
+  // Console du modérateur, entraînement à corriger et portfolio : toujours ouverts.
+  '/moderation',
+  '/corriger',
+  '/portfolio',
 ];
 
 const BENEFITS = [

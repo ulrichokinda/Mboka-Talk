@@ -13,6 +13,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
+  Ear,
   ArrowRight,
   CheckCircle2,
   Lock,
@@ -36,6 +37,7 @@ import { tp } from '../lib/i18n';
 import { store, useMboka, XP_LESSON } from '../lib/store';
 import { speak } from '../lib/tts';
 import AudioButton from '../components/AudioButton';
+import { soundsForLesson } from '../lib/soundLinks';
 import { ArtTrophy } from '../components/Illustrations';
 import type { Lesson } from '../types';
 
@@ -226,6 +228,7 @@ function LessonContent({ lesson }: { lesson: Lesson }) {
 // ---------------------------------------------------------------------------
 
 function GoalView({ lesson }: { lesson: Lesson }) {
+  const linkedSounds = soundsForLesson(lesson.id);
   return (
     <div className="step-in space-y-4">
       <div className="card">
@@ -278,6 +281,23 @@ function GoalView({ lesson }: { lesson: Lesson }) {
           })}
         </p>
       </div>
+      {linkedSounds.length > 0 && (
+        <div className="card space-y-2">
+          <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-stone-400">
+            <Ear size={13} /> Sons difficiles liés à cette leçon
+          </p>
+          {linkedSounds.map((fiche) => (
+            <Link
+              key={fiche.id}
+              to={`/sound/${fiche.id}`}
+              className="flex items-center justify-between gap-2 text-sm font-semibold text-brand-700"
+            >
+              <span>{fiche.title}</span>
+              <ArrowRight size={14} className="shrink-0 text-stone-300" />
+            </Link>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Volume2 } from 'lucide-react';
-import { speak } from '../lib/tts';
+import { playCoreAudio } from '../lib/coreAudio';
 
 interface Props {
   text: string;
@@ -15,7 +15,7 @@ export default function AudioButton({ text, size = 34, className = '' }: Props) 
   const play = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (playing) return;
-    if (!speak(text, { onEnd: () => setPlaying(false) })) return;
+    if (!playCoreAudio(text, { onEnd: () => setPlaying(false) })) return;
     setPlaying(true);
   };
 
